@@ -108,7 +108,7 @@ make check W=<name>     # are they on disk, and does the running server resolve 
 
 | Workflow | What | Models |
 |---|---|---|
-| `image-zimage` | **Image Generation (Z-Image-Turbo)**: everyday images (photos, people, products, illustrations) in seconds, with Off / Fast / Best upscale | ~21 GB |
+| `image-zimage` | **Image Generation (Z-Image-Turbo)**: cinematic images in seconds. Pick a LOOK (Cinematic, Neon Noir, Golden Hour Epic, ...) and toggle the upscale (Fast or SeedVR2) | ~21 GB |
 | `image-ming` | **Design Image (Ming-Image 0.2)**: posters, UI, infographics, anything with exact text and layout; same upscale | ~35 GB |
 | `lipsync` | LTX-2.3 Dub-It: an actor in a clip says a new line, voice cloned from the clip | ~50 GB |
 | `bgreplace` | Matte a talking head without a green screen, then comp it over a new background | ~41 GB |
