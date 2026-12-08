@@ -34,7 +34,8 @@ Needs [uv](https://docs.astral.sh/uv/), git, and `aria2` for fast model download
 
 ```bash
 make setup     # ComfyUI + PyTorch matching the GPU, data/, sidebar link (safe to re-run)
-make run       # ComfyUI on the network at :7860, ARGS=--lowvram etc. go to ComfyUI
+make run       # ComfyUI on the network at :7860 in this terminal (Ctrl-C stops it), ARGS=--lowvram etc. go to ComfyUI
+make up        # or in the background (tmux): make logs shows it, make down stops it
 make check     # GPU, PyTorch, and what the running server has loaded
 make update    # pull ComfyUI and the installed node packs
 ```
@@ -49,7 +50,7 @@ COMFY_URL=http://192.168.1.50:7860    # its ComfyUI address
 ```
 
 ```bash
-make up       # start ComfyUI there (in tmux) and open it in the browser
+make up       # start ComfyUI there in the background and open it in the browser
 make logs     # its console (Ctrl-b d to detach)
 make down     # stop it
 make check    # the same checks, asked from the server
@@ -99,5 +100,6 @@ make check W=<name>     # are they on disk, and does the running server resolve 
 ## Troubleshooting
 
 - **`make check` says PyTorch can't use the GPU:** after an NVIDIA driver or kernel update on Linux, reboot (`nvidia-smi` must work). If it still fails, `TORCH=cu130 make setup` reinstalls PyTorch for CUDA 13.
+- **Port 7860 already in use:** ComfyUI is already running, usually the background one from `make up`. `make logs` shows it, `make down` stops it.
 - **Out of VRAM:** `make run ARGS=--lowvram`.
 - **A node type is unknown to the server:** `make install W=<name>`, or `make update` when it is a ComfyUI core node. Restart ComfyUI after installing nodes.

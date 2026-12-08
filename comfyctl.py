@@ -20,6 +20,7 @@ Settings come from the environment (make loads .env): DATA_DIR, PORT, COMFY_URL,
 import argparse
 import json
 import os
+import shlex
 import shutil
 import socket
 import subprocess
@@ -258,8 +259,19 @@ def lan_ip() -> str:
         return "localhost"
 
 
+def port_in_use() -> bool:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.settimeout(1)
+        return s.connect_ex(("127.0.0.1", int(PORT))) == 0
+
+
 def cmd_run(args):
     need_setup()
+    if port_in_use():
+        if shutil.which("tmux") and subprocess.run(["tmux", "has-session", "-t", "comfy"], capture_output=True).returncode == 0:
+            die(f"ComfyUI is already running in the background (tmux session 'comfy', from make up): "
+                "'make logs' shows it, 'make down' stops it")
+        die(f"port {PORT} is already in use by another program: stop it, or PORT=7861 make run")
     extra = [a for a in args.args if a != "--"]
     cmd = [str(VENV_PY), "main.py", "--listen", "0.0.0.0", "--port", PORT,
            "--base-directory", str(DATA), "--cache-ram", CACHE_RAM_GB, *extra]
@@ -272,46 +284,50 @@ def cmd_run(args):
 
 
 # ============================================================================
-# REMOTE GPU MACHINE (make up / down / logs)
+# BACKGROUND SESSION (make up / down / logs): on GPU_HOST over ssh, or on this machine without it
 # ============================================================================
 
-def gpu_host() -> str:
-    host = os.environ.get("GPU_HOST")
-    if not host or is_local():
-        die("set GPU_HOST=<ssh host> and COMFY_URL=http://<its ip>:7860 in .env (see .env.example)")
-    return host
+HOST = os.environ.get("GPU_HOST")
+WHERE = HOST or "this machine"
+
+
+def on_gpu(command: str, tty: bool = False) -> list[str]:
+    """A shell command for the GPU machine: over ssh when GPU_HOST is set, else here."""
+    if HOST:
+        return ["ssh", *(["-t"] if tty else []), HOST, command]
+    return ["sh", "-c", command]
 
 
 def cmd_up(args):
-    host = gpu_host()
+    if HOST and is_local():
+        warn("GPU_HOST is set but COMFY_URL points here: fine with an ssh tunnel, otherwise set COMFY_URL in .env")
     if not server_up():
-        gpu_dir = os.environ.get("GPU_DIR") or "~/repos/tp-comfy"
-        say(f"Starting ComfyUI on {host} (tmux session 'comfy')")
+        gpu_dir = (os.environ.get("GPU_DIR") or "~/repos/tp-comfy") if HOST else shlex.quote(str(ROOT))
+        say(f"Starting ComfyUI on {WHERE} in the background (tmux session 'comfy')")
         # A stopped or crashed session is replaced; its console stays open after an exit so 'make logs' shows why
-        must("ssh", host, "tmux kill-session -t comfy 2>/dev/null; "
-             f"tmux new-session -d -s comfy -c {gpu_dir} 'make run; echo; echo ComfyUI exited. Ctrl-b d to detach; read'")
+        must(*on_gpu("tmux kill-session -t comfy 2>/dev/null; "
+                     f"tmux new-session -d -s comfy -c {gpu_dir} 'make run; echo; echo ComfyUI exited. Ctrl-b d to detach; read'"))
         deadline = time.time() + 300
         while not server_up():
             if time.time() > deadline:
                 die("ComfyUI did not come up in 5 minutes: 'make logs' shows its console")
             time.sleep(3)
-    ok(f"ComfyUI is up: {URL}")
+    ok(f"ComfyUI is up: {URL}  ('make logs' shows its console, 'make down' stops it)")
     opener = "open" if sys.platform == "darwin" else shutil.which("xdg-open")
-    if opener:
-        subprocess.run([opener, URL])
+    if opener and (HOST or os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
+        subprocess.run([opener, URL], capture_output=True)
 
 
 def cmd_down(args):
-    host = gpu_host()
-    if subprocess.run(["ssh", host, "tmux kill-session -t comfy"]).returncode == 0:
-        ok(f"ComfyUI stopped on {host}")
+    if subprocess.run(on_gpu("tmux kill-session -t comfy"), capture_output=True).returncode == 0:
+        ok(f"ComfyUI stopped on {WHERE}")
     else:
-        warn(f"no ComfyUI session running on {host}")
+        warn(f"no background ComfyUI on {WHERE} (one started with 'make run' stops with Ctrl-C in its terminal)")
 
 
 def cmd_logs(args):
-    host = gpu_host()
-    os.execvp("ssh", ["ssh", "-t", host, "tmux attach -t comfy"])
+    cmd = on_gpu("tmux attach -t comfy", tty=True)
+    os.execvp(cmd[0], cmd)
 
 
 # ============================================================================
@@ -470,9 +486,9 @@ def main():
     p = sub.add_parser("check", help="GPU, ComfyUI, and with workflows: their nodes and models")
     p.add_argument("workflows", nargs="*")
     p.set_defaults(func=cmd_check)
-    sub.add_parser("up", help="start ComfyUI on GPU_HOST and open it").set_defaults(func=cmd_up)
-    sub.add_parser("down", help="stop ComfyUI on GPU_HOST").set_defaults(func=cmd_down)
-    sub.add_parser("logs", help="attach to the ComfyUI console on GPU_HOST").set_defaults(func=cmd_logs)
+    sub.add_parser("up", help="start ComfyUI in the background (on GPU_HOST, or here) and open it").set_defaults(func=cmd_up)
+    sub.add_parser("down", help="stop the background ComfyUI").set_defaults(func=cmd_down)
+    sub.add_parser("logs", help="attach to the background ComfyUI console").set_defaults(func=cmd_logs)
     args = parser.parse_args()
     args.func(args)
 

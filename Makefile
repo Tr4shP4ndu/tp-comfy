@@ -30,16 +30,16 @@ run: ## Start ComfyUI on the network (ARGS=--lowvram etc. go to ComfyUI)
 update: ## Pull ComfyUI and the installed custom nodes, reinstall their deps
 	@$(CTL) update
 
-# --- From anywhere (COMFY_URL in .env points at the GPU machine) ------------
+# --- From anywhere: on the GPU machine, or another computer with GPU_HOST/COMFY_URL in .env
 
 check: ## GPU and ComfyUI; W=lipsync also checks that workflow's nodes and models
 	@$(CTL) check $(W)
 
-up: ## Start ComfyUI on GPU_HOST (in tmux) and open it in the browser
+up: ## Start ComfyUI in the background (tmux) and open it in the browser
 	@$(CTL) up
 
-down: ## Stop ComfyUI on GPU_HOST
+down: ## Stop the background ComfyUI
 	@$(CTL) down
 
-logs: ## Attach to ComfyUI's console on GPU_HOST (Ctrl-b d to detach)
+logs: ## Show the background ComfyUI's console (Ctrl-b d to detach)
 	@$(CTL) logs
