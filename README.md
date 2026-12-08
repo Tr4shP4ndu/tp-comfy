@@ -5,6 +5,7 @@ ComfyUI on a GPU machine, used from the browser of any computer, with everything
 ```
 Makefile          the commands (make help)
 comfyctl.py       what they do: one script, run by uv
+essentials.yaml   node packs every machine gets
 comfy/  .venv/    ComfyUI and its Python: code only, rebuilt by make setup (gitignored)
 data/             everything ComfyUI stores (gitignored)
 workflows/        ComfyUI's Workflows sidebar, versioned in the repo
@@ -33,12 +34,27 @@ To keep it on another disk, set `DATA_DIR=/path` in `.env` and run `make setup`.
 Needs [uv](https://docs.astral.sh/uv/), git, and `aria2` for fast model downloads (curl is the fallback).
 
 ```bash
-make setup     # ComfyUI + PyTorch matching the GPU, data/, sidebar link (safe to re-run)
+make setup     # ComfyUI + PyTorch matching the GPU + Manager + essentials, data/, sidebar link (safe to re-run)
 make run       # ComfyUI on the network at :7860 in this terminal (Ctrl-C stops it), ARGS=--lowvram etc. go to ComfyUI
 make up        # or in the background (tmux): make logs shows it, make down stops it
 make check     # GPU, PyTorch, and what the running server has loaded
 make update    # pull ComfyUI and the installed node packs
 ```
+
+## Essentials
+
+Every machine gets these from `make setup`, and `make update` keeps them current. Add a pack to `essentials.yaml` to give it to every machine; a pack only one workflow needs goes in that workflow's `deps.yaml`.
+
+| Pack | Why |
+|---|---|
+| ComfyUI-Manager | Ships with ComfyUI and `make run` enables it (Manager button in the top bar). Set to `personal_cloud` so it can install from the browser while ComfyUI listens on the network; installs land in `data/custom_nodes` |
+| [KJNodes](https://github.com/kijai/ComfyUI-KJNodes) | Utilities most shared workflows use: Set/Get, resize and mask helpers, model patches |
+| [VideoHelperSuite](https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite) | Load/combine video with frame control; most video workflows expect it |
+| [Cable Management](https://github.com/vtokic/comfyui-cable-management) | Frontend only: daisy-chained links, PCB routing, ribbon cables. Early release; workflows still load without it |
+
+Cable Management needs, in ComfyUI's Settings: **Comfy > Nodes 2.0 > Modern Node Design** on, **Lite Graph > Graph > Cable Management** on, and **Link Render Mode** "PCB" for the routing.
+
+Packs installed from the Manager UI aren't tracked here; move the ones worth keeping into `essentials.yaml` or a workflow's `deps.yaml`.
 
 ## From another computer
 
