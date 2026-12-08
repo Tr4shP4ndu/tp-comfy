@@ -18,7 +18,7 @@ help: ## Show the commands
 
 # --- On the GPU machine -----------------------------------------------------
 
-setup: ## ComfyUI + PyTorch for this GPU, data/ and the Workflows sidebar (TORCH=cu130 forces CUDA 13)
+setup: ## ComfyUI + PyTorch + Manager + essentials.yaml nodes, data/ (TORCH=cu130 forces CUDA 13)
 	@$(CTL) setup
 
 install: ## A workflow's nodes and models from its deps.yaml: W=lipsync (no W = all)

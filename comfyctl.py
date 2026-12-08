@@ -11,6 +11,7 @@ Layout:
   .venv/        its Python
   data/         everything ComfyUI stores: models, custom_nodes, input, output, user, temp
                 (ComfyUI's --base-directory; DATA_DIR moves it, e.g. to a bigger disk)
+  essentials.yaml  node packs every machine gets (ComfyUI-Manager ships with ComfyUI and is enabled)
   workflows/    ComfyUI's Workflows sidebar: data/user/default/workflows links here, so whatever
                 is saved in ComfyUI lands in the repo. A folder may have a deps.yaml (nodes + models).
 
@@ -18,6 +19,7 @@ Settings come from the environment (make loads .env): DATA_DIR, PORT, COMFY_URL,
 """
 
 import argparse
+import configparser
 import json
 import os
 import shlex
@@ -40,6 +42,9 @@ VENV_PY = ROOT / ".venv" / "bin" / "python"
 WORKFLOWS = ROOT / "workflows"
 DATA = Path(os.environ.get("DATA_DIR") or ROOT / "data").expanduser().resolve()
 SIDEBAR = DATA / "user" / "default" / "workflows"
+ESSENTIALS = ROOT / "essentials.yaml"
+MANAGER_REQS = COMFY / "manager_requirements.txt"
+MANAGER_CONFIG = DATA / "user" / "__manager" / "config.ini"
 COMFY_REPO = "https://github.com/comfyanonymous/ComfyUI.git"
 PYTHON_VERSION = "3.12"
 
@@ -153,6 +158,30 @@ def link_sidebar():
     ok(f"Workflows sidebar -> {WORKFLOWS.relative_to(ROOT)}/")
 
 
+def essential_nodes() -> list[str]:
+    return (yaml.safe_load(ESSENTIALS.read_text()) or {}).get("nodes") or [] if ESSENTIALS.exists() else []
+
+
+def setup_manager():
+    """ComfyUI-Manager ships with ComfyUI as a pip package. When ComfyUI listens on the network, the Manager
+    only installs nodes and models in 'personal_cloud' mode (a private server, like a GPU box on the home LAN)."""
+    if not MANAGER_REQS.exists():
+        warn("this ComfyUI has no built-in Manager: 'make update' to get a newer ComfyUI")
+        return
+    pip("-r", MANAGER_REQS)
+    config = configparser.ConfigParser()
+    config.read(MANAGER_CONFIG)
+    if "default" not in config:
+        config["default"] = {}
+    # Only defaults: a value changed in the Manager's settings is kept
+    config["default"].setdefault("network_mode", "personal_cloud")
+    config["default"].setdefault("use_uv", "True")  # the venv is made by uv and has no pip
+    MANAGER_CONFIG.parent.mkdir(parents=True, exist_ok=True)
+    with open(MANAGER_CONFIG, "w") as f:
+        config.write(f)
+    ok(f"ComfyUI-Manager (network_mode {config['default']['network_mode']})")
+
+
 def cmd_setup(args):
     for sub in ("models", "custom_nodes", "input", "output"):
         (DATA / sub).mkdir(parents=True, exist_ok=True)
@@ -171,6 +200,10 @@ def cmd_setup(args):
     gpu = probe_torch()
     if gpu:
         ok(f"PyTorch {gpu['torch']}, {gpu['device']}")
+    say("ComfyUI-Manager and the essential node packs (essentials.yaml)")
+    setup_manager()
+    for url in essential_nodes():
+        install_node(url)
     say("Setup done. Next: make run (and make install W=<workflow> for a workflow's nodes and models)")
 
 
@@ -240,6 +273,10 @@ def cmd_update(args):
     say("Updating ComfyUI")
     must("git", "-C", COMFY, "pull", "--ff-only")
     pip("-r", COMFY / "requirements.txt")
+    setup_manager()
+    for url in essential_nodes():
+        if not (DATA / "custom_nodes" / repo_name(url)).exists():
+            install_node(url)
     for node in sorted((DATA / "custom_nodes").glob("*/.git")):
         node = node.parent
         say(f"Updating {node.name}")
@@ -274,7 +311,10 @@ def cmd_run(args):
         die(f"port {PORT} is already in use by another program: stop it, or PORT=7861 make run")
     extra = [a for a in args.args if a != "--"]
     cmd = [str(VENV_PY), "main.py", "--listen", "0.0.0.0", "--port", PORT,
-           "--base-directory", str(DATA), "--cache-ram", CACHE_RAM_GB, *extra]
+           "--base-directory", str(DATA), "--cache-ram", CACHE_RAM_GB,
+           *(["--enable-manager"] if MANAGER_REQS.exists() else []), *extra]
+    # Node installs from the Manager go through uv too: keep PyTorch on the GPU build
+    os.environ.setdefault("UV_TORCH_BACKEND", os.environ.get("TORCH") or "auto")
     # Nodes that fetch their own weights through Hugging Face or torch.hub keep them in data/ too
     os.environ.setdefault("HF_HOME", str(DATA / "cache" / "huggingface"))
     os.environ.setdefault("TORCH_HOME", str(DATA / "cache" / "torch"))
@@ -445,6 +485,12 @@ def cmd_check(args):
         if not (SIDEBAR.is_symlink() and SIDEBAR.resolve() == WORKFLOWS.resolve()):
             err("the Workflows sidebar is not linked to workflows/: make setup")
             problems += 1
+        missing = [repo_name(u) for u in essential_nodes() if not (DATA / "custom_nodes" / repo_name(u)).is_dir()]
+        if missing:
+            err(f"essential node packs missing: {', '.join(missing)}: make setup")
+            problems += len(missing)
+        else:
+            ok(f"essential node packs: {', '.join(repo_name(u) for u in essential_nodes())}")
         if args.workflows:
             for name in names:
                 problems += check_files(name)
@@ -475,7 +521,7 @@ def cmd_check(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
-    sub.add_parser("setup", help="venv + ComfyUI + PyTorch, data/ and the Workflows sidebar link").set_defaults(func=cmd_setup)
+    sub.add_parser("setup", help="ComfyUI + PyTorch + Manager + essential nodes, data/, the sidebar link").set_defaults(func=cmd_setup)
     p = sub.add_parser("install", help="a workflow's nodes and models from its deps.yaml (default: all)")
     p.add_argument("workflows", nargs="*")
     p.set_defaults(func=cmd_install)

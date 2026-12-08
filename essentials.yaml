@@ -1,0 +1,14 @@
+# Node packs every machine gets: `make setup` installs them, `make update` pulls them.
+# A workflow's own packs go in its workflows/<name>/deps.yaml instead.
+#
+# ComfyUI-Manager isn't listed: it ships with ComfyUI (comfy/manager_requirements.txt), `make setup`
+# installs it and `make run` enables it (Manager button in the top bar).
+
+nodes:
+  # Utilities most shared workflows use: Set/Get, resize and mask helpers, model patches (GPL-3.0)
+  - https://github.com/kijai/ComfyUI-KJNodes
+  # Load/combine video with frame control and previews; most video workflows expect it (GPL-3.0)
+  - https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite
+  # Frontend only, no nodes: daisy-chained links, PCB routing, ribbon cables (MIT, early release).
+  # Built from core primitives, so workflows still load without it. Needs Settings > Nodes 2.0 on.
+  - https://github.com/vtokic/comfyui-cable-management
