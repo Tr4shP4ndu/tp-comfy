@@ -53,8 +53,8 @@ URL = (os.environ.get("COMFY_URL") or f"http://127.0.0.1:{PORT}").rstrip("/")
 # Keep this much RAM free for decoded video frames (ComfyUI's default is ~10% of RAM)
 CACHE_RAM_GB = "16"
 
-# Node types that only exist in the browser and never reach the server
-FRONTEND_ONLY = {"MarkdownNote", "Note", "Reroute", "PrimitiveNode"}
+# Node types that only exist in the browser and never reach the server (Set/Get: KJNodes named links)
+FRONTEND_ONLY = {"MarkdownNote", "Note", "Reroute", "PrimitiveNode", "SetNode", "GetNode"}
 
 # A deleted or private repo must fail the clone, not hang on a password prompt
 os.environ["GIT_TERMINAL_PROMPT"] = "0"

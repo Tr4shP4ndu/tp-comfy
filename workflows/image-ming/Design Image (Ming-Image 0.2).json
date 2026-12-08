@@ -1,19 +1,19 @@
 {
- "id": "f1c28d67-1838-47e4-82f4-e583293f292c",
+ "id": "a8184bfc-f84b-41b2-be2c-5a23ef157699",
  "revision": 0,
- "last_node_id": 44,
- "last_link_id": 50,
+ "last_node_id": 63,
+ "last_link_id": 57,
  "nodes": [
   {
    "id": 1,
    "type": "MarkdownNote",
    "pos": [
     -640,
-    -50
+    -60
    ],
    "size": [
     580,
-    1200
+    1250
    ],
    "flags": {},
    "order": 1,
@@ -22,7 +22,7 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "# Design Image · Ming-Image 0.2 Design\n\nFor **design work**: posters, flyers, social posts, UI screens, infographics, packaging, anything with **text and layout**. **Ming-Image 0.2 Design** (Ant Group, MIT license, fine for client work) is the #1 open-weights image model (Artificial Analysis, Nov 2026), and the best at rendering exact text.\n\nFor everyday photos, **Image Generation (Z-Image-Turbo)** is much faster.\n\n## How to use it\n\nWork through the blue groups from top to bottom. The **green nodes** are the only ones you change.\n\n1. **Describe the design** in **PROMPT**, section by section, with every text in quotes.\n2. **Pick the size**: shape and megapixels (2 MP default).\n3. **Variations**: leave **SEED** on randomize for a new design every run.\n4. **Upscale** (optional): **Off** while you explore, **Fast** or **Best** for the final one.\n5. Press **Run**. The result appears in **RESULT** and is saved to `output/ming-image/`.\n\nThe first run of a session takes longer: the 19.5 GB text model loads from disk, then moves out of the GPU to make room for the image model.\n\nSame routine as the photo workflow: explore with UPSCALE Off, set SEED to **fixed** on the one you like, then upscale."
+    "# Design Image · Ming-Image 0.2 Design\n\nFor **design work**: posters, flyers, social posts, UI screens, infographics, packaging, anything with **text and layout**. **Ming-Image 0.2 Design** (Ant Group, MIT license, fine for client work) is the #1 open-weights image model (Artificial Analysis, Nov 2026) and the best at rendering exact text. About **20 seconds** per 2 MP design on the RTX 3090.\n\nFor everyday photos, **Image Generation (Z-Image-Turbo)** is much faster.\n\n## How to use it\n\nGo through the blue groups from top to bottom. The **green nodes** are the only ones you change.\n\n1. **Describe the design** in **PROMPT**, section by section, with every text in quotes.\n2. **Pick the size**: shape and megapixels (2 MP default).\n3. **Variations**: leave **SEED** on randomize for a new design every run.\n4. **Upscale** (optional): flip **UPSCALE** on for print or large screens.\n5. Press **Run**. The result appears in **RESULT** and is saved to `output/ming-image/`.\n\nThe first run of a session takes longer: the 19.5 GB text model loads from disk, then moves out of the GPU to make room for the image model.\n\nSame routine as the photo workflow: explore with UPSCALE off, set SEED to **fixed** on the one you like, then switch UPSCALE on."
    ],
    "title": "START HERE",
    "color": "#432",
@@ -61,7 +61,7 @@
    ],
    "size": [
     780,
-    420
+    380
    ],
    "flags": {},
    "order": 3,
@@ -72,7 +72,7 @@
      "name": "STRING",
      "type": "STRING",
      "links": [
-      3
+      1
      ]
     }
    ],
@@ -89,6 +89,48 @@
   },
   {
    "id": 4,
+   "type": "SetNode",
+   "pos": [
+    430,
+    410
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 4,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "link": 1
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "PROMPT"
+   },
+   "widgets_values": [
+    "PROMPT"
+   ],
+   "title": "Set_PROMPT",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 5,
    "type": "MarkdownNote",
    "pos": [
     0,
@@ -99,7 +141,7 @@
     400
    ],
    "flags": {},
-   "order": 4,
+   "order": 5,
    "mode": 0,
    "inputs": [],
    "outputs": [],
@@ -112,7 +154,7 @@
    "bgcolor": "#653"
   },
   {
-   "id": 5,
+   "id": 6,
    "type": "ResolutionSelector",
    "pos": [
     430,
@@ -123,7 +165,7 @@
     190
    ],
    "flags": {},
-   "order": 5,
+   "order": 6,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -131,16 +173,14 @@
      "name": "width",
      "type": "INT",
      "links": [
-      5,
-      7
+      2
      ]
     },
     {
      "name": "height",
      "type": "INT",
      "links": [
-      6,
-      8
+      3
      ]
     }
    ],
@@ -158,18 +198,102 @@
    "bgcolor": "#335533"
   },
   {
-   "id": 6,
+   "id": 7,
+   "type": "SetNode",
+   "pos": [
+    430,
+    780
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 7,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "link": 2
+    }
+   ],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "WIDTH"
+   },
+   "widgets_values": [
+    "WIDTH"
+   ],
+   "title": "Set_WIDTH",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 8,
+   "type": "SetNode",
+   "pos": [
+    430,
+    830
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 8,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "link": 3
+    }
+   ],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "HEIGHT"
+   },
+   "widgets_values": [
+    "HEIGHT"
+   ],
+   "title": "Set_HEIGHT",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 9,
    "type": "MarkdownNote",
    "pos": [
-    820,
+    830,
     560
    ],
    "size": [
-    390,
+    380,
     400
    ],
    "flags": {},
-   "order": 6,
+   "order": 9,
    "mode": 0,
    "inputs": [],
    "outputs": [],
@@ -182,7 +306,7 @@
    "bgcolor": "#653"
   },
   {
-   "id": 7,
+   "id": 10,
    "type": "MarkdownNote",
    "pos": [
     0,
@@ -193,20 +317,20 @@
     300
    ],
    "flags": {},
-   "order": 7,
+   "order": 10,
    "mode": 0,
    "inputs": [],
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "**SEED** decides which variation you get.\n\n- **randomize** (default): a new image every time you press **Run**.\n- **fixed**: the same image again, so you can change one thing (the upscale, a word of the prompt) and compare.\n\n**Tip:** found one you like? Set the seed to **fixed**, turn **UPSCALE** on and press **Run** again. Only the upscale runs; the image itself is reused."
+    "**SEED** decides which variation you get.\n\n- **randomize** (default): a new image every time you press **Run**.\n- **fixed**: the same image again, so you can change one thing (the upscale, a word of the prompt) and compare.\n\n**Tip:** found one you like? Set the seed to **fixed**, switch **UPSCALE** on and press **Run** again. Only the upscale runs; the image itself is reused."
    ],
    "title": "New image or the same one?",
    "color": "#432",
    "bgcolor": "#653"
   },
   {
-   "id": 8,
+   "id": 11,
    "type": "PrimitiveInt",
    "pos": [
     430,
@@ -217,7 +341,7 @@
     110
    ],
    "flags": {},
-   "order": 8,
+   "order": 11,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -225,7 +349,7 @@
      "name": "INT",
      "type": "INT",
      "links": [
-      12
+      4
      ]
     }
    ],
@@ -242,7 +366,49 @@
    "bgcolor": "#335533"
   },
   {
-   "id": 9,
+   "id": 12,
+   "type": "SetNode",
+   "pos": [
+    830,
+    1130
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 12,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "link": 4
+    }
+   ],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "SEED"
+   },
+   "widgets_values": [
+    "SEED"
+   ],
+   "title": "Set_SEED",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 13,
    "type": "MarkdownNote",
    "pos": [
     0,
@@ -253,77 +419,101 @@
     380
    ],
    "flags": {},
-   "order": 9,
+   "order": 13,
    "mode": 0,
    "inputs": [],
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "**UPSCALE** makes the final design bigger, for print or large screens:\n\n- **Off**: as generated (use while exploring).\n- **Fast**: about 1 second, clean and sharp. Best choice for flat graphics and text.\n- **Best**: SeedVR2, an AI upscaler that adds detail. Great on photos inside a design; on flat colours and small text **Fast** is often cleaner.\n\n**UPSCALE BY**: **2** turns 1456 × 1456 into 2912 × 2912."
+    "**UPSCALE** on makes the final design bigger, for print or large screens. Off = as generated.\n\n**BEST QUALITY** picks the upscaler:\n\n- **off** (default): RealESRGAN, about 10 s. Clean and sharp: the best choice for flat graphics and text.\n- **on**: SeedVR2, an AI upscaler that adds detail. Great when the design contains photos; on flat colours and small type, off is often cleaner.\n\n**UPSCALE BY**: **2** turns 1456 × 1456 into 2912 × 2912."
    ],
    "title": "Make it bigger and sharper",
    "color": "#432",
    "bgcolor": "#653"
   },
   {
-   "id": 10,
-   "type": "CustomCombo",
+   "id": 14,
+   "type": "PrimitiveBoolean",
    "pos": [
     430,
     1540
    ],
    "size": [
     360,
-    170
+    70
    ],
    "flags": {},
-   "order": 10,
+   "order": 14,
    "mode": 0,
    "inputs": [],
    "outputs": [
     {
-     "name": "STRING",
-     "type": "STRING",
-     "links": null
-    },
-    {
-     "name": "INDEX",
-     "type": "INT",
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
      "links": [
-      40,
-      41
+      5
      ]
     }
    ],
    "properties": {
-    "Node name for S&R": "CustomCombo",
+    "Node name for S&R": "PrimitiveBoolean",
     "cnr_id": "comfy-core"
    },
    "widgets_values": [
-    "Off",
-    0,
-    "Off",
-    "Fast",
-    "Best",
-    ""
+    false
    ],
    "title": "UPSCALE",
    "color": "#223322",
    "bgcolor": "#335533"
   },
   {
-   "id": 11,
+   "id": 15,
+   "type": "PrimitiveBoolean",
+   "pos": [
+    430,
+    1650
+   ],
+   "size": [
+    360,
+    70
+   ],
+   "flags": {},
+   "order": 15,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": [
+      6
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveBoolean",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    false
+   ],
+   "title": "BEST QUALITY (SeedVR2)",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 16,
    "type": "PrimitiveFloat",
    "pos": [
     430,
-    1750
+    1760
    ],
    "size": [
     360,
     90
    ],
    "flags": {},
-   "order": 11,
+   "order": 16,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -331,8 +521,7 @@
      "name": "FLOAT",
      "type": "FLOAT",
      "links": [
-      22,
-      26
+      7
      ]
     }
    ],
@@ -348,91 +537,144 @@
    "bgcolor": "#335533"
   },
   {
-   "id": 12,
-   "type": "SaveImage",
+   "id": 17,
+   "type": "SetNode",
    "pos": [
-    1320,
-    0
+    830,
+    1560
    ],
    "size": [
-    1000,
-    1080
+    220,
+    60
    ],
-   "flags": {},
-   "order": 12,
+   "flags": {
+    "collapsed": true
+   },
+   "order": 17,
    "mode": 0,
    "inputs": [
     {
-     "name": "images",
-     "type": "IMAGE",
-     "link": 48
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "link": 5
     }
    ],
    "outputs": [
     {
-     "name": "images",
-     "type": "IMAGE",
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
      "links": null
     }
    ],
    "properties": {
-    "Node name for S&R": "SaveImage",
-    "cnr_id": "comfy-core"
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "UPSCALE"
    },
    "widgets_values": [
-    "ming-image/design"
+    "UPSCALE"
    ],
-   "title": "RESULT (saved to output/)"
+   "title": "Set_UPSCALE",
+   "color": "#533",
+   "bgcolor": "#744"
   },
   {
-   "id": 13,
-   "type": "ImageCompare",
+   "id": 18,
+   "type": "SetNode",
    "pos": [
-    1320,
-    1140
+    830,
+    1670
    ],
    "size": [
-    1000,
-    780
+    220,
+    60
    ],
-   "flags": {},
-   "order": 13,
+   "flags": {
+    "collapsed": true
+   },
+   "order": 18,
    "mode": 0,
    "inputs": [
     {
-     "name": "image_a",
-     "type": "IMAGE",
-     "link": 49,
-     "shape": 7
-    },
-    {
-     "name": "image_b",
-     "type": "IMAGE",
-     "link": 50,
-     "shape": 7
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "link": 6
     }
    ],
-   "outputs": [],
+   "outputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": null
+    }
+   ],
    "properties": {
-    "Node name for S&R": "ImageCompare",
-    "cnr_id": "comfy-core"
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "BEST_QUALITY"
    },
-   "widgets_values": [],
-   "title": "Before / after upscale (drag the slider)"
+   "widgets_values": [
+    "BEST_QUALITY"
+   ],
+   "title": "Set_BEST_QUALITY",
+   "color": "#533",
+   "bgcolor": "#744"
   },
   {
-   "id": 14,
+   "id": 19,
+   "type": "SetNode",
+   "pos": [
+    830,
+    1780
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 19,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "link": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "UPSCALE_BY"
+   },
+   "widgets_values": [
+    "UPSCALE_BY"
+   ],
+   "title": "Set_UPSCALE_BY",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 20,
    "type": "UNETLoader",
    "pos": [
     0,
-    2050
+    2120
    ],
    "size": [
     440,
     90
    ],
    "flags": {},
-   "order": 14,
+   "order": 20,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -440,7 +682,7 @@
      "name": "MODEL",
      "type": "MODEL",
      "links": [
-      1
+      8
      ]
     }
    ],
@@ -461,18 +703,18 @@
    ]
   },
   {
-   "id": 15,
+   "id": 21,
    "type": "CLIPLoader",
    "pos": [
     0,
-    2180
+    2250
    ],
    "size": [
     440,
     110
    ],
    "flags": {},
-   "order": 15,
+   "order": 21,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -480,7 +722,7 @@
      "name": "CLIP",
      "type": "CLIP",
      "links": [
-      2
+      9
      ]
     }
    ],
@@ -502,18 +744,18 @@
    ]
   },
   {
-   "id": 16,
+   "id": 22,
    "type": "VAELoader",
    "pos": [
     0,
-    2330
+    2400
    ],
    "size": [
     440,
     60
    ],
    "flags": {},
-   "order": 16,
+   "order": 22,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -521,7 +763,7 @@
      "name": "VAE",
      "type": "VAE",
      "links": [
-      19
+      26
      ]
     }
    ],
@@ -541,24 +783,24 @@
    ]
   },
   {
-   "id": 17,
+   "id": 23,
    "type": "ModelAttentionBackend",
    "pos": [
     0,
-    2430
+    2500
    ],
    "size": [
     440,
     80
    ],
    "flags": {},
-   "order": 17,
+   "order": 23,
    "mode": 0,
    "inputs": [
     {
      "name": "model",
      "type": "MODEL",
-     "link": 1
+     "link": 8
     }
    ],
    "outputs": [
@@ -566,7 +808,7 @@
      "name": "model",
      "type": "MODEL",
      "links": [
-      4
+      11
      ]
     }
    ],
@@ -579,24 +821,174 @@
    ]
   },
   {
-   "id": 18,
-   "type": "CLIPTextEncode",
+   "id": 24,
+   "type": "GetNode",
    "pos": [
-    580,
-    2050
+    490,
+    2120
    ],
    "size": [
-    400,
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 24,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      10
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "PROMPT"
+   ],
+   "title": "Get_PROMPT",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 25,
+   "type": "GetNode",
+   "pos": [
+    490,
+    2170
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 25,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      12,
+      14
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "WIDTH"
+   ],
+   "title": "Get_WIDTH",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 26,
+   "type": "GetNode",
+   "pos": [
+    490,
+    2220
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 26,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      13,
+      15
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "HEIGHT"
+   ],
+   "title": "Get_HEIGHT",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 27,
+   "type": "GetNode",
+   "pos": [
+    490,
+    2270
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 27,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      19
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "SEED"
+   ],
+   "title": "Get_SEED",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 28,
+   "type": "CLIPTextEncode",
+   "pos": [
+    750,
+    2120
+   ],
+   "size": [
+    340,
     120
    ],
    "flags": {},
-   "order": 18,
+   "order": 28,
    "mode": 0,
    "inputs": [
     {
      "name": "clip",
      "type": "CLIP",
-     "link": 2
+     "link": 9
     },
     {
      "name": "text",
@@ -604,7 +996,7 @@
      "widget": {
       "name": "text"
      },
-     "link": 3
+     "link": 10
     }
    ],
    "outputs": [
@@ -612,7 +1004,7 @@
      "name": "CONDITIONING",
      "type": "CONDITIONING",
      "links": [
-      11
+      18
      ]
     }
    ],
@@ -626,24 +1018,24 @@
    "title": "Encode prompt"
   },
   {
-   "id": 19,
+   "id": 29,
    "type": "ModelSamplingFlux",
    "pos": [
-    580,
-    2210
+    750,
+    2280
    ],
    "size": [
-    400,
+    340,
     160
    ],
    "flags": {},
-   "order": 19,
+   "order": 29,
    "mode": 0,
    "inputs": [
     {
      "name": "model",
      "type": "MODEL",
-     "link": 4
+     "link": 11
     },
     {
      "name": "width",
@@ -651,7 +1043,7 @@
      "widget": {
       "name": "width"
      },
-     "link": 5
+     "link": 12
     },
     {
      "name": "height",
@@ -659,7 +1051,7 @@
      "widget": {
       "name": "height"
      },
-     "link": 6
+     "link": 13
     }
    ],
    "outputs": [
@@ -667,8 +1059,8 @@
      "name": "MODEL",
      "type": "MODEL",
      "links": [
-      9,
-      10
+      16,
+      17
      ]
     }
    ],
@@ -684,18 +1076,18 @@
    ]
   },
   {
-   "id": 20,
+   "id": 30,
    "type": "EmptyLatentImage",
    "pos": [
-    580,
-    2410
+    750,
+    2480
    ],
    "size": [
-    400,
+    340,
     130
    ],
    "flags": {},
-   "order": 20,
+   "order": 30,
    "mode": 0,
    "inputs": [
     {
@@ -704,7 +1096,7 @@
      "widget": {
       "name": "width"
      },
-     "link": 7
+     "link": 14
     },
     {
      "name": "height",
@@ -712,7 +1104,7 @@
      "widget": {
       "name": "height"
      },
-     "link": 8
+     "link": 15
     }
    ],
    "outputs": [
@@ -720,7 +1112,7 @@
      "name": "LATENT",
      "type": "LATENT",
      "links": [
-      17
+      24
      ]
     }
    ],
@@ -735,24 +1127,24 @@
    ]
   },
   {
-   "id": 21,
+   "id": 31,
    "type": "BasicScheduler",
    "pos": [
-    1020,
-    2050
+    1130,
+    2120
    ],
    "size": [
-    360,
+    320,
     130
    ],
    "flags": {},
-   "order": 21,
+   "order": 31,
    "mode": 0,
    "inputs": [
     {
      "name": "model",
      "type": "MODEL",
-     "link": 9
+     "link": 16
     }
    ],
    "outputs": [
@@ -760,7 +1152,7 @@
      "name": "SIGMAS",
      "type": "SIGMAS",
      "links": [
-      16
+      23
      ]
     }
    ],
@@ -776,29 +1168,29 @@
    "title": "Schedule · 12 steps"
   },
   {
-   "id": 22,
+   "id": 32,
    "type": "BasicGuider",
    "pos": [
-    1020,
-    2220
+    1130,
+    2290
    ],
    "size": [
-    360,
+    320,
     70
    ],
    "flags": {},
-   "order": 22,
+   "order": 32,
    "mode": 0,
    "inputs": [
     {
      "name": "model",
      "type": "MODEL",
-     "link": 10
+     "link": 17
     },
     {
      "name": "conditioning",
      "type": "CONDITIONING",
-     "link": 11
+     "link": 18
     }
    ],
    "outputs": [
@@ -806,7 +1198,7 @@
      "name": "GUIDER",
      "type": "GUIDER",
      "links": [
-      14
+      21
      ]
     }
    ],
@@ -817,18 +1209,18 @@
    "widgets_values": []
   },
   {
-   "id": 23,
+   "id": 33,
    "type": "KSamplerSelect",
    "pos": [
-    1020,
-    2330
+    1130,
+    2400
    ],
    "size": [
-    360,
+    320,
     60
    ],
    "flags": {},
-   "order": 23,
+   "order": 33,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -836,7 +1228,7 @@
      "name": "SAMPLER",
      "type": "SAMPLER",
      "links": [
-      15
+      22
      ]
     }
    ],
@@ -849,18 +1241,18 @@
    ]
   },
   {
-   "id": 24,
+   "id": 34,
    "type": "RandomNoise",
    "pos": [
-    1020,
-    2430
+    1130,
+    2500
    ],
    "size": [
-    360,
+    320,
     90
    ],
    "flags": {},
-   "order": 24,
+   "order": 34,
    "mode": 0,
    "inputs": [
     {
@@ -869,7 +1261,7 @@
      "widget": {
       "name": "noise_seed"
      },
-     "link": 12
+     "link": 19
     }
    ],
    "outputs": [
@@ -877,7 +1269,7 @@
      "name": "NOISE",
      "type": "NOISE",
      "links": [
-      13
+      20
      ]
     }
    ],
@@ -891,44 +1283,44 @@
    ]
   },
   {
-   "id": 25,
+   "id": 35,
    "type": "SamplerCustomAdvanced",
    "pos": [
-    1420,
-    2050
+    1490,
+    2120
    ],
    "size": [
-    340,
+    300,
     140
    ],
    "flags": {},
-   "order": 25,
+   "order": 35,
    "mode": 0,
    "inputs": [
     {
      "name": "noise",
      "type": "NOISE",
-     "link": 13
+     "link": 20
     },
     {
      "name": "guider",
      "type": "GUIDER",
-     "link": 14
+     "link": 21
     },
     {
      "name": "sampler",
      "type": "SAMPLER",
-     "link": 15
+     "link": 22
     },
     {
      "name": "sigmas",
      "type": "SIGMAS",
-     "link": 16
+     "link": 23
     },
     {
      "name": "latent_image",
      "type": "LATENT",
-     "link": 17
+     "link": 24
     }
    ],
    "outputs": [
@@ -936,7 +1328,7 @@
      "name": "output",
      "type": "LATENT",
      "links": [
-      18
+      25
      ]
     },
     {
@@ -953,29 +1345,29 @@
    "title": "Sample"
   },
   {
-   "id": 26,
+   "id": 36,
    "type": "VAEDecode",
    "pos": [
-    1420,
-    2230
+    1490,
+    2300
    ],
    "size": [
-    340,
+    300,
     50
    ],
    "flags": {},
-   "order": 26,
+   "order": 36,
    "mode": 0,
    "inputs": [
     {
      "name": "samples",
      "type": "LATENT",
-     "link": 18
+     "link": 25
     },
     {
      "name": "vae",
      "type": "VAE",
-     "link": 19
+     "link": 26
     }
    ],
    "outputs": [
@@ -983,10 +1375,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      21,
-      25,
-      46,
-      49
+      27
      ]
     }
    ],
@@ -997,18 +1386,211 @@
    "widgets_values": []
   },
   {
-   "id": 27,
-   "type": "UpscaleModelLoader",
+   "id": 37,
+   "type": "SetNode",
    "pos": [
-    3700,
-    2050
+    1490,
+    2400
    ],
    "size": [
-    360,
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 37,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 27
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "IMAGE"
+   },
+   "widgets_values": [
+    "IMAGE"
+   ],
+   "title": "Set_IMAGE",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 38,
+   "type": "GetNode",
+   "pos": [
+    1960,
+    2120
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 38,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      29,
+      33,
+      51
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "IMAGE"
+   ],
+   "title": "Get_IMAGE",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 39,
+   "type": "GetNode",
+   "pos": [
+    1960,
+    2170
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 39,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
+      30,
+      34
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "UPSCALE_BY"
+   ],
+   "title": "Get_UPSCALE_BY",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 40,
+   "type": "GetNode",
+   "pos": [
+    1960,
+    2220
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 40,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": [
+      50
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "BEST_QUALITY"
+   ],
+   "title": "Get_BEST_QUALITY",
+   "color": "#533",
+   "bgcolor": "#744"
+  },
+  {
+   "id": 41,
+   "type": "GetNode",
+   "pos": [
+    1960,
+    2270
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 41,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": [
+      53
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "UPSCALE"
+   ],
+   "title": "Get_UPSCALE",
+   "color": "#533",
+   "bgcolor": "#744"
+  },
+  {
+   "id": 42,
+   "type": "UpscaleModelLoader",
+   "pos": [
+    2240,
+    2120
+   ],
+   "size": [
+    380,
     90
    ],
    "flags": {},
-   "order": 27,
+   "order": 42,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -1016,7 +1598,7 @@
      "name": "UPSCALE_MODEL",
      "type": "UPSCALE_MODEL",
      "links": [
-      20
+      28
      ]
     }
    ],
@@ -1033,32 +1615,33 @@
    },
    "widgets_values": [
     "RealESRGAN_x4plus.safetensors"
-   ]
+   ],
+   "title": "Fast · RealESRGAN x4"
   },
   {
-   "id": 28,
+   "id": 43,
    "type": "ImageUpscaleWithModel",
    "pos": [
-    3700,
-    2190
+    2660,
+    2120
    ],
    "size": [
-    360,
+    320,
     70
    ],
    "flags": {},
-   "order": 28,
+   "order": 43,
    "mode": 0,
    "inputs": [
     {
      "name": "upscale_model",
      "type": "UPSCALE_MODEL",
-     "link": 20
+     "link": 28
     },
     {
      "name": "image",
      "type": "IMAGE",
-     "link": 21
+     "link": 29
     }
    ],
    "outputs": [
@@ -1066,7 +1649,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      23
+      31
      ]
     }
    ],
@@ -1077,18 +1660,18 @@
    "widgets_values": []
   },
   {
-   "id": 29,
+   "id": 44,
    "type": "ComfyMathExpression",
    "pos": [
-    3700,
-    2310
+    2660,
+    2230
    ],
    "size": [
-    360,
+    320,
     110
    ],
    "flags": {},
-   "order": 29,
+   "order": 44,
    "mode": 0,
    "inputs": [
     {
@@ -1096,7 +1679,7 @@
      "type": "FLOAT,INT,BOOLEAN",
      "shape": 7,
      "label": "a",
-     "link": 22
+     "link": 30
     },
     {
      "name": "values.b",
@@ -1110,7 +1693,7 @@
      "name": "FLOAT",
      "type": "FLOAT",
      "links": [
-      24
+      32
      ]
     },
     {
@@ -1134,24 +1717,24 @@
    "title": "UPSCALE BY ÷ 4"
   },
   {
-   "id": 30,
+   "id": 45,
    "type": "ImageScaleBy",
    "pos": [
-    3700,
-    2470
+    3020,
+    2120
    ],
    "size": [
-    360,
+    320,
     110
    ],
    "flags": {},
-   "order": 30,
+   "order": 45,
    "mode": 0,
    "inputs": [
     {
      "name": "image",
      "type": "IMAGE",
-     "link": 23
+     "link": 31
     },
     {
      "name": "scale_by",
@@ -1159,7 +1742,7 @@
      "widget": {
       "name": "scale_by"
      },
-     "link": 24
+     "link": 32
     }
    ],
    "outputs": [
@@ -1167,7 +1750,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      42
+      48
      ]
     }
    ],
@@ -1181,18 +1764,18 @@
    ]
   },
   {
-   "id": 31,
+   "id": 46,
    "type": "UNETLoader",
    "pos": [
-    4200,
-    2050
+    2240,
+    2420
    ],
    "size": [
-    400,
+    380,
     90
    ],
    "flags": {},
-   "order": 31,
+   "order": 46,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -1200,8 +1783,8 @@
      "name": "MODEL",
      "type": "MODEL",
      "links": [
-      30,
-      32
+      38,
+      40
      ]
     }
    ],
@@ -1219,21 +1802,22 @@
    "widgets_values": [
     "seedvr2_7b_int8_convrot.safetensors",
     "default"
-   ]
+   ],
+   "title": "Best · SeedVR2 7B"
   },
   {
-   "id": 32,
+   "id": 47,
    "type": "VAELoader",
    "pos": [
-    4200,
-    2180
+    2240,
+    2550
    ],
    "size": [
-    400,
+    380,
     60
    ],
    "flags": {},
-   "order": 32,
+   "order": 47,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -1241,8 +1825,8 @@
      "name": "VAE",
      "type": "VAE",
      "links": [
-      29,
-      37
+      37,
+      45
      ]
     }
    ],
@@ -1262,24 +1846,24 @@
    ]
   },
   {
-   "id": 33,
+   "id": 48,
    "type": "ResizeImageMaskNode",
    "pos": [
-    4200,
-    2290
+    2240,
+    2650
    ],
    "size": [
-    400,
+    380,
     130
    ],
    "flags": {},
-   "order": 33,
+   "order": 48,
    "mode": 0,
    "inputs": [
     {
      "name": "input",
      "type": "*",
-     "link": 25
+     "link": 33
     },
     {
      "name": "resize_type.multiplier",
@@ -1287,7 +1871,7 @@
      "widget": {
       "name": "resize_type.multiplier"
      },
-     "link": 26
+     "link": 34
     }
    ],
    "outputs": [
@@ -1295,8 +1879,8 @@
      "name": "resized",
      "type": "*",
      "links": [
-      27,
-      39
+      35,
+      47
      ]
     }
    ],
@@ -1311,24 +1895,24 @@
    ]
   },
   {
-   "id": 34,
+   "id": 49,
    "type": "SeedVR2Preprocess",
    "pos": [
-    4200,
-    2460
+    2240,
+    2820
    ],
    "size": [
-    400,
+    380,
     50
    ],
    "flags": {},
-   "order": 34,
+   "order": 49,
    "mode": 0,
    "inputs": [
     {
      "name": "resized_images",
      "type": "IMAGE",
-     "link": 27
+     "link": 35
     }
    ],
    "outputs": [
@@ -1336,7 +1920,7 @@
      "name": "images",
      "type": "IMAGE",
      "links": [
-      28
+      36
      ]
     }
    ],
@@ -1347,29 +1931,29 @@
    "widgets_values": []
   },
   {
-   "id": 35,
+   "id": 50,
    "type": "VAEEncodeTiled",
    "pos": [
-    4640,
-    2050
+    2660,
+    2420
    ],
    "size": [
-    360,
+    320,
     150
    ],
    "flags": {},
-   "order": 35,
+   "order": 50,
    "mode": 0,
    "inputs": [
     {
      "name": "pixels",
      "type": "IMAGE",
-     "link": 28
+     "link": 36
     },
     {
      "name": "vae",
      "type": "VAE",
-     "link": 29
+     "link": 37
     }
    ],
    "outputs": [
@@ -1377,8 +1961,8 @@
      "name": "LATENT",
      "type": "LATENT",
      "links": [
-      31,
-      35
+      39,
+      43
      ]
     }
    ],
@@ -1394,29 +1978,29 @@
    ]
   },
   {
-   "id": 36,
+   "id": 51,
    "type": "SeedVR2Conditioning",
    "pos": [
-    4640,
-    2240
+    2660,
+    2610
    ],
    "size": [
-    360,
+    320,
     70
    ],
    "flags": {},
-   "order": 36,
+   "order": 51,
    "mode": 0,
    "inputs": [
     {
      "name": "model",
      "type": "MODEL",
-     "link": 30
+     "link": 38
     },
     {
      "name": "vae_conditioning",
      "type": "LATENT",
-     "link": 31
+     "link": 39
     }
    ],
    "outputs": [
@@ -1424,14 +2008,14 @@
      "name": "positive",
      "type": "CONDITIONING",
      "links": [
-      33
+      41
      ]
     },
     {
      "name": "negative",
      "type": "CONDITIONING",
      "links": [
-      34
+      42
      ]
     }
    ],
@@ -1442,39 +2026,39 @@
    "widgets_values": []
   },
   {
-   "id": 37,
+   "id": 52,
    "type": "KSampler",
    "pos": [
-    4640,
-    2350
+    2660,
+    2720
    ],
    "size": [
-    360,
+    320,
     260
    ],
    "flags": {},
-   "order": 37,
+   "order": 52,
    "mode": 0,
    "inputs": [
     {
      "name": "model",
      "type": "MODEL",
-     "link": 32
+     "link": 40
     },
     {
      "name": "positive",
      "type": "CONDITIONING",
-     "link": 33
+     "link": 41
     },
     {
      "name": "negative",
      "type": "CONDITIONING",
-     "link": 34
+     "link": 42
     },
     {
      "name": "latent_image",
      "type": "LATENT",
-     "link": 35
+     "link": 43
     }
    ],
    "outputs": [
@@ -1482,7 +2066,7 @@
      "name": "LATENT",
      "type": "LATENT",
      "links": [
-      36
+      44
      ]
     }
    ],
@@ -1502,29 +2086,29 @@
    "title": "SeedVR2 · one step"
   },
   {
-   "id": 38,
+   "id": 53,
    "type": "VAEDecodeTiled",
    "pos": [
-    5040,
-    2050
+    3020,
+    2420
    ],
    "size": [
-    360,
+    320,
     150
    ],
    "flags": {},
-   "order": 38,
+   "order": 53,
    "mode": 0,
    "inputs": [
     {
      "name": "samples",
      "type": "LATENT",
-     "link": 36
+     "link": 44
     },
     {
      "name": "vae",
      "type": "VAE",
-     "link": 37
+     "link": 45
     }
    ],
    "outputs": [
@@ -1532,7 +2116,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      38
+      46
      ]
     }
    ],
@@ -1548,29 +2132,29 @@
    ]
   },
   {
-   "id": 39,
+   "id": 54,
    "type": "SeedVR2PostProcessing",
    "pos": [
-    5040,
-    2240
+    3020,
+    2610
    ],
    "size": [
-    360,
+    320,
     90
    ],
    "flags": {},
-   "order": 39,
+   "order": 54,
    "mode": 0,
    "inputs": [
     {
      "name": "images",
      "type": "IMAGE",
-     "link": 38
+     "link": 46
     },
     {
      "name": "original_resized_images",
      "type": "IMAGE",
-     "link": 39
+     "link": 47
     }
    ],
    "outputs": [
@@ -1578,7 +2162,7 @@
      "name": "images",
      "type": "IMAGE",
      "links": [
-      43
+      49
      ]
     }
    ],
@@ -1591,144 +2175,30 @@
    ]
   },
   {
-   "id": 40,
-   "type": "ComfyMathExpression",
-   "pos": [
-    5500,
-    2050
-   ],
-   "size": [
-    320,
-    110
-   ],
-   "flags": {},
-   "order": 40,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "values.a",
-     "type": "FLOAT,INT,BOOLEAN",
-     "shape": 7,
-     "label": "a",
-     "link": 40
-    },
-    {
-     "name": "values.b",
-     "type": "FLOAT,INT,BOOLEAN",
-     "label": "b",
-     "link": null
-    }
-   ],
-   "outputs": [
-    {
-     "name": "FLOAT",
-     "type": "FLOAT",
-     "links": null
-    },
-    {
-     "name": "INT",
-     "type": "INT",
-     "links": null
-    },
-    {
-     "name": "BOOL",
-     "type": "BOOLEAN",
-     "links": [
-      47
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "ComfyMathExpression",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    "a == 0"
-   ],
-   "title": "UPSCALE is Off?"
-  },
-  {
-   "id": 41,
-   "type": "ComfyMathExpression",
-   "pos": [
-    5500,
-    2200
-   ],
-   "size": [
-    320,
-    110
-   ],
-   "flags": {},
-   "order": 41,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "values.a",
-     "type": "FLOAT,INT,BOOLEAN",
-     "shape": 7,
-     "label": "a",
-     "link": 41
-    },
-    {
-     "name": "values.b",
-     "type": "FLOAT,INT,BOOLEAN",
-     "label": "b",
-     "link": null
-    }
-   ],
-   "outputs": [
-    {
-     "name": "FLOAT",
-     "type": "FLOAT",
-     "links": null
-    },
-    {
-     "name": "INT",
-     "type": "INT",
-     "links": null
-    },
-    {
-     "name": "BOOL",
-     "type": "BOOLEAN",
-     "links": [
-      44
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "ComfyMathExpression",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    "a == 2"
-   ],
-   "title": "UPSCALE is Best?"
-  },
-  {
-   "id": 42,
+   "id": 55,
    "type": "ComfySwitchNode",
    "pos": [
-    5860,
-    2050
+    3380,
+    2120
    ],
    "size": [
     300,
     100
    ],
    "flags": {},
-   "order": 42,
+   "order": 55,
    "mode": 0,
    "inputs": [
     {
      "name": "on_false",
      "type": "*",
-     "link": 42,
+     "link": 48,
      "shape": 7
     },
     {
      "name": "on_true",
      "type": "*",
-     "link": 43,
+     "link": 49,
      "shape": 7
     },
     {
@@ -1737,7 +2207,7 @@
      "widget": {
       "name": "switch"
      },
-     "link": 44
+     "link": 50
     }
    ],
    "outputs": [
@@ -1745,7 +2215,7 @@
      "name": "output",
      "type": "*",
      "links": [
-      45
+      52
      ]
     }
    ],
@@ -1756,33 +2226,33 @@
    "widgets_values": [
     false
    ],
-   "title": "Fast or Best"
+   "title": "BEST QUALITY? SeedVR2 : Fast"
   },
   {
-   "id": 43,
+   "id": 56,
    "type": "ComfySwitchNode",
    "pos": [
-    5860,
-    2200
+    3380,
+    2420
    ],
    "size": [
     300,
     100
    ],
    "flags": {},
-   "order": 43,
+   "order": 56,
    "mode": 0,
    "inputs": [
     {
      "name": "on_false",
      "type": "*",
-     "link": 45,
+     "link": 51,
      "shape": 7
     },
     {
      "name": "on_true",
      "type": "*",
-     "link": 46,
+     "link": 52,
      "shape": 7
     },
     {
@@ -1791,7 +2261,7 @@
      "widget": {
       "name": "switch"
      },
-     "link": 47
+     "link": 53
     }
    ],
    "outputs": [
@@ -1799,8 +2269,7 @@
      "name": "output",
      "type": "*",
      "links": [
-      48,
-      50
+      54
      ]
     }
    ],
@@ -1811,27 +2280,253 @@
    "widgets_values": [
     false
    ],
-   "title": "Upscaled or original"
+   "title": "UPSCALE? upscaled : original"
   },
   {
-   "id": 44,
+   "id": 57,
+   "type": "SetNode",
+   "pos": [
+    3380,
+    2570
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 57,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "*",
+     "type": "*",
+     "link": 54
+    }
+   ],
+   "outputs": [
+    {
+     "name": "*",
+     "type": "*",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "FINAL_IMAGE"
+   },
+   "widgets_values": [
+    "FINAL_IMAGE"
+   ],
+   "title": "Set_FINAL_IMAGE",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 58,
+   "type": "GetNode",
+   "pos": [
+    1380,
+    0
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 58,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "*",
+     "type": "*",
+     "links": [
+      55
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FINAL_IMAGE"
+   ],
+   "title": "Get_FINAL_IMAGE",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 59,
+   "type": "GetNode",
+   "pos": [
+    1380,
+    1140
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 59,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      56
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "IMAGE"
+   ],
+   "title": "Get_IMAGE",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 60,
+   "type": "GetNode",
+   "pos": [
+    1380,
+    1190
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 60,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "*",
+     "type": "*",
+     "links": [
+      57
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FINAL_IMAGE"
+   ],
+   "title": "Get_FINAL_IMAGE",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 61,
+   "type": "SaveImage",
+   "pos": [
+    1640,
+    0
+   ],
+   "size": [
+    1000,
+    1080
+   ],
+   "flags": {},
+   "order": 61,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 55
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "ming-image/design"
+   ],
+   "title": "RESULT (saved to output/)"
+  },
+  {
+   "id": 62,
+   "type": "ImageCompare",
+   "pos": [
+    1640,
+    1140
+   ],
+   "size": [
+    1000,
+    700
+   ],
+   "flags": {},
+   "order": 62,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image_a",
+     "type": "IMAGE",
+     "link": 56,
+     "shape": 7
+    },
+    {
+     "name": "image_b",
+     "type": "IMAGE",
+     "link": 57,
+     "shape": 7
+    }
+   ],
+   "outputs": [],
+   "properties": {
+    "Node name for S&R": "ImageCompare",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Before / after upscale (drag the slider)"
+  },
+  {
+   "id": 63,
    "type": "MarkdownNote",
    "pos": [
     -640,
-    2000
+    2060
    ],
    "size": [
     580,
-    520
+    600
    ],
    "flags": {},
-   "order": 44,
+   "order": 63,
    "mode": 0,
    "inputs": [],
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "## Under the hood\n\nEverything in the grey groups below is the machinery: loading the models, sampling, and the two upscalers. **There is nothing to change here** for normal use; the green nodes above are the controls.\n\n- **Upscale · Fast**: RealESRGAN makes the image 4× bigger in about a second, then it is scaled to **UPSCALE BY**. Sharper, but it can't invent detail.\n- **Upscale · Best**: SeedVR2 7B, an AI restoration model, re-draws the image at the new size with real detail (skin, hair, fabric, text). Slower.\n- **route**: the switches only run the upscaler you picked. With UPSCALE **Off**, neither runs."
+    "## Under the hood\n\nThe grey groups are the machinery: the model, sampling and the upscalers. **Nothing to change here**; the green nodes above are the controls.\n\n**Named links.** Instead of long wires, each control has a **Set_NAME** node next to it and the machinery reads it with a **Get_NAME** node (KJNodes). Same name = connected.\n\n- Right-click a **Get** node → **Go to setter** to jump to where the value comes from.\n- Right-click a **Set** node → **Show connections** to draw its links, or see its **Getters**.\n- Names used: PROMPT, WIDTH, HEIGHT, SEED, UPSCALE, BEST_QUALITY, UPSCALE_BY, IMAGE (the generated image), FINAL_IMAGE (after the upscale).\n\n**Upscale.** Fast = RealESRGAN, 4× bigger in about a second, then scaled to UPSCALE BY. Best = SeedVR2 7B re-draws the image at the new size with real detail. The two switches only run the one you picked, and neither when UPSCALE is off."
    ],
    "title": "Under the hood",
    "color": "#432",
@@ -1841,401 +2536,457 @@
  "links": [
   [
    1,
+   3,
+   0,
+   4,
+   0,
+   "STRING"
+  ],
+  [
+   2,
+   6,
+   0,
+   7,
+   0,
+   "INT"
+  ],
+  [
+   3,
+   6,
+   1,
+   8,
+   0,
+   "INT"
+  ],
+  [
+   4,
+   11,
+   0,
+   12,
+   0,
+   "INT"
+  ],
+  [
+   5,
    14,
    0,
    17,
    0,
-   "MODEL"
+   "BOOLEAN"
   ],
   [
-   2,
+   6,
    15,
    0,
    18,
+   0,
+   "BOOLEAN"
+  ],
+  [
+   7,
+   16,
+   0,
+   19,
+   0,
+   "FLOAT"
+  ],
+  [
+   8,
+   20,
+   0,
+   23,
+   0,
+   "MODEL"
+  ],
+  [
+   9,
+   21,
+   0,
+   28,
    0,
    "CLIP"
   ],
   [
-   3,
-   3,
+   10,
+   24,
    0,
-   18,
+   28,
    1,
    "STRING"
   ],
   [
-   4,
-   17,
-   0,
-   19,
-   0,
-   "MODEL"
-  ],
-  [
-   5,
-   5,
-   0,
-   19,
-   1,
-   "INT"
-  ],
-  [
-   6,
-   5,
-   1,
-   19,
-   2,
-   "INT"
-  ],
-  [
-   7,
-   5,
-   0,
-   20,
-   0,
-   "INT"
-  ],
-  [
-   8,
-   5,
-   1,
-   20,
-   1,
-   "INT"
-  ],
-  [
-   9,
-   19,
-   0,
-   21,
-   0,
-   "MODEL"
-  ],
-  [
-   10,
-   19,
-   0,
-   22,
-   0,
-   "MODEL"
-  ],
-  [
    11,
-   18,
+   23,
    0,
-   22,
-   1,
-   "CONDITIONING"
+   29,
+   0,
+   "MODEL"
   ],
   [
    12,
-   8,
+   25,
    0,
-   24,
-   0,
+   29,
+   1,
    "INT"
   ],
   [
    13,
-   24,
+   26,
    0,
+   29,
+   2,
+   "INT"
+  ],
+  [
+   14,
    25,
+   0,
+   30,
+   0,
+   "INT"
+  ],
+  [
+   15,
+   26,
+   0,
+   30,
+   1,
+   "INT"
+  ],
+  [
+   16,
+   29,
+   0,
+   31,
+   0,
+   "MODEL"
+  ],
+  [
+   17,
+   29,
+   0,
+   32,
+   0,
+   "MODEL"
+  ],
+  [
+   18,
+   28,
+   0,
+   32,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   19,
+   27,
+   0,
+   34,
+   0,
+   "INT"
+  ],
+  [
+   20,
+   34,
+   0,
+   35,
    0,
    "NOISE"
   ],
   [
-   14,
-   22,
+   21,
+   32,
    0,
-   25,
+   35,
    1,
    "GUIDER"
   ],
   [
-   15,
-   23,
+   22,
+   33,
    0,
-   25,
+   35,
    2,
    "SAMPLER"
   ],
   [
-   16,
-   21,
+   23,
+   31,
    0,
-   25,
+   35,
    3,
    "SIGMAS"
   ],
   [
-   17,
-   20,
+   24,
+   30,
    0,
-   25,
+   35,
    4,
    "LATENT"
   ],
   [
-   18,
    25,
+   35,
    0,
-   26,
+   36,
    0,
    "LATENT"
   ],
   [
-   19,
-   16,
-   0,
    26,
+   22,
+   0,
+   36,
    1,
    "VAE"
   ],
   [
-   20,
    27,
+   36,
    0,
+   37,
+   0,
+   "IMAGE"
+  ],
+  [
    28,
+   42,
+   0,
+   43,
    0,
    "UPSCALE_MODEL"
   ],
   [
-   21,
-   26,
-   0,
-   28,
-   1,
-   "IMAGE"
-  ],
-  [
-   22,
-   11,
-   0,
    29,
+   38,
+   0,
+   43,
+   1,
+   "IMAGE"
+  ],
+  [
+   30,
+   39,
+   0,
+   44,
    0,
    "FLOAT"
   ],
   [
-   23,
-   28,
+   31,
+   43,
    0,
-   30,
+   45,
    0,
    "IMAGE"
   ],
   [
-   24,
-   29,
+   32,
+   44,
    0,
-   30,
+   45,
    1,
    "FLOAT"
   ],
   [
-   25,
-   26,
-   0,
    33,
+   38,
+   0,
+   48,
    0,
    "IMAGE"
   ],
   [
-   26,
-   11,
-   0,
-   33,
-   1,
-   "FLOAT"
-  ],
-  [
-   27,
-   33,
-   0,
    34,
+   39,
+   0,
+   48,
+   1,
+   "FLOAT"
+  ],
+  [
+   35,
+   48,
+   0,
+   49,
    0,
    "*"
   ],
   [
-   28,
-   34,
+   36,
+   49,
    0,
-   35,
+   50,
    0,
    "IMAGE"
   ],
   [
-   29,
-   32,
+   37,
+   47,
    0,
-   35,
+   50,
    1,
    "VAE"
   ],
   [
-   30,
-   31,
+   38,
+   46,
    0,
-   36,
+   51,
    0,
    "MODEL"
   ],
   [
-   31,
-   35,
+   39,
+   50,
    0,
-   36,
+   51,
    1,
    "LATENT"
   ],
   [
-   32,
-   31,
+   40,
+   46,
    0,
-   37,
+   52,
    0,
    "MODEL"
   ],
   [
-   33,
-   36,
+   41,
+   51,
    0,
-   37,
+   52,
    1,
    "CONDITIONING"
   ],
   [
-   34,
-   36,
+   42,
+   51,
    1,
-   37,
+   52,
    2,
    "CONDITIONING"
   ],
   [
-   35,
-   35,
+   43,
+   50,
    0,
-   37,
+   52,
    3,
    "LATENT"
   ],
   [
-   36,
-   37,
+   44,
+   52,
    0,
-   38,
+   53,
    0,
    "LATENT"
   ],
   [
-   37,
-   32,
+   45,
+   47,
    0,
-   38,
+   53,
    1,
    "VAE"
   ],
   [
-   38,
-   38,
-   0,
-   39,
-   0,
-   "IMAGE"
-  ],
-  [
-   39,
-   33,
-   0,
-   39,
-   1,
-   "*"
-  ],
-  [
-   40,
-   10,
-   1,
-   40,
-   0,
-   "INT"
-  ],
-  [
-   41,
-   10,
-   1,
-   41,
-   0,
-   "INT"
-  ],
-  [
-   42,
-   30,
-   0,
-   42,
-   0,
-   "IMAGE"
-  ],
-  [
-   43,
-   39,
-   0,
-   42,
-   1,
-   "IMAGE"
-  ],
-  [
-   44,
-   41,
-   2,
-   42,
-   2,
-   "BOOLEAN"
-  ],
-  [
-   45,
-   42,
-   0,
-   43,
-   0,
-   "*"
-  ],
-  [
    46,
-   26,
+   53,
    0,
-   43,
-   1,
+   54,
+   0,
    "IMAGE"
   ],
   [
    47,
-   40,
-   2,
-   43,
-   2,
-   "BOOLEAN"
-  ],
-  [
    48,
-   43,
    0,
-   12,
-   0,
+   54,
+   1,
    "*"
   ],
   [
-   49,
-   26,
+   48,
+   45,
    0,
-   13,
+   55,
    0,
    "IMAGE"
   ],
   [
-   50,
-   43,
+   49,
+   54,
    0,
-   13,
+   55,
+   1,
+   "IMAGE"
+  ],
+  [
+   50,
+   40,
+   0,
+   55,
+   2,
+   "BOOLEAN"
+  ],
+  [
+   51,
+   38,
+   0,
+   56,
+   0,
+   "IMAGE"
+  ],
+  [
+   52,
+   55,
+   0,
+   56,
+   1,
+   "*"
+  ],
+  [
+   53,
+   41,
+   0,
+   56,
+   2,
+   "BOOLEAN"
+  ],
+  [
+   54,
+   56,
+   0,
+   57,
+   0,
+   "*"
+  ],
+  [
+   55,
+   58,
+   0,
+   61,
+   0,
+   "*"
+  ],
+  [
+   56,
+   59,
+   0,
+   62,
+   0,
+   "IMAGE"
+  ],
+  [
+   57,
+   60,
+   0,
+   62,
    1,
    "*"
   ]
@@ -2246,9 +2997,9 @@
    "title": "① Describe the image",
    "bounding": [
     -30,
-    -80,
+    -90,
     1270,
-    530
+    560
    ],
    "color": "#3f789e",
    "font_size": 28,
@@ -2259,9 +3010,9 @@
    "title": "② Pick the size",
    "bounding": [
     -30,
-    480,
+    470,
     1270,
-    510
+    520
    ],
    "color": "#3f789e",
    "font_size": 28,
@@ -2272,9 +3023,9 @@
    "title": "③ Variations",
    "bounding": [
     -30,
-    1020,
-    850,
-    410
+    1010,
+    1110,
+    420
    ],
    "color": "#3f789e",
    "font_size": 28,
@@ -2285,9 +3036,9 @@
    "title": "④ Upscale (optional)",
    "bounding": [
     -30,
-    1460,
-    850,
-    490
+    1450,
+    1110,
+    500
    ],
    "color": "#3f789e",
    "font_size": 28,
@@ -2295,25 +3046,25 @@
   },
   {
    "id": 5,
-   "title": "⑤ Result",
+   "title": "Model · Ming-Image 0.2 Design (12 steps)",
    "bounding": [
-    1290,
-    -80,
-    1060,
-    2030
+    -30,
+    2030,
+    1850,
+    610
    ],
-   "color": "#8A8",
+   "color": "#444",
    "font_size": 28,
    "flags": {}
   },
   {
    "id": 6,
-   "title": "Model · Ming-Image 0.2 Design",
+   "title": "Upscale · Fast (RealESRGAN) or Best (SeedVR2 7B)",
    "bounding": [
-    -30,
-    1970,
-    500,
-    570
+    1930,
+    2030,
+    1780,
+    980
    ],
    "color": "#444",
    "font_size": 28,
@@ -2321,53 +3072,14 @@
   },
   {
    "id": 7,
-   "title": "Generate",
+   "title": "⑤ Result",
    "bounding": [
-    550,
-    1970,
-    1240,
-    600
+    1350,
+    -90,
+    1320,
+    1960
    ],
-   "color": "#444",
-   "font_size": 28,
-   "flags": {}
-  },
-  {
-   "id": 8,
-   "title": "Upscale · Fast (RealESRGAN x4)",
-   "bounding": [
-    3670,
-    1970,
-    420,
-    640
-   ],
-   "color": "#444",
-   "font_size": 28,
-   "flags": {}
-  },
-  {
-   "id": 9,
-   "title": "Upscale · Best (SeedVR2 7B)",
-   "bounding": [
-    4170,
-    1970,
-    1260,
-    670
-   ],
-   "color": "#444",
-   "font_size": 28,
-   "flags": {}
-  },
-  {
-   "id": 10,
-   "title": "Upscale · route Off / Fast / Best",
-   "bounding": [
-    5470,
-    1970,
-    720,
-    370
-   ],
-   "color": "#444",
+   "color": "#8A8",
    "font_size": 28,
    "flags": {}
   }
