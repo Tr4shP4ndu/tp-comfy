@@ -108,10 +108,12 @@ make check W=<name>     # are they on disk, and does the running server resolve 
 
 | Workflow | What | Models |
 |---|---|---|
+| `image-zimage` | **Image Generation (Z-Image-Turbo)**: everyday images (photos, people, products, illustrations) in seconds, with Off / Fast / Best upscale | ~21 GB |
+| `image-ming` | **Design Image (Ming-Image 0.2)**: posters, UI, infographics, anything with exact text and layout; same upscale | ~35 GB |
 | `lipsync` | LTX-2.3 Dub-It: an actor in a clip says a new line, voice cloned from the clip | ~50 GB |
 | `bgreplace` | Matte a talking head without a green screen, then comp it over a new background | ~41 GB |
 
-**Licenses:** BiRefNet is MIT. LTX-2.3/2.5 and their LoRAs are under the LTX-2.x Community License (commercial use allowed for entities under $10M annual revenue). Check before client work.
+**Licenses:** Z-Image-Turbo and SeedVR2 are Apache 2.0, Ming-Image is MIT, RealESRGAN is BSD-3. BiRefNet is MIT. LTX-2.3/2.5 and their LoRAs are under the LTX-2.x Community License (commercial use allowed for entities under $10M annual revenue). Check before client work.
 
 ## Troubleshooting
 

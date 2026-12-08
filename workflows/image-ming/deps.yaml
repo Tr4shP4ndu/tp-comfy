@@ -1,0 +1,22 @@
+# Design images with Ming-Image 0.2 Design (inclusionAI / Ant Group, 6B, MIT): posters, UI, infographics,
+# text-heavy layouts. #1 open-weights model on Artificial Analysis (Nov 2026). ~35 GB with upscalers.
+# Upscale: same as image-zimage (RealESRGAN Fast, SeedVR2 7B Best). Only core nodes.
+
+models:
+  diffusion_models:
+    - url: https://huggingface.co/Comfy-Org/Ming-Image/resolve/main/diffusion_models/ming_image_0.2_design_int8_convrot.safetensors
+      name: ming_image_0.2_design_int8_convrot.safetensors
+    - url: https://huggingface.co/Comfy-Org/SeedVR2/resolve/main/diffusion_models/seedvr2_7b_int8_convrot.safetensors
+      name: seedvr2_7b_int8_convrot.safetensors
+  text_encoders:
+    # 19.5 GB: doesn't fit next to the model in 24 GB, ComfyUI moves it out after encoding the prompt
+    - url: https://huggingface.co/Comfy-Org/Ming-Image/resolve/main/text_encoders/ming_image_0.2_ling_mini_2.0_int8_convrot.safetensors
+      name: ming_image_0.2_ling_mini_2.0_int8_convrot.safetensors
+  vae:
+    - url: https://huggingface.co/Comfy-Org/Ming-Image/resolve/main/vae/ming_image_vae_bf16.safetensors
+      name: ming_image_vae_bf16.safetensors
+    - url: https://huggingface.co/Comfy-Org/SeedVR2/resolve/main/vae/seedvr2_ema_vae_fp16.safetensors
+      name: seedvr2_ema_vae_fp16.safetensors
+  upscale_models:
+    - url: https://huggingface.co/Comfy-Org/Real-ESRGAN_repackaged/resolve/main/RealESRGAN_x4plus.safetensors
+      name: RealESRGAN_x4plus.safetensors
