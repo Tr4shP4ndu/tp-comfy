@@ -2,7 +2,7 @@
 # Uses UV for fast Python package management
 
 .PHONY: help setup install sync download-models download-nodes download-lipsync download-all run run-cpu update clean reset \
-	lipsync-setup lipsync-check lipsync-test
+	lipsync-setup lipsync-check lipsync-test download-bgreplace bgreplace-setup bgreplace-check bgreplace-test run-bgreplace
 
 # Configuration
 PYTHON_VERSION := 3.12
@@ -69,7 +69,7 @@ setup: check-uv ## Initial setup: create venv, clone ComfyUI, install deps
 	@mkdir -p $(DATA_DIR)/models/{diffusers,diffusion_models,embeddings,gligen,hypernetworks}
 	@mkdir -p $(DATA_DIR)/models/{loras,photomaker,style_models,unet,upscale_models,vae,vae_approx}
 	@mkdir -p $(DATA_DIR)/models/{sam2,mmdets,onnx,liveportrait}
-	@mkdir -p $(DATA_DIR)/models/{text_encoders,latent_upscale_models,detection}
+	@mkdir -p $(DATA_DIR)/models/{text_encoders,latent_upscale_models,detection,background_removal}
 	@mkdir -p $(DATA_DIR)/models/ultralytics/{bbox,segm}
 	@mkdir -p $(DATA_DIR)/custom_nodes
 	
@@ -189,6 +189,10 @@ download-lipsync: check-aria2 ## Download LipSync (LTX-2.3 Dub-It) nodes + model
 	@$(PYTHON) setup/download_nodes.py $(DATA_DIR)/custom_nodes setup/nodes-lipsync.yaml
 	@$(PYTHON) setup/download_models.py $(DATA_DIR)/models setup/models-lipsync.yaml
 
+download-bgreplace: check-aria2 ## Download BG Replace (matte + comp) nodes + models (~41GB, needs HF_TOKEN)
+	@$(PYTHON) setup/download_nodes.py $(DATA_DIR)/custom_nodes setup/nodes-bgreplace.yaml
+	@$(PYTHON) setup/download_models.py $(DATA_DIR)/models setup/models-bgreplace.yaml
+
 download-all: download-nodes download-models ## Download everything (nodes + models)
 	@echo "$(GREEN)All downloads complete!$(NC)"
 
@@ -257,6 +261,65 @@ lipsync-test: ## LipSync: run the workflow on a clip: CLIP=file PROMPT='...' [AU
 		$(if $(SEED),--seed $(SEED)) $(if $(OUT),--out "$(OUT)") $(if $(AUDIO),--audio "$$AUDIO") $(if $(filter 1 yes true,$(CROP)),--crop)
 
 # ============================================================================
+# BG REPLACE (matte + comp)
+# ============================================================================
+# 1. make bgreplace-setup   - everything both workflows need (run once, after 'make setup')
+# 2. make run-bgreplace     - start ComfyUI with RAM headroom for video frames (leave it running)
+# 3. make bgreplace-check   - preflight: GPU, nodes, models, and what the server sees
+# 4. make bgreplace-test CLIP=~/recording.mp4 BG=~/wood.png
+#
+# bgreplace-test options: START=0 FRAMES=200 (the chunk; FRAMES=0 = to the end), MODEL=birefnet|ltx,
+#   CROP=x,y,width,height (the speaker in a split-screen) or CROP=off (default: the workflow's crop), LTX_SIZE=768
+# Remote GPU box: add COMFY_URL=http://<ip>:7860 to check/test; results download to OUT (default ~/Downloads)
+
+BGREPLACE_WORKFLOWS := "BGReplace - Matte.json" "BGReplace - Comp.json"
+BGREPLACE_NODES := ComfyUI-LTXVideo ComfyUI-VideoHelperSuite
+START ?= 0
+FRAMES ?= 200
+MODEL ?= birefnet
+
+bgreplace-setup: check-aria2 ## BG Replace: update core, download nodes + models (~41GB), install deps, add workflows
+	@if [ -z "$$HF_TOKEN" ]; then \
+		echo "$(RED)✗ HF_TOKEN is not set.$(NC) LTX-2.5 and the Alpha-Gen LoRA are gated:"; \
+		echo "  1. Accept the licenses at https://huggingface.co/Lightricks/LTX-2.5"; \
+		echo "     and https://huggingface.co/Lightricks/LTX-2.5-22b-IC-LoRA-Alpha-Gen"; \
+		echo "  2. Create a read token at https://huggingface.co/settings/tokens"; \
+		echo "  3. export HF_TOKEN=hf_... and run this again"; \
+		exit 1; \
+	fi
+	@echo "$(GREEN)Updating ComfyUI core (BiRefNet, GLSL and loop nodes live there)...$(NC)"
+	@cd $(COMFY_DIR) && git pull --ff-only
+	@uv pip install -r $(COMFY_DIR)/requirements.txt
+	@mkdir -p $(DATA_DIR)/models/{background_removal,diffusion_models,text_encoders,vae,loras} $(DATA_DIR)/input
+	@cp extra_model_paths.yaml $(COMFY_DIR)/extra_model_paths.yaml
+	@$(MAKE) --no-print-directory download-bgreplace
+	@echo "$(GREEN)Installing BG Replace node dependencies...$(NC)"
+	@for node in $(BGREPLACE_NODES); do \
+		if [ -f "$(DATA_DIR)/custom_nodes/$$node/requirements.txt" ]; then \
+			echo "Installing deps for $$node..."; \
+			uv pip install -r "$(DATA_DIR)/custom_nodes/$$node/requirements.txt"; \
+		fi \
+	done
+	@# Show the workflows in ComfyUI's Workflows sidebar
+	@mkdir -p $(COMFY_DIR)/user/default/workflows
+	@cp $(BGREPLACE_WORKFLOWS) "$(COMFY_DIR)/user/default/workflows/"
+	@echo ""
+	@echo "$(GREEN)BG Replace ready!$(NC) Next: make run-bgreplace, then make bgreplace-check"
+
+bgreplace-check: ## BG Replace: preflight check (GPU, nodes, models; server too if running)
+	@$(LIPSYNC_PY) setup/bgreplace.py --url $(COMFY_URL) check
+
+bgreplace-test: ## BG Replace: matte + comp a chunk: CLIP=file BG=image [START=0 FRAMES=200 CROP=x,y,w,h|off MODEL=birefnet|ltx]
+	@if [ -z "$$CLIP" ] || [ -z "$$BG" ]; then \
+		echo "$(RED)✗ CLIP and BG are required.$(NC) Example:"; \
+		echo "  make bgreplace-test CLIP=~/clips/podcast.mp4 BG=~/clips/wood_wall.png CROP=0,0,960,1080"; \
+		exit 1; \
+	fi
+	@$(LIPSYNC_PY) setup/bgreplace.py --url $(COMFY_URL) test \
+		--clip "$$CLIP" --bg "$$BG" --start $(START) --frames $(FRAMES) --model $(MODEL) \
+		$(if $(CROP),--crop $(CROP)) $(if $(LTX_SIZE),--ltx-size $(LTX_SIZE)) $(if $(OUT),--out "$(OUT)")
+
+# ============================================================================
 # ADD MODELS & NODES
 # ============================================================================
 
@@ -312,6 +375,14 @@ run-lowvram: ## Start ComfyUI with low VRAM mode
 
 run-lipsync: ## Start ComfyUI for LipSync: cache keeps 16GB RAM free for video frames (default is ~10%)
 	@echo "$(GREEN)Starting ComfyUI for LipSync on port $(PORT)...$(NC)"
+	@cd $(COMFY_DIR) && ../.venv/bin/python main.py \
+		--listen 0.0.0.0 \
+		--port $(PORT) \
+		--cache-ram 16 \
+		--extra-model-paths-config extra_model_paths.yaml
+
+run-bgreplace: ## Start ComfyUI for BG Replace: cache keeps 16GB RAM free for video frames (default is ~10%)
+	@echo "$(GREEN)Starting ComfyUI for BG Replace on port $(PORT)...$(NC)"
 	@cd $(COMFY_DIR) && ../.venv/bin/python main.py \
 		--listen 0.0.0.0 \
 		--port $(PORT) \

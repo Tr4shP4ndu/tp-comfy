@@ -1,0 +1,24 @@
+# BG Replace (matte + comp) models, ~41 GB total
+# Used by: "BGReplace - Matte.json" (the comp workflow needs no models)
+# Run 'make download-bgreplace' (needs HF_TOKEN, see README: LTX-2.5 and the Alpha-Gen LoRA are gated)
+
+background_removal:
+# BiRefNet trained for matting: soft alpha on hair (MIT, 0.9 GB)
+- url: https://huggingface.co/ZhengPeng7/BiRefNet-matting/resolve/main/model.safetensors
+  name: birefnet_matting.safetensors
+# General BiRefNet cut-out (MIT, 0.4 GB)
+- url: https://huggingface.co/Comfy-Org/BiRefNet/resolve/main/background_removal/birefnet.safetensors
+  name: birefnet.safetensors
+diffusion_models:
+# LTX-2.5 distilled, int8 for ComfyUI (21.5 GB). The bf16 file is 42 GB.
+- url: https://huggingface.co/Lightricks/LTX-2.5/resolve/main/diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors
+  name: ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors
+text_encoders:
+- url: https://huggingface.co/Lightricks/LTX-2.5/resolve/main/text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors
+  name: gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors
+vae:
+- url: https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-video-vae-bf16.safetensors
+  name: ltx-2.5-video-vae-bf16.safetensors
+loras:
+- url: https://huggingface.co/Lightricks/LTX-2.5-22b-IC-LoRA-Alpha-Gen/resolve/main/ltx-2.5-22b-ic-lora-alpha-gen-0.9.safetensors
+  name: ltx-2.5-22b-ic-lora-alpha-gen-0.9.safetensors

@@ -1,0 +1,556 @@
+{
+  "1": {
+    "class_type": "VHS_LoadVideo",
+    "inputs": {
+      "video": "bgreplace_clip.mp4",
+      "force_rate": 0,
+      "custom_width": 0,
+      "custom_height": 0,
+      "frame_load_cap": 200,
+      "skip_first_frames": 0,
+      "select_every_nth": 1,
+      "format": "AnimateDiff"
+    },
+    "_meta": {
+      "title": "LOAD CLIP"
+    }
+  },
+  "2": {
+    "class_type": "VHS_VideoInfoLoaded",
+    "inputs": {
+      "video_info": [
+        "1",
+        3
+      ]
+    },
+    "_meta": {
+      "title": "Clip frame rate"
+    }
+  },
+  "4": {
+    "class_type": "PrimitiveBoolean",
+    "inputs": {
+      "value": true
+    },
+    "_meta": {
+      "title": "CROP TO REGION"
+    }
+  },
+  "5": {
+    "class_type": "PrimitiveInt",
+    "inputs": {
+      "value": 0
+    },
+    "_meta": {
+      "title": "CROP X"
+    }
+  },
+  "6": {
+    "class_type": "PrimitiveInt",
+    "inputs": {
+      "value": 0
+    },
+    "_meta": {
+      "title": "CROP Y"
+    }
+  },
+  "7": {
+    "class_type": "PrimitiveInt",
+    "inputs": {
+      "value": 960
+    },
+    "_meta": {
+      "title": "CROP WIDTH"
+    }
+  },
+  "8": {
+    "class_type": "PrimitiveInt",
+    "inputs": {
+      "value": 1080
+    },
+    "_meta": {
+      "title": "CROP HEIGHT"
+    }
+  },
+  "9": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "width": [
+        "7",
+        0
+      ],
+      "height": [
+        "8",
+        0
+      ],
+      "x": [
+        "5",
+        0
+      ],
+      "y": [
+        "6",
+        0
+      ],
+      "image": [
+        "1",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Crop"
+    }
+  },
+  "10": {
+    "class_type": "ComfySwitchNode",
+    "inputs": {
+      "switch": [
+        "4",
+        0
+      ],
+      "on_false": [
+        "1",
+        0
+      ],
+      "on_true": [
+        "9",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Switch · full frame or crop"
+    }
+  },
+  "11": {
+    "class_type": "ImageFromBatch",
+    "inputs": {
+      "batch_index": 0,
+      "length": 1,
+      "image": [
+        "10",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "First frame"
+    }
+  },
+  "12": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "11",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Preview · plate (first frame)"
+    }
+  },
+  "14": {
+    "class_type": "VHS_LoadVideoPath",
+    "inputs": {
+      "video": "output/bgreplace/BiRefNet/matte_00001.mkv",
+      "force_rate": 0,
+      "custom_width": 0,
+      "custom_height": 0,
+      "frame_load_cap": 0,
+      "skip_first_frames": 0,
+      "select_every_nth": 1,
+      "format": "AnimateDiff"
+    },
+    "_meta": {
+      "title": "MATTE VIDEO (path from the matte run)"
+    }
+  },
+  "16": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "bgreplace_bg.png"
+    },
+    "_meta": {
+      "title": "NEW BACKGROUND (still)"
+    }
+  },
+  "17": {
+    "class_type": "PrimitiveBoolean",
+    "inputs": {
+      "value": false
+    },
+    "_meta": {
+      "title": "FLIP BACKGROUND"
+    }
+  },
+  "18": {
+    "class_type": "ImageFlip",
+    "inputs": {
+      "flip_method": "y-axis: horizontally",
+      "image": [
+        "16",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Flip"
+    }
+  },
+  "19": {
+    "class_type": "ComfySwitchNode",
+    "inputs": {
+      "switch": [
+        "17",
+        0
+      ],
+      "on_false": [
+        "16",
+        0
+      ],
+      "on_true": [
+        "18",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Switch · flip"
+    }
+  },
+  "20": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "10",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Plate size + frames"
+    }
+  },
+  "21": {
+    "class_type": "ImageScale",
+    "inputs": {
+      "upscale_method": "lanczos",
+      "width": [
+        "20",
+        0
+      ],
+      "height": [
+        "20",
+        1
+      ],
+      "crop": "center",
+      "image": [
+        "19",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Fill the plate (centre crop)"
+    }
+  },
+  "22": {
+    "class_type": "RepeatImageBatch",
+    "inputs": {
+      "amount": [
+        "20",
+        2
+      ],
+      "image": [
+        "21",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "One copy per frame"
+    }
+  },
+  "24": {
+    "class_type": "PrimitiveFloat",
+    "inputs": {
+      "value": 0.0
+    },
+    "_meta": {
+      "title": "MATTE BLACK POINT"
+    }
+  },
+  "25": {
+    "class_type": "PrimitiveFloat",
+    "inputs": {
+      "value": 1.0
+    },
+    "_meta": {
+      "title": "MATTE WHITE POINT"
+    }
+  },
+  "26": {
+    "class_type": "PrimitiveFloat",
+    "inputs": {
+      "value": 1.0
+    },
+    "_meta": {
+      "title": "EDGE FIX"
+    }
+  },
+  "27": {
+    "class_type": "PrimitiveFloat",
+    "inputs": {
+      "value": 12.0
+    },
+    "_meta": {
+      "title": "EDGE FIX RADIUS (px)"
+    }
+  },
+  "28": {
+    "class_type": "PrimitiveFloat",
+    "inputs": {
+      "value": 0.15
+    },
+    "_meta": {
+      "title": "LIGHT WRAP"
+    }
+  },
+  "29": {
+    "class_type": "PrimitiveFloat",
+    "inputs": {
+      "value": 24.0
+    },
+    "_meta": {
+      "title": "LIGHT WRAP RADIUS (px)"
+    }
+  },
+  "30": {
+    "class_type": "PrimitiveFloat",
+    "inputs": {
+      "value": 0.0
+    },
+    "_meta": {
+      "title": "BG DEFOCUS (px)"
+    }
+  },
+  "31": {
+    "class_type": "PrimitiveFloat",
+    "inputs": {
+      "value": 0.0
+    },
+    "_meta": {
+      "title": "BG EXPOSURE (stops)"
+    }
+  },
+  "32": {
+    "class_type": "GLSLShader",
+    "inputs": {
+      "fragment_shader": "#version 300 es\nprecision highp float;\n\n// BG Replace comp: the plate over a new background, through the matte.\n//   u_image0 = plate, u_image1 = matte (white = keep), u_image2 = new background (same size as the plate)\n//   fragColor0 = comp, fragColor1 = the matte after black/white point\n\nuniform sampler2D u_image0;\nuniform sampler2D u_image1;\nuniform sampler2D u_image2;\nuniform vec2 u_resolution;\n\nuniform float u_float0;  // matte black point   (0)    raise to clean grey noise out of the background\nuniform float u_float1;  // matte white point   (1)    lower to make a soft core solid\nuniform float u_float2;  // edge fix            (1)    0 = plain over, 1 = swap the old background out of soft edges\nuniform float u_float3;  // edge fix radius px  (12)   how far to look for old-background colour\nuniform float u_float4;  // light wrap          (0.15) new background bleeding onto the edges\nuniform float u_float5;  // light wrap radius px (24)\nuniform float u_float6;  // bg defocus px       (0)    blur the new background\nuniform float u_float7;  // bg exposure stops   (0)\n\nin vec2 v_texCoord;\nlayout(location = 0) out vec4 fragColor0;\nlayout(location = 1) out vec4 fragColor1;\n\nconst int TAPS = 48;\nconst float GOLDEN_ANGLE = 2.39996323;\n\nfloat matte(vec2 uv) {\n    float a = texture(u_image1, uv).r;\n    return clamp((a - u_float0) / max(u_float1 - u_float0, 1e-4), 0.0, 1.0);\n}\n\n// Tap i of a golden-angle spiral filling a disc of radius r pixels\nvec2 tap(int i, float r) {\n    float t = (float(i) + 0.5) / float(TAPS);\n    float angle = float(i) * GOLDEN_ANGLE;\n    return vec2(cos(angle), sin(angle)) * sqrt(t) * r / u_resolution;\n}\n\nvec3 newBackground(vec2 uv, float radius) {\n    vec3 c = vec3(0.0);\n    if (radius < 0.5) {\n        c = texture(u_image2, uv).rgb;\n    } else {\n        for (int i = 0; i < TAPS; i++) c += texture(u_image2, uv + tap(i, radius)).rgb;\n        c /= float(TAPS);\n    }\n    return c * exp2(u_float7);\n}\n\nvoid main() {\n    vec2 uv = v_texCoord;\n    vec3 plate = texture(u_image0, uv).rgb;\n    float a = matte(uv);\n    vec3 bg = newBackground(uv, u_float6);\n\n    vec3 comp = plate * a + bg * (1.0 - a);\n\n    // Edge fix: soft edges still carry the old background (white tiles behind hair).\n    // Estimate it from nearby background-only pixels and swap it for the new one:\n    //   plate = a*fg + (1-a)*oldBg  ->  a*fg + (1-a)*newBg = over + (1-a)*(plate - oldBg)\n    if (u_float2 > 0.0 && a > 0.0 && a < 1.0) {\n        vec3 sum = vec3(0.0);\n        float weight = 0.0;\n        for (int i = 0; i < TAPS; i++) {\n            vec2 o = uv + tap(i, u_float3);\n            float k = pow(1.0 - matte(o), 4.0);\n            sum += texture(u_image0, o).rgb * k;\n            weight += k;\n        }\n        if (weight > 1e-3) {\n            vec3 oldBg = sum / weight;\n            // Fade in over the first 5% of alpha so background texture does not leak through clean areas\n            float amount = u_float2 * smoothstep(0.0, 0.05, a);\n            comp = max(comp + amount * (1.0 - a) * (plate - oldBg), vec3(0.0));\n        }\n    }\n\n    // Light wrap: blurred new background over the inside of the edge\n    if (u_float4 > 0.0 && a > 0.0) {\n        vec3 wrapBg = vec3(0.0);\n        float wrapA = 0.0;\n        for (int i = 0; i < TAPS; i++) {\n            vec2 o = uv + tap(i, u_float5);\n            wrapBg += texture(u_image2, o).rgb;\n            wrapA += matte(o);\n        }\n        wrapBg = wrapBg / float(TAPS) * exp2(u_float7);\n        wrapA /= float(TAPS);\n        comp = mix(comp, wrapBg, clamp(u_float4 * a * (1.0 - wrapA) * 2.0, 0.0, 1.0));\n    }\n\n    fragColor0 = vec4(comp, 1.0);\n    fragColor1 = vec4(vec3(a), 1.0);\n}\n",
+      "size_mode": "from_input",
+      "images.image0": [
+        "10",
+        0
+      ],
+      "images.image1": [
+        "14",
+        0
+      ],
+      "images.image2": [
+        "22",
+        0
+      ],
+      "floats.u_float0": [
+        "24",
+        0
+      ],
+      "floats.u_float1": [
+        "25",
+        0
+      ],
+      "floats.u_float2": [
+        "26",
+        0
+      ],
+      "floats.u_float3": [
+        "27",
+        0
+      ],
+      "floats.u_float4": [
+        "28",
+        0
+      ],
+      "floats.u_float5": [
+        "29",
+        0
+      ],
+      "floats.u_float6": [
+        "30",
+        0
+      ],
+      "floats.u_float7": [
+        "31",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Comp (GLSL)"
+    }
+  },
+  "33": {
+    "class_type": "SplitImageWithAlpha",
+    "inputs": {
+      "image": [
+        "32",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Drop alpha"
+    }
+  },
+  "35": {
+    "class_type": "PrimitiveBoolean",
+    "inputs": {
+      "value": true
+    },
+    "_meta": {
+      "title": "PASTE BACK INTO FULL FRAME"
+    }
+  },
+  "36": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "x": [
+        "5",
+        0
+      ],
+      "y": [
+        "6",
+        0
+      ],
+      "resize_source": false,
+      "destination": [
+        "1",
+        0
+      ],
+      "source": [
+        "33",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Paste at the crop position"
+    }
+  },
+  "37": {
+    "class_type": "ComfySwitchNode",
+    "inputs": {
+      "switch": [
+        "35",
+        0
+      ],
+      "on_false": [
+        "33",
+        0
+      ],
+      "on_true": [
+        "36",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Switch · crop or full frame"
+    }
+  },
+  "38": {
+    "class_type": "ComfySwitchNode",
+    "inputs": {
+      "switch": [
+        "4",
+        0
+      ],
+      "on_false": [
+        "33",
+        0
+      ],
+      "on_true": [
+        "37",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Switch · cropped?"
+    }
+  },
+  "39": {
+    "class_type": "VHS_VideoCombine",
+    "inputs": {
+      "frame_rate": [
+        "2",
+        0
+      ],
+      "loop_count": 0,
+      "filename_prefix": "bgreplace/comp",
+      "format": "video/h264-mp4",
+      "pingpong": false,
+      "save_output": true,
+      "pix_fmt": "yuv420p",
+      "crf": 17,
+      "save_metadata": true,
+      "trim_to_audio": false,
+      "images": [
+        "38",
+        0
+      ],
+      "audio": [
+        "1",
+        2
+      ]
+    },
+    "_meta": {
+      "title": "Save comp"
+    }
+  },
+  "40": {
+    "class_type": "ImageStitch",
+    "inputs": {
+      "direction": "right",
+      "match_image_size": true,
+      "spacing_width": 8,
+      "spacing_color": "black",
+      "image1": [
+        "10",
+        0
+      ],
+      "image2": [
+        "33",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Before | after"
+    }
+  },
+  "41": {
+    "class_type": "VHS_VideoCombine",
+    "inputs": {
+      "frame_rate": [
+        "2",
+        0
+      ],
+      "loop_count": 0,
+      "filename_prefix": "bgreplace/before_after",
+      "format": "video/h264-mp4",
+      "pingpong": false,
+      "save_output": true,
+      "pix_fmt": "yuv420p",
+      "crf": 19,
+      "save_metadata": true,
+      "trim_to_audio": false,
+      "images": [
+        "40",
+        0
+      ],
+      "audio": [
+        "1",
+        2
+      ]
+    },
+    "_meta": {
+      "title": "Before | after"
+    }
+  }
+}

@@ -220,6 +220,53 @@ make lipsync-test  COMFY_URL=http://192.168.1.50:7860 CLIP=~/clips/actor.mp4 PRO
 
 ComfyUI has no login: anyone who can reach port 7860 can use it. Keep it on your home network, or use [Tailscale](https://tailscale.com) or an SSH tunnel (`ssh -L 7860:localhost:7860 you@gpu-machine`, then `http://localhost:7860`) from outside.
 
+## BG Replace Workflows (matte + comp)
+
+Two workflows to replace the background behind a talking head with no green screen, e.g. one speaker in a split-screen podcast recording. Guidance notes for each step are inside the workflows.
+
+- `BGReplace - Matte.json` crops the speaker out of the frame and generates a matte with the model picked in **MATTE MODEL**. It saves a lossless matte video for the comp, a 16-bit PNG sequence for Nuke, and a check video (plate | matte | plate over red).
+- `BGReplace - Comp.json` puts the plate over a new background still through that matte, then pastes the result back into the full frame. The comp is a GLSL shader with matte levels, edge fix (swaps the old background out of soft hair edges), light wrap, and background defocus and exposure.
+
+| MATTE MODEL | How | Speed |
+|---|---|---|
+| `BiRefNet` | Per frame. Pick the weights in its loader: `birefnet_matting` (soft edges, hair) or `birefnet` | Fast |
+| `LTX-Alpha-Gen` | LTX-2.5 IC-LoRA that generates the matte as video, in 81-frame chunks, steadier edges | Minutes per chunk |
+
+```bash
+# 1. Accept the licenses at https://huggingface.co/Lightricks/LTX-2.5
+#    and https://huggingface.co/Lightricks/LTX-2.5-22b-IC-LoRA-Alpha-Gen
+# 2. Create a read token at https://huggingface.co/settings/tokens
+export HF_TOKEN=hf_...
+make bgreplace-setup     # updates ComfyUI core, downloads nodes + models (~41GB), installs deps, adds both workflows
+make run-bgreplace       # leave running (keeps 16GB RAM free for video frames)
+make bgreplace-check     # in a second terminal: GPU, nodes, models, and what the server sees
+```
+
+### Testing from the terminal
+
+`make bgreplace-test` cuts a chunk of the clip, runs the matte workflow, then the comp workflow on that matte, and prints (or downloads) the results.
+
+```bash
+make bgreplace-test CLIP=~/clips/podcast.mp4 BG=~/clips/wood_wall.png CROP=0,0,960,1080
+```
+
+| Option | Default | Meaning |
+|---|---|---|
+| `CLIP` | required | The recording |
+| `BG` | required | New background still: a clean plate of the wall (paint out anyone standing in front of it) |
+| `START` / `FRAMES` | `0` / `200` | The chunk: first frame and frame count (`FRAMES=0` = to the end). 200 = 8 s at 25 fps |
+| `CROP` | the workflow's (left half of 1920×1080) | `x,y,width,height` of the speaker, or `off` for a single-speaker clip |
+| `MODEL` | `birefnet` | `birefnet` or `ltx` |
+| `LTX_SIZE` | `768` | LTX short side. 768 fits 24 GB; 1088 is the model's best |
+
+Only the chunk is uploaded and loaded, because ComfyUI holds every frame in RAM as 32-bit floats. Process long clips in chunks of about 1000 frames at 1080p on a 64 GB machine. Each run's matte numbers continue from the last one in `output/bgreplace/<model>/`.
+
+The test uses `BGReplace - Matte (API).json` and `BGReplace - Comp (API).json`. If you change a workflow in ComfyUI, re-export it with **Workflow → Export (API)** under the same name. `COMFY_URL` and `OUT` work as for LipSync.
+
+### Licenses
+
+BiRefNet and BiRefNet-matting are MIT. LTX-2.5 and the Alpha-Gen LoRA are under the LTX-2.x Community License, which allows commercial use for entities under $10M annual revenue. Check the license before client work.
+
 ## Adding Custom Models
 
 ### Interactive (Recommended)
