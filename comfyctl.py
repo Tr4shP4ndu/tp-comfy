@@ -279,7 +279,7 @@ def cmd_install(args):
             download(todo)
         ok("models present")
         for item in deps.get("inputs") or []:
-            shutil.copy(WORKFLOWS / name / item, DATA / "input" / item)
+            shutil.copy(WORKFLOWS / name / item, DATA / "input" / Path(item).name)
     say("Done. Restart ComfyUI if it is running, so it loads new nodes")
 
 

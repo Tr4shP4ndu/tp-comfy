@@ -1,0 +1,93 @@
+{
+ "id": "4dd4a40c-f563-50b9-9278-abddb8db8130",
+ "revision": 0,
+ "last_node_id": 3,
+ "last_link_id": 0,
+ "nodes": [
+  {
+   "id": 1,
+   "type": "MarkdownNote",
+   "pos": [
+    -660,
+    -60
+   ],
+   "size": [
+    600,
+    1020
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "# Lesson 8 · Reading an official template\n\n**Goal:** take any of ComfyUI's built-in templates and turn it into a workflow you understand and control. Every workflow in this library was made this way.\n\n## 1 · Find one\n**Workflow → Browse Templates** (or the Templates icon on the left). Categories: Image, Image Tools, Video, Video Tools, Audio, 3D. Each card names the model.\n\n## 2 · Get its models\nOpening a template whose models are missing shows a **missing models** dialog with download links and the folder each file goes in. In this setup: add them to a `deps.yaml` and `make install W=...`, or let the dialog download them.\n\n## 3 · Look inside\nMany templates are one big **subgraph** node. Double-click to enter, or right-click → **Unpack Subgraph** to flatten it.\n\n## 4 · Find the controls\nWhich widgets would you actually change? Prompt, size, seed, steps, strength. Pull those out into Primitive nodes (Lesson 4) with clear titles.\n\n## 5 · Organise\nGroup the machinery, add notes, connect controls with named links (Lesson 3).\n\n## 6 · Test\nRun with defaults, then each option. Keep the seed fixed when comparing."
+   ],
+   "title": "START HERE",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 2,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    0
+   ],
+   "size": [
+    640,
+    1020
+   ],
+   "flags": {},
+   "order": 2,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## Example: the Z-Image template → *Image Generation (Z-Image-Turbo)*\n\n**The template** (*Z-Image-Turbo Int8: Text to Image*) is one subgraph node with: UNETLoader, CLIPLoader, VAELoader, ModelSamplingAuraFlow (shift 3), CLIPTextEncode, ConditioningZeroOut, EmptySD3LatentImage, KSampler (8 steps, cfg 1, res_multistep), VAEDecode, SaveImage.\n\n**What the library version added**\n\n| Added | Why |\n|---|---|\n| PROMPT, IMAGE SIZE, SEED as green controls with notes | the things you change, in one place |\n| LOOK + a library of style words (Format Text → Extract Text → Concatenate) | a cinematic look without rewriting the prompt |\n| Resolution Selector (aspect + megapixels) | sizes the model likes, without maths |\n| UPSCALE / BEST QUALITY toggles → RealESRGAN or SeedVR2, lazy switches | bigger final images; the unused upscaler never runs |\n| Set/Get named links, grey machinery groups | readable at a glance |\n| Before/after compare, \"Prompt sent to the model\" | see what happened |\n\n**Same models, same sampler settings**: nothing about how the image is made changed, only how you control and read it."
+   ],
+   "title": "Worked example",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 3,
+   "type": "MarkdownNote",
+   "pos": [
+    700,
+    0
+   ],
+   "size": [
+    560,
+    1020
+   ],
+   "flags": {},
+   "order": 3,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## Your turn\n\n1. Open **Browse Templates → Image Tools → Depth Estimation: Depth Anything 3**.\n2. Unpack its subgraph. Find: the model loader, the depth node, the output.\n3. Which widget would you make a green control? (Hint: the input image.)\n4. Save it as your own (**Workflow → Save As** → `my/depth`), add a group and a note.\n\nWhen you're done, compare with this library's **3-passes/passes**, which started from that same template.\n\n## Where to go next\n- **1-create**: Z-Image (fast, cinematic), Krea 2 (realistic photos), Ming (design and text).\n- **2-edit**: change, add or replace things in an image.\n- **3-passes**: depth, normals, lines, pose and masks for VFX."
+   ],
+   "title": "Your turn",
+   "color": "#432",
+   "bgcolor": "#653"
+  }
+ ],
+ "links": [],
+ "groups": [],
+ "config": {},
+ "extra": {
+  "ds": {
+   "scale": 0.55,
+   "offset": [
+    700,
+    120
+   ]
+  }
+ },
+ "version": 0.4
+}

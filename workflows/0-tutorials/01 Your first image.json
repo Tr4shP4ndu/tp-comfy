@@ -1,0 +1,714 @@
+{
+ "id": "3a04c2ae-124c-5d55-8bce-f3f1e2373e91",
+ "revision": 0,
+ "last_node_id": 16,
+ "last_link_id": 10,
+ "nodes": [
+  {
+   "id": 1,
+   "type": "MarkdownNote",
+   "pos": [
+    -660,
+    -60
+   ],
+   "size": [
+    600,
+    1100
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "# Lesson 1 · Your first image\n\n**Goal:** know what's on the screen and make your first image.\n\n## Nodes, sockets, links\nEvery box is a **node**: it does one job (load a model, turn text into numbers, draw, save).\n\n- Dots on the **left** are **inputs**, on the **right** **outputs**.\n- A **link** (wire) carries data from an output to an input. The colour is the data type: purple MODEL, yellow CLIP, red VAE, orange CONDITIONING, pink LATENT, blue IMAGE. Only the same colours connect.\n- **Widgets** are the settings inside a node: text, numbers, dropdowns.\n\n## Run it\nPress **Run** (top right) or **Ctrl+Enter**. Nodes light up as they run. The image appears in **Save Image** and is saved to `output/tutorials/`.\n\n## Read it left to right\n① load the models → ② encode the prompt → ③ sample: noise becomes an image in 8 steps → ④ save.\n\n## Moving around\n- Drag empty canvas to pan, scroll to zoom, **.** (period) to fit everything.\n- **Double-click** empty canvas to search and add a node.\n- Drag from an output into empty space: it suggests nodes that accept it.\n- **Ctrl+Z** undo. Right-click a node for its options."
+   ],
+   "title": "START HERE",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 2,
+   "type": "UNETLoader",
+   "pos": [
+    0,
+    0
+   ],
+   "size": [
+    400,
+    90
+   ],
+   "flags": {},
+   "order": 2,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      1
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "UNETLoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "z_image_turbo_int8_convrot.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/diffusion_models/z_image_turbo_int8_convrot.safetensors",
+      "directory": "diffusion_models"
+     }
+    ]
+   },
+   "widgets_values": [
+    "z_image_turbo_int8_convrot.safetensors",
+    "default"
+   ],
+   "title": "Load Diffusion Model"
+  },
+  {
+   "id": 3,
+   "type": "CLIPLoader",
+   "pos": [
+    0,
+    130
+   ],
+   "size": [
+    400,
+    110
+   ],
+   "flags": {},
+   "order": 3,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": [
+      2
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CLIPLoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "qwen_3_4b_fp8_mixed.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/text_encoders/qwen_3_4b_fp8_mixed.safetensors",
+      "directory": "text_encoders"
+     }
+    ]
+   },
+   "widgets_values": [
+    "qwen_3_4b_fp8_mixed.safetensors",
+    "lumina2",
+    "default"
+   ],
+   "title": "Load CLIP (text encoder)"
+  },
+  {
+   "id": 4,
+   "type": "VAELoader",
+   "pos": [
+    0,
+    280
+   ],
+   "size": [
+    400,
+    60
+   ],
+   "flags": {},
+   "order": 4,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": [
+      9
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAELoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "ae.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/vae/ae.safetensors",
+      "directory": "vae"
+     }
+    ]
+   },
+   "widgets_values": [
+    "ae.safetensors"
+   ],
+   "title": "Load VAE"
+  },
+  {
+   "id": 5,
+   "type": "ModelSamplingAuraFlow",
+   "pos": [
+    0,
+    380
+   ],
+   "size": [
+    400,
+    80
+   ],
+   "flags": {},
+   "order": 5,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 1
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      4
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ModelSamplingAuraFlow",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    3.0,
+    "flow"
+   ],
+   "title": "Model sampling (shift 3)"
+  },
+  {
+   "id": 6,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    520
+   ],
+   "size": [
+    400,
+    420
+   ],
+   "flags": {},
+   "order": 6,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**① Load the models.** An image model is three parts:\n\n- **Load Diffusion Model**: the model that draws (Z-Image-Turbo).\n- **Load CLIP**: the *text encoder*. It reads your prompt and turns it into numbers the drawing model understands.\n- **Load VAE**: translates between pixels and the model's small working format, the *latent*.\n- **Model sampling (shift)**: a Z-Image setting: how its steps are spread between big shapes and fine detail."
+   ],
+   "title": "What these do",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 7,
+   "type": "CLIPTextEncode",
+   "pos": [
+    480,
+    0
+   ],
+   "size": [
+    440,
+    240
+   ],
+   "flags": {},
+   "order": 7,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "clip",
+     "type": "CLIP",
+     "link": 2
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      3,
+      5
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CLIPTextEncode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "A red fox curled up asleep in fresh snow at dawn, soft pink light, shallow depth of field, photorealistic."
+   ],
+   "title": "Prompt (what you want)",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 8,
+   "type": "ConditioningZeroOut",
+   "pos": [
+    480,
+    290
+   ],
+   "size": [
+    440,
+    60
+   ],
+   "flags": {},
+   "order": 8,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "conditioning",
+     "type": "CONDITIONING",
+     "link": 3
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      6
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ConditioningZeroOut",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Negative: nothing (Turbo models skip it)"
+  },
+  {
+   "id": 9,
+   "type": "MarkdownNote",
+   "pos": [
+    480,
+    400
+   ],
+   "size": [
+    440,
+    380
+   ],
+   "flags": {},
+   "order": 9,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**② Say what you want.** *CLIP Text Encode* turns your prompt into **conditioning** (orange): the instructions for the sampler.\n\nThe sampler also takes a **negative** conditioning: what to avoid. Turbo models like Z-Image ignore it, so it is just *zeroed out* here.\n\nWrite prompts as full sentences: subject, setting, light, style."
+   ],
+   "title": "What these do",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 10,
+   "type": "EmptySD3LatentImage",
+   "pos": [
+    1000,
+    0
+   ],
+   "size": [
+    400,
+    130
+   ],
+   "flags": {},
+   "order": 10,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      7
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "EmptySD3LatentImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    1024,
+    1024,
+    1
+   ],
+   "title": "Empty latent (the canvas size)"
+  },
+  {
+   "id": 11,
+   "type": "KSampler",
+   "pos": [
+    1000,
+    180
+   ],
+   "size": [
+    400,
+    300
+   ],
+   "flags": {},
+   "order": 11,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 4
+    },
+    {
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 5
+    },
+    {
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 6
+    },
+    {
+     "name": "latent_image",
+     "type": "LATENT",
+     "link": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      8
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "KSampler",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    42,
+    "randomize",
+    8,
+    1.0,
+    "res_multistep",
+    "simple",
+    1.0
+   ]
+  },
+  {
+   "id": 12,
+   "type": "VAEDecode",
+   "pos": [
+    1000,
+    520
+   ],
+   "size": [
+    400,
+    50
+   ],
+   "flags": {},
+   "order": 12,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "samples",
+     "type": "LATENT",
+     "link": 8
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 9
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      10
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAEDecode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": []
+  },
+  {
+   "id": 13,
+   "type": "MarkdownNote",
+   "pos": [
+    1000,
+    620
+   ],
+   "size": [
+    400,
+    400
+   ],
+   "flags": {},
+   "order": 13,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**③ Make the image.**\n\n- **Empty latent**: a blank canvas of random noise at the size you want (width × height).\n- **KSampler**: the drawing loop. In each of its **8 steps** it removes some noise, guided by the prompt, until an image is left. The **seed** decides the starting noise; *randomize* gives a new one every run.\n- **VAE Decode**: turns the finished latent into pixels (blue IMAGE)."
+   ],
+   "title": "What these do",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 14,
+   "type": "SaveImage",
+   "pos": [
+    1480,
+    0
+   ],
+   "size": [
+    600,
+    640
+   ],
+   "flags": {},
+   "order": 14,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 10
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "tutorials/01_first"
+   ]
+  },
+  {
+   "id": 15,
+   "type": "MarkdownNote",
+   "pos": [
+    1480,
+    720
+   ],
+   "size": [
+    520,
+    380
+   ],
+   "flags": {},
+   "order": 15,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## Your turn\n\n1. Change the **prompt** to something of your own and Run.\n2. Make it landscape: Empty latent **width 1344, height 768**.\n3. In KSampler set **control after generate** to **fixed** and Run twice: the same image both times. Change one word of the prompt: same composition, small change.\n4. Find your images: the **Queue** / **Assets** panel on the left, or `output/tutorials/` on the server."
+   ],
+   "title": "Your turn",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 16,
+   "type": "MarkdownNote",
+   "pos": [
+    1480,
+    1140
+   ],
+   "size": [
+    520,
+    360
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 16,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**3.** The seed is the starting noise. Same seed + same settings = same image; that's how you make controlled comparisons.\n\n**4.** Every Save Image writes to `output/<filename_prefix>_00001_.png`; the prefix here is `tutorials/01_first`."
+   ],
+   "title": "Solution (expand me)",
+   "color": "#233",
+   "bgcolor": "#355"
+  }
+ ],
+ "links": [
+  [
+   1,
+   2,
+   0,
+   5,
+   0,
+   "MODEL"
+  ],
+  [
+   2,
+   3,
+   0,
+   7,
+   0,
+   "CLIP"
+  ],
+  [
+   3,
+   7,
+   0,
+   8,
+   0,
+   "CONDITIONING"
+  ],
+  [
+   4,
+   5,
+   0,
+   11,
+   0,
+   "MODEL"
+  ],
+  [
+   5,
+   7,
+   0,
+   11,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   6,
+   8,
+   0,
+   11,
+   2,
+   "CONDITIONING"
+  ],
+  [
+   7,
+   10,
+   0,
+   11,
+   3,
+   "LATENT"
+  ],
+  [
+   8,
+   11,
+   0,
+   12,
+   0,
+   "LATENT"
+  ],
+  [
+   9,
+   4,
+   0,
+   12,
+   1,
+   "VAE"
+  ],
+  [
+   10,
+   12,
+   0,
+   14,
+   0,
+   "IMAGE"
+  ]
+ ],
+ "groups": [
+  {
+   "id": 1,
+   "title": "① Load the models",
+   "bounding": [
+    -30,
+    -90,
+    460,
+    1060
+   ],
+   "color": "#3f789e",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 2,
+   "title": "② Say what you want",
+   "bounding": [
+    450,
+    -90,
+    500,
+    900
+   ],
+   "color": "#3f789e",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 3,
+   "title": "③ Make the image",
+   "bounding": [
+    970,
+    -90,
+    460,
+    1140
+   ],
+   "color": "#3f789e",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 4,
+   "title": "④ Look at it",
+   "bounding": [
+    1450,
+    -90,
+    660,
+    760
+   ],
+   "color": "#8A8",
+   "font_size": 28,
+   "flags": {}
+  }
+ ],
+ "config": {},
+ "extra": {
+  "ds": {
+   "scale": 0.55,
+   "offset": [
+    700,
+    120
+   ]
+  }
+ },
+ "version": 0.4
+}

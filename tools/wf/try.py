@@ -38,12 +38,15 @@ def convert(text: str):
             return text.strip()
 
 
-def apply(prompt: dict, overrides: str):
+def apply(prompt: dict, overrides: str, strict: bool = True):
     for item in filter(None, (s.strip() for s in overrides.split(";"))):
         title, _, value = item.partition("=")
         node = next((n for n in prompt.values() if n["_meta"]["title"].lower() == title.strip().lower()), None)
         if node is None:
-            sys.exit(f"  ✗ no node titled '{title.strip()}'")
+            if strict:
+                sys.exit(f"  ✗ no node titled '{title.strip()}'")
+            print(f"  · (no '{title.strip()}' here, skipped)")
+            continue
         inputs = node["inputs"]
         if node["class_type"] == "CustomCombo":
             options = [inputs[k] for k in sorted((k for k in inputs if k.startswith("option")), key=lambda k: int(k[6:])) if inputs[k]]
@@ -59,7 +62,10 @@ def apply(prompt: dict, overrides: str):
 
 def main():
     name = sys.argv[1] if len(sys.argv) > 1 else ""
-    files = sorted(API.glob(f"{name}/*.api.json")) if name else []
+    # W=<folder> runs every workflow in it; W=<folder>/<prefix> the ones whose file name starts with the prefix
+    files = []
+    if name:
+        files = sorted(API.glob(f"{name}/*.api.json")) or sorted((API / name).parent.glob(f"{Path(name).name}*.api.json"))
     if not files:
         built = sorted(str(p.parent.relative_to(API)) for p in API.glob("**/*.api.json"))
         sys.exit(f"  ✗ usage: make try W=<workflow>   built: {', '.join(built) or 'none (make build)'}")
@@ -67,7 +73,10 @@ def main():
     for path in files:
         prompt = json.loads(path.read_text())
         print(f"==> {path.name.removesuffix('.api.json')}")
-        apply(prompt, os.environ.get("SET", ""))
+        if not prompt:
+            print("  · notes only, nothing to run")
+            continue
+        apply(prompt, os.environ.get("SET", ""), strict=len(files) == 1)
         req = urllib.request.Request(f"{URL}/prompt", data=json.dumps({"prompt": prompt, "client_id": str(uuid.uuid4())}).encode(),
                                      headers={"Content-Type": "application/json"})
         try:
