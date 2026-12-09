@@ -1,0 +1,3795 @@
+{
+ "id": "20bd3f5d-006c-5902-9442-3f3db966b375",
+ "revision": 0,
+ "last_node_id": 81,
+ "last_link_id": 68,
+ "nodes": [
+  {
+   "id": 1,
+   "type": "MarkdownNote",
+   "pos": [
+    -660,
+    -60
+   ],
+   "size": [
+    600,
+    1180
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "# Passes · depth, normals, lines, pose, masks\n\nOne image in, the **utility passes** out: the extra images VFX and AI pipelines use to understand a picture's shape, outlines, people and objects.\n\n| Pass | Model | What it's for |\n|---|---|---|\n| **Depth** | Depth Anything 3 | fog, defocus, relight, 2.5D camera moves, depth-guided AI |\n| **Geometry** | MoGe 3 | metric depth, surface normals, a 3D point cloud / mesh |\n| **Lines** | Canny (core) | edges for line-guided AI (ControlNet), roto reference |\n| **Pose** | SDPose | body, hands, face skeleton: motion transfer, pose-guided AI |\n| **Segment** | SAM 3.1 | a mask of anything you name: \"person\", \"umbrella\", \"car\" |\n| **Normals / albedo** | Marigold v2 | relighting: surface direction and colour without lighting |\n\n## How to use it\n1. **① Source image**: load your picture (a library result: right-click → swap in *Load Image (from Outputs)*).\n2. **② What to segment**: type the thing SAM should cut out.\n3. Press **Run**. Each pass appears in its own group and is saved to `output/passes/`.\n\nDepth and normals are also written as **32-bit float EXR** (linear) for Nuke / Resolve / Blender.\n\n**Marigold** is off by default (its model is 20 GB and slower): right-click its group → **Set Group Nodes to Always** to switch it on.\n\n**License:** Apache 2.0 (Depth Anything 3, Marigold v2), MIT (MoGe 3, SDPose), SAM License (SAM 3.1).\n\n---\n**Your own version:** this file is rebuilt by `make build`, so use **Workflow → Save As** (e.g. into `my/`) before changing it."
+   ],
+   "title": "START HERE",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 2,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    0
+   ],
+   "size": [
+    400,
+    360
+   ],
+   "flags": {},
+   "order": 2,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**Source image.** Any photo or render.\n\n- Click **choose file to upload**, or drag an image onto the node.\n- To use a result from another workflow: double-click the canvas → **Load Image (from Outputs)**, and connect it in place of this one.\n\nPasses work at any size; the models resize internally and give the result back at the original size."
+   ],
+   "title": "Your image",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 3,
+   "type": "LoadImage",
+   "pos": [
+    430,
+    0
+   ],
+   "size": [
+    520,
+    420
+   ],
+   "flags": {},
+   "order": 3,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      1
+     ]
+    },
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LoadImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "passes_street.jpg",
+    "image"
+   ],
+   "title": "SOURCE IMAGE",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 4,
+   "type": "SetNode",
+   "pos": [
+    430,
+    450
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 4,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 1
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "IMAGE"
+   },
+   "widgets_values": [
+    "IMAGE"
+   ],
+   "title": "Set_IMAGE",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 5,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    640
+   ],
+   "size": [
+    400,
+    260
+   ],
+   "flags": {},
+   "order": 5,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**What to segment.** One word or a short phrase: *person*, *umbrella*, *car*, *the woman's coat*. SAM 3.1 finds every match.\n\n**THRESHOLD**: lower finds more (and more false hits), higher is stricter."
+   ],
+   "title": "Segmentation prompt",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 6,
+   "type": "PrimitiveStringMultiline",
+   "pos": [
+    430,
+    640
+   ],
+   "size": [
+    520,
+    120
+   ],
+   "flags": {},
+   "order": 6,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      2
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveStringMultiline",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "person"
+   ],
+   "title": "SEGMENT",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 7,
+   "type": "PrimitiveFloat",
+   "pos": [
+    430,
+    800
+   ],
+   "size": [
+    520,
+    80
+   ],
+   "flags": {},
+   "order": 7,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
+      3
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveFloat",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    0.5
+   ],
+   "title": "THRESHOLD",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 8,
+   "type": "SetNode",
+   "pos": [
+    430,
+    910
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 8,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "link": 2
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "SEGMENT"
+   },
+   "widgets_values": [
+    "SEGMENT"
+   ],
+   "title": "Set_SEGMENT",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 9,
+   "type": "SetNode",
+   "pos": [
+    690,
+    910
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 9,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "link": 3
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "THRESHOLD"
+   },
+   "widgets_values": [
+    "THRESHOLD"
+   ],
+   "title": "Set_THRESHOLD",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 10,
+   "type": "MarkdownNote",
+   "pos": [
+    1100,
+    0
+   ],
+   "size": [
+    400,
+    420
+   ],
+   "flags": {},
+   "order": 10,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**Depth**: how far each pixel is. White = near, black = far.\n\nIn VFX: **fog and atmosphere** (more haze further away), **depth of field** (ZDefocus in Nuke), **relighting** falloff, a **2.5D camera move** (project the image on its own depth).\n\nIn AI: a **depth-guided** generation keeps this exact layout while changing everything else (see **3-passes/use-the-passes**).\n\nDepth Anything 3 is fast and sharp. This depth is *relative* (0–1 for the whole frame); for real distances use MoGe below."
+   ],
+   "title": "What it's for",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 11,
+   "type": "GetNode",
+   "pos": [
+    1530,
+    0
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 11,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      5
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "IMAGE"
+   ],
+   "title": "Get_IMAGE",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 12,
+   "type": "LoadDA3Model",
+   "pos": [
+    1530,
+    50
+   ],
+   "size": [
+    340,
+    90
+   ],
+   "flags": {},
+   "order": 12,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "DA3_MODEL",
+     "type": "DA3_MODEL",
+     "links": [
+      4
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LoadDA3Model",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "depth_anything_3_mono_large.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/Depth-Anything-3/resolve/main/geometry_estimation/depth_anything_3_mono_large.safetensors",
+      "directory": "geometry_estimation"
+     }
+    ]
+   },
+   "widgets_values": [
+    "depth_anything_3_mono_large.safetensors",
+    "default"
+   ]
+  },
+  {
+   "id": 13,
+   "type": "DA3Inference",
+   "pos": [
+    1530,
+    180
+   ],
+   "size": [
+    340,
+    130
+   ],
+   "flags": {},
+   "order": 13,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "da3_model",
+     "type": "DA3_MODEL",
+     "link": 4
+    },
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 5
+    }
+   ],
+   "outputs": [
+    {
+     "name": "da3_geometry",
+     "type": "DA3_GEOMETRY",
+     "links": [
+      6
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "DA3Inference",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    1008,
+    "upper_bound_resize",
+    "mono"
+   ],
+   "title": "Depth Anything 3 (resolution 1008)"
+  },
+  {
+   "id": 14,
+   "type": "DA3Render",
+   "pos": [
+    1530,
+    350
+   ],
+   "size": [
+    340,
+    110
+   ],
+   "flags": {},
+   "order": 14,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "da3_geometry",
+     "type": "DA3_GEOMETRY",
+     "link": 6
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      7,
+      8
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "DA3Render",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "depth",
+    "v2_style",
+    false
+   ],
+   "title": "Render: depth (near = white)"
+  },
+  {
+   "id": 15,
+   "type": "SaveImage",
+   "pos": [
+    1910,
+    0
+   ],
+   "size": [
+    440,
+    330
+   ],
+   "flags": {},
+   "order": 15,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "passes/depth_da3"
+   ],
+   "title": "depth_da3.png"
+  },
+  {
+   "id": 16,
+   "type": "SaveImageAdvanced",
+   "pos": [
+    1910,
+    380
+   ],
+   "size": [
+    440,
+    330
+   ],
+   "flags": {},
+   "order": 16,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 8
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveImageAdvanced",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "passes/depth_da3",
+    "exr",
+    "32-bit float",
+    "linear"
+   ],
+   "title": "depth_da3.exr (32-bit float, for Nuke)"
+  },
+  {
+   "id": 17,
+   "type": "MarkdownNote",
+   "pos": [
+    2600,
+    0
+   ],
+   "size": [
+    400,
+    420
+   ],
+   "flags": {},
+   "order": 17,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**Geometry**: MoGe 3 estimates the scene in 3D.\n\n- **Normals**: the direction each surface faces, as colour (red = x, green = y, blue = z, OpenGL convention). In Nuke/Blender: **relight** the image with new lights.\n- **Depth**: a second opinion on depth, from the same 3D estimate (normalised 0–1 here, like Depth Anything's).\n\nMoGe's real strength is **3D**: it recovers the camera's field of view and a metric point cloud you can turn into a mesh (**Convert MoGe Point Map to Mesh**, see the *MoGe: Perspective Geometry* template) for camera projection and matching CG to the plate."
+   ],
+   "title": "What it's for",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 18,
+   "type": "GetNode",
+   "pos": [
+    3030,
+    0
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 18,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      10
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "IMAGE"
+   ],
+   "title": "Get_IMAGE",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 19,
+   "type": "LoadMoGeModel",
+   "pos": [
+    3030,
+    50
+   ],
+   "size": [
+    340,
+    60
+   ],
+   "flags": {},
+   "order": 19,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "MOGE_MODEL",
+     "type": "MOGE_MODEL",
+     "links": [
+      9
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LoadMoGeModel",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "moge_3_vitg_fp16.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/MoGe/resolve/main/geometry_estimation/moge_3_vitg_fp16.safetensors",
+      "directory": "geometry_estimation"
+     }
+    ]
+   },
+   "widgets_values": [
+    "moge_3_vitg_fp16.safetensors"
+   ]
+  },
+  {
+   "id": 20,
+   "type": "MoGeInference",
+   "pos": [
+    3030,
+    150
+   ],
+   "size": [
+    340,
+    230
+   ],
+   "flags": {},
+   "order": 20,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "moge_model",
+     "type": "MOGE_MODEL",
+     "link": 9
+    },
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 10
+    }
+   ],
+   "outputs": [
+    {
+     "name": "moge_geometry",
+     "type": "MOGE_GEOMETRY",
+     "links": [
+      11,
+      12
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "MoGeInference",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    9,
+    0.0,
+    4,
+    true,
+    true,
+    3
+   ],
+   "title": "MoGe 3 (geometry)"
+  },
+  {
+   "id": 21,
+   "type": "MoGeRender",
+   "pos": [
+    3030,
+    420
+   ],
+   "size": [
+    340,
+    60
+   ],
+   "flags": {},
+   "order": 21,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "moge_geometry",
+     "type": "MOGE_GEOMETRY",
+     "link": 11
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      13,
+      14
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "MoGeRender",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "normal_opengl"
+   ],
+   "title": "Render: normals (OpenGL)"
+  },
+  {
+   "id": 22,
+   "type": "MoGeRender",
+   "pos": [
+    3030,
+    520
+   ],
+   "size": [
+    340,
+    60
+   ],
+   "flags": {},
+   "order": 22,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "moge_geometry",
+     "type": "MOGE_GEOMETRY",
+     "link": 12
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      15
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "MoGeRender",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "depth"
+   ],
+   "title": "Render: depth"
+  },
+  {
+   "id": 23,
+   "type": "SaveImage",
+   "pos": [
+    3410,
+    0
+   ],
+   "size": [
+    440,
+    330
+   ],
+   "flags": {},
+   "order": 23,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 13
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "passes/normals_moge"
+   ],
+   "title": "normals_moge.png"
+  },
+  {
+   "id": 24,
+   "type": "SaveImageAdvanced",
+   "pos": [
+    3410,
+    380
+   ],
+   "size": [
+    440,
+    330
+   ],
+   "flags": {},
+   "order": 24,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 14
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveImageAdvanced",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "passes/normals_moge",
+    "exr",
+    "32-bit float",
+    "linear"
+   ],
+   "title": "normals_moge.exr (32-bit float, for Nuke)"
+  },
+  {
+   "id": 25,
+   "type": "SaveImageAdvanced",
+   "pos": [
+    3410,
+    760
+   ],
+   "size": [
+    440,
+    330
+   ],
+   "flags": {},
+   "order": 25,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 15
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveImageAdvanced",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "passes/depth_moge",
+    "exr",
+    "32-bit float",
+    "linear"
+   ],
+   "title": "depth_moge.exr (32-bit float, for Nuke)"
+  },
+  {
+   "id": 26,
+   "type": "MarkdownNote",
+   "pos": [
+    1100,
+    1250
+   ],
+   "size": [
+    400,
+    360
+   ],
+   "flags": {},
+   "order": 26,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**Lines**: the outlines of everything, as white lines on black.\n\nIn AI: **line-guided** generation (ControlNet / IC-LoRA \"canny\") keeps the drawing and repaints everything else: restyle a shot, turn a sketch into a render.\n\nIn VFX: a quick reference for roto and for matching edges.\n\n**low / high threshold**: lower = more, finer lines; higher = only strong edges."
+   ],
+   "title": "What it's for",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 27,
+   "type": "GetNode",
+   "pos": [
+    1530,
+    1250
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 27,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      16
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "IMAGE"
+   ],
+   "title": "Get_IMAGE",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 28,
+   "type": "Canny",
+   "pos": [
+    1530,
+    1300
+   ],
+   "size": [
+    340,
+    110
+   ],
+   "flags": {},
+   "order": 28,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 16
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      17
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "Canny",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    0.2,
+    0.5
+   ],
+   "title": "Detect Edges (Canny)"
+  },
+  {
+   "id": 29,
+   "type": "SaveImage",
+   "pos": [
+    1910,
+    1250
+   ],
+   "size": [
+    440,
+    330
+   ],
+   "flags": {},
+   "order": 29,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 17
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "passes/lines_canny"
+   ],
+   "title": "lines_canny.png"
+  },
+  {
+   "id": 30,
+   "type": "MarkdownNote",
+   "pos": [
+    2600,
+    1250
+   ],
+   "size": [
+    400,
+    360
+   ],
+   "flags": {},
+   "order": 30,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**Pose**: a stick-figure skeleton of every person: body, hands, face and feet (*whole-body*). A detector (RT-DETR) first finds each person, then SDPose reads their pose.\n\nIn AI: **pose-guided** generation and **motion transfer**: drive a new character with this pose (Wan Animate, MiniMax H3 ControlNet, LTX IC-LoRA), frame by frame for video.\n\nIn VFX: a reference for body tracking and roto."
+   ],
+   "title": "What it's for",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 31,
+   "type": "GetNode",
+   "pos": [
+    3030,
+    1250
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 31,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      18
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "IMAGE"
+   ],
+   "title": "Get_IMAGE",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 32,
+   "type": "CheckpointLoaderSimple",
+   "pos": [
+    3030,
+    1300
+   ],
+   "size": [
+    340,
+    100
+   ],
+   "flags": {},
+   "order": 32,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      19
+     ]
+    },
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": null
+    },
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": [
+      20
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CheckpointLoaderSimple",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "sdpose_wholebody_fp16.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/SDPose/resolve/main/checkpoints/sdpose_wholebody_fp16.safetensors",
+      "directory": "checkpoints"
+     }
+    ]
+   },
+   "widgets_values": [
+    "sdpose_wholebody_fp16.safetensors"
+   ]
+  },
+  {
+   "id": 33,
+   "type": "ResizeImageMaskNode",
+   "pos": [
+    3030,
+    1440
+   ],
+   "size": [
+    340,
+    130
+   ],
+   "flags": {},
+   "order": 33,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "input",
+     "type": "*",
+     "link": 18
+    }
+   ],
+   "outputs": [
+    {
+     "name": "resized",
+     "type": "*",
+     "links": [
+      21,
+      23
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ResizeImageMaskNode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "scale longer dimension",
+    1024,
+    "area"
+   ],
+   "title": "Resize (long side 1024)"
+  },
+  {
+   "id": 34,
+   "type": "UNETLoader",
+   "pos": [
+    3030,
+    2050
+   ],
+   "size": [
+    340,
+    90
+   ],
+   "flags": {},
+   "order": 34,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      22
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "UNETLoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "rt_detr_v4-x-hgnet_fp16.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/SDPose/resolve/main/diffusion_models/rt_detr_v4-x-hgnet_fp16.safetensors",
+      "directory": "diffusion_models"
+     }
+    ]
+   },
+   "widgets_values": [
+    "rt_detr_v4-x-hgnet_fp16.safetensors",
+    "default"
+   ],
+   "title": "Person detector (RT-DETR v4)"
+  },
+  {
+   "id": 35,
+   "type": "RTDETR_detect",
+   "pos": [
+    3030,
+    2190
+   ],
+   "size": [
+    340,
+    130
+   ],
+   "flags": {},
+   "order": 35,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 22
+    },
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 23
+    }
+   ],
+   "outputs": [
+    {
+     "name": "bboxes",
+     "type": "BOUNDING_BOX",
+     "links": [
+      24
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "RTDETR_detect",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    0.4,
+    "person",
+    10
+   ],
+   "title": "Find people (boxes)"
+  },
+  {
+   "id": 36,
+   "type": "SDPoseKeypointExtractor",
+   "pos": [
+    3030,
+    1610
+   ],
+   "size": [
+    340,
+    100
+   ],
+   "flags": {},
+   "order": 36,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 19
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 20
+    },
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 21
+    },
+    {
+     "name": "bboxes",
+     "type": "BOUNDING_BOX",
+     "link": 24,
+     "shape": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "keypoints",
+     "type": "POSE_KEYPOINT",
+     "links": [
+      25
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SDPoseKeypointExtractor",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    16
+   ]
+  },
+  {
+   "id": 37,
+   "type": "SDPoseDrawKeypoints",
+   "pos": [
+    3030,
+    1750
+   ],
+   "size": [
+    340,
+    250
+   ],
+   "flags": {},
+   "order": 37,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "keypoints",
+     "type": "POSE_KEYPOINT",
+     "link": 25
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      26
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SDPoseDrawKeypoints",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    true,
+    true,
+    true,
+    true,
+    4,
+    2,
+    0.5,
+    true
+   ]
+  },
+  {
+   "id": 38,
+   "type": "SaveImage",
+   "pos": [
+    3410,
+    1250
+   ],
+   "size": [
+    440,
+    330
+   ],
+   "flags": {},
+   "order": 38,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 26
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "passes/pose_sdpose"
+   ],
+   "title": "pose_sdpose.png"
+  },
+  {
+   "id": 39,
+   "type": "MarkdownNote",
+   "pos": [
+    1100,
+    2600
+   ],
+   "size": [
+    400,
+    400
+   ],
+   "flags": {},
+   "order": 39,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**Segment**: a mask of whatever you typed in **SEGMENT**, plus a cut-out with that mask as alpha.\n\nIn VFX: a fast **garbage matte / roto start** (refine edges later in **6-mattes**), isolating an element to grade or replace.\n\nIn AI: tells an edit or inpaint exactly **where** to work (see **2-edit/edit**, Masked mode).\n\nSAM 3.1 understands words: *person*, *umbrella*, *traffic light*, *the red car*."
+   ],
+   "title": "What it's for",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 40,
+   "type": "GetNode",
+   "pos": [
+    1530,
+    2600
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 40,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      30,
+      35
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "IMAGE"
+   ],
+   "title": "Get_IMAGE",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 41,
+   "type": "GetNode",
+   "pos": [
+    1530,
+    2650
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 41,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      28
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "SEGMENT"
+   ],
+   "title": "Get_SEGMENT",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 42,
+   "type": "GetNode",
+   "pos": [
+    1530,
+    2700
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 42,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
+      32
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "THRESHOLD"
+   ],
+   "title": "Get_THRESHOLD",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 43,
+   "type": "CheckpointLoaderSimple",
+   "pos": [
+    1530,
+    2750
+   ],
+   "size": [
+    340,
+    100
+   ],
+   "flags": {},
+   "order": 43,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      29
+     ]
+    },
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": [
+      27
+     ]
+    },
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CheckpointLoaderSimple",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "sam3.1_multiplex_fp16.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/sam3.1/resolve/main/checkpoints/sam3.1_multiplex_fp16.safetensors",
+      "directory": "checkpoints"
+     }
+    ]
+   },
+   "widgets_values": [
+    "sam3.1_multiplex_fp16.safetensors"
+   ]
+  },
+  {
+   "id": 44,
+   "type": "CLIPTextEncode",
+   "pos": [
+    1530,
+    2890
+   ],
+   "size": [
+    340,
+    100
+   ],
+   "flags": {},
+   "order": 44,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "clip",
+     "type": "CLIP",
+     "link": 27
+    },
+    {
+     "name": "text",
+     "type": "STRING",
+     "widget": {
+      "name": "text"
+     },
+     "link": 28
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      31
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CLIPTextEncode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    ""
+   ],
+   "title": "What to find"
+  },
+  {
+   "id": 45,
+   "type": "SAM3_Detect",
+   "pos": [
+    1530,
+    3030
+   ],
+   "size": [
+    340,
+    160
+   ],
+   "flags": {},
+   "order": 45,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 29
+    },
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 30
+    },
+    {
+     "name": "conditioning",
+     "type": "CONDITIONING",
+     "link": 31,
+     "shape": 7
+    },
+    {
+     "name": "bboxes",
+     "type": "BOUNDING_BOX",
+     "link": null,
+     "shape": 7
+    },
+    {
+     "name": "threshold",
+     "type": "FLOAT",
+     "widget": {
+      "name": "threshold"
+     },
+     "link": 32
+    }
+   ],
+   "outputs": [
+    {
+     "name": "masks",
+     "type": "MASK",
+     "links": [
+      33,
+      36
+     ]
+    },
+    {
+     "name": "bboxes",
+     "type": "BOUNDING_BOX",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SAM3_Detect",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    0.5,
+    2,
+    false
+   ]
+  },
+  {
+   "id": 46,
+   "type": "MaskToImage",
+   "pos": [
+    1530,
+    3230
+   ],
+   "size": [
+    340,
+    50
+   ],
+   "flags": {},
+   "order": 46,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "mask",
+     "type": "MASK",
+     "link": 33
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      34
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "MaskToImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": []
+  },
+  {
+   "id": 47,
+   "type": "JoinImageWithAlpha",
+   "pos": [
+    1530,
+    3320
+   ],
+   "size": [
+    340,
+    70
+   ],
+   "flags": {},
+   "order": 47,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 35
+    },
+    {
+     "name": "alpha",
+     "type": "MASK",
+     "link": 36
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      37
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "JoinImageWithAlpha",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Cut-out (alpha = mask)"
+  },
+  {
+   "id": 48,
+   "type": "SaveImage",
+   "pos": [
+    1910,
+    2600
+   ],
+   "size": [
+    440,
+    330
+   ],
+   "flags": {},
+   "order": 48,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 34
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "passes/mask_sam3"
+   ],
+   "title": "mask_sam3.png"
+  },
+  {
+   "id": 49,
+   "type": "SaveImage",
+   "pos": [
+    1910,
+    2980
+   ],
+   "size": [
+    440,
+    330
+   ],
+   "flags": {},
+   "order": 49,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 37
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "passes/cutout_sam3"
+   ],
+   "title": "cutout_sam3.png (RGBA)"
+  },
+  {
+   "id": 50,
+   "type": "MarkdownNote",
+   "pos": [
+    2600,
+    2600
+   ],
+   "size": [
+    400,
+    500
+   ],
+   "flags": {},
+   "order": 50,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**Marigold v2** (off by default: 20 GB model, ~13 s): right-click this group's title → **Set Group Nodes to Always** to switch it on.\n\n- **Normals**: like MoGe's, often finer on small surface detail.\n- **Albedo**: the surface colour *without* light and shadow. In VFX: **relighting** (albedo × new lighting) and texture extraction.\n\nBuilt on the Qwen Image Edit 2509 model with Marigold's LoRAs: one sampling step from the image itself (no random noise), which is why it's deterministic."
+   ],
+   "title": "What it's for",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 51,
+   "type": "UNETLoader",
+   "pos": [
+    3030,
+    2650
+   ],
+   "size": [
+    340,
+    90
+   ],
+   "flags": {},
+   "order": 51,
+   "mode": 2,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      38,
+      54
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "UNETLoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "qwen_image_edit_2509_int8_convrot.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/marigold-v2-0/resolve/main/diffusion_models/qwen_image_edit_2509_int8_convrot.safetensors",
+      "directory": "diffusion_models"
+     }
+    ]
+   },
+   "widgets_values": [
+    "qwen_image_edit_2509_int8_convrot.safetensors",
+    "default"
+   ],
+   "title": "Base model (Qwen Edit 2509)"
+  },
+  {
+   "id": 52,
+   "type": "GetNode",
+   "pos": [
+    3030,
+    2600
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 52,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      42,
+      58
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "IMAGE"
+   ],
+   "title": "Get_IMAGE",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 53,
+   "type": "LoraLoaderModelOnly",
+   "pos": [
+    3030,
+    2780
+   ],
+   "size": [
+    340,
+    90
+   ],
+   "flags": {},
+   "order": 53,
+   "mode": 2,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 38
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      39
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LoraLoaderModelOnly",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "marigold_v2_normals.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/marigold-v2-0/resolve/main/loras/marigold_v2_normals.safetensors",
+      "directory": "loras"
+     }
+    ]
+   },
+   "widgets_values": [
+    "marigold_v2_normals.safetensors",
+    1.0
+   ],
+   "title": "Marigold normals LoRA"
+  },
+  {
+   "id": 54,
+   "type": "ModelSamplingAuraFlow",
+   "pos": [
+    3030,
+    2910
+   ],
+   "size": [
+    340,
+    80
+   ],
+   "flags": {},
+   "order": 54,
+   "mode": 2,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 39
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      40
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ModelSamplingAuraFlow",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    1.73,
+    "img_to_img_velocity"
+   ]
+  },
+  {
+   "id": 55,
+   "type": "ConditioningLoader",
+   "pos": [
+    3030,
+    3030
+   ],
+   "size": [
+    340,
+    60
+   ],
+   "flags": {},
+   "order": 55,
+   "mode": 2,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      41
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ConditioningLoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "marigold_v2_normals_conditioning.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/marigold-v2-0/resolve/main/embeddings/marigold_v2_normals_conditioning.safetensors",
+      "directory": "embeddings"
+     }
+    ]
+   },
+   "widgets_values": [
+    "marigold_v2_normals_conditioning.safetensors"
+   ]
+  },
+  {
+   "id": 56,
+   "type": "VAELoader",
+   "pos": [
+    3030,
+    3130
+   ],
+   "size": [
+    340,
+    60
+   ],
+   "flags": {},
+   "order": 56,
+   "mode": 2,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": [
+      43,
+      50
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAELoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "marigold_v2_normals_vae.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/marigold-v2-0/resolve/main/vae/marigold_v2_normals_vae.safetensors",
+      "directory": "vae"
+     }
+    ]
+   },
+   "widgets_values": [
+    "marigold_v2_normals_vae.safetensors"
+   ]
+  },
+  {
+   "id": 57,
+   "type": "VAEEncode",
+   "pos": [
+    3030,
+    3230
+   ],
+   "size": [
+    340,
+    50
+   ],
+   "flags": {},
+   "order": 57,
+   "mode": 2,
+   "inputs": [
+    {
+     "name": "pixels",
+     "type": "IMAGE",
+     "link": 42
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 43
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      48
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAEEncode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": []
+  },
+  {
+   "id": 58,
+   "type": "BasicGuider",
+   "pos": [
+    3410,
+    2780
+   ],
+   "size": [
+    300,
+    60
+   ],
+   "flags": {},
+   "order": 58,
+   "mode": 2,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 40
+    },
+    {
+     "name": "conditioning",
+     "type": "CONDITIONING",
+     "link": 41
+    }
+   ],
+   "outputs": [
+    {
+     "name": "GUIDER",
+     "type": "GUIDER",
+     "links": [
+      45
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "BasicGuider",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": []
+  },
+  {
+   "id": 59,
+   "type": "DisableNoise",
+   "pos": [
+    3410,
+    2880
+   ],
+   "size": [
+    300,
+    40
+   ],
+   "flags": {},
+   "order": 59,
+   "mode": 2,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "NOISE",
+     "type": "NOISE",
+     "links": [
+      44
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "DisableNoise",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": []
+  },
+  {
+   "id": 60,
+   "type": "KSamplerSelect",
+   "pos": [
+    3410,
+    2960
+   ],
+   "size": [
+    300,
+    60
+   ],
+   "flags": {},
+   "order": 60,
+   "mode": 2,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "SAMPLER",
+     "type": "SAMPLER",
+     "links": [
+      46
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "KSamplerSelect",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "euler"
+   ]
+  },
+  {
+   "id": 61,
+   "type": "ManualSigmas",
+   "pos": [
+    3410,
+    3060
+   ],
+   "size": [
+    300,
+    80
+   ],
+   "flags": {},
+   "order": 61,
+   "mode": 2,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "SIGMAS",
+     "type": "SIGMAS",
+     "links": [
+      47
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ManualSigmas",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "0.5, 0"
+   ],
+   "title": "One step (sigma 0.5 → 0)"
+  },
+  {
+   "id": 62,
+   "type": "SamplerCustomAdvanced",
+   "pos": [
+    3410,
+    3180
+   ],
+   "size": [
+    300,
+    120
+   ],
+   "flags": {},
+   "order": 62,
+   "mode": 2,
+   "inputs": [
+    {
+     "name": "noise",
+     "type": "NOISE",
+     "link": 44
+    },
+    {
+     "name": "guider",
+     "type": "GUIDER",
+     "link": 45
+    },
+    {
+     "name": "sampler",
+     "type": "SAMPLER",
+     "link": 46
+    },
+    {
+     "name": "sigmas",
+     "type": "SIGMAS",
+     "link": 47
+    },
+    {
+     "name": "latent_image",
+     "type": "LATENT",
+     "link": 48
+    }
+   ],
+   "outputs": [
+    {
+     "name": "output",
+     "type": "LATENT",
+     "links": [
+      49
+     ]
+    },
+    {
+     "name": "denoised_output",
+     "type": "LATENT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SamplerCustomAdvanced",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": []
+  },
+  {
+   "id": 63,
+   "type": "VAEDecode",
+   "pos": [
+    3750,
+    2780
+   ],
+   "size": [
+    300,
+    50
+   ],
+   "flags": {},
+   "order": 63,
+   "mode": 2,
+   "inputs": [
+    {
+     "name": "samples",
+     "type": "LATENT",
+     "link": 49
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 50
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      51
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAEDecode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": []
+  },
+  {
+   "id": 64,
+   "type": "MarigoldV2PostProcess",
+   "pos": [
+    3750,
+    2870
+   ],
+   "size": [
+    300,
+    60
+   ],
+   "flags": {},
+   "order": 64,
+   "mode": 2,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 51
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      52,
+      53
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "MarigoldV2PostProcess",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "normals"
+   ]
+  },
+  {
+   "id": 65,
+   "type": "SaveImage",
+   "pos": [
+    3750,
+    2970
+   ],
+   "size": [
+    400,
+    300
+   ],
+   "flags": {},
+   "order": 65,
+   "mode": 2,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 52
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "passes/normals_marigold"
+   ],
+   "title": "normals_marigold.png"
+  },
+  {
+   "id": 66,
+   "type": "SaveImageAdvanced",
+   "pos": [
+    4170,
+    2970
+   ],
+   "size": [
+    360,
+    300
+   ],
+   "flags": {},
+   "order": 66,
+   "mode": 2,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 53
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveImageAdvanced",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "passes/normals_marigold",
+    "exr",
+    "32-bit float",
+    "linear"
+   ],
+   "title": "normals_marigold.exr (32-bit float, for Nuke)"
+  },
+  {
+   "id": 67,
+   "type": "LoraLoaderModelOnly",
+   "pos": [
+    3030,
+    3480
+   ],
+   "size": [
+    340,
+    90
+   ],
+   "flags": {},
+   "order": 67,
+   "mode": 2,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 54
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      55
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LoraLoaderModelOnly",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "marigold_v2_albedo.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/marigold-v2-0/resolve/main/loras/marigold_v2_albedo.safetensors",
+      "directory": "loras"
+     }
+    ]
+   },
+   "widgets_values": [
+    "marigold_v2_albedo.safetensors",
+    1.0
+   ],
+   "title": "Marigold albedo LoRA"
+  },
+  {
+   "id": 68,
+   "type": "ModelSamplingAuraFlow",
+   "pos": [
+    3030,
+    3610
+   ],
+   "size": [
+    340,
+    80
+   ],
+   "flags": {},
+   "order": 68,
+   "mode": 2,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 55
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      56
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ModelSamplingAuraFlow",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    1.73,
+    "img_to_img_velocity"
+   ]
+  },
+  {
+   "id": 69,
+   "type": "ConditioningLoader",
+   "pos": [
+    3030,
+    3730
+   ],
+   "size": [
+    340,
+    60
+   ],
+   "flags": {},
+   "order": 69,
+   "mode": 2,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      57
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ConditioningLoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "marigold_v2_albedo_conditioning.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/marigold-v2-0/resolve/main/embeddings/marigold_v2_albedo_conditioning.safetensors",
+      "directory": "embeddings"
+     }
+    ]
+   },
+   "widgets_values": [
+    "marigold_v2_albedo_conditioning.safetensors"
+   ]
+  },
+  {
+   "id": 70,
+   "type": "VAELoader",
+   "pos": [
+    3030,
+    3830
+   ],
+   "size": [
+    340,
+    60
+   ],
+   "flags": {},
+   "order": 70,
+   "mode": 2,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": [
+      59,
+      66
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAELoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "marigold_v2_albedo_vae.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/marigold-v2-0/resolve/main/vae/marigold_v2_albedo_vae.safetensors",
+      "directory": "vae"
+     }
+    ]
+   },
+   "widgets_values": [
+    "marigold_v2_albedo_vae.safetensors"
+   ]
+  },
+  {
+   "id": 71,
+   "type": "VAEEncode",
+   "pos": [
+    3030,
+    3930
+   ],
+   "size": [
+    340,
+    50
+   ],
+   "flags": {},
+   "order": 71,
+   "mode": 2,
+   "inputs": [
+    {
+     "name": "pixels",
+     "type": "IMAGE",
+     "link": 58
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 59
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      64
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAEEncode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": []
+  },
+  {
+   "id": 72,
+   "type": "BasicGuider",
+   "pos": [
+    3410,
+    3480
+   ],
+   "size": [
+    300,
+    60
+   ],
+   "flags": {},
+   "order": 72,
+   "mode": 2,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 56
+    },
+    {
+     "name": "conditioning",
+     "type": "CONDITIONING",
+     "link": 57
+    }
+   ],
+   "outputs": [
+    {
+     "name": "GUIDER",
+     "type": "GUIDER",
+     "links": [
+      61
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "BasicGuider",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": []
+  },
+  {
+   "id": 73,
+   "type": "DisableNoise",
+   "pos": [
+    3410,
+    3580
+   ],
+   "size": [
+    300,
+    40
+   ],
+   "flags": {},
+   "order": 73,
+   "mode": 2,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "NOISE",
+     "type": "NOISE",
+     "links": [
+      60
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "DisableNoise",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": []
+  },
+  {
+   "id": 74,
+   "type": "KSamplerSelect",
+   "pos": [
+    3410,
+    3660
+   ],
+   "size": [
+    300,
+    60
+   ],
+   "flags": {},
+   "order": 74,
+   "mode": 2,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "SAMPLER",
+     "type": "SAMPLER",
+     "links": [
+      62
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "KSamplerSelect",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "euler"
+   ]
+  },
+  {
+   "id": 75,
+   "type": "ManualSigmas",
+   "pos": [
+    3410,
+    3760
+   ],
+   "size": [
+    300,
+    80
+   ],
+   "flags": {},
+   "order": 75,
+   "mode": 2,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "SIGMAS",
+     "type": "SIGMAS",
+     "links": [
+      63
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ManualSigmas",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "0.5, 0"
+   ],
+   "title": "One step (sigma 0.5 → 0)"
+  },
+  {
+   "id": 76,
+   "type": "SamplerCustomAdvanced",
+   "pos": [
+    3410,
+    3880
+   ],
+   "size": [
+    300,
+    120
+   ],
+   "flags": {},
+   "order": 76,
+   "mode": 2,
+   "inputs": [
+    {
+     "name": "noise",
+     "type": "NOISE",
+     "link": 60
+    },
+    {
+     "name": "guider",
+     "type": "GUIDER",
+     "link": 61
+    },
+    {
+     "name": "sampler",
+     "type": "SAMPLER",
+     "link": 62
+    },
+    {
+     "name": "sigmas",
+     "type": "SIGMAS",
+     "link": 63
+    },
+    {
+     "name": "latent_image",
+     "type": "LATENT",
+     "link": 64
+    }
+   ],
+   "outputs": [
+    {
+     "name": "output",
+     "type": "LATENT",
+     "links": [
+      65
+     ]
+    },
+    {
+     "name": "denoised_output",
+     "type": "LATENT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SamplerCustomAdvanced",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": []
+  },
+  {
+   "id": 77,
+   "type": "VAEDecode",
+   "pos": [
+    3750,
+    3480
+   ],
+   "size": [
+    300,
+    50
+   ],
+   "flags": {},
+   "order": 77,
+   "mode": 2,
+   "inputs": [
+    {
+     "name": "samples",
+     "type": "LATENT",
+     "link": 65
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 66
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      67
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAEDecode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": []
+  },
+  {
+   "id": 78,
+   "type": "MarigoldV2PostProcess",
+   "pos": [
+    3750,
+    3570
+   ],
+   "size": [
+    300,
+    60
+   ],
+   "flags": {},
+   "order": 78,
+   "mode": 2,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 67
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      68
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "MarigoldV2PostProcess",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "albedo"
+   ]
+  },
+  {
+   "id": 79,
+   "type": "SaveImage",
+   "pos": [
+    3750,
+    3670
+   ],
+   "size": [
+    400,
+    300
+   ],
+   "flags": {},
+   "order": 79,
+   "mode": 2,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 68
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "passes/albedo_marigold"
+   ],
+   "title": "albedo_marigold.png"
+  },
+  {
+   "id": 80,
+   "type": "MarkdownNote",
+   "pos": [
+    -640,
+    4400
+   ],
+   "size": [
+    580,
+    760
+   ],
+   "flags": {},
+   "order": 80,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## How this was built\n\nEach pass group is one of ComfyUI's **Image Tools** templates, unpacked from its subgraph and given a shared input:\n\n- **Depth Anything 3** (*Depth Estimation: Depth Anything 3*): LoadDA3Model → DA3Inference (resolution raised 504 → 1008 for sharper edges) → DA3Render (*v2_style* normalisation).\n- **MoGe 3** (*Geometry Estimation: MoGe 3*): LoadMoGeModel → MoGeInference → two MoGeRender nodes (normals, depth).\n- **Canny**: a core node, no model.\n- **SDPose** (*Pose Detection: SDPose Multi-Person*): RT-DETR finds the people (boxes), the SDPose checkpoint (MODEL + VAE) reads each one's keypoints → draw.\n- **SAM 3.1** (*Image Segmentation: SAM3*): the checkpoint gives MODEL and CLIP; your word is encoded with that CLIP → SAM3 Detect → mask.\n- **Marigold v2** (*Surface Normal / Albedo Estimation*): Qwen Edit 2509 + LoRA, conditioning from a file, DisableNoise + ManualSigmas = one deterministic step.\n\nThe source image reaches every group through one named link (**IMAGE**).\n\n**Try this**: DA3 resolution 1008 → 504 (faster, softer); SEGMENT *umbrella*; MoGe render *depth_colored*."
+   ],
+   "title": "How this was built",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 81,
+   "type": "MarkdownNote",
+   "pos": [
+    4140,
+    0
+   ],
+   "size": [
+    520,
+    560
+   ],
+   "flags": {},
+   "order": 81,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## Next →\n\n- **Use the passes**: restyle the same composition from depth / lines / pose: **3-passes/use-the-passes**.\n- **Refine the SAM mask** into a hair-accurate matte: **6-mattes**.\n- **Change what's in the mask**: **2-edit/edit** (Masked mode).\n- EXR files: `output/passes/*.exr`, 32-bit float, linear."
+   ],
+   "title": "Next →",
+   "color": "#432",
+   "bgcolor": "#653"
+  }
+ ],
+ "links": [
+  [
+   1,
+   3,
+   0,
+   4,
+   0,
+   "IMAGE"
+  ],
+  [
+   2,
+   6,
+   0,
+   8,
+   0,
+   "STRING"
+  ],
+  [
+   3,
+   7,
+   0,
+   9,
+   0,
+   "FLOAT"
+  ],
+  [
+   4,
+   12,
+   0,
+   13,
+   0,
+   "DA3_MODEL"
+  ],
+  [
+   5,
+   11,
+   0,
+   13,
+   1,
+   "IMAGE"
+  ],
+  [
+   6,
+   13,
+   0,
+   14,
+   0,
+   "DA3_GEOMETRY"
+  ],
+  [
+   7,
+   14,
+   0,
+   15,
+   0,
+   "IMAGE"
+  ],
+  [
+   8,
+   14,
+   0,
+   16,
+   0,
+   "IMAGE"
+  ],
+  [
+   9,
+   19,
+   0,
+   20,
+   0,
+   "MOGE_MODEL"
+  ],
+  [
+   10,
+   18,
+   0,
+   20,
+   1,
+   "IMAGE"
+  ],
+  [
+   11,
+   20,
+   0,
+   21,
+   0,
+   "MOGE_GEOMETRY"
+  ],
+  [
+   12,
+   20,
+   0,
+   22,
+   0,
+   "MOGE_GEOMETRY"
+  ],
+  [
+   13,
+   21,
+   0,
+   23,
+   0,
+   "IMAGE"
+  ],
+  [
+   14,
+   21,
+   0,
+   24,
+   0,
+   "IMAGE"
+  ],
+  [
+   15,
+   22,
+   0,
+   25,
+   0,
+   "IMAGE"
+  ],
+  [
+   16,
+   27,
+   0,
+   28,
+   0,
+   "IMAGE"
+  ],
+  [
+   17,
+   28,
+   0,
+   29,
+   0,
+   "IMAGE"
+  ],
+  [
+   18,
+   31,
+   0,
+   33,
+   0,
+   "IMAGE"
+  ],
+  [
+   19,
+   32,
+   0,
+   36,
+   0,
+   "MODEL"
+  ],
+  [
+   20,
+   32,
+   2,
+   36,
+   1,
+   "VAE"
+  ],
+  [
+   21,
+   33,
+   0,
+   36,
+   2,
+   "*"
+  ],
+  [
+   22,
+   34,
+   0,
+   35,
+   0,
+   "MODEL"
+  ],
+  [
+   23,
+   33,
+   0,
+   35,
+   1,
+   "*"
+  ],
+  [
+   24,
+   35,
+   0,
+   36,
+   3,
+   "BOUNDING_BOX"
+  ],
+  [
+   25,
+   36,
+   0,
+   37,
+   0,
+   "POSE_KEYPOINT"
+  ],
+  [
+   26,
+   37,
+   0,
+   38,
+   0,
+   "IMAGE"
+  ],
+  [
+   27,
+   43,
+   1,
+   44,
+   0,
+   "CLIP"
+  ],
+  [
+   28,
+   41,
+   0,
+   44,
+   1,
+   "STRING"
+  ],
+  [
+   29,
+   43,
+   0,
+   45,
+   0,
+   "MODEL"
+  ],
+  [
+   30,
+   40,
+   0,
+   45,
+   1,
+   "IMAGE"
+  ],
+  [
+   31,
+   44,
+   0,
+   45,
+   2,
+   "CONDITIONING"
+  ],
+  [
+   32,
+   42,
+   0,
+   45,
+   4,
+   "FLOAT"
+  ],
+  [
+   33,
+   45,
+   0,
+   46,
+   0,
+   "MASK"
+  ],
+  [
+   34,
+   46,
+   0,
+   48,
+   0,
+   "IMAGE"
+  ],
+  [
+   35,
+   40,
+   0,
+   47,
+   0,
+   "IMAGE"
+  ],
+  [
+   36,
+   45,
+   0,
+   47,
+   1,
+   "MASK"
+  ],
+  [
+   37,
+   47,
+   0,
+   49,
+   0,
+   "IMAGE"
+  ],
+  [
+   38,
+   51,
+   0,
+   53,
+   0,
+   "MODEL"
+  ],
+  [
+   39,
+   53,
+   0,
+   54,
+   0,
+   "MODEL"
+  ],
+  [
+   40,
+   54,
+   0,
+   58,
+   0,
+   "MODEL"
+  ],
+  [
+   41,
+   55,
+   0,
+   58,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   42,
+   52,
+   0,
+   57,
+   0,
+   "IMAGE"
+  ],
+  [
+   43,
+   56,
+   0,
+   57,
+   1,
+   "VAE"
+  ],
+  [
+   44,
+   59,
+   0,
+   62,
+   0,
+   "NOISE"
+  ],
+  [
+   45,
+   58,
+   0,
+   62,
+   1,
+   "GUIDER"
+  ],
+  [
+   46,
+   60,
+   0,
+   62,
+   2,
+   "SAMPLER"
+  ],
+  [
+   47,
+   61,
+   0,
+   62,
+   3,
+   "SIGMAS"
+  ],
+  [
+   48,
+   57,
+   0,
+   62,
+   4,
+   "LATENT"
+  ],
+  [
+   49,
+   62,
+   0,
+   63,
+   0,
+   "LATENT"
+  ],
+  [
+   50,
+   56,
+   0,
+   63,
+   1,
+   "VAE"
+  ],
+  [
+   51,
+   63,
+   0,
+   64,
+   0,
+   "IMAGE"
+  ],
+  [
+   52,
+   64,
+   0,
+   65,
+   0,
+   "IMAGE"
+  ],
+  [
+   53,
+   64,
+   0,
+   66,
+   0,
+   "IMAGE"
+  ],
+  [
+   54,
+   51,
+   0,
+   67,
+   0,
+   "MODEL"
+  ],
+  [
+   55,
+   67,
+   0,
+   68,
+   0,
+   "MODEL"
+  ],
+  [
+   56,
+   68,
+   0,
+   72,
+   0,
+   "MODEL"
+  ],
+  [
+   57,
+   69,
+   0,
+   72,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   58,
+   52,
+   0,
+   71,
+   0,
+   "IMAGE"
+  ],
+  [
+   59,
+   70,
+   0,
+   71,
+   1,
+   "VAE"
+  ],
+  [
+   60,
+   73,
+   0,
+   76,
+   0,
+   "NOISE"
+  ],
+  [
+   61,
+   72,
+   0,
+   76,
+   1,
+   "GUIDER"
+  ],
+  [
+   62,
+   74,
+   0,
+   76,
+   2,
+   "SAMPLER"
+  ],
+  [
+   63,
+   75,
+   0,
+   76,
+   3,
+   "SIGMAS"
+  ],
+  [
+   64,
+   71,
+   0,
+   76,
+   4,
+   "LATENT"
+  ],
+  [
+   65,
+   76,
+   0,
+   77,
+   0,
+   "LATENT"
+  ],
+  [
+   66,
+   70,
+   0,
+   77,
+   1,
+   "VAE"
+  ],
+  [
+   67,
+   77,
+   0,
+   78,
+   0,
+   "IMAGE"
+  ],
+  [
+   68,
+   78,
+   0,
+   79,
+   0,
+   "IMAGE"
+  ]
+ ],
+ "groups": [
+  {
+   "id": 1,
+   "title": "① Source image",
+   "bounding": [
+    -30,
+    -90,
+    1010,
+    600
+   ],
+   "color": "#3f789e",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 2,
+   "title": "② What to segment",
+   "bounding": [
+    -30,
+    550,
+    1010,
+    420
+   ],
+   "color": "#3f789e",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 3,
+   "title": "Depth · Depth Anything 3",
+   "bounding": [
+    1070,
+    -90,
+    1310,
+    830
+   ],
+   "color": "#3f7f7f",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 4,
+   "title": "Geometry · MoGe 3",
+   "bounding": [
+    2570,
+    -90,
+    1310,
+    1210
+   ],
+   "color": "#3f7f7f",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 5,
+   "title": "Lines · Canny",
+   "bounding": [
+    1070,
+    1160,
+    1310,
+    480
+   ],
+   "color": "#3f7f7f",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 6,
+   "title": "Pose · SDPose",
+   "bounding": [
+    2570,
+    1160,
+    1310,
+    1190
+   ],
+   "color": "#3f7f7f",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 7,
+   "title": "Segment · SAM 3.1",
+   "bounding": [
+    1070,
+    2510,
+    1310,
+    910
+   ],
+   "color": "#3f7f7f",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 8,
+   "title": "Normals & albedo · Marigold v2 (off: right-click → Set Group Nodes to Always)",
+   "bounding": [
+    2570,
+    2510,
+    1990,
+    1520
+   ],
+   "color": "#3f7f7f",
+   "font_size": 28,
+   "flags": {}
+  }
+ ],
+ "config": {},
+ "extra": {
+  "ds": {
+   "scale": 0.55,
+   "offset": [
+    700,
+    120
+   ]
+  }
+ },
+ "version": 0.4
+}

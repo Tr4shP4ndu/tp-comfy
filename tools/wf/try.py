@@ -65,9 +65,9 @@ def main():
     # W=<folder> runs every workflow in it; W=<folder>/<prefix> the ones whose file name starts with the prefix
     files = []
     if name:
-        files = sorted(API.glob(f"{name}/*.api.json")) or sorted((API / name).parent.glob(f"{Path(name).name}*.api.json"))
+        files = sorted(API.glob(f"{name}/**/*.api.json")) or sorted((API / name).parent.glob(f"{Path(name).name}*.api.json"))
     if not files:
-        built = sorted(str(p.parent.relative_to(API)) for p in API.glob("**/*.api.json"))
+        built = sorted({str(p.parent.relative_to(API)) for p in API.glob("**/*.api.json")})
         sys.exit(f"  ✗ usage: make try W=<workflow>   built: {', '.join(built) or 'none (make build)'}")
     out_dir = Path(os.environ.get("OUT") or "~/Downloads/comfy-try").expanduser()
     for path in files:

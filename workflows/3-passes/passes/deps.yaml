@@ -1,0 +1,41 @@
+# Utility passes: Depth Anything 3, MoGe 3, SDPose, SAM 3.1 (~6 GB) + Marigold v2 normals/albedo (~22 GB, muted by default).
+
+nodes:
+  - https://github.com/kijai/ComfyUI-KJNodes
+
+models:
+  geometry_estimation:
+    - url: https://huggingface.co/Comfy-Org/Depth-Anything-3/resolve/main/geometry_estimation/depth_anything_3_mono_large.safetensors
+      name: depth_anything_3_mono_large.safetensors
+    - url: https://huggingface.co/Comfy-Org/MoGe/resolve/main/geometry_estimation/moge_3_vitg_fp16.safetensors
+      name: moge_3_vitg_fp16.safetensors
+  checkpoints:
+    - url: https://huggingface.co/Comfy-Org/SDPose/resolve/main/checkpoints/sdpose_wholebody_fp16.safetensors
+      name: sdpose_wholebody_fp16.safetensors
+    - url: https://huggingface.co/Comfy-Org/sam3.1/resolve/main/checkpoints/sam3.1_multiplex_fp16.safetensors
+      name: sam3.1_multiplex_fp16.safetensors
+  diffusion_models:
+    # Person detector for multi-person pose
+    - url: https://huggingface.co/Comfy-Org/SDPose/resolve/main/diffusion_models/rt_detr_v4-x-hgnet_fp16.safetensors
+      name: rt_detr_v4-x-hgnet_fp16.safetensors
+    # Marigold v2 runs on Qwen Image Edit 2509 (20 GB)
+    - url: https://huggingface.co/Comfy-Org/marigold-v2-0/resolve/main/diffusion_models/qwen_image_edit_2509_int8_convrot.safetensors
+      name: qwen_image_edit_2509_int8_convrot.safetensors
+  loras:
+    - url: https://huggingface.co/Comfy-Org/marigold-v2-0/resolve/main/loras/marigold_v2_normals.safetensors
+      name: marigold_v2_normals.safetensors
+    - url: https://huggingface.co/Comfy-Org/marigold-v2-0/resolve/main/loras/marigold_v2_albedo.safetensors
+      name: marigold_v2_albedo.safetensors
+  embeddings:
+    - url: https://huggingface.co/Comfy-Org/marigold-v2-0/resolve/main/embeddings/marigold_v2_normals_conditioning.safetensors
+      name: marigold_v2_normals_conditioning.safetensors
+    - url: https://huggingface.co/Comfy-Org/marigold-v2-0/resolve/main/embeddings/marigold_v2_albedo_conditioning.safetensors
+      name: marigold_v2_albedo_conditioning.safetensors
+  vae:
+    - url: https://huggingface.co/Comfy-Org/marigold-v2-0/resolve/main/vae/marigold_v2_normals_vae.safetensors
+      name: marigold_v2_normals_vae.safetensors
+    - url: https://huggingface.co/Comfy-Org/marigold-v2-0/resolve/main/vae/marigold_v2_albedo_vae.safetensors
+      name: marigold_v2_albedo_vae.safetensors
+
+inputs:
+  - assets/passes_street.jpg

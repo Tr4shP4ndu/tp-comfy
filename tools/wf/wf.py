@@ -30,13 +30,14 @@ class Graph:
         self.next_id = 1
         self.named = {}  # Set name -> (source node, slot, type)
 
-    def node(self, type_, pos, size, widgets=(), title=None, style=None, models=None, sockets=None, collapsed=False):
-        """widgets: [(name, value)] in widget order; control_after_generate entries are UI-only."""
+    def node(self, type_, pos, size, widgets=(), title=None, style=None, models=None, sockets=None, collapsed=False, mode=0):
+        """widgets: [(name, value)] in widget order; control_after_generate entries are UI-only.
+        mode 2 = muted (shown, not run: left out of the API prompt)."""
         info = OBJECT_INFO.get(type_)
         nid = self.next_id
         self.next_id += 1
         n = {"id": nid, "type": type_, "pos": list(pos), "size": list(size), "flags": {"collapsed": True} if collapsed else {},
-             "order": nid, "mode": 0, "inputs": [], "outputs": [],
+             "order": nid, "mode": mode, "inputs": [], "outputs": [],
              "properties": {"Node name for S&R": type_, "cnr_id": "comfy-core"} if type_ != "MarkdownNote" else {},
              "widgets_values": [v for _, v in widgets]}
         if title:
@@ -53,7 +54,8 @@ class Graph:
                 for name, spec in info["input"].get(section, {}).items():
                     t = spec[0]
                     if isinstance(t, str) and t not in ("INT", "FLOAT", "STRING", "BOOLEAN", "COMBO") and not t.startswith("COMFY_DYNAMICCOMBO") \
-                            and not (isinstance(spec[1] if len(spec) > 1 else None, dict) and spec[1].get("socketless")):
+                            and not (isinstance(spec[1] if len(spec) > 1 else None, dict) and spec[1].get("socketless")
+                                     and not spec[1].get("forceInput")):
                         s = {"name": name, "type": "*" if t.startswith("COMFY_MATCHTYPE") else t, "link": None}
                         if section == "optional":
                             s["shape"] = 7
@@ -62,7 +64,7 @@ class Graph:
             for t, name in zip(info["output"], info["output_name"]):
                 n["outputs"].append({"name": name, "type": "*" if t.startswith("COMFY_MATCHTYPE") else t, "links": []})
         self.nodes.append(n)
-        if type_ not in ("MarkdownNote", "SetNode", "GetNode"):
+        if type_ not in ("MarkdownNote", "SetNode", "GetNode") and mode == 0:
             self.api[str(nid)] = {"class_type": type_, "inputs": {k: v for k, v in widgets if k != "control_after_generate"},
                                   "_meta": {"title": title or type_}}
         return n
@@ -89,6 +91,8 @@ class Graph:
         """Connect src output `slot` to dst input `name` (a socket, or a widget when widget_type is given)."""
         idx = self._input_slot(dst, name, widget_type)
         self._ui_link(src, slot, dst, idx, src["outputs"][slot]["type"])
+        if str(dst["id"]) not in self.api:  # muted or frontend-only target
+            return
         if src["type"] == "GetNode":
             real, rslot, _ = self.named[src["widgets_values"][0]]
             self.api[str(dst["id"])]["inputs"][name] = [str(real["id"]), rslot]
