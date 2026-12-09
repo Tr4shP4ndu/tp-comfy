@@ -1,0 +1,1367 @@
+{
+ "id": "a399b48c-9fa4-5d47-8209-bff7269b34ff",
+ "revision": 0,
+ "last_node_id": 30,
+ "last_link_id": 19,
+ "nodes": [
+  {
+   "id": 1,
+   "type": "MarkdownNote",
+   "pos": [
+    -660,
+    -60
+   ],
+   "size": [
+    600,
+    1200
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "# HDR & ACES · from a normal image or video to grading-ready EXR\n\nGenerated images and videos are **SDR** (sRGB, 8-bit, white = 1.0). A colorist or compositor wants **scene-linear** light, with highlights above white, in a known colour space. This workflow:\n\n1. **Expands** SDR to HDR: bright parts (lamps, sky, reflections) get pushed above white, up to **PEAK** nits.\n2. **Converts** to **linear ACEScg**: the working space of ACES pipelines (Nuke, Resolve, Flame, Houdini, Blender).\n3. **Saves** 32-bit float **EXR** (one per frame for video), plus an **HDR video** (HLG) to view on an HDR screen.\n\n## How to use it\n1. **① Source**: an image, or flip **IS VIDEO** and load a clip (up to ~10 s).\n2. **② HDR**: PEAK brightness.\n3. **Run**. EXRs in `output/hdr/`. In Nuke: Read node colourspace **ACES - ACEScg**.\n\nThe expansion is an informed guess of how bright things were; it can't recover clipped detail.\n\n**License:** Core ComfyUI nodes (GPL-3.0); no model.\n\n---\n**Your own version:** this file is rebuilt by `make build`, so use **Workflow → Save As** (e.g. into `my/`) before changing it."
+   ],
+   "title": "START HERE",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 2,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    0
+   ],
+   "size": [
+    400,
+    420
+   ],
+   "flags": {},
+   "order": 2,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**IMAGE** (default) or, with **IS VIDEO** on, **VIDEO**.\n\nUse results from any stage: **1-create**, **2-edit**, **4-video**, **7-finish/upscale-video**."
+   ],
+   "title": "Your source",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 3,
+   "type": "LoadImage",
+   "pos": [
+    430,
+    0
+   ],
+   "size": [
+    480,
+    400
+   ],
+   "flags": {},
+   "order": 3,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      1
+     ]
+    },
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LoadImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "finish_image.jpg",
+    "image"
+   ],
+   "title": "IMAGE",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 4,
+   "type": "LoadVideo",
+   "pos": [
+    950,
+    0
+   ],
+   "size": [
+    480,
+    400
+   ],
+   "flags": {},
+   "order": 4,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      2
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LoadVideo",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "finish_clip.mp4",
+    "image"
+   ],
+   "title": "VIDEO",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 5,
+   "type": "PrimitiveBoolean",
+   "pos": [
+    430,
+    440
+   ],
+   "size": [
+    480,
+    70
+   ],
+   "flags": {},
+   "order": 5,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": [
+      3
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveBoolean",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    false
+   ],
+   "title": "IS VIDEO",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 6,
+   "type": "SetNode",
+   "pos": [
+    430,
+    550
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 6,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 1
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "IMAGE"
+   },
+   "widgets_values": [
+    "IMAGE"
+   ],
+   "title": "Set_IMAGE",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 7,
+   "type": "SetNode",
+   "pos": [
+    950,
+    440
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 7,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "link": 2
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "VIDEO"
+   },
+   "widgets_values": [
+    "VIDEO"
+   ],
+   "title": "Set_VIDEO",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 8,
+   "type": "SetNode",
+   "pos": [
+    690,
+    550
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 8,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "link": 3
+    }
+   ],
+   "outputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "IS_VIDEO"
+   },
+   "widgets_values": [
+    "IS_VIDEO"
+   ],
+   "title": "Set_IS_VIDEO",
+   "color": "#533",
+   "bgcolor": "#744"
+  },
+  {
+   "id": 9,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    720
+   ],
+   "size": [
+    400,
+    340
+   ],
+   "flags": {},
+   "order": 9,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**PEAK**: how bright the brightest highlights get, in nits. **650** is a natural default; **1000** for punchy highlights; **0** keeps the calibrated curve.\n\nEverything else (mid-tones, skin) stays where it was, so the image looks the same on an SDR screen and gains range on HDR."
+   ],
+   "title": "HDR",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 10,
+   "type": "PrimitiveFloat",
+   "pos": [
+    430,
+    720
+   ],
+   "size": [
+    480,
+    80
+   ],
+   "flags": {},
+   "order": 10,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
+      4
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveFloat",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    650.0
+   ],
+   "title": "PEAK (nits)",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 11,
+   "type": "SetNode",
+   "pos": [
+    430,
+    840
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 11,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "link": 4
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "PEAK"
+   },
+   "widgets_values": [
+    "PEAK"
+   ],
+   "title": "Set_PEAK",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 12,
+   "type": "GetNode",
+   "pos": [
+    0,
+    1300
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 12,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      6
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "IMAGE"
+   ],
+   "title": "Get_IMAGE",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 13,
+   "type": "GetNode",
+   "pos": [
+    0,
+    1350
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 13,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      5
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "VIDEO"
+   ],
+   "title": "Get_VIDEO",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 14,
+   "type": "GetNode",
+   "pos": [
+    0,
+    1400
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 14,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": [
+      8
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "IS_VIDEO"
+   ],
+   "title": "Get_IS_VIDEO",
+   "color": "#533",
+   "bgcolor": "#744"
+  },
+  {
+   "id": 15,
+   "type": "GetNode",
+   "pos": [
+    0,
+    1450
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 15,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
+      10
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "PEAK"
+   ],
+   "title": "Get_PEAK",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 16,
+   "type": "GetVideoComponents",
+   "pos": [
+    260,
+    1300
+   ],
+   "size": [
+    340,
+    140
+   ],
+   "flags": {},
+   "order": 16,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "link": 5
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": [
+      7
+     ]
+    },
+    {
+     "name": "audio",
+     "type": "AUDIO",
+     "links": [
+      14
+     ]
+    },
+    {
+     "name": "fps",
+     "type": "FLOAT",
+     "links": [
+      15
+     ]
+    },
+    {
+     "name": "bit_depth",
+     "type": "COMBO",
+     "links": null
+    },
+    {
+     "name": "color_space",
+     "type": "COMBO",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetVideoComponents",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Video → frames"
+  },
+  {
+   "id": 17,
+   "type": "ComfySwitchNode",
+   "pos": [
+    260,
+    1480
+   ],
+   "size": [
+    340,
+    100
+   ],
+   "flags": {},
+   "order": 17,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "on_false",
+     "type": "*",
+     "link": 6,
+     "shape": 7
+    },
+    {
+     "name": "on_true",
+     "type": "*",
+     "link": 7,
+     "shape": 7
+    },
+    {
+     "name": "switch",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "switch"
+     },
+     "link": 8
+    }
+   ],
+   "outputs": [
+    {
+     "name": "output",
+     "type": "*",
+     "links": [
+      9,
+      17
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfySwitchNode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    false
+   ],
+   "title": "IS VIDEO? frames : image"
+  },
+  {
+   "id": 18,
+   "type": "ImageSDRToHDR",
+   "pos": [
+    260,
+    1620
+   ],
+   "size": [
+    340,
+    110
+   ],
+   "flags": {},
+   "order": 18,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 9
+    },
+    {
+     "name": "algorithm.target_luminance",
+     "type": "FLOAT",
+     "widget": {
+      "name": "algorithm.target_luminance"
+     },
+     "link": 10
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      11,
+      13
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageSDRToHDR",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "lottes",
+    650.0
+   ],
+   "title": "SDR → HDR (Rec.2020 HLG)"
+  },
+  {
+   "id": 19,
+   "type": "ImageColorSpace",
+   "pos": [
+    260,
+    1770
+   ],
+   "size": [
+    340,
+    110
+   ],
+   "flags": {},
+   "order": 19,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 11
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      12
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageColorSpace",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "HDR",
+    "linear ACEScg"
+   ],
+   "title": "HLG → linear ACEScg"
+  },
+  {
+   "id": 20,
+   "type": "SaveImageAdvanced",
+   "pos": [
+    640,
+    1300
+   ],
+   "size": [
+    420,
+    330
+   ],
+   "flags": {},
+   "order": 20,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 12
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveImageAdvanced",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "hdr/acescg",
+    "exr",
+    "32-bit float",
+    "linear ACEScg"
+   ],
+   "title": "ACEScg EXR (32-bit float)"
+  },
+  {
+   "id": 21,
+   "type": "CreateVideo",
+   "pos": [
+    640,
+    1670
+   ],
+   "size": [
+    420,
+    160
+   ],
+   "flags": {},
+   "order": 21,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 13
+    },
+    {
+     "name": "audio",
+     "type": "AUDIO",
+     "shape": 7,
+     "link": 14
+    },
+    {
+     "name": "fps",
+     "type": "FLOAT",
+     "widget": {
+      "name": "fps"
+     },
+     "link": 15
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      16
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CreateVideo",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    24.0,
+    10,
+    "HDR",
+    "auto"
+   ],
+   "title": "HDR video (10-bit HLG)"
+  },
+  {
+   "id": 22,
+   "type": "SetNode",
+   "pos": [
+    640,
+    1870
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 22,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "link": 16
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "HDR_VIDEO"
+   },
+   "widgets_values": [
+    "HDR_VIDEO"
+   ],
+   "title": "Set_HDR_VIDEO",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 23,
+   "type": "SetNode",
+   "pos": [
+    260,
+    1920
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 23,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "*",
+     "type": "*",
+     "link": 17
+    }
+   ],
+   "outputs": [
+    {
+     "name": "*",
+     "type": "*",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "PREVIEW"
+   },
+   "widgets_values": [
+    "PREVIEW"
+   ],
+   "title": "Set_PREVIEW",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 24,
+   "type": "GetNode",
+   "pos": [
+    1520,
+    0
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 24,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "*",
+     "type": "*",
+     "links": [
+      18
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "PREVIEW"
+   ],
+   "title": "Get_PREVIEW",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 25,
+   "type": "GetNode",
+   "pos": [
+    1520,
+    560
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 25,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      19
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "HDR_VIDEO"
+   ],
+   "title": "Get_HDR_VIDEO",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 26,
+   "type": "PreviewImage",
+   "pos": [
+    1780,
+    0
+   ],
+   "size": [
+    700,
+    520
+   ],
+   "flags": {},
+   "order": 26,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 18
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PreviewImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Source (SDR)"
+  },
+  {
+   "id": 27,
+   "type": "SaveVideo",
+   "pos": [
+    1780,
+    560
+   ],
+   "size": [
+    700,
+    520
+   ],
+   "flags": {},
+   "order": 27,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "link": 19
+    }
+   ],
+   "outputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveVideo",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "hdr/hdr_hlg",
+    "auto",
+    "auto"
+   ],
+   "title": "HDR video (only with IS VIDEO)"
+  },
+  {
+   "id": 28,
+   "type": "MarkdownNote",
+   "pos": [
+    -660,
+    1240
+   ],
+   "size": [
+    600,
+    460
+   ],
+   "flags": {},
+   "order": 28,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## Under the hood\n\n- **Convert SDR to HDR** (core): expands brightness into Rec.2020 **HLG**, the broadcast HDR format, with highlights up to PEAK nits.\n- **Convert Image Color Space** (core): HLG → **linear ACEScg** (AP1 primaries, D60 white).\n- **Save Image (Advanced)**: 32-bit float EXR, tagged *linear ACEScg* so nothing is converted again on the way out.\n- For video, the HLG frames are also encoded as a **10-bit HDR video** with the original sound."
+   ],
+   "title": "Under the hood",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 29,
+   "type": "MarkdownNote",
+   "pos": [
+    -640,
+    1900
+   ],
+   "size": [
+    580,
+    760
+   ],
+   "flags": {},
+   "order": 29,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## How this was built\n\nThree core nodes: **ImageSDRToHDR** → **ImageColorSpace** → **SaveImageAdvanced** (EXR), plus **CreateVideo** with *color_space HDR* for the HLG preview. No AI model: it's colour science.\n\n**Why ACEScg**: it's the scene-linear working space ACES pipelines share, so the EXR drops into a Nuke or Resolve ACES project with no guessing. For a plain linear Rec.709 EXR instead, set *destination* and the save node's colour space to **linear**.\n\n**Try this**: PEAK 1000 vs 400 on a night scene with lamps; open the EXR in Nuke and raise exposure: the highlights hold detail above 1.0."
+   ],
+   "title": "How this was built",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 30,
+   "type": "MarkdownNote",
+   "pos": [
+    2520,
+    0
+   ],
+   "size": [
+    520,
+    560
+   ],
+   "flags": {},
+   "order": 30,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## Next →\n\n- Comp/grade in Nuke, Resolve, Flame or Blender (Read: **ACES - ACEScg**).\n- **Upscale first** for delivery sizes: **7-finish/upscale-video**.\n\nResults: `output/hdr/`."
+   ],
+   "title": "Next →",
+   "color": "#432",
+   "bgcolor": "#653"
+  }
+ ],
+ "links": [
+  [
+   1,
+   3,
+   0,
+   6,
+   0,
+   "IMAGE"
+  ],
+  [
+   2,
+   4,
+   0,
+   7,
+   0,
+   "VIDEO"
+  ],
+  [
+   3,
+   5,
+   0,
+   8,
+   0,
+   "BOOLEAN"
+  ],
+  [
+   4,
+   10,
+   0,
+   11,
+   0,
+   "FLOAT"
+  ],
+  [
+   5,
+   13,
+   0,
+   16,
+   0,
+   "VIDEO"
+  ],
+  [
+   6,
+   12,
+   0,
+   17,
+   0,
+   "IMAGE"
+  ],
+  [
+   7,
+   16,
+   0,
+   17,
+   1,
+   "IMAGE"
+  ],
+  [
+   8,
+   14,
+   0,
+   17,
+   2,
+   "BOOLEAN"
+  ],
+  [
+   9,
+   17,
+   0,
+   18,
+   0,
+   "*"
+  ],
+  [
+   10,
+   15,
+   0,
+   18,
+   1,
+   "FLOAT"
+  ],
+  [
+   11,
+   18,
+   0,
+   19,
+   0,
+   "IMAGE"
+  ],
+  [
+   12,
+   19,
+   0,
+   20,
+   0,
+   "IMAGE"
+  ],
+  [
+   13,
+   18,
+   0,
+   21,
+   0,
+   "IMAGE"
+  ],
+  [
+   14,
+   16,
+   1,
+   21,
+   1,
+   "AUDIO"
+  ],
+  [
+   15,
+   16,
+   2,
+   21,
+   2,
+   "FLOAT"
+  ],
+  [
+   16,
+   21,
+   0,
+   22,
+   0,
+   "VIDEO"
+  ],
+  [
+   17,
+   17,
+   0,
+   23,
+   0,
+   "*"
+  ],
+  [
+   18,
+   24,
+   0,
+   26,
+   0,
+   "*"
+  ],
+  [
+   19,
+   25,
+   0,
+   27,
+   0,
+   "VIDEO"
+  ]
+ ],
+ "groups": [
+  {
+   "id": 1,
+   "title": "① Source",
+   "bounding": [
+    -30,
+    -90,
+    1490,
+    700
+   ],
+   "color": "#3f789e",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 2,
+   "title": "② HDR",
+   "bounding": [
+    -30,
+    630,
+    970,
+    460
+   ],
+   "color": "#3f789e",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 3,
+   "title": "SDR → HDR → ACEScg",
+   "bounding": [
+    -30,
+    1210,
+    1120,
+    770
+   ],
+   "color": "#444",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 4,
+   "title": "③ Results (EXR files are in output/hdr/)",
+   "bounding": [
+    1490,
+    -90,
+    1020,
+    1200
+   ],
+   "color": "#8A8",
+   "font_size": 28,
+   "flags": {}
+  }
+ ],
+ "config": {},
+ "extra": {
+  "ds": {
+   "scale": 0.55,
+   "offset": [
+    700,
+    120
+   ]
+  }
+ },
+ "version": 0.4
+}

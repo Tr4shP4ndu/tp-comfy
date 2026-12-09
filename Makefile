@@ -41,7 +41,7 @@ build: ## Regenerate the workflows from tools/wf/specs (needs ComfyUI running, f
 	@uv run --quiet --script tools/wf/build.py
 
 try: ## Run a built workflow with its defaults: W=1-create/zimage [SET='UPSCALE=true; SEED=7']
-	@uv run --quiet --script tools/wf/try.py $(W)
+	@uv run --quiet --script tools/wf/try.py "$(W)"
 
 up: ## Start ComfyUI in the background (tmux) and open it in the browser
 	@$(CTL) up

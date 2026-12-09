@@ -1,0 +1,3423 @@
+{
+ "id": "889e1cc9-3ce2-5166-a659-36fa3c37800a",
+ "revision": 0,
+ "last_node_id": 70,
+ "last_link_id": 60,
+ "nodes": [
+  {
+   "id": 1,
+   "type": "MarkdownNote",
+   "pos": [
+    -660,
+    -60
+   ],
+   "size": [
+    600,
+    1250
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "# Draw and track · a matte through a whole shot\n\nPick something in a video, by **name** or by **painting it on the first frame**, and SAM 3.1 follows it through every frame. **HAIR DETAIL** then refines the edges with BiRefNet matting for soft, hair-accurate mattes.\n\nYou get: the **matte** (video + PNG sequence), the subject **cut out** on transparency (RGBA PNG sequence), and a **check** video (subject over red, to spot holes and chatter).\n\n## How to use it\n1. **① Video**: upload a clip (keep it short: 2–8 s; every frame is held in memory).\n2. **② What to track**: type a word (*person*, *car*, *dog*) …\n   … or paint it: Run once, then load `mattes/first_frame` into **PAINT HERE**, right-click → **Open in MaskEditor**, paint over the subject, Save, and flip **USE PAINTED MASK** on.\n3. **③ Edges**: HAIR DETAIL on for people and animals.\n4. **Run**. Everything lands in `output/mattes/`.\n\n**License:** SAM License (SAM 3.1, commercial use allowed), MIT (BiRefNet).\n\n---\n**Your own version:** this file is rebuilt by `make build`, so use **Workflow → Save As** (e.g. into `my/`) before changing it."
+   ],
+   "title": "START HERE",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 2,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    0
+   ],
+   "size": [
+    400,
+    360
+   ],
+   "flags": {},
+   "order": 2,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**The shot.** Any clip: a result from **4-video**, a phone video, a plate.\n\nShort clips (2–8 s, up to 1080p) keep it fast. For long shots, cut them into pieces first."
+   ],
+   "title": "Your video",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 3,
+   "type": "LoadVideo",
+   "pos": [
+    430,
+    0
+   ],
+   "size": [
+    560,
+    420
+   ],
+   "flags": {},
+   "order": 3,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      1
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LoadVideo",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "matte_clip.mp4",
+    "image"
+   ],
+   "title": "VIDEO",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 4,
+   "type": "SetNode",
+   "pos": [
+    430,
+    450
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 4,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "link": 1
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "VIDEO"
+   },
+   "widgets_values": [
+    "VIDEO"
+   ],
+   "title": "Set_VIDEO",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 5,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    600
+   ],
+   "size": [
+    400,
+    520
+   ],
+   "flags": {},
+   "order": 5,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**By name** (default): SAM 3.1 finds the best match for **TRACK** and follows it: *woman*, *the man in the coat*, *dog*, *red car*. It tracks **one** object; for several (a whole crowd), raise **max_objects** in the two *Track* nodes below.\n\n**By painting**: for one specific thing, or when a word picks the wrong one.\n1. Run once (the first frame is saved to `output/mattes/first_frame…`).\n2. In **PAINT HERE**: double-click the canvas → *Load Image (from Outputs)* or upload that frame; right-click → **Open in MaskEditor**, paint over the subject, **Save**.\n3. Flip **USE PAINTED MASK** on and Run."
+   ],
+   "title": "What to track",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 6,
+   "type": "PrimitiveStringMultiline",
+   "pos": [
+    430,
+    600
+   ],
+   "size": [
+    560,
+    90
+   ],
+   "flags": {},
+   "order": 6,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      2
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveStringMultiline",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "woman"
+   ],
+   "title": "TRACK (a word)",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 7,
+   "type": "PrimitiveBoolean",
+   "pos": [
+    430,
+    730
+   ],
+   "size": [
+    560,
+    70
+   ],
+   "flags": {},
+   "order": 7,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": [
+      3
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveBoolean",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    false
+   ],
+   "title": "USE PAINTED MASK",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 8,
+   "type": "LoadImage",
+   "pos": [
+    430,
+    840
+   ],
+   "size": [
+    560,
+    400
+   ],
+   "flags": {},
+   "order": 8,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    },
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": [
+      4
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LoadImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "matte_clip_first_frame.png",
+    "image"
+   ],
+   "title": "PAINT HERE (first frame + your mask)",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 9,
+   "type": "SetNode",
+   "pos": [
+    430,
+    1270
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 9,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "link": 2
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "TRACK"
+   },
+   "widgets_values": [
+    "TRACK"
+   ],
+   "title": "Set_TRACK",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 10,
+   "type": "SetNode",
+   "pos": [
+    710,
+    1270
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 10,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "link": 3
+    }
+   ],
+   "outputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "USE_PAINTED"
+   },
+   "widgets_values": [
+    "USE_PAINTED"
+   ],
+   "title": "Set_USE_PAINTED",
+   "color": "#533",
+   "bgcolor": "#744"
+  },
+  {
+   "id": 11,
+   "type": "SetNode",
+   "pos": [
+    430,
+    1320
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 11,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "link": 4
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "PAINTED"
+   },
+   "widgets_values": [
+    "PAINTED"
+   ],
+   "title": "Set_PAINTED",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 12,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    1500
+   ],
+   "size": [
+    400,
+    300
+   ],
+   "flags": {},
+   "order": 12,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**HAIR DETAIL** on: BiRefNet matting computes soft alpha on every frame, kept only where SAM tracked your subject. Hair, fur and motion blur get real soft edges.\n\nOff: SAM's own mask: clean and solid, fine for hard objects (cars, products).\n\nThings the subject holds or wears (an umbrella, a bag) count as part of them."
+   ],
+   "title": "Edges",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 13,
+   "type": "PrimitiveBoolean",
+   "pos": [
+    430,
+    1500
+   ],
+   "size": [
+    560,
+    70
+   ],
+   "flags": {},
+   "order": 13,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": [
+      5
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveBoolean",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    true
+   ],
+   "title": "HAIR DETAIL",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 14,
+   "type": "SetNode",
+   "pos": [
+    430,
+    1600
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 14,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "link": 5
+    }
+   ],
+   "outputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "HAIR"
+   },
+   "widgets_values": [
+    "HAIR"
+   ],
+   "title": "Set_HAIR",
+   "color": "#533",
+   "bgcolor": "#744"
+  },
+  {
+   "id": 15,
+   "type": "GetNode",
+   "pos": [
+    0,
+    1980
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 15,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      8
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "VIDEO"
+   ],
+   "title": "Get_VIDEO",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 16,
+   "type": "GetVideoComponents",
+   "pos": [
+    0,
+    2030
+   ],
+   "size": [
+    340,
+    140
+   ],
+   "flags": {},
+   "order": 16,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "link": 8
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": [
+      6,
+      9
+     ]
+    },
+    {
+     "name": "audio",
+     "type": "AUDIO",
+     "links": null
+    },
+    {
+     "name": "fps",
+     "type": "FLOAT",
+     "links": [
+      7
+     ]
+    },
+    {
+     "name": "bit_depth",
+     "type": "COMBO",
+     "links": null
+    },
+    {
+     "name": "color_space",
+     "type": "COMBO",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetVideoComponents",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Video → frames + fps"
+  },
+  {
+   "id": 17,
+   "type": "SetNode",
+   "pos": [
+    0,
+    2210
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 17,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 6
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "FRAMES"
+   },
+   "widgets_values": [
+    "FRAMES"
+   ],
+   "title": "Set_FRAMES",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 18,
+   "type": "SetNode",
+   "pos": [
+    240,
+    2210
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 18,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "link": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "FPS"
+   },
+   "widgets_values": [
+    "FPS"
+   ],
+   "title": "Set_FPS",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 19,
+   "type": "ImageFromBatch",
+   "pos": [
+    0,
+    2280
+   ],
+   "size": [
+    340,
+    100
+   ],
+   "flags": {},
+   "order": 19,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 9
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      10
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageFromBatch",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    0,
+    1
+   ],
+   "title": "First frame"
+  },
+  {
+   "id": 20,
+   "type": "SaveImage",
+   "pos": [
+    0,
+    2420
+   ],
+   "size": [
+    340,
+    300
+   ],
+   "flags": {},
+   "order": 20,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 10
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "mattes/first_frame"
+   ],
+   "title": "first_frame (paint on this)"
+  },
+  {
+   "id": 21,
+   "type": "GetNode",
+   "pos": [
+    540,
+    1980
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 21,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      13,
+      15,
+      24
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FRAMES"
+   ],
+   "title": "Get_FRAMES",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 22,
+   "type": "GetNode",
+   "pos": [
+    540,
+    2030
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 22,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      12
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "TRACK"
+   ],
+   "title": "Get_TRACK",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 23,
+   "type": "GetNode",
+   "pos": [
+    540,
+    2080
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 23,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": [
+      21
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "USE_PAINTED"
+   ],
+   "title": "Get_USE_PAINTED",
+   "color": "#533",
+   "bgcolor": "#744"
+  },
+  {
+   "id": 24,
+   "type": "GetNode",
+   "pos": [
+    540,
+    2130
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 24,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": [
+      18
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "PAINTED"
+   ],
+   "title": "Get_PAINTED",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 25,
+   "type": "CheckpointLoaderSimple",
+   "pos": [
+    800,
+    1980
+   ],
+   "size": [
+    360,
+    100
+   ],
+   "flags": {},
+   "order": 25,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      14,
+      16
+     ]
+    },
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": [
+      11
+     ]
+    },
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CheckpointLoaderSimple",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "sam3.1_multiplex_fp16.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/sam3.1/resolve/main/checkpoints/sam3.1_multiplex_fp16.safetensors",
+      "directory": "checkpoints"
+     }
+    ]
+   },
+   "widgets_values": [
+    "sam3.1_multiplex_fp16.safetensors"
+   ]
+  },
+  {
+   "id": 26,
+   "type": "CLIPTextEncode",
+   "pos": [
+    800,
+    2120
+   ],
+   "size": [
+    360,
+    100
+   ],
+   "flags": {},
+   "order": 26,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "clip",
+     "type": "CLIP",
+     "link": 11
+    },
+    {
+     "name": "text",
+     "type": "STRING",
+     "widget": {
+      "name": "text"
+     },
+     "link": 12
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      17
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CLIPTextEncode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    ""
+   ],
+   "title": "Encode the word"
+  },
+  {
+   "id": 27,
+   "type": "SAM3_VideoTrack",
+   "pos": [
+    800,
+    2260
+   ],
+   "size": [
+    360,
+    200
+   ],
+   "flags": {},
+   "order": 27,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 13
+    },
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 14
+    },
+    {
+     "name": "initial_mask",
+     "type": "MASK",
+     "link": null,
+     "shape": 7
+    },
+    {
+     "name": "conditioning",
+     "type": "CONDITIONING",
+     "link": 17,
+     "shape": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "track_data",
+     "type": "SAM3_TRACK_DATA",
+     "links": [
+      19
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SAM3_VideoTrack",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    0.5,
+    1,
+    1
+   ],
+   "title": "Track by word"
+  },
+  {
+   "id": 28,
+   "type": "SAM3_VideoTrack",
+   "pos": [
+    800,
+    2500
+   ],
+   "size": [
+    360,
+    200
+   ],
+   "flags": {},
+   "order": 28,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 15
+    },
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 16
+    },
+    {
+     "name": "initial_mask",
+     "type": "MASK",
+     "link": 18,
+     "shape": 7
+    },
+    {
+     "name": "conditioning",
+     "type": "CONDITIONING",
+     "link": null,
+     "shape": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "track_data",
+     "type": "SAM3_TRACK_DATA",
+     "links": [
+      20
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SAM3_VideoTrack",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    0.5,
+    1,
+    1
+   ],
+   "title": "Track from the painted mask"
+  },
+  {
+   "id": 29,
+   "type": "ComfySwitchNode",
+   "pos": [
+    1200,
+    1980
+   ],
+   "size": [
+    320,
+    100
+   ],
+   "flags": {},
+   "order": 29,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "on_false",
+     "type": "*",
+     "link": 19,
+     "shape": 7
+    },
+    {
+     "name": "on_true",
+     "type": "*",
+     "link": 20,
+     "shape": 7
+    },
+    {
+     "name": "switch",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "switch"
+     },
+     "link": 21
+    }
+   ],
+   "outputs": [
+    {
+     "name": "output",
+     "type": "*",
+     "links": [
+      22,
+      23
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfySwitchNode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    false
+   ],
+   "title": "USE PAINTED MASK? painted : word"
+  },
+  {
+   "id": 30,
+   "type": "SAM3_TrackToMask",
+   "pos": [
+    1200,
+    2120
+   ],
+   "size": [
+    320,
+    90
+   ],
+   "flags": {},
+   "order": 30,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "track_data",
+     "type": "SAM3_TRACK_DATA",
+     "link": 22
+    }
+   ],
+   "outputs": [
+    {
+     "name": "masks",
+     "type": "MASK",
+     "links": [
+      25
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SAM3_TrackToMask",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    ""
+   ],
+   "title": "All tracked objects → mask"
+  },
+  {
+   "id": 31,
+   "type": "SAM3_TrackPreview",
+   "pos": [
+    1200,
+    2250
+   ],
+   "size": [
+    320,
+    300
+   ],
+   "flags": {},
+   "order": 31,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "track_data",
+     "type": "SAM3_TRACK_DATA",
+     "link": 23
+    },
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 24,
+     "shape": 7
+    }
+   ],
+   "outputs": [],
+   "properties": {
+    "Node name for S&R": "SAM3_TrackPreview",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    0.5,
+    24.0
+   ],
+   "title": "Tracking preview"
+  },
+  {
+   "id": 32,
+   "type": "SetNode",
+   "pos": [
+    1200,
+    2590
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 32,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "link": 25
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "SAM_MASK"
+   },
+   "widgets_values": [
+    "SAM_MASK"
+   ],
+   "title": "Set_SAM_MASK",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 33,
+   "type": "GetNode",
+   "pos": [
+    1600,
+    1980
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 33,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      27
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FRAMES"
+   ],
+   "title": "Get_FRAMES",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 34,
+   "type": "GetNode",
+   "pos": [
+    1600,
+    2030
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 34,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": [
+      28,
+      35
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "SAM_MASK"
+   ],
+   "title": "Get_SAM_MASK",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 35,
+   "type": "GetNode",
+   "pos": [
+    1600,
+    2080
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 35,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": [
+      37
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "HAIR"
+   ],
+   "title": "Get_HAIR",
+   "color": "#533",
+   "bgcolor": "#744"
+  },
+  {
+   "id": 36,
+   "type": "LoadBackgroundRemovalModel",
+   "pos": [
+    1860,
+    1980
+   ],
+   "size": [
+    360,
+    60
+   ],
+   "flags": {},
+   "order": 36,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "bg_model",
+     "type": "BACKGROUND_REMOVAL",
+     "links": [
+      26
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LoadBackgroundRemovalModel",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "birefnet_matting.safetensors",
+      "directory": "background_removal",
+      "url": "https://huggingface.co/ZhengPeng7/BiRefNet-matting/resolve/main/model.safetensors"
+     }
+    ]
+   },
+   "widgets_values": [
+    "birefnet_matting.safetensors"
+   ],
+   "title": "BiRefNet matting"
+  },
+  {
+   "id": 37,
+   "type": "RemoveBackground",
+   "pos": [
+    1860,
+    2080
+   ],
+   "size": [
+    360,
+    70
+   ],
+   "flags": {},
+   "order": 37,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "bg_removal_model",
+     "type": "BACKGROUND_REMOVAL",
+     "link": 26
+    },
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 27
+    }
+   ],
+   "outputs": [
+    {
+     "name": "mask",
+     "type": "MASK",
+     "links": [
+      30
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "RemoveBackground",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Soft alpha, every frame"
+  },
+  {
+   "id": 38,
+   "type": "GrowMask",
+   "pos": [
+    1860,
+    2190
+   ],
+   "size": [
+    360,
+    110
+   ],
+   "flags": {},
+   "order": 38,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "mask",
+     "type": "MASK",
+     "link": 28
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": [
+      29
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GrowMask",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    16,
+    true
+   ],
+   "title": "SAM mask, grown (room for hair)"
+  },
+  {
+   "id": 39,
+   "type": "FeatherMask",
+   "pos": [
+    1860,
+    2340
+   ],
+   "size": [
+    360,
+    160
+   ],
+   "flags": {},
+   "order": 39,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "mask",
+     "type": "MASK",
+     "link": 29
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": [
+      31
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "FeatherMask",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    12,
+    12,
+    12,
+    12
+   ]
+  },
+  {
+   "id": 40,
+   "type": "MaskToImage",
+   "pos": [
+    1860,
+    2540
+   ],
+   "size": [
+    360,
+    50
+   ],
+   "flags": {},
+   "order": 40,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "mask",
+     "type": "MASK",
+     "link": 30
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      32
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "MaskToImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": []
+  },
+  {
+   "id": 41,
+   "type": "MaskToImage",
+   "pos": [
+    1860,
+    2630
+   ],
+   "size": [
+    360,
+    50
+   ],
+   "flags": {},
+   "order": 41,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "mask",
+     "type": "MASK",
+     "link": 31
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      33
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "MaskToImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": []
+  },
+  {
+   "id": 42,
+   "type": "ImageBlend",
+   "pos": [
+    2260,
+    1980
+   ],
+   "size": [
+    320,
+    130
+   ],
+   "flags": {},
+   "order": 42,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image1",
+     "type": "IMAGE",
+     "link": 32
+    },
+    {
+     "name": "image2",
+     "type": "IMAGE",
+     "link": 33
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      34
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageBlend",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    1.0,
+    "multiply"
+   ],
+   "title": "soft alpha × grown SAM"
+  },
+  {
+   "id": 43,
+   "type": "ImageToMask",
+   "pos": [
+    2260,
+    2150
+   ],
+   "size": [
+    320,
+    80
+   ],
+   "flags": {},
+   "order": 43,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 34
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": [
+      36
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageToMask",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "red"
+   ]
+  },
+  {
+   "id": 44,
+   "type": "ComfySwitchNode",
+   "pos": [
+    2260,
+    2270
+   ],
+   "size": [
+    320,
+    100
+   ],
+   "flags": {},
+   "order": 44,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "on_false",
+     "type": "*",
+     "link": 35,
+     "shape": 7
+    },
+    {
+     "name": "on_true",
+     "type": "*",
+     "link": 36,
+     "shape": 7
+    },
+    {
+     "name": "switch",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "switch"
+     },
+     "link": 37
+    }
+   ],
+   "outputs": [
+    {
+     "name": "output",
+     "type": "*",
+     "links": [
+      38
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfySwitchNode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    true
+   ],
+   "title": "HAIR DETAIL? refined : SAM"
+  },
+  {
+   "id": 45,
+   "type": "SetNode",
+   "pos": [
+    2260,
+    2410
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 45,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "*",
+     "type": "*",
+     "link": 38
+    }
+   ],
+   "outputs": [
+    {
+     "name": "*",
+     "type": "*",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "MATTE"
+   },
+   "widgets_values": [
+    "MATTE"
+   ],
+   "title": "Set_MATTE",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 46,
+   "type": "GetNode",
+   "pos": [
+    2660,
+    1980
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 46,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "*",
+     "type": "*",
+     "links": [
+      39,
+      43,
+      50
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "MATTE"
+   ],
+   "title": "Get_MATTE",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 47,
+   "type": "GetNode",
+   "pos": [
+    2660,
+    2030
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 47,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      42,
+      44,
+      49
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FRAMES"
+   ],
+   "title": "Get_FRAMES",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 48,
+   "type": "GetNode",
+   "pos": [
+    2660,
+    2080
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 48,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
+      41,
+      52
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FPS"
+   ],
+   "title": "Get_FPS",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 49,
+   "type": "MaskToImage",
+   "pos": [
+    2920,
+    1980
+   ],
+   "size": [
+    340,
+    50
+   ],
+   "flags": {},
+   "order": 49,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "mask",
+     "type": "MASK",
+     "link": 39
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      40,
+      53
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "MaskToImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Matte as image"
+  },
+  {
+   "id": 50,
+   "type": "CreateVideo",
+   "pos": [
+    2920,
+    2070
+   ],
+   "size": [
+    340,
+    100
+   ],
+   "flags": {},
+   "order": 50,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 40
+    },
+    {
+     "name": "audio",
+     "type": "AUDIO",
+     "link": null,
+     "shape": 7
+    },
+    {
+     "name": "fps",
+     "type": "FLOAT",
+     "widget": {
+      "name": "fps"
+     },
+     "link": 41
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      54
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CreateVideo",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    24.0
+   ],
+   "title": "Matte video"
+  },
+  {
+   "id": 51,
+   "type": "JoinImageWithAlpha",
+   "pos": [
+    2920,
+    2210
+   ],
+   "size": [
+    340,
+    70
+   ],
+   "flags": {},
+   "order": 51,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 42
+    },
+    {
+     "name": "alpha",
+     "type": "MASK",
+     "link": 43
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      55
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "JoinImageWithAlpha",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Cut-out (RGBA)"
+  },
+  {
+   "id": 52,
+   "type": "GetImageSize",
+   "pos": [
+    2920,
+    2320
+   ],
+   "size": [
+    340,
+    100
+   ],
+   "flags": {},
+   "order": 52,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 44
+    }
+   ],
+   "outputs": [
+    {
+     "name": "width",
+     "type": "INT",
+     "links": [
+      45
+     ]
+    },
+    {
+     "name": "height",
+     "type": "INT",
+     "links": [
+      46
+     ]
+    },
+    {
+     "name": "batch_size",
+     "type": "INT",
+     "links": [
+      47
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetImageSize",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": []
+  },
+  {
+   "id": 53,
+   "type": "EmptyImage",
+   "pos": [
+    2920,
+    2460
+   ],
+   "size": [
+    340,
+    160
+   ],
+   "flags": {},
+   "order": 53,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "width",
+     "type": "INT",
+     "widget": {
+      "name": "width"
+     },
+     "link": 45
+    },
+    {
+     "name": "height",
+     "type": "INT",
+     "widget": {
+      "name": "height"
+     },
+     "link": 46
+    },
+    {
+     "name": "batch_size",
+     "type": "INT",
+     "widget": {
+      "name": "batch_size"
+     },
+     "link": 47
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      48
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "EmptyImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    512,
+    512,
+    1,
+    14680064
+   ],
+   "title": "Red plate"
+  },
+  {
+   "id": 54,
+   "type": "ImageCompositeMasked",
+   "pos": [
+    2920,
+    2660
+   ],
+   "size": [
+    340,
+    160
+   ],
+   "flags": {},
+   "order": 54,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "destination",
+     "type": "IMAGE",
+     "link": 48
+    },
+    {
+     "name": "source",
+     "type": "IMAGE",
+     "link": 49
+    },
+    {
+     "name": "mask",
+     "type": "MASK",
+     "link": 50,
+     "shape": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      51
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageCompositeMasked",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    0,
+    0,
+    false
+   ],
+   "title": "Subject over red"
+  },
+  {
+   "id": 55,
+   "type": "CreateVideo",
+   "pos": [
+    2920,
+    2860
+   ],
+   "size": [
+    340,
+    100
+   ],
+   "flags": {},
+   "order": 55,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 51
+    },
+    {
+     "name": "audio",
+     "type": "AUDIO",
+     "link": null,
+     "shape": 7
+    },
+    {
+     "name": "fps",
+     "type": "FLOAT",
+     "widget": {
+      "name": "fps"
+     },
+     "link": 52
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      56
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CreateVideo",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    24.0
+   ],
+   "title": "Check video"
+  },
+  {
+   "id": 56,
+   "type": "SetNode",
+   "pos": [
+    3300,
+    1980
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 56,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 53
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "MATTE_IMAGES"
+   },
+   "widgets_values": [
+    "MATTE_IMAGES"
+   ],
+   "title": "Set_MATTE_IMAGES",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 57,
+   "type": "SetNode",
+   "pos": [
+    3300,
+    2030
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 57,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "link": 54
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "MATTE_VIDEO"
+   },
+   "widgets_values": [
+    "MATTE_VIDEO"
+   ],
+   "title": "Set_MATTE_VIDEO",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 58,
+   "type": "SetNode",
+   "pos": [
+    3300,
+    2080
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 58,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 55
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "CUTOUT"
+   },
+   "widgets_values": [
+    "CUTOUT"
+   ],
+   "title": "Set_CUTOUT",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 59,
+   "type": "SetNode",
+   "pos": [
+    3300,
+    2130
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 59,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "link": 56
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "CHECK_VIDEO"
+   },
+   "widgets_values": [
+    "CHECK_VIDEO"
+   ],
+   "title": "Set_CHECK_VIDEO",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 60,
+   "type": "GetNode",
+   "pos": [
+    1460,
+    0
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 60,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      57
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "CHECK_VIDEO"
+   ],
+   "title": "Get_CHECK_VIDEO",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 61,
+   "type": "GetNode",
+   "pos": [
+    1460,
+    560
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 61,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      58
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "MATTE_VIDEO"
+   ],
+   "title": "Get_MATTE_VIDEO",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 62,
+   "type": "GetNode",
+   "pos": [
+    1460,
+    1120
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 62,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      59
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "MATTE_IMAGES"
+   ],
+   "title": "Get_MATTE_IMAGES",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 63,
+   "type": "GetNode",
+   "pos": [
+    1460,
+    1170
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 63,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      60
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "CUTOUT"
+   ],
+   "title": "Get_CUTOUT",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 64,
+   "type": "SaveVideo",
+   "pos": [
+    1720,
+    0
+   ],
+   "size": [
+    800,
+    520
+   ],
+   "flags": {},
+   "order": 64,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "link": 57
+    }
+   ],
+   "outputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveVideo",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "mattes/check",
+    "auto",
+    "auto"
+   ],
+   "title": "CHECK: subject over red (saved)"
+  },
+  {
+   "id": 65,
+   "type": "SaveVideo",
+   "pos": [
+    1720,
+    560
+   ],
+   "size": [
+    800,
+    520
+   ],
+   "flags": {},
+   "order": 65,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "link": 58
+    }
+   ],
+   "outputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveVideo",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "mattes/matte",
+    "auto",
+    "auto"
+   ],
+   "title": "MATTE video (saved)"
+  },
+  {
+   "id": 66,
+   "type": "SaveImage",
+   "pos": [
+    1720,
+    1120
+   ],
+   "size": [
+    390,
+    340
+   ],
+   "flags": {},
+   "order": 66,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 59
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "mattes/matte_seq/matte"
+   ],
+   "title": "MATTE PNG sequence"
+  },
+  {
+   "id": 67,
+   "type": "SaveImage",
+   "pos": [
+    2130,
+    1120
+   ],
+   "size": [
+    390,
+    340
+   ],
+   "flags": {},
+   "order": 67,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 60
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "mattes/cutout_seq/cutout"
+   ],
+   "title": "CUT-OUT RGBA sequence"
+  },
+  {
+   "id": 68,
+   "type": "MarkdownNote",
+   "pos": [
+    -660,
+    1920
+   ],
+   "size": [
+    600,
+    600
+   ],
+   "flags": {},
+   "order": 68,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## Under the hood\n\n- **Frames**: the video is split into a batch of frames (and its fps); frame 1 is saved so you can paint on it.\n- **Track**: SAM 3.1 runs over every frame. *By word*: the word is encoded with SAM's own text model and new matches are detected as they appear. *Painted*: your mask on frame 1 is the object to follow. A switch keeps only the chosen tracker running.\n- **Edges**: BiRefNet matting gives soft alpha (hair, fur) for every frame but has no idea *which* object you want; multiplying it by SAM's grown mask keeps the soft edges only on your subject.\n- **Outputs**: matte video and PNG sequence, an RGBA cut-out sequence, and the subject over red for checking."
+   ],
+   "title": "Under the hood",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 69,
+   "type": "MarkdownNote",
+   "pos": [
+    -640,
+    2580
+   ],
+   "size": [
+    580,
+    760
+   ],
+   "flags": {},
+   "order": 69,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## How this was built\n\nThe tracking part is ComfyUI's template **Video Segmentation: SAM3**, switched from per-frame detection (*SAM3 Detect*) to real tracking (**SAM3 Video Track**, which keeps the same object identity across frames) and given a painted-mask route.\n\nThe edge refinement is the idea from **bgreplace** (BiRefNet matting) made subject-aware: BiRefNet alone mattes *every* foreground thing; multiplied by SAM's mask it mattes only yours. The multiply is done as images (*Image Blend, multiply*) because that works on a whole batch of frames at once.\n\n**Try this**: TRACK *umbrella*; GrowMask expand 32 for big hair; HAIR DETAIL off vs on in the check video."
+   ],
+   "title": "How this was built",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 70,
+   "type": "MarkdownNote",
+   "pos": [
+    2600,
+    0
+   ],
+   "size": [
+    520,
+    560
+   ],
+   "flags": {},
+   "order": 70,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## Next →\n\n- **Comp the subject on a new background**: the cut-out sequence in Nuke / Resolve, or **bgreplace**.\n- **Replace or change the subject**: **8-face-body**.\n- **Upscale the shot**: **7-finish**.\n\nResults: `output/mattes/` (`matte_seq/` and `cutout_seq/` are numbered frames)."
+   ],
+   "title": "Next →",
+   "color": "#432",
+   "bgcolor": "#653"
+  }
+ ],
+ "links": [
+  [
+   1,
+   3,
+   0,
+   4,
+   0,
+   "VIDEO"
+  ],
+  [
+   2,
+   6,
+   0,
+   9,
+   0,
+   "STRING"
+  ],
+  [
+   3,
+   7,
+   0,
+   10,
+   0,
+   "BOOLEAN"
+  ],
+  [
+   4,
+   8,
+   1,
+   11,
+   0,
+   "MASK"
+  ],
+  [
+   5,
+   13,
+   0,
+   14,
+   0,
+   "BOOLEAN"
+  ],
+  [
+   6,
+   16,
+   0,
+   17,
+   0,
+   "IMAGE"
+  ],
+  [
+   7,
+   16,
+   2,
+   18,
+   0,
+   "FLOAT"
+  ],
+  [
+   8,
+   15,
+   0,
+   16,
+   0,
+   "VIDEO"
+  ],
+  [
+   9,
+   16,
+   0,
+   19,
+   0,
+   "IMAGE"
+  ],
+  [
+   10,
+   19,
+   0,
+   20,
+   0,
+   "IMAGE"
+  ],
+  [
+   11,
+   25,
+   1,
+   26,
+   0,
+   "CLIP"
+  ],
+  [
+   12,
+   22,
+   0,
+   26,
+   1,
+   "STRING"
+  ],
+  [
+   13,
+   21,
+   0,
+   27,
+   0,
+   "IMAGE"
+  ],
+  [
+   14,
+   25,
+   0,
+   27,
+   1,
+   "MODEL"
+  ],
+  [
+   15,
+   21,
+   0,
+   28,
+   0,
+   "IMAGE"
+  ],
+  [
+   16,
+   25,
+   0,
+   28,
+   1,
+   "MODEL"
+  ],
+  [
+   17,
+   26,
+   0,
+   27,
+   3,
+   "CONDITIONING"
+  ],
+  [
+   18,
+   24,
+   0,
+   28,
+   2,
+   "MASK"
+  ],
+  [
+   19,
+   27,
+   0,
+   29,
+   0,
+   "SAM3_TRACK_DATA"
+  ],
+  [
+   20,
+   28,
+   0,
+   29,
+   1,
+   "SAM3_TRACK_DATA"
+  ],
+  [
+   21,
+   23,
+   0,
+   29,
+   2,
+   "BOOLEAN"
+  ],
+  [
+   22,
+   29,
+   0,
+   30,
+   0,
+   "*"
+  ],
+  [
+   23,
+   29,
+   0,
+   31,
+   0,
+   "*"
+  ],
+  [
+   24,
+   21,
+   0,
+   31,
+   1,
+   "IMAGE"
+  ],
+  [
+   25,
+   30,
+   0,
+   32,
+   0,
+   "MASK"
+  ],
+  [
+   26,
+   36,
+   0,
+   37,
+   0,
+   "BACKGROUND_REMOVAL"
+  ],
+  [
+   27,
+   33,
+   0,
+   37,
+   1,
+   "IMAGE"
+  ],
+  [
+   28,
+   34,
+   0,
+   38,
+   0,
+   "MASK"
+  ],
+  [
+   29,
+   38,
+   0,
+   39,
+   0,
+   "MASK"
+  ],
+  [
+   30,
+   37,
+   0,
+   40,
+   0,
+   "MASK"
+  ],
+  [
+   31,
+   39,
+   0,
+   41,
+   0,
+   "MASK"
+  ],
+  [
+   32,
+   40,
+   0,
+   42,
+   0,
+   "IMAGE"
+  ],
+  [
+   33,
+   41,
+   0,
+   42,
+   1,
+   "IMAGE"
+  ],
+  [
+   34,
+   42,
+   0,
+   43,
+   0,
+   "IMAGE"
+  ],
+  [
+   35,
+   34,
+   0,
+   44,
+   0,
+   "MASK"
+  ],
+  [
+   36,
+   43,
+   0,
+   44,
+   1,
+   "MASK"
+  ],
+  [
+   37,
+   35,
+   0,
+   44,
+   2,
+   "BOOLEAN"
+  ],
+  [
+   38,
+   44,
+   0,
+   45,
+   0,
+   "*"
+  ],
+  [
+   39,
+   46,
+   0,
+   49,
+   0,
+   "*"
+  ],
+  [
+   40,
+   49,
+   0,
+   50,
+   0,
+   "IMAGE"
+  ],
+  [
+   41,
+   48,
+   0,
+   50,
+   2,
+   "FLOAT"
+  ],
+  [
+   42,
+   47,
+   0,
+   51,
+   0,
+   "IMAGE"
+  ],
+  [
+   43,
+   46,
+   0,
+   51,
+   1,
+   "*"
+  ],
+  [
+   44,
+   47,
+   0,
+   52,
+   0,
+   "IMAGE"
+  ],
+  [
+   45,
+   52,
+   0,
+   53,
+   0,
+   "INT"
+  ],
+  [
+   46,
+   52,
+   1,
+   53,
+   1,
+   "INT"
+  ],
+  [
+   47,
+   52,
+   2,
+   53,
+   2,
+   "INT"
+  ],
+  [
+   48,
+   53,
+   0,
+   54,
+   0,
+   "IMAGE"
+  ],
+  [
+   49,
+   47,
+   0,
+   54,
+   1,
+   "IMAGE"
+  ],
+  [
+   50,
+   46,
+   0,
+   54,
+   2,
+   "*"
+  ],
+  [
+   51,
+   54,
+   0,
+   55,
+   0,
+   "IMAGE"
+  ],
+  [
+   52,
+   48,
+   0,
+   55,
+   2,
+   "FLOAT"
+  ],
+  [
+   53,
+   49,
+   0,
+   56,
+   0,
+   "IMAGE"
+  ],
+  [
+   54,
+   50,
+   0,
+   57,
+   0,
+   "VIDEO"
+  ],
+  [
+   55,
+   51,
+   0,
+   58,
+   0,
+   "IMAGE"
+  ],
+  [
+   56,
+   55,
+   0,
+   59,
+   0,
+   "VIDEO"
+  ],
+  [
+   57,
+   60,
+   0,
+   64,
+   0,
+   "VIDEO"
+  ],
+  [
+   58,
+   61,
+   0,
+   65,
+   0,
+   "VIDEO"
+  ],
+  [
+   59,
+   62,
+   0,
+   66,
+   0,
+   "IMAGE"
+  ],
+  [
+   60,
+   63,
+   0,
+   67,
+   0,
+   "IMAGE"
+  ]
+ ],
+ "groups": [
+  {
+   "id": 1,
+   "title": "① Video",
+   "bounding": [
+    -30,
+    -90,
+    1050,
+    600
+   ],
+   "color": "#3f789e",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 2,
+   "title": "② What to track",
+   "bounding": [
+    -30,
+    510,
+    1050,
+    870
+   ],
+   "color": "#3f789e",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 3,
+   "title": "③ Edges",
+   "bounding": [
+    -30,
+    1410,
+    1050,
+    420
+   ],
+   "color": "#3f789e",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 4,
+   "title": "Frames",
+   "bounding": [
+    -30,
+    1890,
+    520,
+    860
+   ],
+   "color": "#444",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 5,
+   "title": "Track · SAM 3.1",
+   "bounding": [
+    510,
+    1890,
+    1040,
+    840
+   ],
+   "color": "#444",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 6,
+   "title": "Edges · BiRefNet matting inside the SAM mask",
+   "bounding": [
+    1570,
+    1890,
+    1040,
+    820
+   ],
+   "color": "#444",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 7,
+   "title": "Outputs",
+   "bounding": [
+    2630,
+    1890,
+    920,
+    1100
+   ],
+   "color": "#444",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 8,
+   "title": "④ Results",
+   "bounding": [
+    1430,
+    -90,
+    1120,
+    1580
+   ],
+   "color": "#8A8",
+   "font_size": 28,
+   "flags": {}
+  }
+ ],
+ "config": {},
+ "extra": {
+  "ds": {
+   "scale": 0.55,
+   "offset": [
+    700,
+    120
+   ]
+  }
+ },
+ "version": 0.4
+}
