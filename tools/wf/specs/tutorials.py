@@ -446,15 +446,14 @@ def lesson06():
 A black-and-white image: white = change, black = keep. Grey values = partly.
 
 ## Clean-up tools
-- **Grow Mask**: expand (or shrink with negative values), so the edit covers the edges.
-- **Feather Mask**: soften the edge so the paste-back blends.
+- **Grow Mask With Blur** (KJNodes): *expand* grows the mask (negative shrinks it) so the edit covers the edges; *blur_radius* softens its edge so the paste-back blends. Core has **Grow Mask** for the first half; core's **Feather Mask** sounds like the second but only fades the mask towards the *image borders*.
 - Also worth knowing: **Threshold Mask** (hard black/white), **Combine Masks** (add, subtract, intersect), **Invert Mask**.
 
 ## Inpainting, step by step
 1. **VAE Encode** the whole image.
 2. **Set Latent Noise Mask**: tells the sampler to redraw only inside the mask.
 3. **KSampler**, denoise 1.0: the masked area is redrawn from scratch, guided by the prompt and by everything around it.
-4. **Composite** the new pixels onto the original through the feathered mask, so everything outside stays pixel-identical.
+4. **Composite** the new pixels onto the original through the softened mask, so everything outside stays pixel-identical.
 
 ## Paint your own mask
 Right-click **Load Image** → **Open in MaskEditor**, paint, Save. Then flip **USE MY PAINTED MASK** on.""", h=1080)
@@ -471,11 +470,10 @@ Right-click **Load Image** → **Open in MaskEditor**, paint, Save. Then flip **
     g.group("Image, mask and prompt", [load, file_mask, painted, prompt], G_STEP)
 
     pick = g.node("ComfySwitchNode", (960, 0), (360, 100), [("switch", False)], title="Painted mask or ready-made one")
-    grow = g.node("GrowMask", (960, 150), (360, 110), [("expand", 12), ("tapered_corners", True)])
-    feather = g.node("FeatherMask", (960, 300), (360, 160), [("left", 24), ("top", 24), ("right", 24), ("bottom", 24)])
+    grow = g.node("GrowMaskWithBlur", (960, 150), (360, 300), [("expand", 12), ("incremental_expandrate", 0.0), ("tapered_corners", True), ("flip_input", False), ("blur_radius", 12.0), ("lerp_alpha", 1.0), ("decay_factor", 1.0), ("fill_holes", False)], title="Grow + soften the mask")
     pv_mask = g.node("MaskToImage", (960, 500), (360, 50), [])
-    pv = g.node("PreviewImage", (960, 600), (360, 380), [], title="The mask after grow + feather")
-    g.group("Clean up the mask", [pick, grow, feather, pv_mask, pv], G_LESSON)
+    pv = g.node("PreviewImage", (960, 600), (360, 380), [], title="The mask after grow + soften")
+    g.group("Clean up the mask", [pick, grow, pv_mask, pv], G_LESSON)
 
     enc = g.node("VAEEncode", (1400, 0), (380, 50), [])
     noise_mask = g.node("SetLatentNoiseMask", (1400, 100), (380, 70), [], title="Only redraw inside the mask")
@@ -494,8 +492,7 @@ Right-click **Load Image** → **Open in MaskEditor**, paint, Save. Then flip **
     g.link(load, 1, pick, "on_true")
     g.link(painted, 0, pick, "switch", "BOOLEAN")
     g.link(pick, 0, grow, "mask")
-    g.link(grow, 0, feather, "mask")
-    g.link(feather, 0, pv_mask, "mask")
+    g.link(grow, 0, pv_mask, "mask")
     g.link(pv_mask, 0, pv, "images")
     g.link(load, 0, enc, "pixels")
     g.link(vae, 0, enc, "vae")
@@ -511,7 +508,7 @@ Right-click **Load Image** → **Open in MaskEditor**, paint, Save. Then flip **
     g.link(vae, 0, dec, "vae")
     g.link(load, 0, comp, "destination")
     g.link(dec, 0, comp, "source")
-    g.link(feather, 0, comp, "mask")
+    g.link(grow, 0, comp, "mask")
     g.link(comp, 0, sv, "images")
     g.link(load, 0, cmp_, "image_a")
     g.link(comp, 0, cmp_, "image_b")
@@ -520,7 +517,7 @@ Right-click **Load Image** → **Open in MaskEditor**, paint, Save. Then flip **
 
 1. Set the KSampler seed to **fixed** and Run with a few seeds: each fills the gap differently, nothing outside the mask moves.
 2. Paint your own mask over the **coffee cup** (MaskEditor), flip USE MY PAINTED MASK on, prompt *a glass of orange juice*.
-3. Set Grow to **0** and Feather to **0**: see the hard seam. That's why the clean-up matters.
+3. Set **expand** and **blur_radius** to **0**: see the hard seam. That's why the clean-up matters.
 4. Now try to **add** something: *a plate of croissants on the counter*, or a sign that reads *"OPEN"*. Notice how often it's ignored or misspelled.""",
                      """**2.** The painted mask lives inside Load Image's second output (MASK).
 

@@ -1,8 +1,8 @@
 {
  "id": "ab0f82d4-5718-566e-a4df-4034a110760d",
  "revision": 0,
- "last_node_id": 55,
- "last_link_id": 51,
+ "last_node_id": 54,
+ "last_link_id": 50,
  "nodes": [
   {
    "id": 1,
@@ -1598,7 +1598,7 @@
      "type": "IMAGE",
      "links": [
       38,
-      45
+      44
      ]
     }
    ],
@@ -1636,7 +1636,7 @@
      "type": "IMAGE",
      "links": [
       39,
-      42
+      41
      ]
     }
    ],
@@ -1710,7 +1710,7 @@
      "name": "BOOLEAN",
      "type": "BOOLEAN",
      "links": [
-      47
+      46
      ]
     }
    ],
@@ -1756,7 +1756,7 @@
      "name": "resized",
      "type": "*",
      "links": [
-      43
+      42
      ]
     }
    ],
@@ -1773,14 +1773,14 @@
   },
   {
    "id": 43,
-   "type": "GrowMask",
+   "type": "GrowMaskWithBlur",
    "pos": [
     2540,
     2150
    ],
    "size": [
     340,
-    110
+    300
    ],
    "flags": {},
    "order": 43,
@@ -1794,65 +1794,36 @@
    ],
    "outputs": [
     {
-     "name": "MASK",
+     "name": "mask",
      "type": "MASK",
      "links": [
-      41
+      43
      ]
+    },
+    {
+     "name": "mask_inverted",
+     "type": "MASK",
+     "links": null
     }
    ],
    "properties": {
-    "Node name for S&R": "GrowMask",
+    "Node name for S&R": "GrowMaskWithBlur",
     "cnr_id": "comfy-core"
    },
    "widgets_values": [
     8,
-    true
-   ]
+    0.0,
+    true,
+    false,
+    8.0,
+    1.0,
+    1.0,
+    false
+   ],
+   "title": "Grow + soften the mask"
   },
   {
    "id": 44,
-   "type": "FeatherMask",
-   "pos": [
-    2540,
-    2300
-   ],
-   "size": [
-    340,
-    160
-   ],
-   "flags": {},
-   "order": 44,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "mask",
-     "type": "MASK",
-     "link": 41
-    }
-   ],
-   "outputs": [
-    {
-     "name": "MASK",
-     "type": "MASK",
-     "links": [
-      44
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "FeatherMask",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    16,
-    16,
-    16,
-    16
-   ]
-  },
-  {
-   "id": 45,
    "type": "ImageCompositeMasked",
    "pos": [
     2920,
@@ -1863,23 +1834,23 @@
     160
    ],
    "flags": {},
-   "order": 45,
+   "order": 44,
    "mode": 0,
    "inputs": [
     {
      "name": "destination",
      "type": "IMAGE",
-     "link": 42
+     "link": 41
     },
     {
      "name": "source",
      "type": "IMAGE",
-     "link": 43
+     "link": 42
     },
     {
      "name": "mask",
      "type": "MASK",
-     "link": 44,
+     "link": 43,
      "shape": 7
     }
    ],
@@ -1888,7 +1859,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      46
+      45
      ]
     }
    ],
@@ -1904,7 +1875,7 @@
    "title": "Paste the edit inside the mask"
   },
   {
-   "id": 46,
+   "id": 45,
    "type": "ComfySwitchNode",
    "pos": [
     2920,
@@ -1915,19 +1886,19 @@
     100
    ],
    "flags": {},
-   "order": 46,
+   "order": 45,
    "mode": 0,
    "inputs": [
     {
      "name": "on_false",
      "type": "*",
-     "link": 45,
+     "link": 44,
      "shape": 7
     },
     {
      "name": "on_true",
      "type": "*",
-     "link": 46,
+     "link": 45,
      "shape": 7
     },
     {
@@ -1936,7 +1907,7 @@
      "widget": {
       "name": "switch"
      },
-     "link": 47
+     "link": 46
     }
    ],
    "outputs": [
@@ -1944,7 +1915,7 @@
      "name": "output",
      "type": "*",
      "links": [
-      48
+      47
      ]
     }
    ],
@@ -1958,7 +1929,7 @@
    "title": "ONLY CHANGE PAINTED AREA? pasted : full edit"
   },
   {
-   "id": 47,
+   "id": 46,
    "type": "SetNode",
    "pos": [
     2920,
@@ -1971,13 +1942,13 @@
    "flags": {
     "collapsed": true
    },
-   "order": 47,
+   "order": 46,
    "mode": 0,
    "inputs": [
     {
      "name": "*",
      "type": "*",
-     "link": 48
+     "link": 47
     }
    ],
    "outputs": [
@@ -2000,7 +1971,7 @@
    "bgcolor": "#555"
   },
   {
-   "id": 48,
+   "id": 47,
    "type": "GetNode",
    "pos": [
     1460,
@@ -2013,7 +1984,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 48,
+   "order": 47,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -2021,7 +1992,7 @@
      "name": "*",
      "type": "*",
      "links": [
-      49
+      48
      ]
     }
    ],
@@ -2037,7 +2008,7 @@
    "bgcolor": "#555"
   },
   {
-   "id": 49,
+   "id": 48,
    "type": "GetNode",
    "pos": [
     1460,
@@ -2050,7 +2021,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 49,
+   "order": 48,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -2058,7 +2029,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      50
+      49
      ]
     }
    ],
@@ -2074,7 +2045,7 @@
    "bgcolor": "#557"
   },
   {
-   "id": 50,
+   "id": 49,
    "type": "GetNode",
    "pos": [
     1460,
@@ -2087,7 +2058,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 50,
+   "order": 49,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -2095,7 +2066,7 @@
      "name": "*",
      "type": "*",
      "links": [
-      51
+      50
      ]
     }
    ],
@@ -2111,7 +2082,7 @@
    "bgcolor": "#555"
   },
   {
-   "id": 51,
+   "id": 50,
    "type": "SaveImage",
    "pos": [
     1720,
@@ -2122,13 +2093,13 @@
     1080
    ],
    "flags": {},
-   "order": 51,
+   "order": 50,
    "mode": 0,
    "inputs": [
     {
      "name": "images",
      "type": "IMAGE",
-     "link": 49
+     "link": 48
     }
    ],
    "outputs": [
@@ -2148,7 +2119,7 @@
    "title": "RESULT (saved to output/edit/)"
   },
   {
-   "id": 52,
+   "id": 51,
    "type": "ImageCompare",
    "pos": [
     1720,
@@ -2159,19 +2130,19 @@
     700
    ],
    "flags": {},
-   "order": 52,
+   "order": 51,
    "mode": 0,
    "inputs": [
     {
      "name": "image_a",
      "type": "IMAGE",
-     "link": 50,
+     "link": 49,
      "shape": 7
     },
     {
      "name": "image_b",
      "type": "IMAGE",
-     "link": 51,
+     "link": 50,
      "shape": 7
     }
    ],
@@ -2184,7 +2155,7 @@
    "title": "Before / after (drag the slider)"
   },
   {
-   "id": 53,
+   "id": 52,
    "type": "MarkdownNote",
    "pos": [
     -660,
@@ -2195,20 +2166,20 @@
     600
    ],
    "flags": {},
-   "order": 53,
+   "order": 52,
    "mode": 0,
    "inputs": [],
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "## Under the hood\n\n- **Model group**: the Qwen Image 2.1 edit model reads your image *and* your instruction together, then redraws the image with the change.\n- Two **encoders**: one sees only your image, one also sees the reference. Three **switches** pick which one the sampler uses (USE REFERENCE IMAGE); the other encoder never runs.\n- **Only the painted area**: the edit is resized back to your image's size and pasted through your mask, softened by Grow + Feather (the technique from Tutorial 06). With the toggle off, the full edit goes to the result.\n\nNothing to change here for normal use."
+    "## Under the hood\n\n- **Model group**: the Qwen Image 2.1 edit model reads your image *and* your instruction together, then redraws the image with the change.\n- Two **encoders**: one sees only your image, one also sees the reference. Three **switches** pick which one the sampler uses (USE REFERENCE IMAGE); the other encoder never runs.\n- **Only the painted area**: the edit is resized back to your image's size and pasted through your mask, grown and softened by Grow Mask With Blur (the technique from Tutorial 06). With the toggle off, the full edit goes to the result.\n\nNothing to change here for normal use."
    ],
    "title": "Under the hood",
    "color": "#432",
    "bgcolor": "#653"
   },
   {
-   "id": 54,
+   "id": 53,
    "type": "MarkdownNote",
    "pos": [
     -640,
@@ -2219,7 +2190,7 @@
     760
    ],
    "flags": {},
-   "order": 54,
+   "order": 53,
    "mode": 0,
    "inputs": [],
    "outputs": [],
@@ -2232,7 +2203,7 @@
    "bgcolor": "#653"
   },
   {
-   "id": 55,
+   "id": 54,
    "type": "MarkdownNote",
    "pos": [
     2660,
@@ -2243,7 +2214,7 @@
     560
    ],
    "flags": {},
-   "order": 55,
+   "order": 54,
    "mode": 0,
    "inputs": [],
    "outputs": [],
@@ -2579,65 +2550,65 @@
   ],
   [
    41,
-   43,
-   0,
-   44,
-   0,
-   "MASK"
-  ],
-  [
-   42,
    39,
    0,
-   45,
+   44,
    0,
    "IMAGE"
   ],
   [
-   43,
+   42,
    42,
    0,
-   45,
+   44,
    1,
    "*"
   ],
   [
-   44,
-   44,
+   43,
+   43,
    0,
-   45,
+   44,
    2,
    "MASK"
   ],
   [
-   45,
+   44,
    38,
    0,
-   46,
+   45,
    0,
    "IMAGE"
   ],
   [
-   46,
    45,
+   44,
    0,
-   46,
+   45,
    1,
    "IMAGE"
   ],
   [
-   47,
+   46,
    41,
    0,
-   46,
+   45,
    2,
    "BOOLEAN"
   ],
   [
-   48,
+   47,
+   45,
+   0,
    46,
    0,
+   "*"
+  ],
+  [
+   48,
    47,
+   0,
+   50,
    0,
    "*"
   ],
@@ -2646,22 +2617,14 @@
    48,
    0,
    51,
-   0,
-   "*"
-  ],
-  [
-   50,
-   49,
-   0,
-   52,
    0,
    "IMAGE"
   ],
   [
-   51,
    50,
+   49,
    0,
-   52,
+   51,
    1,
    "*"
   ]
@@ -2726,7 +2689,7 @@
     2250,
     1890,
     1040,
-    600
+    590
    ],
    "color": "#444",
    "font_size": 28,

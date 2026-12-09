@@ -1,0 +1,24 @@
+# Shot from sheets, video: MiniMax H3 reference-to-video (ref2va int8 + 4-step turbo LoRA, int8 32B text encoder). ~52 GB.
+
+nodes:
+  - https://github.com/kijai/ComfyUI-KJNodes
+
+models:
+  diffusion_models:
+    - url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors
+      name: minimax_h3_ref2va_pruned_int8_convrot.safetensors
+  loras:
+    - url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/loras/minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors
+      name: minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors
+  text_encoders:
+    - url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors
+      name: qwen3vl_32b_minimax_h3_int8_convrot.safetensors
+  vae:
+    - url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors
+      name: minimax_h3_video_vae_int8_convrot.safetensors
+    - url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors
+      name: minimax_h3_audio_vae_fp32.safetensors
+
+inputs:
+  - assets/shots_character_sheet.jpg
+  - assets/shots_place.jpg

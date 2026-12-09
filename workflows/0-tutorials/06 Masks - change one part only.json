@@ -1,8 +1,8 @@
 {
  "id": "05841881-242b-5b69-8ecd-2cde46b673d6",
  "revision": 0,
- "last_node_id": 24,
- "last_link_id": 26,
+ "last_node_id": 23,
+ "last_link_id": 25,
  "nodes": [
   {
    "id": 1,
@@ -22,7 +22,7 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "# Lesson 6 · Masks: change one part only\n\n**Goal:** paint (or load) a mask, clean it up, and redraw only that area. This is *inpainting*. Here it **removes the chalkboard sign**: a clean plate, an everyday VFX job.\n\n## A mask\nA black-and-white image: white = change, black = keep. Grey values = partly.\n\n## Clean-up tools\n- **Grow Mask**: expand (or shrink with negative values), so the edit covers the edges.\n- **Feather Mask**: soften the edge so the paste-back blends.\n- Also worth knowing: **Threshold Mask** (hard black/white), **Combine Masks** (add, subtract, intersect), **Invert Mask**.\n\n## Inpainting, step by step\n1. **VAE Encode** the whole image.\n2. **Set Latent Noise Mask**: tells the sampler to redraw only inside the mask.\n3. **KSampler**, denoise 1.0: the masked area is redrawn from scratch, guided by the prompt and by everything around it.\n4. **Composite** the new pixels onto the original through the feathered mask, so everything outside stays pixel-identical.\n\n## Paint your own mask\nRight-click **Load Image** → **Open in MaskEditor**, paint, Save. Then flip **USE MY PAINTED MASK** on."
+    "# Lesson 6 · Masks: change one part only\n\n**Goal:** paint (or load) a mask, clean it up, and redraw only that area. This is *inpainting*. Here it **removes the chalkboard sign**: a clean plate, an everyday VFX job.\n\n## A mask\nA black-and-white image: white = change, black = keep. Grey values = partly.\n\n## Clean-up tools\n- **Grow Mask With Blur** (KJNodes): *expand* grows the mask (negative shrinks it) so the edit covers the edges; *blur_radius* softens its edge so the paste-back blends. Core has **Grow Mask** for the first half; core's **Feather Mask** sounds like the second but only fades the mask towards the *image borders*.\n- Also worth knowing: **Threshold Mask** (hard black/white), **Combine Masks** (add, subtract, intersect), **Invert Mask**.\n\n## Inpainting, step by step\n1. **VAE Encode** the whole image.\n2. **Set Latent Noise Mask**: tells the sampler to redraw only inside the mask.\n3. **KSampler**, denoise 1.0: the masked area is redrawn from scratch, guided by the prompt and by everything around it.\n4. **Composite** the new pixels onto the original through the softened mask, so everything outside stays pixel-identical.\n\n## Paint your own mask\nRight-click **Load Image** → **Open in MaskEditor**, paint, Save. Then flip **USE MY PAINTED MASK** on."
    ],
    "title": "START HERE",
    "color": "#432",
@@ -88,7 +88,7 @@
      "name": "CLIP",
      "type": "CLIP",
      "links": [
-      13
+      12
      ]
     }
    ],
@@ -129,8 +129,8 @@
      "name": "VAE",
      "type": "VAE",
      "links": [
-      10,
-      20
+      9,
+      19
      ]
     }
    ],
@@ -175,7 +175,7 @@
      "name": "MODEL",
      "type": "MODEL",
      "links": [
-      15
+      14
      ]
     }
    ],
@@ -209,9 +209,9 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      9,
-      21,
-      25
+      8,
+      20,
+      24
      ]
     },
     {
@@ -322,7 +322,7 @@
     {
      "name": "clip",
      "type": "CLIP",
-     "link": 13
+     "link": 12
     }
    ],
    "outputs": [
@@ -330,8 +330,8 @@
      "name": "CONDITIONING",
      "type": "CONDITIONING",
      "links": [
-      14,
-      16
+      13,
+      15
      ]
     }
    ],
@@ -402,14 +402,14 @@
   },
   {
    "id": 11,
-   "type": "GrowMask",
+   "type": "GrowMaskWithBlur",
    "pos": [
     960,
     150
    ],
    "size": [
     360,
-    110
+    300
    ],
    "flags": {},
    "order": 11,
@@ -423,33 +423,46 @@
    ],
    "outputs": [
     {
-     "name": "MASK",
+     "name": "mask",
      "type": "MASK",
      "links": [
       6,
-      12
+      11,
+      22
      ]
+    },
+    {
+     "name": "mask_inverted",
+     "type": "MASK",
+     "links": null
     }
    ],
    "properties": {
-    "Node name for S&R": "GrowMask",
+    "Node name for S&R": "GrowMaskWithBlur",
     "cnr_id": "comfy-core"
    },
    "widgets_values": [
     12,
-    true
-   ]
+    0.0,
+    true,
+    false,
+    12.0,
+    1.0,
+    1.0,
+    false
+   ],
+   "title": "Grow + soften the mask"
   },
   {
    "id": 12,
-   "type": "FeatherMask",
+   "type": "MaskToImage",
    "pos": [
     960,
-    300
+    500
    ],
    "size": [
     360,
-    160
+    50
    ],
    "flags": {},
    "order": 12,
@@ -463,52 +476,10 @@
    ],
    "outputs": [
     {
-     "name": "MASK",
-     "type": "MASK",
-     "links": [
-      7,
-      23
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "FeatherMask",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    24,
-    24,
-    24,
-    24
-   ]
-  },
-  {
-   "id": 13,
-   "type": "MaskToImage",
-   "pos": [
-    960,
-    500
-   ],
-   "size": [
-    360,
-    50
-   ],
-   "flags": {},
-   "order": 13,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "mask",
-     "type": "MASK",
-     "link": 7
-    }
-   ],
-   "outputs": [
-    {
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      8
+      7
      ]
     }
    ],
@@ -519,7 +490,7 @@
    "widgets_values": []
   },
   {
-   "id": 14,
+   "id": 13,
    "type": "PreviewImage",
    "pos": [
     960,
@@ -530,13 +501,13 @@
     380
    ],
    "flags": {},
-   "order": 14,
+   "order": 13,
    "mode": 0,
    "inputs": [
     {
      "name": "images",
      "type": "IMAGE",
-     "link": 8
+     "link": 7
     }
    ],
    "outputs": [
@@ -551,10 +522,10 @@
     "cnr_id": "comfy-core"
    },
    "widgets_values": [],
-   "title": "The mask after grow + feather"
+   "title": "The mask after grow + soften"
   },
   {
-   "id": 15,
+   "id": 14,
    "type": "VAEEncode",
    "pos": [
     1400,
@@ -565,18 +536,18 @@
     50
    ],
    "flags": {},
-   "order": 15,
+   "order": 14,
    "mode": 0,
    "inputs": [
     {
      "name": "pixels",
      "type": "IMAGE",
-     "link": 9
+     "link": 8
     },
     {
      "name": "vae",
      "type": "VAE",
-     "link": 10
+     "link": 9
     }
    ],
    "outputs": [
@@ -584,7 +555,7 @@
      "name": "LATENT",
      "type": "LATENT",
      "links": [
-      11
+      10
      ]
     }
    ],
@@ -595,7 +566,7 @@
    "widgets_values": []
   },
   {
-   "id": 16,
+   "id": 15,
    "type": "SetLatentNoiseMask",
    "pos": [
     1400,
@@ -606,18 +577,18 @@
     70
    ],
    "flags": {},
-   "order": 16,
+   "order": 15,
    "mode": 0,
    "inputs": [
     {
      "name": "samples",
      "type": "LATENT",
-     "link": 11
+     "link": 10
     },
     {
      "name": "mask",
      "type": "MASK",
-     "link": 12
+     "link": 11
     }
    ],
    "outputs": [
@@ -625,7 +596,7 @@
      "name": "LATENT",
      "type": "LATENT",
      "links": [
-      18
+      17
      ]
     }
    ],
@@ -637,7 +608,7 @@
    "title": "Only redraw inside the mask"
   },
   {
-   "id": 17,
+   "id": 16,
    "type": "ConditioningZeroOut",
    "pos": [
     1400,
@@ -648,13 +619,13 @@
     50
    ],
    "flags": {},
-   "order": 17,
+   "order": 16,
    "mode": 0,
    "inputs": [
     {
      "name": "conditioning",
      "type": "CONDITIONING",
-     "link": 14
+     "link": 13
     }
    ],
    "outputs": [
@@ -662,7 +633,7 @@
      "name": "CONDITIONING",
      "type": "CONDITIONING",
      "links": [
-      17
+      16
      ]
     }
    ],
@@ -673,7 +644,7 @@
    "widgets_values": []
   },
   {
-   "id": 18,
+   "id": 17,
    "type": "KSampler",
    "pos": [
     1400,
@@ -684,28 +655,28 @@
     300
    ],
    "flags": {},
-   "order": 18,
+   "order": 17,
    "mode": 0,
    "inputs": [
     {
      "name": "model",
      "type": "MODEL",
-     "link": 15
+     "link": 14
     },
     {
      "name": "positive",
      "type": "CONDITIONING",
-     "link": 16
+     "link": 15
     },
     {
      "name": "negative",
      "type": "CONDITIONING",
-     "link": 17
+     "link": 16
     },
     {
      "name": "latent_image",
      "type": "LATENT",
-     "link": 18
+     "link": 17
     }
    ],
    "outputs": [
@@ -713,7 +684,7 @@
      "name": "LATENT",
      "type": "LATENT",
      "links": [
-      19
+      18
      ]
     }
    ],
@@ -732,7 +703,7 @@
    ]
   },
   {
-   "id": 19,
+   "id": 18,
    "type": "VAEDecode",
    "pos": [
     1400,
@@ -743,18 +714,18 @@
     50
    ],
    "flags": {},
-   "order": 19,
+   "order": 18,
    "mode": 0,
    "inputs": [
     {
      "name": "samples",
      "type": "LATENT",
-     "link": 19
+     "link": 18
     },
     {
      "name": "vae",
      "type": "VAE",
-     "link": 20
+     "link": 19
     }
    ],
    "outputs": [
@@ -762,7 +733,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      22
+      21
      ]
     }
    ],
@@ -773,7 +744,7 @@
    "widgets_values": []
   },
   {
-   "id": 20,
+   "id": 19,
    "type": "ImageCompositeMasked",
    "pos": [
     1400,
@@ -784,23 +755,23 @@
     160
    ],
    "flags": {},
-   "order": 20,
+   "order": 19,
    "mode": 0,
    "inputs": [
     {
      "name": "destination",
      "type": "IMAGE",
-     "link": 21
+     "link": 20
     },
     {
      "name": "source",
      "type": "IMAGE",
-     "link": 22
+     "link": 21
     },
     {
      "name": "mask",
      "type": "MASK",
-     "link": 23,
+     "link": 22,
      "shape": 7
     }
    ],
@@ -809,8 +780,8 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      24,
-      26
+      23,
+      25
      ]
     }
    ],
@@ -826,7 +797,7 @@
    "title": "Paste back through the mask"
   },
   {
-   "id": 21,
+   "id": 20,
    "type": "SaveImage",
    "pos": [
     1860,
@@ -837,13 +808,13 @@
     600
    ],
    "flags": {},
-   "order": 21,
+   "order": 20,
    "mode": 0,
    "inputs": [
     {
      "name": "images",
      "type": "IMAGE",
-     "link": 24
+     "link": 23
     }
    ],
    "outputs": [
@@ -862,7 +833,7 @@
    ]
   },
   {
-   "id": 22,
+   "id": 21,
    "type": "ImageCompare",
    "pos": [
     1860,
@@ -873,19 +844,19 @@
     560
    ],
    "flags": {},
-   "order": 22,
+   "order": 21,
    "mode": 0,
    "inputs": [
     {
      "name": "image_a",
      "type": "IMAGE",
-     "link": 25,
+     "link": 24,
      "shape": 7
     },
     {
      "name": "image_b",
      "type": "IMAGE",
-     "link": 26,
+     "link": 25,
      "shape": 7
     }
    ],
@@ -898,7 +869,7 @@
    "title": "Before / after (drag)"
   },
   {
-   "id": 23,
+   "id": 22,
    "type": "MarkdownNote",
    "pos": [
     2500,
@@ -909,20 +880,20 @@
     380
    ],
    "flags": {},
-   "order": 23,
+   "order": 22,
    "mode": 0,
    "inputs": [],
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "## Your turn\n\n1. Set the KSampler seed to **fixed** and Run with a few seeds: each fills the gap differently, nothing outside the mask moves.\n2. Paint your own mask over the **coffee cup** (MaskEditor), flip USE MY PAINTED MASK on, prompt *a glass of orange juice*.\n3. Set Grow to **0** and Feather to **0**: see the hard seam. That's why the clean-up matters.\n4. Now try to **add** something: *a plate of croissants on the counter*, or a sign that reads *\"OPEN\"*. Notice how often it's ignored or misspelled."
+    "## Your turn\n\n1. Set the KSampler seed to **fixed** and Run with a few seeds: each fills the gap differently, nothing outside the mask moves.\n2. Paint your own mask over the **coffee cup** (MaskEditor), flip USE MY PAINTED MASK on, prompt *a glass of orange juice*.\n3. Set **expand** and **blur_radius** to **0**: see the hard seam. That's why the clean-up matters.\n4. Now try to **add** something: *a plate of croissants on the counter*, or a sign that reads *\"OPEN\"*. Notice how often it's ignored or misspelled."
    ],
    "title": "Your turn",
    "color": "#432",
    "bgcolor": "#653"
   },
   {
-   "id": 24,
+   "id": 23,
    "type": "MarkdownNote",
    "pos": [
     2500,
@@ -935,7 +906,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 24,
+   "order": 23,
    "mode": 0,
    "inputs": [],
    "outputs": [],
@@ -1003,11 +974,11 @@
    0,
    13,
    0,
-   "MASK"
+   "IMAGE"
   ],
   [
    8,
-   13,
+   6,
    0,
    14,
    0,
@@ -1015,38 +986,30 @@
   ],
   [
    9,
-   6,
-   0,
-   15,
-   0,
-   "IMAGE"
-  ],
-  [
-   10,
    4,
    0,
-   15,
+   14,
    1,
    "VAE"
   ],
   [
-   11,
-   15,
+   10,
+   14,
    0,
-   16,
+   15,
    0,
    "LATENT"
   ],
   [
-   12,
+   11,
    11,
    0,
-   16,
+   15,
    1,
    "MASK"
   ],
   [
-   13,
+   12,
    3,
    0,
    9,
@@ -1054,88 +1017,96 @@
    "CLIP"
   ],
   [
-   14,
+   13,
    9,
    0,
-   17,
+   16,
    0,
    "CONDITIONING"
   ],
   [
-   15,
+   14,
    5,
    0,
-   18,
+   17,
    0,
    "MODEL"
   ],
   [
-   16,
+   15,
    9,
    0,
-   18,
+   17,
    1,
    "CONDITIONING"
   ],
   [
-   17,
-   17,
+   16,
+   16,
    0,
-   18,
+   17,
    2,
    "CONDITIONING"
   ],
   [
-   18,
-   16,
+   17,
+   15,
    0,
-   18,
+   17,
    3,
    "LATENT"
   ],
   [
-   19,
    18,
+   17,
    0,
-   19,
+   18,
    0,
    "LATENT"
   ],
   [
-   20,
+   19,
    4,
    0,
-   19,
+   18,
    1,
    "VAE"
   ],
   [
-   21,
+   20,
    6,
    0,
-   20,
+   19,
    0,
    "IMAGE"
   ],
   [
-   22,
-   19,
+   21,
+   18,
    0,
-   20,
+   19,
    1,
    "IMAGE"
   ],
   [
-   23,
-   12,
+   22,
+   11,
    0,
-   20,
+   19,
    2,
    "MASK"
   ],
   [
-   24,
+   23,
+   19,
+   0,
    20,
+   0,
+   "IMAGE"
+  ],
+  [
+   24,
+   6,
    0,
    21,
    0,
@@ -1143,17 +1114,9 @@
   ],
   [
    25,
-   6,
+   19,
    0,
-   22,
-   0,
-   "IMAGE"
-  ],
-  [
-   26,
-   20,
-   0,
-   22,
+   21,
    1,
    "IMAGE"
   ]

@@ -125,22 +125,20 @@ Happy with it? Load the result (*Load Image (from Outputs)* → `edit/`) and giv
     fit = g.node("ResizeImageMaskNode", (mx + 260, HY), (340, 130), [("resize_type", "match size"), ("resize_type.crop", "disabled"), ("scale_method", "lanczos")],
                  title="Edited → original size",
                  sockets=[{"name": "input", "type": "*"}, {"name": "resize_type.match", "type": "IMAGE,MASK"}])
-    grow = g.node("GrowMask", (mx + 260, HY + 170), (340, 110), [("expand", 8), ("tapered_corners", True)])
-    feather = g.node("FeatherMask", (mx + 260, HY + 320), (340, 160), [("left", 16), ("top", 16), ("right", 16), ("bottom", 16)])
+    grow = g.node("GrowMaskWithBlur", (mx + 260, HY + 170), (340, 300), [("expand", 8), ("incremental_expandrate", 0.0), ("tapered_corners", True), ("flip_input", False), ("blur_radius", 8.0), ("lerp_alpha", 1.0), ("decay_factor", 1.0), ("fill_holes", False)], title="Grow + soften the mask")
     comp = g.node("ImageCompositeMasked", (mx + 640, HY), (340, 160), [("x", 0), ("y", 0), ("resize_source", False)], title="Paste the edit inside the mask")
     pick = g.node("ComfySwitchNode", (mx + 640, HY + 200), (340, 100), [("switch", False)], title="ONLY CHANGE PAINTED AREA? pasted : full edit")
     g.link(ge, 0, fit, "input")
     g.link(gi2, 0, fit, "resize_type.match")
     g.link(gm, 0, grow, "mask")
-    g.link(grow, 0, feather, "mask")
     g.link(gi2, 0, comp, "destination")
     g.link(fit, 0, comp, "source")
-    g.link(feather, 0, comp, "mask")
+    g.link(grow, 0, comp, "mask")
     g.link(ge, 0, pick, "on_false")
     g.link(comp, 0, pick, "on_true")
     g.link(go, 0, pick, "switch", "BOOLEAN")
     s_final = g.set_("FINAL_IMAGE", pick, 0, (mx + 640, HY + 340))
-    g.group("Only the painted area (when switched on)", [ge, gi2, gm, go, fit, grow, feather, comp, pick, s_final], G_HOOD)
+    g.group("Only the painted area (when switched on)", [ge, gi2, gm, go, fit, grow, comp, pick, s_final], G_HOOD)
 
     # Result
     RX = 1460
@@ -158,7 +156,7 @@ Happy with it? Load the result (*Load Image (from Outputs)* → `edit/`) and giv
 
 - **Model group**: the Qwen Image 2.1 edit model reads your image *and* your instruction together, then redraws the image with the change.
 - Two **encoders**: one sees only your image, one also sees the reference. Three **switches** pick which one the sampler uses (USE REFERENCE IMAGE); the other encoder never runs.
-- **Only the painted area**: the edit is resized back to your image's size and pasted through your mask, softened by Grow + Feather (the technique from Tutorial 06). With the toggle off, the full edit goes to the result.
+- **Only the painted area**: the edit is resized back to your image's size and pasted through your mask, grown and softened by Grow Mask With Blur (the technique from Tutorial 06). With the toggle off, the full edit goes to the result.
 
 Nothing to change here for normal use.""", title="Under the hood")
     add_teaching_notes(g, {

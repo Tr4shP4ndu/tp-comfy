@@ -1,0 +1,1746 @@
+{
+ "id": "6b541184-3f0b-544f-9298-7675fcd089fc",
+ "revision": 0,
+ "last_node_id": 37,
+ "last_link_id": 27,
+ "nodes": [
+  {
+   "id": 1,
+   "type": "MarkdownNote",
+   "pos": [
+    -660,
+    -60
+   ],
+   "size": [
+    600,
+    1200
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "# Shot from sheets · a new image\n\nYour **character** (from **5-sheets/character-sheet**) and your **place** (a view from **5-sheets/environment-sheet**, or any picture) become **one new shot** that you describe. The sheets keep the character and the room the same from shot to shot: that's what makes a sequence look like one film.\n\n## How to use it\n1. **① Character**: the whole character sheet works best: every angle and the close-up tell the model who she is.\n2. **② Place**: one view of the location. **The camera comes from this picture**, so for a reverse shot or a top-down, use that panel of your environment sheet.\n3. **③ The shot**: what happens.\n4. **Run**: ~25 s. Saved to `output/shots/`.\n\nThen animate it in **4-video**, or make the shot as video directly in **9-shots/shot-video**.\n\n**License:** Apache 2.0 (Qwen Image 2.1).\n\n---\n**Your own version:** this file is rebuilt by `make build`, so use **Workflow → Save As** (e.g. into `my/`) before changing it."
+   ],
+   "title": "START HERE",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 2,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    0
+   ],
+   "size": [
+    400,
+    420
+   ],
+   "flags": {},
+   "order": 2,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**Who it is.** The full character sheet (front, side, back, close-up) gives the strongest likeness. A single clean picture also works.\n\nIt's only a reference: the character's pose and framing come from your prompt."
+   ],
+   "title": "Character",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 3,
+   "type": "LoadImage",
+   "pos": [
+    430,
+    0
+   ],
+   "size": [
+    520,
+    420
+   ],
+   "flags": {},
+   "order": 3,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      1
+     ]
+    },
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LoadImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "shots_character_sheet.jpg",
+    "image"
+   ],
+   "title": "CHARACTER (a sheet or a picture)",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 4,
+   "type": "SetNode",
+   "pos": [
+    430,
+    450
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 4,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 1
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "CHARACTER"
+   },
+   "widgets_values": [
+    "CHARACTER"
+   ],
+   "title": "Set_CHARACTER",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 5,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    600
+   ],
+   "size": [
+    400,
+    420
+   ],
+   "flags": {},
+   "order": 5,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**Where it happens.** One view (not the whole sheet: a sheet as the place would come out as a sheet).\n\nThe new image keeps this picture's **camera, layout and size**, so it's the \"set\" you're shooting on."
+   ],
+   "title": "Place",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 6,
+   "type": "LoadImage",
+   "pos": [
+    430,
+    600
+   ],
+   "size": [
+    520,
+    420
+   ],
+   "flags": {},
+   "order": 6,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      2
+     ]
+    },
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LoadImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "shots_place.jpg",
+    "image"
+   ],
+   "title": "PLACE",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 7,
+   "type": "SetNode",
+   "pos": [
+    430,
+    1050
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 7,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 2
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "PLACE"
+   },
+   "widgets_values": [
+    "PLACE"
+   ],
+   "title": "Set_PLACE",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 8,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    1200
+   ],
+   "size": [
+    400,
+    480
+   ],
+   "flags": {},
+   "order": 8,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**SHOT**: say which image is which (*the first image* = place, *the second image* = character), what she does, and **\"keep the room exactly as in the first image\"**. Name the outfit details you care about.\n\n**WORK SIZE**: how big the references are read (1024 is the model's home; 1536 holds more detail, ~2× slower).\n\n**SEED**: another take."
+   ],
+   "title": "The shot",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 9,
+   "type": "PrimitiveStringMultiline",
+   "pos": [
+    430,
+    1200
+   ],
+   "size": [
+    520,
+    280
+   ],
+   "flags": {},
+   "order": 9,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      3
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveStringMultiline",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "Use the second image only as a reference for the character: the young woman with a short black bob, the long yellow hooded raincoat, the green backpack and the black rubber boots. Show her in the library of the first image: she sits at the long wooden reading table, hood down, reading an old leather book by lamplight, her backpack on the chair beside her. Keep the room exactly as in the first image. Cinematic, photorealistic, warm light."
+   ],
+   "title": "SHOT",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 10,
+   "type": "PrimitiveInt",
+   "pos": [
+    430,
+    1520
+   ],
+   "size": [
+    520,
+    90
+   ],
+   "flags": {},
+   "order": 10,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      4
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveInt",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    1024,
+    "fixed"
+   ],
+   "title": "WORK SIZE",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 11,
+   "type": "PrimitiveInt",
+   "pos": [
+    430,
+    1650
+   ],
+   "size": [
+    520,
+    90
+   ],
+   "flags": {},
+   "order": 11,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      5
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveInt",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    7,
+    "randomize"
+   ],
+   "title": "SEED",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 12,
+   "type": "SetNode",
+   "pos": [
+    430,
+    1780
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 12,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "link": 3
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "SHOT"
+   },
+   "widgets_values": [
+    "SHOT"
+   ],
+   "title": "Set_SHOT",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 13,
+   "type": "SetNode",
+   "pos": [
+    690,
+    1780
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 13,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "link": 4
+    }
+   ],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "WORK_SIZE"
+   },
+   "widgets_values": [
+    "WORK_SIZE"
+   ],
+   "title": "Set_WORK_SIZE",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 14,
+   "type": "SetNode",
+   "pos": [
+    430,
+    1830
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 14,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "link": 5
+    }
+   ],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "SEED"
+   },
+   "widgets_values": [
+    "SEED"
+   ],
+   "title": "Set_SEED",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 15,
+   "type": "UNETLoader",
+   "pos": [
+    0,
+    2000
+   ],
+   "size": [
+    420,
+    90
+   ],
+   "flags": {},
+   "order": 15,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      6
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "UNETLoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "qwen_image_2.1_int8_convrot.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/diffusion_models/qwen_image_2.1_int8_convrot.safetensors",
+      "directory": "diffusion_models"
+     }
+    ]
+   },
+   "widgets_values": [
+    "qwen_image_2.1_int8_convrot.safetensors",
+    "default"
+   ]
+  },
+  {
+   "id": 16,
+   "type": "QwenImage21Cache",
+   "pos": [
+    0,
+    2130
+   ],
+   "size": [
+    420,
+    100
+   ],
+   "flags": {},
+   "order": 16,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 6
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      13
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "QwenImage21Cache",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "auto",
+    "default"
+   ],
+   "title": "Qwen 2.1 cache (speed-up)"
+  },
+  {
+   "id": 17,
+   "type": "CLIPLoader",
+   "pos": [
+    0,
+    2270
+   ],
+   "size": [
+    420,
+    110
+   ],
+   "flags": {},
+   "order": 17,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": [
+      7
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CLIPLoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "qwen3vl_8b_int8_convrot.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/text_encoders/qwen3vl_8b_int8_convrot.safetensors",
+      "directory": "text_encoders"
+     }
+    ]
+   },
+   "widgets_values": [
+    "qwen3vl_8b_int8_convrot.safetensors",
+    "qwen_image",
+    "default"
+   ]
+  },
+  {
+   "id": 18,
+   "type": "VAELoader",
+   "pos": [
+    0,
+    2420
+   ],
+   "size": [
+    420,
+    60
+   ],
+   "flags": {},
+   "order": 18,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": [
+      10,
+      19
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAELoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "qwen_image_2.1_vae_bf16.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/vae/qwen_image_2.1_vae_bf16.safetensors",
+      "directory": "vae"
+     }
+    ]
+   },
+   "widgets_values": [
+    "qwen_image_2.1_vae_bf16.safetensors"
+   ]
+  },
+  {
+   "id": 19,
+   "type": "GetNode",
+   "pos": [
+    470,
+    2000
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 19,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      8,
+      20
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "PLACE"
+   ],
+   "title": "Get_PLACE",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 20,
+   "type": "GetNode",
+   "pos": [
+    470,
+    2050
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 20,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      9,
+      21
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "CHARACTER"
+   ],
+   "title": "Get_CHARACTER",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 21,
+   "type": "GetNode",
+   "pos": [
+    470,
+    2100
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 21,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      11
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "SHOT"
+   ],
+   "title": "Get_SHOT",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 22,
+   "type": "GetNode",
+   "pos": [
+    470,
+    2150
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 22,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      12
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "WORK_SIZE"
+   ],
+   "title": "Get_WORK_SIZE",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 23,
+   "type": "GetNode",
+   "pos": [
+    470,
+    2200
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 23,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      17
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "SEED"
+   ],
+   "title": "Get_SEED",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 24,
+   "type": "TextEncodeQwenImage21",
+   "pos": [
+    730,
+    2000
+   ],
+   "size": [
+    400,
+    220
+   ],
+   "flags": {},
+   "order": 24,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "clip",
+     "type": "CLIP",
+     "link": 7
+    },
+    {
+     "name": "images.image_1",
+     "type": "IMAGE",
+     "shape": 7,
+     "label": "image_1",
+     "link": 8
+    },
+    {
+     "name": "images.image_2",
+     "type": "IMAGE",
+     "shape": 7,
+     "label": "image_2",
+     "link": 9
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "shape": 7,
+     "link": 10
+    },
+    {
+     "name": "prompt",
+     "type": "STRING",
+     "widget": {
+      "name": "prompt"
+     },
+     "link": 11
+    },
+    {
+     "name": "resolution",
+     "type": "INT",
+     "widget": {
+      "name": "resolution"
+     },
+     "link": 12
+    }
+   ],
+   "outputs": [
+    {
+     "name": "positive",
+     "type": "CONDITIONING",
+     "links": [
+      14
+     ]
+    },
+    {
+     "name": "negative",
+     "type": "CONDITIONING",
+     "links": [
+      15
+     ]
+    },
+    {
+     "name": "latent",
+     "type": "LATENT",
+     "links": [
+      16
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "TextEncodeQwenImage21",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "",
+    "",
+    1024
+   ],
+   "title": "Encode: place (1) + character (2) + shot"
+  },
+  {
+   "id": 25,
+   "type": "KSampler",
+   "pos": [
+    730,
+    2260
+   ],
+   "size": [
+    400,
+    300
+   ],
+   "flags": {},
+   "order": 25,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 13
+    },
+    {
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 14
+    },
+    {
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 15
+    },
+    {
+     "name": "latent_image",
+     "type": "LATENT",
+     "link": 16
+    },
+    {
+     "name": "seed",
+     "type": "INT",
+     "widget": {
+      "name": "seed"
+     },
+     "link": 17
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      18
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "KSampler",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    7,
+    "fixed",
+    25,
+    1.0,
+    "euler",
+    "simple",
+    1.0
+   ],
+   "title": "Sample · 25 steps"
+  },
+  {
+   "id": 26,
+   "type": "VAEDecode",
+   "pos": [
+    730,
+    2600
+   ],
+   "size": [
+    400,
+    50
+   ],
+   "flags": {},
+   "order": 26,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "samples",
+     "type": "LATENT",
+     "link": 18
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 19
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      22,
+      24
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAEDecode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": []
+  },
+  {
+   "id": 27,
+   "type": "ImageStitch",
+   "pos": [
+    1170,
+    2000
+   ],
+   "size": [
+    340,
+    160
+   ],
+   "flags": {},
+   "order": 27,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image1",
+     "type": "IMAGE",
+     "link": 20
+    },
+    {
+     "name": "image2",
+     "type": "IMAGE",
+     "link": 21,
+     "shape": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      23
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageStitch",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "down",
+    true,
+    16,
+    "white"
+   ],
+   "title": "Place over character"
+  },
+  {
+   "id": 28,
+   "type": "ImageStitch",
+   "pos": [
+    1170,
+    2200
+   ],
+   "size": [
+    340,
+    160
+   ],
+   "flags": {},
+   "order": 28,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image1",
+     "type": "IMAGE",
+     "link": 22
+    },
+    {
+     "name": "image2",
+     "type": "IMAGE",
+     "link": 23,
+     "shape": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      25
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageStitch",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "left",
+    true,
+    16,
+    "white"
+   ],
+   "title": "References | shot"
+  },
+  {
+   "id": 29,
+   "type": "SetNode",
+   "pos": [
+    730,
+    2690
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 29,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 24
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "SHOT_IMAGE"
+   },
+   "widgets_values": [
+    "SHOT_IMAGE"
+   ],
+   "title": "Set_SHOT_IMAGE",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 30,
+   "type": "SetNode",
+   "pos": [
+    1170,
+    2400
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 30,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 25
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "STRIP"
+   },
+   "widgets_values": [
+    "STRIP"
+   ],
+   "title": "Set_STRIP",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 31,
+   "type": "GetNode",
+   "pos": [
+    1060,
+    0
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 31,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      26
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "SHOT_IMAGE"
+   ],
+   "title": "Get_SHOT_IMAGE",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 32,
+   "type": "GetNode",
+   "pos": [
+    1060,
+    1140
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 32,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      27
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "STRIP"
+   ],
+   "title": "Get_STRIP",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 33,
+   "type": "SaveImage",
+   "pos": [
+    1320,
+    0
+   ],
+   "size": [
+    1000,
+    1080
+   ],
+   "flags": {},
+   "order": 33,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 26
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "shots/shot"
+   ],
+   "title": "RESULT (saved to output/shots/)"
+  },
+  {
+   "id": 34,
+   "type": "PreviewImage",
+   "pos": [
+    1320,
+    1140
+   ],
+   "size": [
+    1000,
+    600
+   ],
+   "flags": {},
+   "order": 34,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 27
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PreviewImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "References → shot"
+  },
+  {
+   "id": 35,
+   "type": "MarkdownNote",
+   "pos": [
+    -660,
+    1940
+   ],
+   "size": [
+    600,
+    600
+   ],
+   "flags": {},
+   "order": 35,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## Under the hood\n\n- **Qwen Image 2.1** reads both pictures and the SHOT text with its vision-language encoder (Qwen3-VL), and also gets them as latents. *Image 1* (the place) also sets the **size** of the new image.\n- **25 steps** at CFG 1 (the model is distilled for it); the 2.1 cache skips repeated work between steps.\n- A strip of the references next to the shot is shown below the result, to compare likeness."
+   ],
+   "title": "Under the hood",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 36,
+   "type": "MarkdownNote",
+   "pos": [
+    -640,
+    2600
+   ],
+   "size": [
+    580,
+    760
+   ],
+   "flags": {},
+   "order": 36,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## How this was built\n\nThe **2-edit/edit** workflow with its reference route always on: the same Qwen Image 2.1 encoder takes up to 16 images, here the place first (so it sets the frame) and the character sheet second.\n\n**Why a sheet**: a single picture shows one side of her; the sheet shows front, side, back and a close-up, so the model keeps the face and outfit when she turns.\n\n**Try this**: the environment sheet's REVERSE or TOP-DOWN panel as PLACE (same room, new camera); a third image as a prop (add an *image_3* input to the encoder and say \"the lamp from the third image\")."
+   ],
+   "title": "How this was built",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 37,
+   "type": "MarkdownNote",
+   "pos": [
+    2400,
+    0
+   ],
+   "size": [
+    520,
+    560
+   ],
+   "flags": {},
+   "order": 37,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## Next →\n\n- **Make it move**: **4-video** with this shot as the start frame.\n- **Straight to video from the sheets**: **9-shots/shot-video**.\n- **Fix a detail**: **2-edit/edit**.\n\nResults: `output/shots/`."
+   ],
+   "title": "Next →",
+   "color": "#432",
+   "bgcolor": "#653"
+  }
+ ],
+ "links": [
+  [
+   1,
+   3,
+   0,
+   4,
+   0,
+   "IMAGE"
+  ],
+  [
+   2,
+   6,
+   0,
+   7,
+   0,
+   "IMAGE"
+  ],
+  [
+   3,
+   9,
+   0,
+   12,
+   0,
+   "STRING"
+  ],
+  [
+   4,
+   10,
+   0,
+   13,
+   0,
+   "INT"
+  ],
+  [
+   5,
+   11,
+   0,
+   14,
+   0,
+   "INT"
+  ],
+  [
+   6,
+   15,
+   0,
+   16,
+   0,
+   "MODEL"
+  ],
+  [
+   7,
+   17,
+   0,
+   24,
+   0,
+   "CLIP"
+  ],
+  [
+   8,
+   19,
+   0,
+   24,
+   1,
+   "IMAGE"
+  ],
+  [
+   9,
+   20,
+   0,
+   24,
+   2,
+   "IMAGE"
+  ],
+  [
+   10,
+   18,
+   0,
+   24,
+   3,
+   "VAE"
+  ],
+  [
+   11,
+   21,
+   0,
+   24,
+   4,
+   "STRING"
+  ],
+  [
+   12,
+   22,
+   0,
+   24,
+   5,
+   "INT"
+  ],
+  [
+   13,
+   16,
+   0,
+   25,
+   0,
+   "MODEL"
+  ],
+  [
+   14,
+   24,
+   0,
+   25,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   15,
+   24,
+   1,
+   25,
+   2,
+   "CONDITIONING"
+  ],
+  [
+   16,
+   24,
+   2,
+   25,
+   3,
+   "LATENT"
+  ],
+  [
+   17,
+   23,
+   0,
+   25,
+   4,
+   "INT"
+  ],
+  [
+   18,
+   25,
+   0,
+   26,
+   0,
+   "LATENT"
+  ],
+  [
+   19,
+   18,
+   0,
+   26,
+   1,
+   "VAE"
+  ],
+  [
+   20,
+   19,
+   0,
+   27,
+   0,
+   "IMAGE"
+  ],
+  [
+   21,
+   20,
+   0,
+   27,
+   1,
+   "IMAGE"
+  ],
+  [
+   22,
+   26,
+   0,
+   28,
+   0,
+   "IMAGE"
+  ],
+  [
+   23,
+   27,
+   0,
+   28,
+   1,
+   "IMAGE"
+  ],
+  [
+   24,
+   26,
+   0,
+   29,
+   0,
+   "IMAGE"
+  ],
+  [
+   25,
+   28,
+   0,
+   30,
+   0,
+   "IMAGE"
+  ],
+  [
+   26,
+   31,
+   0,
+   33,
+   0,
+   "IMAGE"
+  ],
+  [
+   27,
+   32,
+   0,
+   34,
+   0,
+   "IMAGE"
+  ]
+ ],
+ "groups": [
+  {
+   "id": 1,
+   "title": "① Character",
+   "bounding": [
+    -30,
+    -90,
+    1010,
+    600
+   ],
+   "color": "#3f789e",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 2,
+   "title": "② Place",
+   "bounding": [
+    -30,
+    510,
+    1010,
+    600
+   ],
+   "color": "#3f789e",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 3,
+   "title": "③ The shot",
+   "bounding": [
+    -30,
+    1110,
+    1010,
+    780
+   ],
+   "color": "#3f789e",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 4,
+   "title": "Model · Qwen Image 2.1 (two references)",
+   "bounding": [
+    -30,
+    1910,
+    1570,
+    840
+   ],
+   "color": "#444",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 5,
+   "title": "④ Result",
+   "bounding": [
+    1030,
+    -90,
+    1320,
+    1860
+   ],
+   "color": "#8A8",
+   "font_size": 28,
+   "flags": {}
+  }
+ ],
+ "config": {},
+ "extra": {
+  "ds": {
+   "scale": 0.55,
+   "offset": [
+    700,
+    120
+   ]
+  }
+ },
+ "version": 0.4
+}

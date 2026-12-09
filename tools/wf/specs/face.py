@@ -440,7 +440,7 @@ The tasks are the lines of **TASKS** on the right: add your own line and option 
 
 **HEIGHT**: 480 (fast) to 720; the width follows the video.
 
-**FAST** (default on): Lightx2v LoRA, 6 steps, no CFG. Off = 40 steps with CFG 5: much slower, sometimes cleaner.""", title="Limit and quality")
+**FAST** (default on): Lightx2v LoRA, 6 steps, no CFG, ~6 min on a 3090. Off = 40 steps with CFG 5: tested at 73 min for this clip with no visible gain, so leave it on.""", title="Limit and quality")
     only = g.node("PrimitiveBoolean", (CX, y), (560, 70), [("value", True)], title="ONLY CHANGE THE FACE", style=USER)
     margin = g.node("PrimitiveInt", (CX, y + 110), (560, 80), [("value", 24)], title="FACE MARGIN (pixels)", style=USER)
     height = g.node("PrimitiveInt", (CX, y + 230), (560, 80), [("value", 480)], title="HEIGHT", style=USER)
