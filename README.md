@@ -122,9 +122,14 @@ Changing a generated workflow in ComfyUI: **Workflow → Save As** under a new n
 
 | Workflow | What | Models |
 |---|---|---|
-| `1-create/zimage` | **Image Generation (Z-Image-Turbo)**: cinematic images in seconds. Pick a LOOK (Cinematic, Neon Noir, Golden Hour Epic, ...) and toggle the upscale (Fast or SeedVR2) | ~21 GB |
-| `1-create/krea2` | **Photo (Krea 2 Turbo)**: the most realistic people, streets and products; Photoreal look by default | ~28 GB |
-| `1-create/ming` | **Design Image (Ming-Image 0.2)**: posters, UI, infographics, anything with exact text and layout; same upscale | ~35 GB |
+| `0-tutorials` | **Eight lessons**: first image, how diffusion works, keeping it tidy, controls and switches, image to image, masks, batches and frames, reading a template | (Z-Image) |
+| `1-create/zimage` | **Image Generation (Z-Image-Turbo)**: cinematic images in seconds, LOOK presets, Fast/Best upscale | ~21 GB |
+| `1-create/krea2` | **Photo (Krea 2 Turbo)**: the most realistic people, streets and products | ~28 GB |
+| `1-create/ming` | **Design Image (Ming-Image 0.2)**: posters, UI, infographics, exact text | ~35 GB |
+| `2-edit/edit` | **Edit (Qwen Image 2.1)**: change an image with a sentence; reference images; paint to limit the change | ~27 GB |
+| `2-edit/angles` | **Angles (Qwen Edit 2511)**: the subject from any camera angle, or a front/side/back turnaround | ~31 GB |
+| `3-passes/passes` | **Passes**: depth, normals, lines, pose, SAM 3.1 masks (+ Marigold normals/albedo), PNG + 32-bit EXR | ~28 GB |
+| `3-passes/use-the-passes` | **Use the passes**: re-imagine a shot guided by depth / lines / pose; depth fog by compositing | ~16 GB |
 | `lipsync` | LTX-2.3 Dub-It: an actor in a clip says a new line, voice cloned from the clip | ~50 GB |
 | `bgreplace` | Matte a talking head without a green screen, then comp it over a new background | ~41 GB |
 
