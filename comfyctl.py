@@ -113,7 +113,22 @@ def need_setup():
 # ============================================================================
 
 def all_workflows() -> list[str]:
-    return sorted(p.name for p in WORKFLOWS.iterdir() if p.is_dir() and not p.name.startswith((".", "_")))
+    """Folders that hold a workflow (.json files and/or deps.yaml), as paths like '1-create/zimage'."""
+    folders = {p.parent for p in WORKFLOWS.rglob("*") if p.is_file() and (p.suffix == ".json" or p.name == "deps.yaml")}
+    names = (f.relative_to(WORKFLOWS).as_posix() for f in folders if f != WORKFLOWS)
+    return sorted(n for n in names if not any(part.startswith((".", "_")) for part in n.split("/")))
+
+
+def expand(names: list[str]) -> list[str]:
+    """Workflow names; a stage folder (e.g. '2-edit') stands for every workflow in it."""
+    found = []
+    for name in names:
+        name = name.strip("/")
+        hits = [w for w in all_workflows() if w == name or w.startswith(name + "/")]
+        if not hits:
+            die(f"unknown workflow '{name}'. Available: {', '.join(all_workflows())}")
+        found += [h for h in hits if h not in found]
+    return found
 
 
 def load_deps(name: str) -> dict:
@@ -245,7 +260,7 @@ def download(todo: list[tuple[str, Path]]):
 
 def cmd_install(args):
     need_setup()
-    names = args.workflows or [n for n in all_workflows() if (WORKFLOWS / n / "deps.yaml").exists()]
+    names = [n for n in (expand(args.workflows) if args.workflows else all_workflows()) if (WORKFLOWS / n / "deps.yaml").exists()]
     for name in names:
         deps = load_deps(name)
         say(f"Installing {name}")
@@ -318,6 +333,8 @@ def cmd_run(args):
     # Nodes that fetch their own weights through Hugging Face or torch.hub keep them in data/ too
     os.environ.setdefault("HF_HOME", str(DATA / "cache" / "huggingface"))
     os.environ.setdefault("TORCH_HOME", str(DATA / "cache" / "torch"))
+    # OpenCV's EXR reader/writer (used by HDR/EXR nodes) is off unless this is set before it loads
+    os.environ.setdefault("OPENCV_IO_ENABLE_OPENEXR", "1")
     say(f"Starting ComfyUI: http://localhost:{PORT} here, http://{lan_ip()}:{PORT} from other computers")
     os.chdir(COMFY)
     os.execv(cmd[0], cmd)
@@ -464,9 +481,7 @@ def check_server(name: str, object_info: dict) -> int:
 
 
 def cmd_check(args):
-    names = args.workflows or all_workflows()
-    for name in names:
-        load_deps(name)
+    names = expand(args.workflows) if args.workflows else all_workflows()
     problems = 0
 
     if is_local():

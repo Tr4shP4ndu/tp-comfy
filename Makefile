@@ -9,10 +9,10 @@ export
 
 CTL := uv run --quiet --script comfyctl.py
 
-.PHONY: help setup install run update check up down logs
+.PHONY: help setup install run update check build try up down logs
 
 help: ## Show the commands
-	@echo "Usage: make <command> [W=<workflow>]    workflows: $(notdir $(wildcard workflows/*))"
+	@echo "Usage: make <command> [W=<workflow or stage>]    stages: $(notdir $(wildcard workflows/*))"
 	@echo ""
 	@grep -hE '^[a-z]+:.*## ' Makefile | awk 'BEGIN {FS = ":.*## "}; {printf "  \033[32m%-9s\033[0m %s\n", $$1, $$2}'
 
@@ -34,6 +34,14 @@ update: ## Pull ComfyUI and the installed custom nodes, reinstall their deps
 
 check: ## GPU and ComfyUI; W=lipsync also checks that workflow's nodes and models
 	@$(CTL) check $(W)
+
+# --- Building workflows (tools/wf) --------------------------------------------
+
+build: ## Regenerate the workflows from tools/wf/specs (needs ComfyUI running, for node definitions)
+	@uv run --quiet --script tools/wf/build.py
+
+try: ## Run a built workflow with its defaults: W=1-create/zimage [SET='UPSCALE=true; SEED=7']
+	@uv run --quiet --script tools/wf/try.py $(W)
 
 up: ## Start ComfyUI in the background (tmux) and open it in the browser
 	@$(CTL) up

@@ -8,7 +8,8 @@ comfyctl.py       what they do: one script, run by uv
 essentials.yaml   node packs every machine gets
 comfy/  .venv/    ComfyUI and its Python: code only, rebuilt by make setup (gitignored)
 data/             everything ComfyUI stores (gitignored)
-workflows/        ComfyUI's Workflows sidebar, versioned in the repo
+workflows/        ComfyUI's Workflows sidebar, versioned in the repo: stages 0-tutorials, 1-create, 2-edit, ...
+tools/wf/         the workflow builder: specs in Python → workflows/ (make build), smoke runs (make try)
 .env              this machine's settings (gitignored, see .env.example)
 _delete/          parked: the old node/model lists and Image Generation workflow
 ```
@@ -101,15 +102,29 @@ inputs:             # files from this folder copied into data/input
   - placeholder.wav
 ```
 
+A workflow can sit one stage folder deep (`1-create/zimage`); `W=1-create` means every workflow in that stage.
+
 ```bash
 make install W=<name>   # clone its nodes, install their requirements, download missing models
 make check W=<name>     # are they on disk, and does the running server resolve every node and model in its .json files
 ```
 
+### Building workflows
+
+The workflows in the numbered stages are written as Python in `tools/wf/specs/` (one file per stage) with the helpers in `tools/wf/wf.py`: notes, numbered groups, green controls, named Set/Get links, the shared upscaler. The builder takes node definitions from the running server, so widget order always matches the installed ComfyUI.
+
+```bash
+make build                                   # regenerate every workflow + check links, named links, overlaps
+make try W=1-create/zimage SET='UPSCALE=true; LOOK=Neon Noir; SEED=7'   # run it on the server, save images to ~/Downloads/comfy-try
+```
+
+Changing a generated workflow in ComfyUI: **Workflow → Save As** under a new name (e.g. into `workflows/my/`), since `make build` rewrites the originals.
+
 | Workflow | What | Models |
 |---|---|---|
-| `image-zimage` | **Image Generation (Z-Image-Turbo)**: cinematic images in seconds. Pick a LOOK (Cinematic, Neon Noir, Golden Hour Epic, ...) and toggle the upscale (Fast or SeedVR2) | ~21 GB |
-| `image-ming` | **Design Image (Ming-Image 0.2)**: posters, UI, infographics, anything with exact text and layout; same upscale | ~35 GB |
+| `1-create/zimage` | **Image Generation (Z-Image-Turbo)**: cinematic images in seconds. Pick a LOOK (Cinematic, Neon Noir, Golden Hour Epic, ...) and toggle the upscale (Fast or SeedVR2) | ~21 GB |
+| `1-create/krea2` | **Photo (Krea 2 Turbo)**: the most realistic people, streets and products; Photoreal look by default | ~28 GB |
+| `1-create/ming` | **Design Image (Ming-Image 0.2)**: posters, UI, infographics, anything with exact text and layout; same upscale | ~35 GB |
 | `lipsync` | LTX-2.3 Dub-It: an actor in a clip says a new line, voice cloned from the clip | ~50 GB |
 | `bgreplace` | Matte a talking head without a green screen, then comp it over a new background | ~41 GB |
 
