@@ -53,9 +53,9 @@ class Graph:
             for section in ("required", "optional"):
                 for name, spec in info["input"].get(section, {}).items():
                     t = spec[0]
-                    if isinstance(t, str) and t not in ("INT", "FLOAT", "STRING", "BOOLEAN", "COMBO") and not t.startswith("COMFY_DYNAMICCOMBO") \
-                            and not (isinstance(spec[1] if len(spec) > 1 else None, dict) and spec[1].get("socketless")
-                                     and not spec[1].get("forceInput")):
+                    opts = spec[1] if len(spec) > 1 and isinstance(spec[1], dict) else {}
+                    if (isinstance(t, str) and t not in ("INT", "FLOAT", "STRING", "BOOLEAN", "COMBO") and not t.startswith("COMFY_DYNAMICCOMBO")
+                            and not (opts.get("socketless") and not opts.get("forceInput"))) or (isinstance(t, str) and opts.get("forceInput")):
                         s = {"name": name, "type": "*" if t.startswith("COMFY_MATCHTYPE") else t, "link": None}
                         if section == "optional":
                             s["shape"] = 7
