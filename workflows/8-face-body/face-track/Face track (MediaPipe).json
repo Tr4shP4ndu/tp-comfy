@@ -1,0 +1,2612 @@
+{
+ "id": "cc5b244f-eb67-5f2e-802d-0745ff3763bf",
+ "revision": 0,
+ "last_node_id": 56,
+ "last_link_id": 39,
+ "nodes": [
+  {
+   "id": 1,
+   "type": "MarkdownNote",
+   "pos": [
+    -660,
+    -60
+   ],
+   "size": [
+    600,
+    1150
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "# Face track · landmarks and masks on every frame\n\nFinds the face in every frame of a video (MediaPipe, 478 landmarks) and turns it into what VFX needs:\n\n- a **check video** with the face mesh drawn on, to see how well it tracks;\n- a **face mask** (video + PNG sequence): the whole face, grown and softened;\n- a **skin mask**: the face *without* eyes and mouth: where makeup, bruises or blood go;\n- a **features mask**: just eyes and lips.\n\nNo AI generation, so it takes seconds. The masks feed **8-face-body/wounds** and any compositing app.\n\n## How to use it\n1. **① Video**: a clip with a face.\n2. **② Tracking**: how many faces, close-up or far.\n3. **③ Mask**: grow and soften the edge.\n4. **Run**. Saved to `output/face/`.\n\n**License:** Apache 2.0 (MediaPipe).\n\n---\n**Your own version:** this file is rebuilt by `make build`, so use **Workflow → Save As** (e.g. into `my/`) before changing it."
+   ],
+   "title": "START HERE",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 2,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    0
+   ],
+   "size": [
+    400,
+    300
+   ],
+   "flags": {},
+   "order": 2,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**The clip.** Faces should be visible and not tiny: about 1/10 of the frame or more.\n\nProfile views and hands over the face lose the track for those frames (see *missing frames* below)."
+   ],
+   "title": "Your video",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 3,
+   "type": "LoadVideo",
+   "pos": [
+    430,
+    0
+   ],
+   "size": [
+    560,
+    420
+   ],
+   "flags": {},
+   "order": 3,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      1
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LoadVideo",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "face_clip.mp4",
+    "image"
+   ],
+   "title": "VIDEO",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 4,
+   "type": "SetNode",
+   "pos": [
+    430,
+    450
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 4,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "link": 1
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "VIDEO"
+   },
+   "widgets_values": [
+    "VIDEO"
+   ],
+   "title": "Set_VIDEO",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 5,
+   "type": "GetNode",
+   "pos": [
+    0,
+    1640
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 5,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      2
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "VIDEO"
+   ],
+   "title": "Get_VIDEO",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 6,
+   "type": "GetVideoComponents",
+   "pos": [
+    0,
+    1690
+   ],
+   "size": [
+    340,
+    140
+   ],
+   "flags": {},
+   "order": 6,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "link": 2
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": [
+      3
+     ]
+    },
+    {
+     "name": "audio",
+     "type": "AUDIO",
+     "links": [
+      4
+     ]
+    },
+    {
+     "name": "fps",
+     "type": "FLOAT",
+     "links": [
+      5
+     ]
+    },
+    {
+     "name": "bit_depth",
+     "type": "COMBO",
+     "links": null
+    },
+    {
+     "name": "color_space",
+     "type": "COMBO",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetVideoComponents",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Video → frames, sound, fps"
+  },
+  {
+   "id": 7,
+   "type": "LoadMediaPipeFaceLandmarker",
+   "pos": [
+    0,
+    1870
+   ],
+   "size": [
+    340,
+    70
+   ],
+   "flags": {},
+   "order": 7,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FACE_DETECTION_MODEL",
+     "type": "FACE_DETECTION_MODEL",
+     "links": [
+      6
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LoadMediaPipeFaceLandmarker",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "mediapipe_face_fp32.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/mediapipe/resolve/main/detection/mediapipe_face_fp32.safetensors",
+      "directory": "detection"
+     }
+    ]
+   },
+   "widgets_values": [
+    "mediapipe_face_fp32.safetensors"
+   ]
+  },
+  {
+   "id": 8,
+   "type": "SetNode",
+   "pos": [
+    0,
+    1980
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 8,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 3
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "FRAMES"
+   },
+   "widgets_values": [
+    "FRAMES"
+   ],
+   "title": "Set_FRAMES",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 9,
+   "type": "SetNode",
+   "pos": [
+    240,
+    1980
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 9,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "AUDIO",
+     "type": "AUDIO",
+     "link": 4
+    }
+   ],
+   "outputs": [
+    {
+     "name": "AUDIO",
+     "type": "AUDIO",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "AUDIO"
+   },
+   "widgets_values": [
+    "AUDIO"
+   ],
+   "title": "Set_AUDIO",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 10,
+   "type": "SetNode",
+   "pos": [
+    0,
+    2030
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 10,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "link": 5
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "FPS"
+   },
+   "widgets_values": [
+    "FPS"
+   ],
+   "title": "Set_FPS",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 11,
+   "type": "SetNode",
+   "pos": [
+    240,
+    2030
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 11,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "FACE_DETECTION_MODEL",
+     "type": "FACE_DETECTION_MODEL",
+     "link": 6
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FACE_DETECTION_MODEL",
+     "type": "FACE_DETECTION_MODEL",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "DETECTOR"
+   },
+   "widgets_values": [
+    "DETECTOR"
+   ],
+   "title": "Set_DETECTOR",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 12,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    600
+   ],
+   "size": [
+    400,
+    460
+   ],
+   "flags": {},
+   "order": 12,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "These are the face detector's own settings, so they sit here as controls:\n\n- **detector_variant**: *short* for close-ups and medium shots (within ~2 m), *full* for people farther away, *both* to try each.\n- **num_faces**: how many faces to follow. 0 = all.\n- **missing_frame_fallback**: when a frame loses the face (blur, a hand), *interpolate* fills it from the frames around it; *previous* holds the last one; *empty* leaves it blank."
+   ],
+   "title": "Tracking",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 13,
+   "type": "GetNode",
+   "pos": [
+    430,
+    600
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 13,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      7
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FRAMES"
+   ],
+   "title": "Get_FRAMES",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 14,
+   "type": "GetNode",
+   "pos": [
+    710,
+    600
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 14,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FACE_DETECTION_MODEL",
+     "type": "FACE_DETECTION_MODEL",
+     "links": [
+      8
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "DETECTOR"
+   ],
+   "title": "Get_DETECTOR",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 15,
+   "type": "MediaPipeFaceLandmarker",
+   "pos": [
+    430,
+    660
+   ],
+   "size": [
+    560,
+    200
+   ],
+   "flags": {},
+   "order": 15,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "face_detection_model",
+     "type": "FACE_DETECTION_MODEL",
+     "link": 8
+    },
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "face_landmarks",
+     "type": "FACE_LANDMARKS",
+     "links": [
+      9
+     ]
+    },
+    {
+     "name": "bboxes",
+     "type": "BOUNDING_BOX",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "MediaPipeFaceLandmarker",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "short",
+    1,
+    0.5,
+    "interpolate"
+   ],
+   "title": "FACE TRACKER",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 16,
+   "type": "SetNode",
+   "pos": [
+    430,
+    900
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 16,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "FACE_LANDMARKS",
+     "type": "FACE_LANDMARKS",
+     "link": 9
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FACE_LANDMARKS",
+     "type": "FACE_LANDMARKS",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "LANDMARKS"
+   },
+   "widgets_values": [
+    "LANDMARKS"
+   ],
+   "title": "Set_LANDMARKS",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 17,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    1180
+   ],
+   "size": [
+    400,
+    300
+   ],
+   "flags": {},
+   "order": 17,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**GROW**: pixels added around the face outline (forehead and jaw edges are tight by default).\n\n**SOFTEN**: blur of the mask edge, in pixels, so a comp or an edit blends in.\n\nBoth apply to the face and skin masks."
+   ],
+   "title": "Mask",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 18,
+   "type": "PrimitiveInt",
+   "pos": [
+    430,
+    1180
+   ],
+   "size": [
+    560,
+    80
+   ],
+   "flags": {},
+   "order": 18,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      10
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveInt",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    8
+   ],
+   "title": "GROW (pixels)",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 19,
+   "type": "PrimitiveFloat",
+   "pos": [
+    430,
+    1300
+   ],
+   "size": [
+    560,
+    80
+   ],
+   "flags": {},
+   "order": 19,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
+      11
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveFloat",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    4.0
+   ],
+   "title": "SOFTEN (pixels)",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 20,
+   "type": "SetNode",
+   "pos": [
+    430,
+    1410
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 20,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "link": 10
+    }
+   ],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "GROW"
+   },
+   "widgets_values": [
+    "GROW"
+   ],
+   "title": "Set_GROW",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 21,
+   "type": "SetNode",
+   "pos": [
+    710,
+    1410
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 21,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "link": 11
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "SOFTEN"
+   },
+   "widgets_values": [
+    "SOFTEN"
+   ],
+   "title": "Set_SOFTEN",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 22,
+   "type": "GetNode",
+   "pos": [
+    540,
+    1640
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 22,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FACE_LANDMARKS",
+     "type": "FACE_LANDMARKS",
+     "links": [
+      12,
+      17,
+      18
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "LANDMARKS"
+   ],
+   "title": "Get_LANDMARKS",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 23,
+   "type": "GetNode",
+   "pos": [
+    540,
+    1690
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 23,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      13
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FRAMES"
+   ],
+   "title": "Get_FRAMES",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 24,
+   "type": "GetNode",
+   "pos": [
+    540,
+    1740
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 24,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "AUDIO",
+     "type": "AUDIO",
+     "links": [
+      15
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "AUDIO"
+   ],
+   "title": "Get_AUDIO",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 25,
+   "type": "GetNode",
+   "pos": [
+    540,
+    1790
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 25,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
+      16,
+      27
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FPS"
+   ],
+   "title": "Get_FPS",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 26,
+   "type": "GetNode",
+   "pos": [
+    540,
+    1840
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 26,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      20
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "GROW"
+   ],
+   "title": "Get_GROW",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 27,
+   "type": "GetNode",
+   "pos": [
+    540,
+    1890
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 27,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
+      21
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "SOFTEN"
+   ],
+   "title": "Get_SOFTEN",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 28,
+   "type": "MediaPipeFaceMeshVisualize",
+   "pos": [
+    800,
+    1640
+   ],
+   "size": [
+    360,
+    200
+   ],
+   "flags": {},
+   "order": 28,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "face_landmarks",
+     "type": "FACE_LANDMARKS",
+     "link": 12
+    },
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 13,
+     "shape": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      14
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "MediaPipeFaceMeshVisualize",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "all",
+    "#00ff00",
+    1,
+    1
+   ],
+   "title": "Draw the mesh on the frames"
+  },
+  {
+   "id": 29,
+   "type": "CreateVideo",
+   "pos": [
+    800,
+    1880
+   ],
+   "size": [
+    360,
+    100
+   ],
+   "flags": {},
+   "order": 29,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 14
+    },
+    {
+     "name": "audio",
+     "type": "AUDIO",
+     "link": 15,
+     "shape": 7
+    },
+    {
+     "name": "fps",
+     "type": "FLOAT",
+     "widget": {
+      "name": "fps"
+     },
+     "link": 16
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      30
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CreateVideo",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    24.0
+   ],
+   "title": "Check video"
+  },
+  {
+   "id": 30,
+   "type": "MediaPipeFaceMask",
+   "pos": [
+    800,
+    2020
+   ],
+   "size": [
+    360,
+    90
+   ],
+   "flags": {},
+   "order": 30,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "face_landmarks",
+     "type": "FACE_LANDMARKS",
+     "link": 17
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": [
+      19
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "MediaPipeFaceMask",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "all"
+   ],
+   "title": "Face (whole oval)"
+  },
+  {
+   "id": 31,
+   "type": "MediaPipeFaceMask",
+   "pos": [
+    800,
+    2150
+   ],
+   "size": [
+    360,
+    250
+   ],
+   "flags": {},
+   "order": 31,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "face_landmarks",
+     "type": "FACE_LANDMARKS",
+     "link": 18
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": [
+      22
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "MediaPipeFaceMask",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "custom",
+    false,
+    true,
+    true,
+    true,
+    false
+   ],
+   "title": "Features (eyes + lips)"
+  },
+  {
+   "id": 32,
+   "type": "GrowMaskWithBlur",
+   "pos": [
+    1200,
+    1640
+   ],
+   "size": [
+    360,
+    300
+   ],
+   "flags": {},
+   "order": 32,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "mask",
+     "type": "MASK",
+     "link": 19
+    },
+    {
+     "name": "expand",
+     "type": "INT",
+     "widget": {
+      "name": "expand"
+     },
+     "link": 20
+    },
+    {
+     "name": "blur_radius",
+     "type": "FLOAT",
+     "widget": {
+      "name": "blur_radius"
+     },
+     "link": 21
+    }
+   ],
+   "outputs": [
+    {
+     "name": "mask",
+     "type": "MASK",
+     "links": [
+      23,
+      25
+     ]
+    },
+    {
+     "name": "mask_inverted",
+     "type": "MASK",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GrowMaskWithBlur",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    8,
+    0.0,
+    true,
+    false,
+    4.0,
+    1.0,
+    1.0,
+    false
+   ],
+   "title": "Face: grow + soften"
+  },
+  {
+   "id": 33,
+   "type": "GrowMaskWithBlur",
+   "pos": [
+    1200,
+    1980
+   ],
+   "size": [
+    360,
+    300
+   ],
+   "flags": {},
+   "order": 33,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "mask",
+     "type": "MASK",
+     "link": 22
+    }
+   ],
+   "outputs": [
+    {
+     "name": "mask",
+     "type": "MASK",
+     "links": [
+      24,
+      29
+     ]
+    },
+    {
+     "name": "mask_inverted",
+     "type": "MASK",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GrowMaskWithBlur",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    6,
+    0.0,
+    true,
+    false,
+    2.0,
+    1.0,
+    1.0,
+    false
+   ],
+   "title": "Features: a little margin"
+  },
+  {
+   "id": 34,
+   "type": "MaskComposite",
+   "pos": [
+    1200,
+    2320
+   ],
+   "size": [
+    360,
+    150
+   ],
+   "flags": {},
+   "order": 34,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "destination",
+     "type": "MASK",
+     "link": 23
+    },
+    {
+     "name": "source",
+     "type": "MASK",
+     "link": 24
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": [
+      28
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "MaskComposite",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    0,
+    0,
+    "subtract"
+   ],
+   "title": "Skin = face − features"
+  },
+  {
+   "id": 35,
+   "type": "MaskToImage",
+   "pos": [
+    1600,
+    1640
+   ],
+   "size": [
+    300,
+    50
+   ],
+   "flags": {},
+   "order": 35,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "mask",
+     "type": "MASK",
+     "link": 25
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      26,
+      32
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "MaskToImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Face mask as image"
+  },
+  {
+   "id": 36,
+   "type": "CreateVideo",
+   "pos": [
+    1600,
+    1730
+   ],
+   "size": [
+    300,
+    100
+   ],
+   "flags": {},
+   "order": 36,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 26
+    },
+    {
+     "name": "audio",
+     "type": "AUDIO",
+     "link": null,
+     "shape": 7
+    },
+    {
+     "name": "fps",
+     "type": "FLOAT",
+     "widget": {
+      "name": "fps"
+     },
+     "link": 27
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      31
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CreateVideo",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    24.0
+   ],
+   "title": "Face mask video"
+  },
+  {
+   "id": 37,
+   "type": "MaskToImage",
+   "pos": [
+    1600,
+    1870
+   ],
+   "size": [
+    300,
+    50
+   ],
+   "flags": {},
+   "order": 37,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "mask",
+     "type": "MASK",
+     "link": 28
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      33
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "MaskToImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Skin mask as image"
+  },
+  {
+   "id": 38,
+   "type": "MaskToImage",
+   "pos": [
+    1600,
+    1960
+   ],
+   "size": [
+    300,
+    50
+   ],
+   "flags": {},
+   "order": 38,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "mask",
+     "type": "MASK",
+     "link": 29
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      34
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "MaskToImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Features as image"
+  },
+  {
+   "id": 39,
+   "type": "SetNode",
+   "pos": [
+    1600,
+    2060
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 39,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "link": 30
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "CHECK_VIDEO"
+   },
+   "widgets_values": [
+    "CHECK_VIDEO"
+   ],
+   "title": "Set_CHECK_VIDEO",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 40,
+   "type": "SetNode",
+   "pos": [
+    1600,
+    2110
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 40,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "link": 31
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "FACE_VIDEO"
+   },
+   "widgets_values": [
+    "FACE_VIDEO"
+   ],
+   "title": "Set_FACE_VIDEO",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 41,
+   "type": "SetNode",
+   "pos": [
+    1600,
+    2160
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 41,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 32
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "FACE_IMAGES"
+   },
+   "widgets_values": [
+    "FACE_IMAGES"
+   ],
+   "title": "Set_FACE_IMAGES",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 42,
+   "type": "SetNode",
+   "pos": [
+    1600,
+    2210
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 42,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 33
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "SKIN_IMAGES"
+   },
+   "widgets_values": [
+    "SKIN_IMAGES"
+   ],
+   "title": "Set_SKIN_IMAGES",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 43,
+   "type": "SetNode",
+   "pos": [
+    1600,
+    2260
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 43,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 34
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "FEATURE_IMAGES"
+   },
+   "widgets_values": [
+    "FEATURE_IMAGES"
+   ],
+   "title": "Set_FEATURE_IMAGES",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 44,
+   "type": "GetNode",
+   "pos": [
+    1100,
+    0
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 44,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      35
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "CHECK_VIDEO"
+   ],
+   "title": "Get_CHECK_VIDEO",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 45,
+   "type": "GetNode",
+   "pos": [
+    1100,
+    560
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 45,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      36
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FACE_VIDEO"
+   ],
+   "title": "Get_FACE_VIDEO",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 46,
+   "type": "GetNode",
+   "pos": [
+    1100,
+    1120
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 46,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      37
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FACE_IMAGES"
+   ],
+   "title": "Get_FACE_IMAGES",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 47,
+   "type": "GetNode",
+   "pos": [
+    1100,
+    1170
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 47,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      38
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "SKIN_IMAGES"
+   ],
+   "title": "Get_SKIN_IMAGES",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 48,
+   "type": "GetNode",
+   "pos": [
+    1100,
+    1220
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 48,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      39
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FEATURE_IMAGES"
+   ],
+   "title": "Get_FEATURE_IMAGES",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 49,
+   "type": "SaveVideo",
+   "pos": [
+    1360,
+    0
+   ],
+   "size": [
+    800,
+    520
+   ],
+   "flags": {},
+   "order": 49,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "link": 35
+    }
+   ],
+   "outputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveVideo",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "face/check",
+    "auto",
+    "auto"
+   ],
+   "title": "CHECK: mesh on the face (saved)"
+  },
+  {
+   "id": 50,
+   "type": "SaveVideo",
+   "pos": [
+    1360,
+    560
+   ],
+   "size": [
+    800,
+    520
+   ],
+   "flags": {},
+   "order": 50,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "link": 36
+    }
+   ],
+   "outputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveVideo",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "face/mask",
+    "auto",
+    "auto"
+   ],
+   "title": "FACE MASK video (saved)"
+  },
+  {
+   "id": 51,
+   "type": "SaveImage",
+   "pos": [
+    1360,
+    1120
+   ],
+   "size": [
+    260,
+    320
+   ],
+   "flags": {},
+   "order": 51,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 37
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "face/face_seq/face"
+   ],
+   "title": "FACE sequence"
+  },
+  {
+   "id": 52,
+   "type": "SaveImage",
+   "pos": [
+    1630,
+    1120
+   ],
+   "size": [
+    260,
+    320
+   ],
+   "flags": {},
+   "order": 52,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 38
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "face/skin_seq/skin"
+   ],
+   "title": "SKIN sequence"
+  },
+  {
+   "id": 53,
+   "type": "SaveImage",
+   "pos": [
+    1900,
+    1120
+   ],
+   "size": [
+    260,
+    320
+   ],
+   "flags": {},
+   "order": 53,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 39
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "face/features_seq/features"
+   ],
+   "title": "FEATURES sequence"
+  },
+  {
+   "id": 54,
+   "type": "MarkdownNote",
+   "pos": [
+    -660,
+    1580
+   ],
+   "size": [
+    600,
+    560
+   ],
+   "flags": {},
+   "order": 54,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## Under the hood\n\n- **MediaPipe Face Landmarker** (core ComfyUI) finds faces with BlazeFace, then fits a 478-point mesh: outline, brows, eyes, irises, nose, lips. It runs per frame; *interpolate* fills the frames where it lost the face.\n- **Visualize** draws the mesh for checking. **Face Mask** fills regions of the mesh: the whole oval, or a custom set (eyes + lips here).\n- **Grow Mask With Blur** (KJNodes) grows and softens a whole batch of masks at once.\n- **Mask Composite (subtract)**: face minus features = skin only."
+   ],
+   "title": "Under the hood",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 55,
+   "type": "MarkdownNote",
+   "pos": [
+    -640,
+    2240
+   ],
+   "size": [
+    580,
+    760
+   ],
+   "flags": {},
+   "order": 55,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## How this was built\n\nThe face nodes are new core ComfyUI nodes (*Detect Face Landmarks*, *Visualize Face Landmarks*, *Draw Face Mask*), the same detector the **lipsync** workflow uses to crop to the face. No template uses them yet, so this one was built from the node descriptions: landmarks → mesh for checking, landmarks → masks for work.\n\n**Masks are just numbers per pixel**, so they combine with maths: *subtract* features from face = skin. *Add* would merge them; *multiply* keeps only the overlap.\n\n**Try this**: *Features* set to lips only (a lipstick mask); GROW 30 and SOFTEN 15 for a mask that covers hair and ears too; *full* detector on a wide shot."
+   ],
+   "title": "How this was built",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 56,
+   "type": "MarkdownNote",
+   "pos": [
+    2240,
+    0
+   ],
+   "size": [
+    520,
+    560
+   ],
+   "flags": {},
+   "order": 56,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## Next →\n\n- **Bruises, blood, makeup on this face**: **8-face-body/wounds** (prompted edit), or comp in Nuke with the skin sequence.\n- **Replace the whole person**: **8-face-body/replace**.\n- **A matte of the whole body**: **6-mattes**.\n\nResults: `output/face/`."
+   ],
+   "title": "Next →",
+   "color": "#432",
+   "bgcolor": "#653"
+  }
+ ],
+ "links": [
+  [
+   1,
+   3,
+   0,
+   4,
+   0,
+   "VIDEO"
+  ],
+  [
+   2,
+   5,
+   0,
+   6,
+   0,
+   "VIDEO"
+  ],
+  [
+   3,
+   6,
+   0,
+   8,
+   0,
+   "IMAGE"
+  ],
+  [
+   4,
+   6,
+   1,
+   9,
+   0,
+   "AUDIO"
+  ],
+  [
+   5,
+   6,
+   2,
+   10,
+   0,
+   "FLOAT"
+  ],
+  [
+   6,
+   7,
+   0,
+   11,
+   0,
+   "FACE_DETECTION_MODEL"
+  ],
+  [
+   7,
+   13,
+   0,
+   15,
+   1,
+   "IMAGE"
+  ],
+  [
+   8,
+   14,
+   0,
+   15,
+   0,
+   "FACE_DETECTION_MODEL"
+  ],
+  [
+   9,
+   15,
+   0,
+   16,
+   0,
+   "FACE_LANDMARKS"
+  ],
+  [
+   10,
+   18,
+   0,
+   20,
+   0,
+   "INT"
+  ],
+  [
+   11,
+   19,
+   0,
+   21,
+   0,
+   "FLOAT"
+  ],
+  [
+   12,
+   22,
+   0,
+   28,
+   0,
+   "FACE_LANDMARKS"
+  ],
+  [
+   13,
+   23,
+   0,
+   28,
+   1,
+   "IMAGE"
+  ],
+  [
+   14,
+   28,
+   0,
+   29,
+   0,
+   "IMAGE"
+  ],
+  [
+   15,
+   24,
+   0,
+   29,
+   1,
+   "AUDIO"
+  ],
+  [
+   16,
+   25,
+   0,
+   29,
+   2,
+   "FLOAT"
+  ],
+  [
+   17,
+   22,
+   0,
+   30,
+   0,
+   "FACE_LANDMARKS"
+  ],
+  [
+   18,
+   22,
+   0,
+   31,
+   0,
+   "FACE_LANDMARKS"
+  ],
+  [
+   19,
+   30,
+   0,
+   32,
+   0,
+   "MASK"
+  ],
+  [
+   20,
+   26,
+   0,
+   32,
+   1,
+   "INT"
+  ],
+  [
+   21,
+   27,
+   0,
+   32,
+   2,
+   "FLOAT"
+  ],
+  [
+   22,
+   31,
+   0,
+   33,
+   0,
+   "MASK"
+  ],
+  [
+   23,
+   32,
+   0,
+   34,
+   0,
+   "MASK"
+  ],
+  [
+   24,
+   33,
+   0,
+   34,
+   1,
+   "MASK"
+  ],
+  [
+   25,
+   32,
+   0,
+   35,
+   0,
+   "MASK"
+  ],
+  [
+   26,
+   35,
+   0,
+   36,
+   0,
+   "IMAGE"
+  ],
+  [
+   27,
+   25,
+   0,
+   36,
+   2,
+   "FLOAT"
+  ],
+  [
+   28,
+   34,
+   0,
+   37,
+   0,
+   "MASK"
+  ],
+  [
+   29,
+   33,
+   0,
+   38,
+   0,
+   "MASK"
+  ],
+  [
+   30,
+   29,
+   0,
+   39,
+   0,
+   "VIDEO"
+  ],
+  [
+   31,
+   36,
+   0,
+   40,
+   0,
+   "VIDEO"
+  ],
+  [
+   32,
+   35,
+   0,
+   41,
+   0,
+   "IMAGE"
+  ],
+  [
+   33,
+   37,
+   0,
+   42,
+   0,
+   "IMAGE"
+  ],
+  [
+   34,
+   38,
+   0,
+   43,
+   0,
+   "IMAGE"
+  ],
+  [
+   35,
+   44,
+   0,
+   49,
+   0,
+   "VIDEO"
+  ],
+  [
+   36,
+   45,
+   0,
+   50,
+   0,
+   "VIDEO"
+  ],
+  [
+   37,
+   46,
+   0,
+   51,
+   0,
+   "IMAGE"
+  ],
+  [
+   38,
+   47,
+   0,
+   52,
+   0,
+   "IMAGE"
+  ],
+  [
+   39,
+   48,
+   0,
+   53,
+   0,
+   "IMAGE"
+  ]
+ ],
+ "groups": [
+  {
+   "id": 1,
+   "title": "① Video",
+   "bounding": [
+    -30,
+    -90,
+    1050,
+    600
+   ],
+   "color": "#3f789e",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 2,
+   "title": "Frames + detector",
+   "bounding": [
+    -30,
+    1550,
+    520,
+    540
+   ],
+   "color": "#444",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 3,
+   "title": "② Tracking",
+   "bounding": [
+    -30,
+    510,
+    1050,
+    580
+   ],
+   "color": "#3f789e",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 4,
+   "title": "③ Mask",
+   "bounding": [
+    -30,
+    1090,
+    1050,
+    420
+   ],
+   "color": "#3f789e",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 5,
+   "title": "Mesh and masks",
+   "bounding": [
+    510,
+    1550,
+    1420,
+    950
+   ],
+   "color": "#444",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 6,
+   "title": "④ Results",
+   "bounding": [
+    1070,
+    -90,
+    1120,
+    1560
+   ],
+   "color": "#8A8",
+   "font_size": 28,
+   "flags": {}
+  }
+ ],
+ "config": {},
+ "extra": {
+  "ds": {
+   "scale": 0.55,
+   "offset": [
+    700,
+    120
+   ]
+  }
+ },
+ "version": 0.4
+}

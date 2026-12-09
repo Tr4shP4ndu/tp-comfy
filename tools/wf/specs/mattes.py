@@ -96,8 +96,10 @@ Things the subject holds or wears (an umbrella, a bag) count as part of them."""
                  models=[{"name": "birefnet_matting.safetensors", "directory": "background_removal",
                           "url": "https://huggingface.co/ZhengPeng7/BiRefNet-matting/resolve/main/model.safetensors"}])
     rb = g.node("RemoveBackground", (x + 260, HY + 100), (360, 70), [], title="Soft alpha, every frame")
-    grow = g.node("GrowMask", (x + 260, HY + 210), (360, 110), [("expand", 16), ("tapered_corners", True)], title="SAM mask, grown (room for hair)")
-    feather = g.node("FeatherMask", (x + 260, HY + 360), (360, 160), [("left", 12), ("top", 12), ("right", 12), ("bottom", 12)])
+    grow = g.node("GrowMaskWithBlur", (x + 260, HY + 210), (360, 300), [("expand", 16), ("incremental_expandrate", 0.0), ("tapered_corners", True),
+                                                                         ("flip_input", False), ("blur_radius", 4.0), ("lerp_alpha", 1.0),
+                                                                         ("decay_factor", 1.0), ("fill_holes", False)],
+                  title="SAM mask, grown + softened (room for hair)")
     a_img = g.node("MaskToImage", (x + 260, HY + 560), (360, 50), [])
     b_img = g.node("MaskToImage", (x + 260, HY + 650), (360, 50), [])
     mult = g.node("ImageBlend", (x + 660, HY), (320, 130), [("blend_factor", 1.0), ("blend_mode", "multiply")], title="soft alpha × grown SAM")
@@ -106,9 +108,8 @@ Things the subject holds or wears (an umbrella, a bag) count as part of them."""
     g.link(bir, 0, rb, "bg_removal_model")
     g.link(gf2, 0, rb, "image")
     g.link(gs, 0, grow, "mask")
-    g.link(grow, 0, feather, "mask")
     g.link(rb, 0, a_img, "mask")
-    g.link(feather, 0, b_img, "mask")
+    g.link(grow, 0, b_img, "mask")
     g.link(a_img, 0, mult, "image1")
     g.link(b_img, 0, mult, "image2")
     g.link(mult, 0, back, "image")
@@ -116,7 +117,7 @@ Things the subject holds or wears (an umbrella, a bag) count as part of them."""
     g.link(back, 0, hsw, "on_true")
     g.link(gh, 0, hsw, "switch", "BOOLEAN")
     s_matte = g.set_("MATTE", hsw, 0, (x + 660, HY + 430))
-    g.group("Edges · BiRefNet matting inside the SAM mask", [gf2, gs, gh, bir, rb, grow, feather, a_img, b_img, mult, back, hsw, s_matte], G_HOOD)
+    g.group("Edges · BiRefNet matting inside the SAM mask", [gf2, gs, gh, bir, rb, grow, a_img, b_img, mult, back, hsw, s_matte], G_HOOD)
 
     x = 2660
     gm, gf3, gfps = (g.get(n, (x, HY + i * 50)) for i, n in enumerate(("MATTE", "FRAMES", "FPS")))
@@ -173,7 +174,7 @@ The tracking part is ComfyUI's template **Video Segmentation: SAM3**, switched f
 
 The edge refinement is the idea from **bgreplace** (BiRefNet matting) made subject-aware: BiRefNet alone mattes *every* foreground thing; multiplied by SAM's mask it mattes only yours. The multiply is done as images (*Image Blend, multiply*) because that works on a whole batch of frames at once.
 
-**Try this**: TRACK *umbrella*; GrowMask expand 32 for big hair; HAIR DETAIL off vs on in the check video.""",
+**Try this**: TRACK *umbrella*; *expand* 32 in the grow node for big hair; HAIR DETAIL off vs on in the check video.""",
         "next_note": """## Next →
 
 - **Comp the subject on a new background**: the cut-out sequence in Nuke / Resolve, or **bgreplace**.
