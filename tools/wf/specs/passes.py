@@ -1,5 +1,5 @@
 """3-passes: utility passes for VFX and AI (depth, geometry/normals, lines, pose, segmentation, Marigold normals/albedo)."""
-from wf import G_RESULT, G_STEP, USER, WORKFLOWS, Graph, add_teaching_notes, hf
+from wf import G_HOOD, G_RESULT, G_STEP, USER, WORKFLOWS, Graph, add_teaching_notes, hf
 
 STREET = "passes_street.jpg"
 G_PASS = "#3f7f7f"
@@ -290,5 +290,231 @@ The source image reaches every group through one named link (**IMAGE**).
     return g
 
 
+def use_the_passes():
+    g = Graph()
+    X, CX = 0, 430
+    g.note((-660, -60), (600, 1150), """# Use the passes
+
+What passes are **for**, in two demos:
+
+**1 · Re-imagine a shot with a guide (AI).** A *ControlNet* makes the image model follow a guide image while it draws from your prompt. Pick the guide:
+- **Depth**: keeps the 3D layout: where things are and how far away.
+- **Lines**: keeps every outline: the closest match to the original drawing.
+- **Pose**: keeps only the people's poses; everything else is new.
+
+**2 · Depth fog (VFX, no AI).** Fog that thickens with distance, made from the depth pass with plain compositing nodes: the same thing Nuke does with a depth channel.
+
+## How to use it
+1. **① Source image**: any picture with a clear composition.
+2. **② Guide and prompt**: pick GUIDE, write what the *new* image should be, set STRENGTH.
+3. **③ Fog**: FOG AMOUNT and colour.
+4. **Run**. Saved to `output/use-the-passes/`.""", title="START HERE")
+
+    n1 = g.note((X, 0), (400, 360), """**Source image.** Its composition is what gets kept. The default is the street photo from **3-passes/passes**.
+
+Use your own: **choose file to upload**, or swap in **Load Image (from Outputs)**.""", title="Your image")
+    load = g.node("LoadImage", (CX, 0), (520, 400), [("image", STREET), ("upload", "image")], title="SOURCE IMAGE", style=USER)
+    s_img = g.set_("IMAGE", load, 0, (CX, 430))
+    g.group("① Source image", [n1, load, s_img], G_STEP)
+
+    y = 580
+    n2 = g.note((X, y), (400, 560), """**GUIDE**: which pass steers the new image (see START HERE).
+
+**PROMPT**: describe the *new* image. Keep the same subjects in roughly the same places; change style, time of day, world, materials.
+
+**STRENGTH**: how strictly the guide is followed. **0.8** is a good start; 1.0 = very strict; 0.5 = loose. Pose usually wants 1.0.""",
+               title="Guide and prompt")
+    guide = g.node("CustomCombo", (CX, y), (520, 150), [("choice", "Depth"), ("index", 0), ("option1", "Depth"), ("option2", "Lines"),
+                                                         ("option3", "Pose"), ("option4", "")], title="GUIDE", style=USER)
+    prompt = g.node("PrimitiveStringMultiline", (CX, y + 190), (520, 200),
+                    [("value", "A rainy crossing in a neon-lit cyberpunk city at night, pink and cyan signs reflecting on the wet street, "
+                               "a young woman in the foreground holding a glowing transparent umbrella, crowds walking away, cinematic, photorealistic.")],
+                    title="PROMPT", style=USER)
+    strength = g.node("PrimitiveFloat", (CX, y + 430), (520, 80), [("value", 0.8)], title="STRENGTH", style=USER)
+    seed = g.node("PrimitiveInt", (CX, y + 550), (520, 90), [("value", 7), ("control_after_generate", "randomize")], title="SEED", style=USER)
+    s_g = g.set_("GUIDE", guide, 1, (CX, y + 680))
+    s_p = g.set_("PROMPT", prompt, 0, (CX + 260, y + 680))
+    s_s = g.set_("STRENGTH", strength, 0, (CX, y + 730))
+    s_seed = g.set_("SEED", seed, 0, (CX + 260, y + 730))
+    g.group("② Guide and prompt", [n2, guide, prompt, strength, seed, s_g, s_p, s_s, s_seed], G_STEP)
+
+    y = 1460
+    n3 = g.note((X, y), (400, 280), """**FOG AMOUNT**: 0 = none, 1 = the far distance fully fogged.
+
+**FOG COLOUR**: click the swatch. Pale blue-grey reads as haze; warm orange as dust; dark blue as night mist.""", title="Depth fog")
+    amount = g.node("PrimitiveFloat", (CX, y), (520, 80), [("value", 0.7)], title="FOG AMOUNT", style=USER)
+    colour = g.node("PrimitiveInt", (CX, y + 120), (520, 90), [("value", 0xB8C4D0), ("control_after_generate", "fixed")], title="FOG COLOUR", style=USER)
+    s_a = g.set_("FOG_AMOUNT", amount, 0, (CX, y + 250))
+    s_c = g.set_("FOG_COLOUR", colour, 0, (CX + 260, y + 250))
+    g.group("③ Depth fog", [n3, amount, colour, s_a, s_c], G_STEP)
+
+    # ---- guides (lazy: only the chosen one is computed, except depth which the fog also uses)
+    HY = 2550
+    gi = g.get("IMAGE", (0, HY))
+    da3m = g.node("LoadDA3Model", (0, HY + 50), (340, 90), [("model_name", "depth_anything_3_mono_large.safetensors"), ("weight_dtype", "default")],
+                  models=hf("Comfy-Org/Depth-Anything-3", "geometry_estimation/depth_anything_3_mono_large.safetensors", "geometry_estimation"))
+    da3 = g.node("DA3Inference", (0, HY + 180), (340, 130), [("resolution", 1008), ("resize_method", "upper_bound_resize"), ("mode", "mono")])
+    depth = g.node("DA3Render", (0, HY + 350), (340, 110), [("output", "depth"), ("output.normalization", "v2_style"), ("output.apply_sky_clip", False)],
+                   title="Depth guide")
+    canny = g.node("Canny", (380, HY + 50), (340, 110), [("low_threshold", 0.15), ("high_threshold", 0.4)], title="Lines guide")
+    ckpt = g.node("CheckpointLoaderSimple", (380, HY + 200), (340, 100), [("ckpt_name", "sdpose_wholebody_fp16.safetensors")],
+                  models=hf("Comfy-Org/SDPose", "checkpoints/sdpose_wholebody_fp16.safetensors", "checkpoints"))
+    resize = g.node("ResizeImageMaskNode", (380, HY + 340), (340, 130), [("resize_type", "scale longer dimension"), ("resize_type.longer_size", 1024),
+                                                                          ("scale_method", "area")])
+    det_m = g.node("UNETLoader", (760, HY + 50), (340, 90), [("unet_name", "rt_detr_v4-x-hgnet_fp16.safetensors"), ("weight_dtype", "default")],
+                   models=hf("Comfy-Org/SDPose", "diffusion_models/rt_detr_v4-x-hgnet_fp16.safetensors", "diffusion_models"))
+    det = g.node("RTDETR_detect", (760, HY + 180), (340, 130), [("threshold", 0.4), ("class_name", "person"), ("max_detections", 10)])
+    ext = g.node("SDPoseKeypointExtractor", (760, HY + 350), (340, 100), [("batch_size", 16)])
+    draw = g.node("SDPoseDrawKeypoints", (760, HY + 490), (340, 250),
+                  [("draw_body", True), ("draw_hands", True), ("draw_face", True), ("draw_feet", True), ("stick_width", 4),
+                   ("face_point_size", 2), ("score_threshold", 0.5), ("draw_head", True)], title="Pose guide")
+    gg = g.get("GUIDE", (1140, HY))
+    m_sockets = [{"name": "values.a", "type": "FLOAT,INT,BOOLEAN", "shape": 7, "label": "a"}, {"name": "values.b", "type": "FLOAT,INT,BOOLEAN", "label": "b"}]
+    is_depth = g.node("ComfyMathExpression", (1140, HY + 50), (320, 110), [("expression", "a == 0")], title="GUIDE is Depth?", sockets=m_sockets)
+    is_lines = g.node("ComfyMathExpression", (1140, HY + 200), (320, 110), [("expression", "a == 1")], title="GUIDE is Lines?", sockets=m_sockets)
+    sw_lp = g.node("ComfySwitchNode", (1140, HY + 350), (320, 100), [("switch", False)], title="Lines? lines : pose")
+    sw_d = g.node("ComfySwitchNode", (1140, HY + 490), (320, 100), [("switch", False)], title="Depth? depth : (lines or pose)")
+    fit = g.node("ImageScaleToTotalPixels", (1140, HY + 630), (320, 160), [("upscale_method", "lanczos"), ("megapixels", 1.0), ("resolution_steps", 16)],
+                 title="Guide → 1 MP")
+    g.link(da3m, 0, da3, "da3_model")
+    g.link(gi, 0, da3, "image")
+    g.link(da3, 0, depth, "da3_geometry")
+    g.link(gi, 0, canny, "image")
+    g.link(gi, 0, resize, "input")
+    g.link(det_m, 0, det, "model")
+    g.link(resize, 0, det, "image")
+    g.link(ckpt, 0, ext, "model")
+    g.link(ckpt, 2, ext, "vae")
+    g.link(resize, 0, ext, "image")
+    g.link(det, 0, ext, "bboxes")
+    g.link(ext, 0, draw, "keypoints")
+    g.link(gg, 0, is_depth, "values.a")
+    g.link(gg, 0, is_lines, "values.a")
+    g.link(draw, 0, sw_lp, "on_false")
+    g.link(canny, 0, sw_lp, "on_true")
+    g.link(is_lines, 2, sw_lp, "switch", "BOOLEAN")
+    g.link(sw_lp, 0, sw_d, "on_false")
+    g.link(depth, 0, sw_d, "on_true")
+    g.link(is_depth, 2, sw_d, "switch", "BOOLEAN")
+    g.link(sw_d, 0, fit, "image")
+    s_guide = g.set_("GUIDE_IMAGE", fit, 0, (1140, HY + 830))
+    s_depth = g.set_("DEPTH", depth, 0, (0, HY + 500))
+    g.group("Guides: depth, lines, pose (only the chosen one runs)",
+            [gi, da3m, da3, depth, canny, ckpt, resize, det_m, det, ext, draw, gg, is_depth, is_lines, sw_lp, sw_d, fit, s_guide, s_depth], G_HOOD)
+
+    # ---- Z-Image-Turbo + Fun Union ControlNet
+    MX = 1560
+    unet = g.node("UNETLoader", (MX, HY), (400, 90), [("unet_name", "z_image_turbo_int8_convrot.safetensors"), ("weight_dtype", "default")],
+                  models=hf("Comfy-Org/z_image_turbo", "split_files/diffusion_models/z_image_turbo_int8_convrot.safetensors", "diffusion_models"))
+    patch = g.node("ModelPatchLoader", (MX, HY + 130), (400, 60), [("name", "Z-Image-Turbo-Fun-Controlnet-Union.safetensors")], title="ControlNet (Fun Union)",
+                   models=[{"name": "Z-Image-Turbo-Fun-Controlnet-Union.safetensors", "directory": "model_patches",
+                            "url": "https://huggingface.co/alibaba-pai/Z-Image-Turbo-Fun-Controlnet-Union/resolve/main/Z-Image-Turbo-Fun-Controlnet-Union.safetensors"}])
+    clip = g.node("CLIPLoader", (MX, HY + 230), (400, 110), [("clip_name", "qwen_3_4b_fp8_mixed.safetensors"), ("type", "lumina2"), ("device", "default")],
+                  models=hf("Comfy-Org/z_image_turbo", "split_files/text_encoders/qwen_3_4b_fp8_mixed.safetensors", "text_encoders"))
+    vae = g.node("VAELoader", (MX, HY + 380), (400, 60), [("vae_name", "ae.safetensors")], models=hf("Comfy-Org/z_image_turbo", "split_files/vae/ae.safetensors", "vae"))
+    gguide, gp, gst, gsd = (g.get(n, (MX + 440, HY + i * 50)) for i, n in enumerate(("GUIDE_IMAGE", "PROMPT", "STRENGTH", "SEED")))
+    ctrl = g.node("QwenImageDiffsynthControlnet", (MX + 700, HY), (360, 160), [("strength", 0.8)], title="Apply the guide to the model")
+    shift = g.node("ModelSamplingAuraFlow", (MX + 700, HY + 200), (360, 80), [("shift", 3.0), ("sampling", "flow")])
+    enc = g.node("CLIPTextEncode", (MX + 700, HY + 320), (360, 100), [("text", "")], title="Encode prompt")
+    zero = g.node("ConditioningZeroOut", (MX + 700, HY + 460), (360, 50), [])
+    size = g.node("GetImageSize", (MX + 700, HY + 550), (360, 90), [], title="Guide size")
+    latent = g.node("EmptySD3LatentImage", (MX + 700, HY + 680), (360, 130), [("width", 1024), ("height", 1024), ("batch_size", 1)])
+    ks = g.node("KSampler", (MX + 1100, HY), (360, 300), [("seed", 7), ("control_after_generate", "fixed"), ("steps", 8), ("cfg", 1.0),
+                                                           ("sampler_name", "res_multistep"), ("scheduler", "simple"), ("denoise", 1.0)], title="Sample · 8 steps")
+    dec = g.node("VAEDecode", (MX + 1100, HY + 340), (360, 50), [])
+    g.link(unet, 0, ctrl, "model")
+    g.link(patch, 0, ctrl, "model_patch")
+    g.link(vae, 0, ctrl, "vae")
+    g.link(gguide, 0, ctrl, "image")
+    g.link(gst, 0, ctrl, "strength", "FLOAT")
+    g.link(ctrl, 0, shift, "model")
+    g.link(clip, 0, enc, "clip")
+    g.link(gp, 0, enc, "text", "STRING")
+    g.link(enc, 0, zero, "conditioning")
+    g.link(gguide, 0, size, "image")
+    g.link(size, 0, latent, "width", "INT")
+    g.link(size, 1, latent, "height", "INT")
+    g.link(shift, 0, ks, "model")
+    g.link(enc, 0, ks, "positive")
+    g.link(zero, 0, ks, "negative")
+    g.link(latent, 0, ks, "latent_image")
+    g.link(gsd, 0, ks, "seed", "INT")
+    g.link(ks, 0, dec, "samples")
+    g.link(vae, 0, dec, "vae")
+    s_new = g.set_("NEW_IMAGE", dec, 0, (MX + 1100, HY + 430))
+    g.group("Model · Z-Image-Turbo + Fun Union ControlNet", [unet, patch, clip, vae, gguide, gp, gst, gsd, ctrl, shift, enc, zero, size, latent, ks, dec, s_new], G_HOOD)
+
+    # ---- depth fog: plain compositing
+    FX = 3100
+    fi, fd, fa, fc = (g.get(n, (FX, HY + i * 50)) for i, n in enumerate(("IMAGE", "DEPTH", "FOG_AMOUNT", "FOG_COLOUR")))
+    to_mask = g.node("ImageToMask", (FX + 260, HY), (320, 80), [("channel", "red")], title="Depth → mask (near = white)")
+    inv = g.node("InvertMask", (FX + 260, HY + 120), (320, 50), [], title="Invert (far = white)")
+    isz = g.node("GetImageSize", (FX + 260, HY + 210), (320, 90), [])
+    solid = g.node("SolidMask", (FX + 260, HY + 340), (320, 130), [("value", 0.7), ("width", 512), ("height", 512)], title="FOG AMOUNT everywhere")
+    mul = g.node("MaskComposite", (FX + 260, HY + 510), (320, 160), [("x", 0), ("y", 0), ("operation", "multiply")], title="far × amount")
+    fog = g.node("EmptyImage", (FX + 620, HY), (320, 160), [("width", 512), ("height", 512), ("batch_size", 1), ("color", 0xB8C4D0)], title="Fog colour plate")
+    comp = g.node("ImageCompositeMasked", (FX + 620, HY + 200), (320, 160), [("x", 0), ("y", 0), ("resize_source", False)], title="Fog over the image")
+    g.link(fd, 0, to_mask, "image")
+    g.link(to_mask, 0, inv, "mask")
+    g.link(fi, 0, isz, "image")
+    g.link(fa, 0, solid, "value", "FLOAT")
+    g.link(isz, 0, solid, "width", "INT")
+    g.link(isz, 1, solid, "height", "INT")
+    g.link(inv, 0, mul, "destination")
+    g.link(solid, 0, mul, "source")
+    g.link(isz, 0, fog, "width", "INT")
+    g.link(isz, 1, fog, "height", "INT")
+    g.link(fc, 0, fog, "color", "INT")
+    g.link(fi, 0, comp, "destination")
+    g.link(fog, 0, comp, "source")
+    g.link(mul, 0, comp, "mask")
+    s_fog = g.set_("FOGGED", comp, 0, (FX + 620, HY + 400))
+    g.group("Depth fog (compositing, no AI)", [fi, fd, fa, fc, to_mask, inv, isz, solid, mul, fog, comp, s_fog], G_HOOD)
+
+    # ---- results
+    RX = 1460
+    r_new, r_src, r_new2, r_guide, r_fog = (g.get(n, (RX, yy)) for n, yy in
+                                            (("NEW_IMAGE", 0), ("IMAGE", 760), ("NEW_IMAGE", 810), ("GUIDE_IMAGE", 1440), ("FOGGED", 1440 + 480)))
+    save = g.node("SaveImage", (RX + 260, 0), (900, 700), [("filename_prefix", "use-the-passes/guided")], title="NEW IMAGE (saved)")
+    cmp_ = g.node("ImageCompare", (RX + 260, 760), (900, 620), [], title="Source / new image (drag)")
+    pv = g.node("PreviewImage", (RX + 260, 1440), (440, 440), [], title="The guide it followed")
+    fsave = g.node("SaveImage", (RX + 720, 1440), (440, 440), [("filename_prefix", "use-the-passes/fog")], title="Depth fog (saved)")
+    g.link(r_new, 0, save, "images")
+    g.link(r_src, 0, cmp_, "image_a")
+    g.link(r_new2, 0, cmp_, "image_b")
+    g.link(r_guide, 0, pv, "images")
+    g.link(r_fog, 0, fsave, "images")
+    g.group("④ Results", [r_new, r_src, r_new2, r_guide, r_fog, save, cmp_, pv, fsave], G_RESULT)
+
+    g.note((-660, HY - 60), (600, 520), """## Under the hood
+
+- **Guides**: the three passes from *3-passes/passes*. Two math nodes turn the GUIDE dropdown into yes/no answers and two **lazy switches** pass only the chosen guide on, so the others don't run. The guide is scaled to 1 megapixel, which also sets the new image's size.
+- **Model**: Z-Image-Turbo with the **Fun Union ControlNet**, a *model patch* that makes it follow a guide image (depth, lines, pose, and more) at STRENGTH.
+- **Depth fog**: depth → mask, inverted so far = white, multiplied by FOG AMOUNT, then a flat fog colour is composited through it.""", title="Under the hood")
+    add_teaching_notes(g, {
+        "license": "Apache 2.0 (Z-Image-Turbo, Fun Union ControlNet, Depth Anything 3), MIT (SDPose).",
+        "built_note": """## How this was built
+
+The model part is ComfyUI's template **Z-Image-Turbo Fun Union ControlNet**, unpacked:
+
+- **ModelPatchLoader** loads the ControlNet; **QwenImageDiffsynthControlnet** applies it to the model together with the guide image and STRENGTH. (The template uses the bf16 model; the int8 one here works the same and is half the size.)
+- **GetImageSize → EmptySD3LatentImage**: the new image takes the guide's size.
+- The rest is the normal Z-Image pipeline (8 steps, cfg 1).
+
+The guides are the groups from **3-passes/passes**; the fog uses only core compositing nodes (Tutorial 06's toolkit).
+
+**Try this**: GUIDE *Lines* + PROMPT *a watercolor painting of …*; STRENGTH 0.5 vs 1.0; GUIDE *Pose* with a completely different scene; FOG COLOUR warm orange.""",
+        "next_note": """## Next →
+
+- **Make it move**: **4-video** (image to video, with depth/pose control).
+- **More passes**: **3-passes/passes**.
+- **Edit details** of the new image: **2-edit/edit**.
+
+Results: `output/use-the-passes/`.""",
+    }, hood_y=HY, right_x=RX + 1200)
+    return g
+
+
 def build():
-    return [(WORKFLOWS / "3-passes/passes/Passes - depth, normals, lines, pose, masks.json", build_passes())]
+    return [(WORKFLOWS / "3-passes/passes/Passes - depth, normals, lines, pose, masks.json", build_passes()),
+            (WORKFLOWS / "3-passes/use-the-passes/Use the passes - guided images and depth fog.json", use_the_passes())]
