@@ -306,7 +306,7 @@ Here the sheet is made for you: the **place** on top, the **character sheet** be
 1. **① Character** and **② Place**: as in the other shot workflows.
 2. **③ The shot**: describe the elements **by their position on the sheet** (*the library at the top*, *Maya at the bottom*), then the action, camera and sound.
 3. **④ Length**: seconds, and SEED.
-4. **Run**. About 1 min for 5 s at 960 × 544 (RTX 3090).
+4. **Run**. About 3 min for 5 s at 960 × 544 (RTX 3090). The sound comes out quiet: raise it in your editor.
 
 Compare it with **shot-video** (MiniMax H3): same sheets, same story, different model.""", title="START HERE")
     references(g, """**Where it happens**: a view of the location, or one panel of an environment sheet. It goes at the **top** of the reference sheet.""",

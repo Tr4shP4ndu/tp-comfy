@@ -231,7 +231,7 @@ What you get:
 
 ## How to use it
 1. **① Video**: the clip, and how many seconds of it.
-2. **Run**. ~1-2 min for 5 s at 768 × 512 (RTX 3090). Files in `output/hdr_ltx/`.
+2. **Run**. ~2 min for 5 s at 768 × 512 (RTX 3090). Files in `output/hdr_ltx/`. LTX needs 8n + 1 frames, so a few frames may be dropped from the end (5 s at 24 fps → 113).
 
 It re-renders the clip, so tiny details can shift; for a pure colour transform use **hdr-aces**.""", title="START HERE")
     n1 = g.note((0, 0), (400, 420), """**The clip** (SDR, a normal MP4). Generated clips from **4-video** or **7-finish/upscale-video**, or your own footage.
@@ -393,7 +393,7 @@ It re-renders the clip, so tiny details can shift; for a pure colour transform u
 
 From Lightricks' example **LTX-2.5 IC-LoRA SDR to HDR (distilled)** in the ComfyUI-LTXVideo pack, unpacked from its subgraphs. Changed: the int8 transformer (fits the 3090), a DURATION trim, the frames cut to 8n + 1 automatically, and the saving done with the **core** colour nodes, exactly like **hdr-aces**, so both HDR routes give the same kind of EXR.
 
-**hdr-aces vs this**: hdr-aces is maths (instant, exact, can't invent highlight detail); this is a model (a minute or two, re-renders, recovers clipped highlights).
+**hdr-aces vs this**: hdr-aces is maths (instant, exact, can't invent highlight detail); this is a model (a couple of minutes, re-renders, recovers clipped highlights). On the test clip, hdr-aces peaked at 3.2 with 14% of pixels above 1.0; this peaked at 27.6 with 7%: mid-tones stay put and the range goes where the light really is.
 
 **Try this**: compare a sky or a lamp in both EXRs at -3 stops in Nuke; the tiled-fusion example in the pack does the same at 4K.""",
         "next_note": """## Next →
