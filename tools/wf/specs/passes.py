@@ -515,6 +515,277 @@ Results: `output/use-the-passes/`.""",
     return g
 
 
+def depth_pro():
+    g = Graph()
+    CX = 430
+    g.note((-660, -60), (600, 1250), """# Depth Pro 2 · metric depth for compositing
+
+Apple's **Depth Pro 2** gives depth in **metres**, not just near/far, with the sharpest edges of any depth model in the library (hair, umbrella spokes, fingers), and it stays steady through a video.
+
+What you get, for a still or every frame of a clip:
+
+- **Z depth EXR** (32-bit float, metres, channel *Z*): for ZDefocus, fog, depth mattes in Nuke / Fusion / Resolve.
+- **Position pass EXR** (X, Y, Z in metres, camera space): relight, project, place 3D things.
+- **Sky mask** PNGs: a ready-made holdout.
+- **Point cloud** (PLY, coloured) of the first frame: open it in Blender, Houdini or MeshLab.
+- **Preview** PNGs: colour (*turbo*) and grey (white = near).
+
+## How to use it
+1. **① Source**: an image, or flip **IS VIDEO** and load a clip.
+2. **② Lens**: the focal length if you know it, else 0.
+3. **Run**. Files in `output/depthpro/`. A still takes ~3 s (~10 s the first time); 5 s of video ~45 s, most of it writing two EXRs per frame (model H, RTX 3090).""", title="START HERE")
+    n1 = g.note((0, 0), (400, 420), """**IMAGE** (default) or, with **IS VIDEO** on, **VIDEO**.
+
+Any photo or render; for video, results from **4-video**, **6-mattes** or your own footage. The depth keeps the source's size.""", title="Your source")
+    img = g.node("LoadImage", (CX, 0), (480, 400), [("image", STREET), ("upload", "image")], title="IMAGE", style=USER)
+    vid = g.node("LoadVideo", (CX + 520, 0), (480, 400), [("file", "depth_clip.mp4"), ("upload", "image")], title="VIDEO", style=USER)
+    is_v = g.node("PrimitiveBoolean", (CX, 440), (480, 70), [("value", False)], title="IS VIDEO", style=USER)
+    sets = [g.set_("IMAGE", img, 0, (CX, 550)), g.set_("VIDEO", vid, 0, (CX + 520, 440)), g.set_("IS_VIDEO", is_v, 0, (CX + 260, 550))]
+    g.group("① Source", [n1, img, vid, is_v] + sets, G_STEP)
+
+    y = 720
+    n2 = g.note((0, y), (400, 560), """**FOCAL LENGTH**: the lens, as a **35 mm-equivalent** (phones store it in EXIF as *FocalLengthIn35mmFilm*; a 50 mm on full frame is 50). **0** = let the model estimate it. Depth in metres scales with it, so a known lens gives true distances.
+
+**FAR LIMIT**: sky and anything past this many metres (**1000**). In the Z EXR, sky is written as this value (infinity breaks some comp maths); the position pass and point cloud drop points beyond it (very far pixels can come out at absurd distances). 0 = no limit.
+
+**DEPTH MODEL** (a node, not a value): **H** is the sharpest and the default; **S** is ~20× smaller for quick tests. *precision* stays **bf16** (the L model breaks in fp16).""", title="Lens and model")
+    focal = g.node("PrimitiveFloat", (CX, y), (480, 80), [("value", 0.0)], title="FOCAL LENGTH (mm, 0 = estimate)", style=USER)
+    sky = g.node("PrimitiveFloat", (CX, y + 120), (480, 80), [("value", 1000.0)], title="FAR LIMIT (m)", style=USER)
+    model = g.node("DepthPro2Loader", (CX, y + 240), (480, 130), [("model", "depthpro2-h"), ("precision", "bf16"), ("device", "auto")],
+                   title="DEPTH MODEL", style=USER)
+    sets2 = [g.set_("FOCAL_MM", focal, 0, (CX, y + 410)), g.set_("SKY_M", sky, 0, (CX + 260, y + 410)), g.set_("DP_MODEL", model, 0, (CX, y + 460))]
+    g.group("② Lens", [n2, focal, sky, model] + sets2, G_STEP)
+
+    HY = 1440
+    gi, gv, giv, gm, gfm = (g.get(n, (0, HY + i * 50)) for i, n in enumerate(("IMAGE", "VIDEO", "IS_VIDEO", "DP_MODEL", "FOCAL_MM")))
+    comps = g.node("GetVideoComponents", (260, HY), (340, 140), [], title="Video → frames")
+    pick = g.node("ComfySwitchNode", (260, HY + 180), (340, 100), [("switch", False)], title="IS VIDEO? frames : image")
+    dp = g.node("DepthPro2Video", (260, HY + 320), (340, 260), [("window", 16), ("overlap", 4), ("estimate_focal_length", True), ("mode", "buffered"),
+                                                               ("focal_length_mm", 0.0), ("max_size", 0)], title="Depth Pro 2 (frames together)")
+    g.link(gv, 0, comps, "video")
+    g.link(gi, 0, pick, "on_false")
+    g.link(comps, 0, pick, "on_true")
+    g.link(giv, 0, pick, "switch", "BOOLEAN")
+    g.link(gm, 0, dp, "model")
+    g.link(pick, 0, dp, "images")
+    g.link(gfm, 0, dp, "focal_length_mm", "FLOAT")
+    dsets = [g.set_("FRAMES", pick, 0, (260, HY + 620)), g.set_("DEPTH_GREY", dp, 0, (520, HY + 620)), g.set_("DEPTH_M", dp, 1, (260, HY + 670)),
+             g.set_("FOCAL_PX", dp, 2, (520, HY + 670)), g.set_("SKY", dp, 3, (260, HY + 720))]
+    g.group("Depth · Depth Pro 2", [gi, gv, giv, gm, gfm, comps, pick, dp] + dsets, G_HOOD)
+
+    x = 860
+    gd, gfp, gsk, gfr, gsm = (g.get(n, (x, HY + i * 50)) for i, n in enumerate(("DEPTH_M", "FOCAL_PX", "SKY_M", "FRAMES", "SKY")))
+    zexr = g.node("DepthPro2SaveFloat", (x + 260, HY), (380, 170), [("filename_prefix", "depthpro/z/depth"), ("format", "exr"), ("sky_value", 1000.0)],
+                  title="Z depth EXR (metres)")
+    pos = g.node("DepthPro2PositionPass", (x + 260, HY + 210), (380, 170), [("max_depth", 0.0), ("cx_offset", 0.0), ("cy_offset", 0.0)], title="Position pass (X, Y, Z)")
+    pexr = g.node("SaveImageAdvanced", (x + 260, HY + 420), (380, 300), [("filename_prefix", "depthpro/position/P"), ("format", "exr"),
+                  ("format.bit_depth", "32-bit float"), ("format.input_color_space", "linear")], title="Position EXR (32-bit, metres)")
+    color = g.node("DepthPro2Colorize", (x + 260, HY + 760), (380, 90), [("colormap", "turbo")], title="Colour preview")
+    skyimg = g.node("MaskToImage", (x + 260, HY + 890), (380, 50), [], title="Sky mask as image")
+    g.link(gd, 0, zexr, "depth")
+    g.link(gfp, 0, zexr, "focal_length_px", "FLOAT")
+    g.link(gsk, 0, zexr, "sky_value", "FLOAT")
+    g.link(gd, 0, pos, "depth")
+    g.link(gfp, 0, pos, "focal_length_px", "FLOAT")
+    g.link(gsk, 0, pos, "max_depth", "FLOAT")
+    g.link(pos, 0, pexr, "images")
+    g.link(gd, 0, color, "depth")
+    g.link(gsm, 0, skyimg, "mask")
+
+    x2 = x + 680
+    f_pos = g.node("ImageFromBatch", (x2, HY), (340, 100), [("batch_index", 0), ("length", 1)], title="First frame: position")
+    v_img = g.node("MaskToImage", (x2, HY + 140), (340, 50), [], title="valid → image")
+    f_val = g.node("ImageFromBatch", (x2, HY + 230), (340, 100), [("batch_index", 0), ("length", 1)], title="First frame: valid")
+    v_msk = g.node("ImageToMask", (x2, HY + 370), (340, 80), [("channel", "red")], title="→ mask")
+    f_rgb = g.node("ImageFromBatch", (x2, HY + 490), (340, 100), [("batch_index", 0), ("length", 1)], title="First frame: colour")
+    ply = g.node("DepthPro2SavePLY", (x2, HY + 630), (340, 120), [("filename_prefix", "depthpro/points")], title="Point cloud (PLY)")
+    g.link(pos, 0, f_pos, "image")
+    g.link(pos, 1, v_img, "mask")
+    g.link(v_img, 0, f_val, "image")
+    g.link(f_val, 0, v_msk, "image")
+    g.link(gfr, 0, f_rgb, "image")
+    g.link(f_pos, 0, ply, "position")
+    g.link(v_msk, 0, ply, "valid")
+    g.link(f_rgb, 0, ply, "image")
+    osets = [g.set_("COLOR", color, 0, (x2, HY + 790)), g.set_("SKY_IMAGES", skyimg, 0, (x2, HY + 840))]
+    g.group("Exports · EXR, point cloud", [gd, gfp, gsk, gfr, gsm, zexr, pos, pexr, color, skyimg, f_pos, v_img, f_val, v_msk, f_rgb, ply] + osets, G_HOOD)
+
+    RX = 1520
+    r1, r2, r3, r4 = (g.get(n, (RX, yy)) for n, yy in (("FRAMES", 0), ("COLOR", 50), ("DEPTH_GREY", 620), ("SKY_IMAGES", 670)))
+    st = g.node("ImageStitch", (RX + 260, 0), (300, 170), [("direction", "right"), ("match_image_size", True), ("spacing_width", 0), ("spacing_color", "white")],
+                title="Source | depth")
+    cmp_ = g.node("PreviewImage", (RX + 600, 0), (700, 560), [], title="SOURCE | DEPTH (near = red)")
+    sc = g.node("SaveImage", (RX + 260, 620), (330, 330), [("filename_prefix", "depthpro/color/depth")], title="Colour depth (saved)")
+    sg = g.node("SaveImage", (RX + 610, 620), (330, 330), [("filename_prefix", "depthpro/grey/depth")], title="Grey depth, white = near (saved)")
+    ss = g.node("SaveImage", (RX + 960, 620), (330, 330), [("filename_prefix", "depthpro/sky/sky")], title="Sky mask (saved)")
+    g.link(r1, 0, st, "image1")
+    g.link(r2, 0, st, "image2")
+    g.link(st, 0, cmp_, "images")
+    g.link(r2, 0, sc, "images")
+    g.link(r3, 0, sg, "images")
+    g.link(r4, 0, ss, "images")
+    g.group("③ Results (EXR and PLY files are in output/depthpro/)", [r1, r2, r3, r4, st, cmp_, sc, sg, ss], G_RESULT)
+
+    g.note((-660, HY - 60), (600, 560), """## Under the hood
+
+- **Depth Pro 2 Video** (community pack *ComfyUI-DepthPro2*) looks at 16 frames at a time (4 shared between windows) and uses **one focal length** for the clip, so depth doesn't flicker. A still is a one-frame video.
+- Outputs: grey depth (white = near), **depth in metres** (its own data type, not an image), the focal length in pixels, and a sky mask.
+- **Save Float** writes the metres to EXR channel *Z*, with the focal length in the header.
+- **Position pass**: every pixel's X, Y, Z from the depth and the focal length (a pinhole camera), saved as a 3-channel EXR. Points past FAR LIMIT are dropped.
+- **Point cloud**: the first frame's positions, coloured by the source, as PLY.""", title="Under the hood")
+    add_teaching_notes(g, {
+        "license": "Apple Depth Pro 2: Apple sample-code licence for the code and Apple ML research licence for the weights (research use); check before client work.",
+        "built_note": """## How this was built
+
+No ComfyUI template yet: built from the pack's own *v2depth* example. The pack's **Estimate** node treats a batch as unrelated photos; the **Video** node treats it as one shot, so one Video node serves both a still and a clip, and the IS VIDEO switch only chooses the frames.
+
+**The test** (street still, RTX 3090): S, L and H all download on first use (H is 3.5 GB). S and H were sharp; S put the umbrella too far back, H got it right. L returned empty depth with *auto* precision (fp16 overflows), so *precision* is **bf16**.
+
+**Compared with 3-passes/passes**: Depth Anything 3 is faster and fine for AI control; MoGe 3 gives geometry and normals. Depth Pro 2 is the one to hand a compositor: real metres and clean edges.
+
+**Try this**: FOCAL LENGTH 24 vs 85 and compare the Z values; *colormap* gray; DEPTH MODEL S vs H on hair.""",
+        "next_note": """## Next →
+
+- **Defocus or fog in Nuke**: Read `depthpro/z/` (channel Z, metres) → ZDefocus, or a Grade keyed by depth.
+- **Depth fog inside ComfyUI**: **3-passes/use-the-passes**.
+- **3D**: open `depthpro/points_*.ply` in Blender (*File → Import → Stanford PLY*).
+- **A matte of one subject instead**: **6-mattes/draw-and-track**.
+
+Results: `output/depthpro/`.""",
+    }, hood_y=HY, right_x=RX + 1340)
+    return g
+
+
+def layers():
+    g = Graph()
+    CX = 430
+    g.note((-660, -60), (600, 1150), """# Layers · split one image into RGBA layers
+
+**Qwen-Image-Layered** takes a flat picture and returns it as separate **transparent layers** (background, people, objects, text), like a Photoshop file someone painted from scratch. Each layer is a PNG with alpha; stacked in order, they rebuild the image.
+
+Why it's useful in VFX: move or remove a foreground element without painting the background behind it (the background layer is *filled in* where the foreground was), give parallax to a still (2.5D camera moves), or hand a designer editable pieces.
+
+## How to use it
+1. **① Image**: any picture. It's worked on at 640 px (1024 for more detail).
+2. **② Layers**: how many, and optionally a sentence describing the whole picture.
+3. **Run**. ~1-2 min on the RTX 3090. Layers in `output/layers/`, numbered back to front.""", title="START HERE")
+    n1 = g.note((0, 0), (400, 360), """**The picture to take apart.** Clear foreground and background work best: a person in a street, a product on a table, a poster.
+
+It's resized so the long side is **SIZE** pixels; the layers come out at that size.""", title="Your image")
+    img = g.node("LoadImage", (CX, 0), (480, 400), [("image", "layers_cafe.jpg"), ("upload", "image")], title="IMAGE", style=USER)
+    s_img = g.set_("IMAGE", img, 0, (CX, 430))
+    g.group("① Image", [n1, img, s_img], G_STEP)
+
+    y = 580
+    n2 = g.note((0, y), (400, 620), """**LAYERS**: how many layers to split into. **4** is a good start; more layers = finer pieces (and slower).
+
+**DESCRIPTION** (optional): one sentence about the *whole* picture, including things partly hidden (*a café counter with a sign in front*). It helps the model guess what's behind; it does **not** choose what goes on which layer.
+
+**SIZE**: 640 (the model's sweet spot) or 1024 (more detail, ~2.5× slower).
+
+**SEED**: another split of the same image.""", title="Layers")
+    nl = g.node("PrimitiveInt", (CX, y), (480, 80), [("value", 4)], title="LAYERS", style=USER)
+    desc = g.node("PrimitiveStringMultiline", (CX, y + 120), (480, 160), [("value", "")], title="DESCRIPTION (optional)", style=USER)
+    size = g.node("PrimitiveInt", (CX, y + 320), (480, 80), [("value", 640)], title="SIZE (640 or 1024)", style=USER)
+    seed = g.node("PrimitiveInt", (CX, y + 440), (480, 80), [("value", 7), ("control_after_generate", "fixed")], title="SEED", style=USER)
+    sets = [g.set_("LAYERS", nl, 0, (CX, y + 560)), g.set_("DESCRIPTION", desc, 0, (CX + 260, y + 560)),
+            g.set_("SIZE", size, 0, (CX, y + 610)), g.set_("SEED", seed, 0, (CX + 260, y + 610))]
+    g.group("② Layers", [n2, nl, desc, size, seed] + sets, G_STEP)
+
+    HY = 1380
+    gi, gn, gd, gz, gs = (g.get(n, (0, HY + i * 50)) for i, n in enumerate(("IMAGE", "LAYERS", "DESCRIPTION", "SIZE", "SEED")))
+    unet = g.node("UNETLoader", (260, HY), (400, 90), [("unet_name", "qwen_image_layered_fp8mixed.safetensors"), ("weight_dtype", "default")],
+                  models=hf("Comfy-Org/Qwen-Image-Layered_ComfyUI", "split_files/diffusion_models/qwen_image_layered_fp8mixed.safetensors", "diffusion_models"))
+    clip = g.node("CLIPLoader", (260, HY + 130), (400, 110), [("clip_name", "qwen_2.5_vl_7b_fp8_scaled.safetensors"), ("type", "qwen_image"), ("device", "default")],
+                  models=hf("Comfy-Org/HunyuanVideo_1.5_repackaged", "split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors", "text_encoders"))
+    vae = g.node("VAELoader", (260, HY + 280), (400, 60), [("vae_name", "qwen_image_layered_vae.safetensors")],
+                 models=hf("Comfy-Org/Qwen-Image-Layered_ComfyUI", "split_files/vae/qwen_image_layered_vae.safetensors", "vae"))
+    shift = g.node("ModelSamplingAuraFlow", (260, HY + 380), (400, 80), [("shift", 1.0), ("sampling", "flow")])
+    scale = g.node("ImageScaleToMaxDimension", (260, HY + 500), (400, 100), [("upscale_method", "lanczos"), ("largest_size", 640)], title="Long side → SIZE")
+    size_ = g.node("GetImageSize", (260, HY + 640), (400, 100), [])
+    g.link(unet, 0, shift, "model")
+    g.link(gi, 0, scale, "image")
+    g.link(gz, 0, scale, "largest_size", "INT")
+    g.link(scale, 0, size_, "image")
+
+    x = 700
+    pos = g.node("CLIPTextEncode", (x, HY), (360, 120), [("text", "")], title="Description")
+    neg = g.node("CLIPTextEncode", (x, HY + 160), (360, 120), [("text", "")], title="Empty negative")
+    enc = g.node("VAEEncode", (x, HY + 320), (360, 50), [], title="The image as a latent")
+    rp = g.node("ReferenceLatent", (x, HY + 410), (360, 50), [], title="+ the image (positive)")
+    rn = g.node("ReferenceLatent", (x, HY + 500), (360, 50), [], title="+ the image (negative)")
+    lat = g.node("EmptyQwenImageLayeredLatentImage", (x, HY + 590), (360, 130), [("width", 640), ("height", 640), ("layers", 4), ("batch_size", 1)],
+                 title="Empty layers")
+    g.link(clip, 0, pos, "clip")
+    g.link(gd, 0, pos, "text", "STRING")
+    g.link(clip, 0, neg, "clip")
+    g.link(scale, 0, enc, "pixels")
+    g.link(vae, 0, enc, "vae")
+    g.link(pos, 0, rp, "conditioning")
+    g.link(enc, 0, rp, "latent")
+    g.link(neg, 0, rn, "conditioning")
+    g.link(enc, 0, rn, "latent")
+    g.link(size_, 0, lat, "width", "INT")
+    g.link(size_, 1, lat, "height", "INT")
+    g.link(gn, 0, lat, "layers", "INT")
+
+    x2 = x + 400
+    ks = g.node("KSampler", (x2, HY), (360, 300), [("seed", 7), ("control_after_generate", "fixed"), ("steps", 20), ("cfg", 2.5), ("sampler_name", "euler"),
+                                                  ("scheduler", "simple"), ("denoise", 1.0)], title="Sample · 20 steps")
+    cut = g.node("LatentCut", (x2, HY + 340), (360, 130), [("dim", "t"), ("index", 1), ("amount", 16384)], title="Drop frame 0 (the flat image)")
+    tob = g.node("LatentCutToBatch", (x2, HY + 510), (360, 100), [("dim", "t"), ("slice_size", 1)], title="Layers → a batch")
+    dec = g.node("VAEDecode", (x2, HY + 650), (360, 50), [], title="Decode (RGBA)")
+    g.link(shift, 0, ks, "model")
+    g.link(rp, 0, ks, "positive")
+    g.link(rn, 0, ks, "negative")
+    g.link(lat, 0, ks, "latent_image")
+    g.link(gs, 0, ks, "seed", "INT")
+    g.link(ks, 0, cut, "samples")
+    g.link(cut, 0, tob, "samples")
+    g.link(tob, 0, dec, "samples")
+    g.link(vae, 0, dec, "vae")
+    outs = [g.set_("LAYER_IMAGES", dec, 0, (x2, HY + 740)), g.set_("SOURCE", scale, 0, (x2 + 180, HY + 790))]
+    g.group("Model · Qwen-Image-Layered", [gi, gn, gd, gz, gs, unet, clip, vae, shift, scale, size_, pos, neg, enc, rp, rn, lat, ks, cut, tob, dec] + outs, G_HOOD)
+
+    RX = 1120
+    r1, r2 = g.get("SOURCE", (RX, 0)), g.get("LAYER_IMAGES", (RX, 50))
+    pv = g.node("PreviewImage", (RX + 260, 0), (420, 420), [], title="Source (as worked on)")
+    sv = g.node("SaveImage", (RX + 700, 0), (700, 560), [("filename_prefix", "layers/layer")], title="LAYERS (RGBA, back to front; saved)")
+    g.link(r1, 0, pv, "images")
+    g.link(r2, 0, sv, "images")
+    g.group("③ Results", [r1, r2, pv, sv], G_RESULT)
+
+    g.note((-660, HY - 60), (600, 600), """## Under the hood
+
+- The image is shrunk to SIZE and **encoded** by the layered VAE, which works in **RGBA** (it knows transparency).
+- **Reference Latent** attaches that encoded image to both prompts: "decompose *this*".
+- **Empty layers** is a latent with one extra frame per layer along the *t* (time) axis, like a short video whose frames are layers.
+- **KSampler**, 20 steps, CFG 2.5 (the original settings are 50 steps, CFG 4: better, ~2.5× slower).
+- **Latent Cut** drops frame 0 (the flat composite), **Cut To Batch** makes each remaining frame an image, and the VAE decodes them with alpha.""", title="Under the hood")
+    add_teaching_notes(g, {
+        "license": "Apache 2.0 (Qwen-Image-Layered).",
+        "built_note": """## How this was built
+
+ComfyUI's template **Qwen-Image-Layered: Image to Layers**, unpacked from its subgraph into the house layout. Changed: the fp8 model (20 GB instead of 41 GB, fits the 3090), LAYERS / SIZE / SEED as controls, the image is the default instead of a prompt.
+
+The template's second half, **Text to Layers** (generate a layered image from a prompt), is the same machinery without the reference latent.
+
+**Layer order**: layer 1 is the back (background, filled in), the last is the front. The split is the model's own judgement; SEED gives another one.
+
+**Try this**: LAYERS 2 (just foreground and background) vs 6; SIZE 1024; steps 50 and cfg 4 in the KSampler.""",
+        "next_note": """## Next →
+
+- **Parallax / 2.5D**: put the layers on cards in Nuke, Blender or After Effects and move the camera.
+- **Change one layer**: open it in **2-edit/edit**, then stack the layers again.
+- **Depth for the cards**: **3-passes/depth-pro**.
+
+Results: `output/layers/`, PNG with alpha, numbered back to front.""",
+    }, hood_y=HY, right_x=RX + 1440)
+    return g
+
+
 def build():
     return [(WORKFLOWS / "3-passes/passes/Passes - depth, normals, lines, pose, masks.json", build_passes()),
-            (WORKFLOWS / "3-passes/use-the-passes/Use the passes - guided images and depth fog.json", use_the_passes())]
+            (WORKFLOWS / "3-passes/use-the-passes/Use the passes - guided images and depth fog.json", use_the_passes()),
+            (WORKFLOWS / "3-passes/depth-pro/Depth Pro 2 - metric depth, position, point cloud.json", depth_pro()),
+            (WORKFLOWS / "3-passes/layers/Layers (Qwen-Image-Layered).json", layers())]

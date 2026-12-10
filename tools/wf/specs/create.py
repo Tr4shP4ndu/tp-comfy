@@ -1,4 +1,4 @@
-"""1-create: text-to-image workflows (Z-Image-Turbo, Krea 2 Turbo, Ming-Image 0.2 Design)."""
+"""1-create: text-to-image workflows (Z-Image-Turbo, Krea 2 Turbo, FLUX 3 Klein, Ming-Image 0.2 Design)."""
 from wf import G_HOOD, WORKFLOWS, hf, image_workflow
 
 # ============================================================================
@@ -84,6 +84,14 @@ krea2_model = turbo_model({
     "shift": None, "latent": "EmptyLatentImage", "steps": 8, "sampler": "euler",
 })
 
+
+flux3_model = turbo_model({
+    "name": "FLUX 3 Klein", "repo": "black-forest-labs/flux-3-image-klein-comfy",
+    "unet": ("flux3-image-klein-int8-convrot.safetensors", "diffusion_models/flux3-image-klein-int8-convrot.safetensors"),
+    "clip": ("qwen3vl_4b_int8_convrot.safetensors", "text_encoders/qwen3vl_4b_int8_convrot.safetensors"), "clip_type": "flux3",
+    "vae": ("flux2-vae.safetensors", "vae/flux2-vae.safetensors"),
+    "shift": None, "latent": "EmptyFlux2LatentImage", "steps": 15, "sampler": "er_sde",
+})
 
 ZIMAGE = {
     "file": WORKFLOWS / "1-create/zimage/Image Generation (Z-Image-Turbo).json",
@@ -371,7 +379,47 @@ Left out from the template: its prompt refiner (the text encoder rewriting your 
 **Try this**: compare the same prompt and SEED here and in Z-Image; LOOK **None** vs **Photoreal**; steps 8 → 12.""",
 })
 
-WORKFLOW_SPECS = [ZIMAGE, MING, KREA2]
+FLUX3 = dict(KREA2)
+FLUX3.update({
+    "file": WORKFLOWS / "1-create/flux3/Photo (FLUX 3 Klein).json",
+    "prefix": "flux3/photo",
+    "model": flux3_model,
+    "prompt": "Close-up portrait of a 60-year-old Portuguese fisherman with deep wrinkles, sun-weathered skin and grey stubble, wearing a "
+              "worn navy wool sweater, standing on a harbor at overcast midday. He looks straight into the camera with a slight, tired smile. "
+              "Soft daylight, the background softly out of focus.",
+    "license": "FLUX.3 [klein] license (Black Forest Labs; check the model card before commercial use), Apache 2.0 (SeedVR2).",
+    "start_note": """# Photo · FLUX 3 Klein
+
+The **most detailed** photos in the library: real skin (pores, sun damage, stubble), wet streets with true reflections, hard sunlight on products. It won our realism test against Krea 2, Qwen Image 2.1 Turbo and Z-Image, at about **5 seconds** per image on the RTX 3090.
+
+## How to use it
+
+Go through the blue groups from top to bottom. The **green nodes** are the only ones you change.
+
+1. **Describe the shot** in **PROMPT**: who, doing what, where, the light, how it's framed.
+2. **Pick a look**: **Photoreal** (default) for a real unedited photo, or a cinematic look.
+3. **Pick the size**: 3:2 photo by default.
+4. **Variations**: SEED on randomize for a new image every run.
+5. **Upscale** (optional), then **Run**. Saved to `output/flux3/`.
+
+Same routine as the other image workflows: explore with UPSCALE off, set SEED to **fixed** on the one you like, then switch UPSCALE on.""",
+    "built_note": """## How this was built
+
+Started from ComfyUI's template **FLUX.3 [klein] distilled: Text to Image**, in the same layout as the Krea 2 and Z-Image workflows (one shared block, different files):
+
+- **UNETLoader**: FLUX 3 Klein (int8).
+- **CLIPLoader** (type *flux3*): a Qwen3-VL 4B vision-language model as the text encoder.
+- **VAELoader**: the FLUX 2 VAE; **EmptyFlux2LatentImage** makes the starting noise in its latent space.
+- **KSampler**: 15 steps, *er_sde*, CFG 1, so the negative prompt does nothing and is zeroed.
+
+Left out from the template: the prompt upsampler (a 9B language model that rewrites short prompts into long captions) and the layout boxes.
+
+**The bake-off** (same prompts and seeds, 3:2, ~1 MP): FLUX 3 Klein had the most skin detail and the best reflections and hard shadows; Qwen 2.1 Turbo followed the light most faithfully but smoothed faces; Krea 2 is close; Z-Image added a person to a product shot. FLUX tends to warm skin a little (add *neutral colour, no orange skin* if you see it) and sometimes folds the skin under the chin oddly: a new SEED fixes it.
+
+**Try this**: the same prompt and SEED here and in Krea 2; steps 15 → 8 (faster) or 25; sampler *er_sde* → *euler*.""",
+})
+
+WORKFLOW_SPECS = [ZIMAGE, MING, KREA2, FLUX3]
 
 
 def build():

@@ -1,0 +1,30 @@
+# HDR video: LTX-2.5 (int8) + the SDR-to-HDR IC-LoRA and its scene embedding. ~25 GB (shares LTX-2.5 with 4-video).
+# Gated: accept both licenses on Hugging Face and put HF_TOKEN in .env. LTX-2.x Community License.
+
+gated:
+  - https://huggingface.co/Lightricks/LTX-2.5
+  - https://huggingface.co/Lightricks/LTX-2.5-22b-IC-LoRA-SDR-To-HDR
+
+nodes:
+  - https://github.com/Lightricks/ComfyUI-LTXVideo
+  - https://github.com/kijai/ComfyUI-KJNodes
+
+models:
+  diffusion_models:
+    - url: https://huggingface.co/Lightricks/LTX-2.5/resolve/main/diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors
+      name: ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors
+  loras:
+    - url: https://huggingface.co/Lightricks/LTX-2.5-22b-IC-LoRA-SDR-To-HDR/resolve/main/ltx-2.5-22b-ic-lora-sdr-to-hdr-1.0.safetensors
+      name: ltx-2.5-22b-ic-lora-sdr-to-hdr-1.0.safetensors
+  embeddings:
+    # A fixed "prompt" for the LoRA: no text encoder needed
+    - url: https://huggingface.co/Lightricks/LTX-2.5-22b-IC-LoRA-SDR-To-HDR/resolve/main/ltx-2.5-22b-ic-lora-sdr-to-hdr-scene-emb.safetensors
+      name: ltx-2.5-22b-ic-lora-sdr-to-hdr-scene-emb.safetensors
+  vae:
+    - url: https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-video-vae-bf16.safetensors
+      name: ltx-2.5-video-vae-bf16.safetensors
+    - url: https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-audio-vae-bf16.safetensors
+      name: ltx-2.5-audio-vae-bf16.safetensors
+
+inputs:
+  - assets/finish_clip.mp4

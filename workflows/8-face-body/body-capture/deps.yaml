@@ -1,0 +1,22 @@
+# Body and face capture: SAM 3D Body (int8) + SAM 3.1 tracking + RT-DETR boxes + MoGe 2 field of view + MediaPipe face. ~5.5 GB.
+# SAM License (SAM 3D Body, SAM 3.1), MIT (MoGe), Apache 2.0 (MediaPipe, RT-DETR).
+
+models:
+  detection:
+    - url: https://huggingface.co/Comfy-Org/sam-3d-body/resolve/main/detection/sam_3d_body_dinov3_int8_convrot.safetensors
+      name: sam_3d_body_dinov3_int8_convrot.safetensors
+    # Face landmarks for the expressions
+    - url: https://huggingface.co/Comfy-Org/mediapipe/resolve/main/detection/mediapipe_face_fp32.safetensors
+      name: mediapipe_face_fp32.safetensors
+  checkpoints:
+    - url: https://huggingface.co/Comfy-Org/sam3.1/resolve/main/checkpoints/sam3.1_multiplex_fp16.safetensors
+      name: sam3.1_multiplex_fp16.safetensors
+  diffusion_models:
+    - url: https://huggingface.co/Comfy-Org/SDPose/resolve/main/diffusion_models/rt_detr_v4-x-hgnet_fp16.safetensors
+      name: rt_detr_v4-x-hgnet_fp16.safetensors
+  geometry_estimation:
+    - url: https://huggingface.co/Comfy-Org/MoGe/resolve/main/geometry_estimation/moge_2_vitl_normal_fp16.safetensors
+      name: moge_2_vitl_normal_fp16.safetensors
+
+inputs:
+  - assets/face_clip.mp4

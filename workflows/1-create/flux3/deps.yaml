@@ -1,0 +1,26 @@
+# Photoreal images with FLUX 3 Klein (int8): 15 steps, ~5 s per image on a 3090. ~25 GB with upscalers.
+# FLUX 3 Klein is gated: accept its license on Hugging Face and put HF_TOKEN in .env.
+
+gated:
+  - https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy
+
+nodes:
+  - https://github.com/kijai/ComfyUI-KJNodes
+
+models:
+  diffusion_models:
+    - url: https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3-image-klein-int8-convrot.safetensors
+      name: flux3-image-klein-int8-convrot.safetensors
+    - url: https://huggingface.co/Comfy-Org/SeedVR2/resolve/main/diffusion_models/seedvr2_7b_int8_convrot.safetensors
+      name: seedvr2_7b_int8_convrot.safetensors
+  text_encoders:
+    - url: https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3vl_4b_int8_convrot.safetensors
+      name: qwen3vl_4b_int8_convrot.safetensors
+  vae:
+    - url: https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/vae/flux2-vae.safetensors
+      name: flux2-vae.safetensors
+    - url: https://huggingface.co/Comfy-Org/SeedVR2/resolve/main/vae/seedvr2_ema_vae_fp16.safetensors
+      name: seedvr2_ema_vae_fp16.safetensors
+  upscale_models:
+    - url: https://huggingface.co/Comfy-Org/Real-ESRGAN_repackaged/resolve/main/RealESRGAN_x4plus.safetensors
+      name: RealESRGAN_x4plus.safetensors

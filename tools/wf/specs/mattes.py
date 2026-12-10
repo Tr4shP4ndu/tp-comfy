@@ -152,20 +152,24 @@ Things the subject holds or wears (an umbrella, a bag) count as part of them."""
                      title="CHECK: subject over red (saved)")
     s_mv = g.node("SaveVideo", (RX + 260, 560), (800, 520), [("filename_prefix", "mattes/matte"), ("format", "auto"), ("format.codec", "auto")],
                   title="MATTE video (saved)")
-    s_seq = g.node("SaveImage", (RX + 260, 1120), (390, 340), [("filename_prefix", "mattes/matte_seq/matte")], title="MATTE PNG sequence")
+    s_seq = g.node("SaveImageAdvanced", (RX + 260, 1120), (390, 340), [("filename_prefix", "mattes/matte_seq/matte"), ("format", "png"), ("format.bit_depth", "16-bit"),
+                   ("format.input_color_space", "sRGB")], title="MATTE PNG sequence (16-bit)")
+    s_exr = g.node("SaveImageAdvanced", (RX + 260, 1500), (390, 280), [("filename_prefix", "mattes/matte_exr/matte"), ("format", "exr"),
+                   ("format.bit_depth", "16-bit float"), ("format.input_color_space", "linear")], title="MATTE EXR sequence (half float)")
     s_cut = g.node("SaveImage", (RX + 670, 1120), (390, 340), [("filename_prefix", "mattes/cutout_seq/cutout")], title="CUT-OUT RGBA sequence")
     g.link(r1, 0, s_check, "video")
     g.link(r2, 0, s_mv, "video")
     g.link(r3, 0, s_seq, "images")
+    g.link(r3, 0, s_exr, "images")
     g.link(r4, 0, s_cut, "images")
-    g.group("④ Results", [r1, r2, r3, r4, s_check, s_mv, s_seq, s_cut], G_RESULT)
+    g.group("④ Results", [r1, r2, r3, r4, s_check, s_mv, s_seq, s_exr, s_cut], G_RESULT)
 
     g.note((-660, HY - 60), (600, 600), """## Under the hood
 
 - **Frames**: the video is split into a batch of frames (and its fps); frame 1 is saved so you can paint on it.
 - **Track**: SAM 3.1 runs over every frame. *By word*: the word is encoded with SAM's own text model and new matches are detected as they appear. *Painted*: your mask on frame 1 is the object to follow. A switch keeps only the chosen tracker running.
 - **Edges**: BiRefNet matting gives soft alpha (hair, fur) for every frame but has no idea *which* object you want; multiplying it by SAM's grown mask keeps the soft edges only on your subject.
-- **Outputs**: matte video and PNG sequence, an RGBA cut-out sequence, and the subject over red for checking.""", title="Under the hood")
+- **Outputs**: matte video, a 16-bit PNG and a half-float EXR matte sequence, an RGBA cut-out sequence, and the subject over red for checking. The EXR is written as *linear*: a matte is data (0 = out, 1 = in), so no colour curve is applied.""", title="Under the hood")
     add_teaching_notes(g, {
         "license": "SAM License (SAM 3.1, commercial use allowed), MIT (BiRefNet).",
         "built_note": """## How this was built
@@ -177,11 +181,11 @@ The edge refinement is the idea from **bgreplace** (BiRefNet matting) made subje
 **Try this**: TRACK *umbrella*; *expand* 32 in the grow node for big hair; HAIR DETAIL off vs on in the check video.""",
         "next_note": """## Next →
 
-- **Comp the subject on a new background**: the cut-out sequence in Nuke / Resolve, or **bgreplace**.
+- **Comp the subject on a new background**: the cut-out sequence in Nuke / Resolve, or **6-mattes/bgreplace**.
 - **Replace or change the subject**: **8-face-body**.
 - **Upscale the shot**: **7-finish**.
 
-Results: `output/mattes/` (`matte_seq/` and `cutout_seq/` are numbered frames).""",
+Results: `output/mattes/` (`matte_seq/`, `matte_exr/` and `cutout_seq/` are numbered frames). In Nuke: Read the EXR sequence and Copy its red channel into alpha (or Shuffle), then Premult.""",
     }, hood_y=HY, right_x=RX + 1140)
     return g
 

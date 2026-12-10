@@ -1,0 +1,2716 @@
+{
+ "id": "930a81b8-abcb-58ad-b4a7-1be5008b2626",
+ "revision": 0,
+ "last_node_id": 58,
+ "last_link_id": 43,
+ "nodes": [
+  {
+   "id": 1,
+   "type": "MarkdownNote",
+   "pos": [
+    -660,
+    -60
+   ],
+   "size": [
+    600,
+    1250
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "# Depth Pro 2 · metric depth for compositing\n\nApple's **Depth Pro 2** gives depth in **metres**, not just near/far, with the sharpest edges of any depth model in the library (hair, umbrella spokes, fingers), and it stays steady through a video.\n\nWhat you get, for a still or every frame of a clip:\n\n- **Z depth EXR** (32-bit float, metres, channel *Z*): for ZDefocus, fog, depth mattes in Nuke / Fusion / Resolve.\n- **Position pass EXR** (X, Y, Z in metres, camera space): relight, project, place 3D things.\n- **Sky mask** PNGs: a ready-made holdout.\n- **Point cloud** (PLY, coloured) of the first frame: open it in Blender, Houdini or MeshLab.\n- **Preview** PNGs: colour (*turbo*) and grey (white = near).\n\n## How to use it\n1. **① Source**: an image, or flip **IS VIDEO** and load a clip.\n2. **② Lens**: the focal length if you know it, else 0.\n3. **Run**. Files in `output/depthpro/`. A still takes ~3 s (~10 s the first time); 5 s of video ~45 s, most of it writing two EXRs per frame (model H, RTX 3090).\n\n**License:** Apple Depth Pro 2: Apple sample-code licence for the code and Apple ML research licence for the weights (research use); check before client work.\n\n---\n**Your own version:** this file is rebuilt by `make build`, so use **Workflow → Save As** (e.g. into `my/`) before changing it."
+   ],
+   "title": "START HERE",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 2,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    0
+   ],
+   "size": [
+    400,
+    420
+   ],
+   "flags": {},
+   "order": 2,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**IMAGE** (default) or, with **IS VIDEO** on, **VIDEO**.\n\nAny photo or render; for video, results from **4-video**, **6-mattes** or your own footage. The depth keeps the source's size."
+   ],
+   "title": "Your source",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 3,
+   "type": "LoadImage",
+   "pos": [
+    430,
+    0
+   ],
+   "size": [
+    480,
+    400
+   ],
+   "flags": {},
+   "order": 3,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      1
+     ]
+    },
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LoadImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "passes_street.jpg",
+    "image"
+   ],
+   "title": "IMAGE",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 4,
+   "type": "LoadVideo",
+   "pos": [
+    950,
+    0
+   ],
+   "size": [
+    480,
+    400
+   ],
+   "flags": {},
+   "order": 4,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      2
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LoadVideo",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "depth_clip.mp4",
+    "image"
+   ],
+   "title": "VIDEO",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 5,
+   "type": "PrimitiveBoolean",
+   "pos": [
+    430,
+    440
+   ],
+   "size": [
+    480,
+    70
+   ],
+   "flags": {},
+   "order": 5,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": [
+      3
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveBoolean",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    false
+   ],
+   "title": "IS VIDEO",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 6,
+   "type": "SetNode",
+   "pos": [
+    430,
+    550
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 6,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 1
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "IMAGE"
+   },
+   "widgets_values": [
+    "IMAGE"
+   ],
+   "title": "Set_IMAGE",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 7,
+   "type": "SetNode",
+   "pos": [
+    950,
+    440
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 7,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "link": 2
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "VIDEO"
+   },
+   "widgets_values": [
+    "VIDEO"
+   ],
+   "title": "Set_VIDEO",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 8,
+   "type": "SetNode",
+   "pos": [
+    690,
+    550
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 8,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "link": 3
+    }
+   ],
+   "outputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "IS_VIDEO"
+   },
+   "widgets_values": [
+    "IS_VIDEO"
+   ],
+   "title": "Set_IS_VIDEO",
+   "color": "#533",
+   "bgcolor": "#744"
+  },
+  {
+   "id": 9,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    720
+   ],
+   "size": [
+    400,
+    560
+   ],
+   "flags": {},
+   "order": 9,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**FOCAL LENGTH**: the lens, as a **35 mm-equivalent** (phones store it in EXIF as *FocalLengthIn35mmFilm*; a 50 mm on full frame is 50). **0** = let the model estimate it. Depth in metres scales with it, so a known lens gives true distances.\n\n**FAR LIMIT**: sky and anything past this many metres (**1000**). In the Z EXR, sky is written as this value (infinity breaks some comp maths); the position pass and point cloud drop points beyond it (very far pixels can come out at absurd distances). 0 = no limit.\n\n**DEPTH MODEL** (a node, not a value): **H** is the sharpest and the default; **S** is ~20× smaller for quick tests. *precision* stays **bf16** (the L model breaks in fp16)."
+   ],
+   "title": "Lens and model",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 10,
+   "type": "PrimitiveFloat",
+   "pos": [
+    430,
+    720
+   ],
+   "size": [
+    480,
+    80
+   ],
+   "flags": {},
+   "order": 10,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
+      4
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveFloat",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    0.0
+   ],
+   "title": "FOCAL LENGTH (mm, 0 = estimate)",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 11,
+   "type": "PrimitiveFloat",
+   "pos": [
+    430,
+    840
+   ],
+   "size": [
+    480,
+    80
+   ],
+   "flags": {},
+   "order": 11,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
+      5
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveFloat",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    1000.0
+   ],
+   "title": "FAR LIMIT (m)",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 12,
+   "type": "DepthPro2Loader",
+   "pos": [
+    430,
+    960
+   ],
+   "size": [
+    480,
+    130
+   ],
+   "flags": {},
+   "order": 12,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "model",
+     "type": "DEPTHPRO2_MODEL",
+     "links": [
+      6
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "DepthPro2Loader",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "depthpro2-h",
+    "bf16",
+    "auto"
+   ],
+   "title": "DEPTH MODEL",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 13,
+   "type": "SetNode",
+   "pos": [
+    430,
+    1130
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 13,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "link": 4
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "FOCAL_MM"
+   },
+   "widgets_values": [
+    "FOCAL_MM"
+   ],
+   "title": "Set_FOCAL_MM",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 14,
+   "type": "SetNode",
+   "pos": [
+    690,
+    1130
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 14,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "link": 5
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "SKY_M"
+   },
+   "widgets_values": [
+    "SKY_M"
+   ],
+   "title": "Set_SKY_M",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 15,
+   "type": "SetNode",
+   "pos": [
+    430,
+    1180
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 15,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "DEPTHPRO2_MODEL",
+     "type": "DEPTHPRO2_MODEL",
+     "link": 6
+    }
+   ],
+   "outputs": [
+    {
+     "name": "DEPTHPRO2_MODEL",
+     "type": "DEPTHPRO2_MODEL",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "DP_MODEL"
+   },
+   "widgets_values": [
+    "DP_MODEL"
+   ],
+   "title": "Set_DP_MODEL",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 16,
+   "type": "GetNode",
+   "pos": [
+    0,
+    1440
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 16,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      8
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "IMAGE"
+   ],
+   "title": "Get_IMAGE",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 17,
+   "type": "GetNode",
+   "pos": [
+    0,
+    1490
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 17,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      7
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "VIDEO"
+   ],
+   "title": "Get_VIDEO",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 18,
+   "type": "GetNode",
+   "pos": [
+    0,
+    1540
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 18,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": [
+      10
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "IS_VIDEO"
+   ],
+   "title": "Get_IS_VIDEO",
+   "color": "#533",
+   "bgcolor": "#744"
+  },
+  {
+   "id": 19,
+   "type": "GetNode",
+   "pos": [
+    0,
+    1590
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 19,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "DEPTHPRO2_MODEL",
+     "type": "DEPTHPRO2_MODEL",
+     "links": [
+      11
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "DP_MODEL"
+   ],
+   "title": "Get_DP_MODEL",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 20,
+   "type": "GetNode",
+   "pos": [
+    0,
+    1640
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 20,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
+      13
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FOCAL_MM"
+   ],
+   "title": "Get_FOCAL_MM",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 21,
+   "type": "GetVideoComponents",
+   "pos": [
+    260,
+    1440
+   ],
+   "size": [
+    340,
+    140
+   ],
+   "flags": {},
+   "order": 21,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "link": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": [
+      9
+     ]
+    },
+    {
+     "name": "audio",
+     "type": "AUDIO",
+     "links": null
+    },
+    {
+     "name": "fps",
+     "type": "FLOAT",
+     "links": null
+    },
+    {
+     "name": "bit_depth",
+     "type": "COMBO",
+     "links": null
+    },
+    {
+     "name": "color_space",
+     "type": "COMBO",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetVideoComponents",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Video → frames"
+  },
+  {
+   "id": 22,
+   "type": "ComfySwitchNode",
+   "pos": [
+    260,
+    1620
+   ],
+   "size": [
+    340,
+    100
+   ],
+   "flags": {},
+   "order": 22,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "on_false",
+     "type": "*",
+     "link": 8,
+     "shape": 7
+    },
+    {
+     "name": "on_true",
+     "type": "*",
+     "link": 9,
+     "shape": 7
+    },
+    {
+     "name": "switch",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "switch"
+     },
+     "link": 10
+    }
+   ],
+   "outputs": [
+    {
+     "name": "output",
+     "type": "*",
+     "links": [
+      12,
+      14
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfySwitchNode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    false
+   ],
+   "title": "IS VIDEO? frames : image"
+  },
+  {
+   "id": 23,
+   "type": "DepthPro2Video",
+   "pos": [
+    260,
+    1760
+   ],
+   "size": [
+    340,
+    260
+   ],
+   "flags": {},
+   "order": 23,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "DEPTHPRO2_MODEL",
+     "link": 11
+    },
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 12
+    },
+    {
+     "name": "focal_length_mm",
+     "type": "FLOAT",
+     "widget": {
+      "name": "focal_length_mm"
+     },
+     "link": 13
+    }
+   ],
+   "outputs": [
+    {
+     "name": "depth_image",
+     "type": "IMAGE",
+     "links": [
+      15
+     ]
+    },
+    {
+     "name": "depth_meters",
+     "type": "DEPTHPRO2_DEPTH",
+     "links": [
+      16
+     ]
+    },
+    {
+     "name": "focal_length_px",
+     "type": "FLOAT",
+     "links": [
+      17
+     ]
+    },
+    {
+     "name": "sky_mask",
+     "type": "MASK",
+     "links": [
+      18
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "DepthPro2Video",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    16,
+    4,
+    true,
+    "buffered",
+    0.0,
+    0
+   ],
+   "title": "Depth Pro 2 (frames together)"
+  },
+  {
+   "id": 24,
+   "type": "SetNode",
+   "pos": [
+    260,
+    2060
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 24,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "*",
+     "type": "*",
+     "link": 14
+    }
+   ],
+   "outputs": [
+    {
+     "name": "*",
+     "type": "*",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "FRAMES"
+   },
+   "widgets_values": [
+    "FRAMES"
+   ],
+   "title": "Set_FRAMES",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 25,
+   "type": "SetNode",
+   "pos": [
+    520,
+    2060
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 25,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 15
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "DEPTH_GREY"
+   },
+   "widgets_values": [
+    "DEPTH_GREY"
+   ],
+   "title": "Set_DEPTH_GREY",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 26,
+   "type": "SetNode",
+   "pos": [
+    260,
+    2110
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 26,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "DEPTHPRO2_DEPTH",
+     "type": "DEPTHPRO2_DEPTH",
+     "link": 16
+    }
+   ],
+   "outputs": [
+    {
+     "name": "DEPTHPRO2_DEPTH",
+     "type": "DEPTHPRO2_DEPTH",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "DEPTH_M"
+   },
+   "widgets_values": [
+    "DEPTH_M"
+   ],
+   "title": "Set_DEPTH_M",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 27,
+   "type": "SetNode",
+   "pos": [
+    520,
+    2110
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 27,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "link": 17
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "FOCAL_PX"
+   },
+   "widgets_values": [
+    "FOCAL_PX"
+   ],
+   "title": "Set_FOCAL_PX",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 28,
+   "type": "SetNode",
+   "pos": [
+    260,
+    2160
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 28,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "link": 18
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "SKY"
+   },
+   "widgets_values": [
+    "SKY"
+   ],
+   "title": "Set_SKY",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 29,
+   "type": "GetNode",
+   "pos": [
+    860,
+    1440
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 29,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "DEPTHPRO2_DEPTH",
+     "type": "DEPTHPRO2_DEPTH",
+     "links": [
+      19,
+      22,
+      26
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "DEPTH_M"
+   ],
+   "title": "Get_DEPTH_M",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 30,
+   "type": "GetNode",
+   "pos": [
+    860,
+    1490
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 30,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
+      20,
+      23
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FOCAL_PX"
+   ],
+   "title": "Get_FOCAL_PX",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 31,
+   "type": "GetNode",
+   "pos": [
+    860,
+    1540
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 31,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
+      21,
+      24
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "SKY_M"
+   ],
+   "title": "Get_SKY_M",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 32,
+   "type": "GetNode",
+   "pos": [
+    860,
+    1590
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 32,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "*",
+     "type": "*",
+     "links": [
+      32
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FRAMES"
+   ],
+   "title": "Get_FRAMES",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 33,
+   "type": "GetNode",
+   "pos": [
+    860,
+    1640
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 33,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": [
+      27
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "SKY"
+   ],
+   "title": "Get_SKY",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 34,
+   "type": "DepthPro2SaveFloat",
+   "pos": [
+    1120,
+    1440
+   ],
+   "size": [
+    380,
+    170
+   ],
+   "flags": {},
+   "order": 34,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "depth",
+     "type": "DEPTHPRO2_DEPTH",
+     "link": 19
+    },
+    {
+     "name": "focal_length_px",
+     "type": "FLOAT",
+     "widget": {
+      "name": "focal_length_px"
+     },
+     "link": 20
+    },
+    {
+     "name": "sky_value",
+     "type": "FLOAT",
+     "widget": {
+      "name": "sky_value"
+     },
+     "link": 21
+    }
+   ],
+   "outputs": [],
+   "properties": {
+    "Node name for S&R": "DepthPro2SaveFloat",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "depthpro/z/depth",
+    "exr",
+    1000.0
+   ],
+   "title": "Z depth EXR (metres)"
+  },
+  {
+   "id": 35,
+   "type": "DepthPro2PositionPass",
+   "pos": [
+    1120,
+    1650
+   ],
+   "size": [
+    380,
+    170
+   ],
+   "flags": {},
+   "order": 35,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "depth",
+     "type": "DEPTHPRO2_DEPTH",
+     "link": 22
+    },
+    {
+     "name": "focal_length_px",
+     "type": "FLOAT",
+     "widget": {
+      "name": "focal_length_px"
+     },
+     "link": 23
+    },
+    {
+     "name": "max_depth",
+     "type": "FLOAT",
+     "widget": {
+      "name": "max_depth"
+     },
+     "link": 24
+    }
+   ],
+   "outputs": [
+    {
+     "name": "position_xyz",
+     "type": "IMAGE",
+     "links": [
+      25,
+      28
+     ]
+    },
+    {
+     "name": "valid",
+     "type": "MASK",
+     "links": [
+      29
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "DepthPro2PositionPass",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "title": "Position pass (X, Y, Z)"
+  },
+  {
+   "id": 36,
+   "type": "SaveImageAdvanced",
+   "pos": [
+    1120,
+    1860
+   ],
+   "size": [
+    380,
+    300
+   ],
+   "flags": {},
+   "order": 36,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 25
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveImageAdvanced",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "depthpro/position/P",
+    "exr",
+    "32-bit float",
+    "linear"
+   ],
+   "title": "Position EXR (32-bit, metres)"
+  },
+  {
+   "id": 37,
+   "type": "DepthPro2Colorize",
+   "pos": [
+    1120,
+    2200
+   ],
+   "size": [
+    380,
+    90
+   ],
+   "flags": {},
+   "order": 37,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "depth",
+     "type": "DEPTHPRO2_DEPTH",
+     "link": 26
+    }
+   ],
+   "outputs": [
+    {
+     "name": "depth_color",
+     "type": "IMAGE",
+     "links": [
+      36
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "DepthPro2Colorize",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "turbo"
+   ],
+   "title": "Colour preview"
+  },
+  {
+   "id": 38,
+   "type": "MaskToImage",
+   "pos": [
+    1120,
+    2330
+   ],
+   "size": [
+    380,
+    50
+   ],
+   "flags": {},
+   "order": 38,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "mask",
+     "type": "MASK",
+     "link": 27
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      37
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "MaskToImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Sky mask as image"
+  },
+  {
+   "id": 39,
+   "type": "ImageFromBatch",
+   "pos": [
+    1540,
+    1440
+   ],
+   "size": [
+    340,
+    100
+   ],
+   "flags": {},
+   "order": 39,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 28
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      33
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageFromBatch",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    0,
+    1
+   ],
+   "title": "First frame: position"
+  },
+  {
+   "id": 40,
+   "type": "MaskToImage",
+   "pos": [
+    1540,
+    1580
+   ],
+   "size": [
+    340,
+    50
+   ],
+   "flags": {},
+   "order": 40,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "mask",
+     "type": "MASK",
+     "link": 29
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      30
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "MaskToImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "valid → image"
+  },
+  {
+   "id": 41,
+   "type": "ImageFromBatch",
+   "pos": [
+    1540,
+    1670
+   ],
+   "size": [
+    340,
+    100
+   ],
+   "flags": {},
+   "order": 41,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 30
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      31
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageFromBatch",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    0,
+    1
+   ],
+   "title": "First frame: valid"
+  },
+  {
+   "id": 42,
+   "type": "ImageToMask",
+   "pos": [
+    1540,
+    1810
+   ],
+   "size": [
+    340,
+    80
+   ],
+   "flags": {},
+   "order": 42,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 31
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": [
+      34
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageToMask",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "red"
+   ],
+   "title": "→ mask"
+  },
+  {
+   "id": 43,
+   "type": "ImageFromBatch",
+   "pos": [
+    1540,
+    1930
+   ],
+   "size": [
+    340,
+    100
+   ],
+   "flags": {},
+   "order": 43,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 32
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      35
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageFromBatch",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    0,
+    1
+   ],
+   "title": "First frame: colour"
+  },
+  {
+   "id": 44,
+   "type": "DepthPro2SavePLY",
+   "pos": [
+    1540,
+    2070
+   ],
+   "size": [
+    340,
+    120
+   ],
+   "flags": {},
+   "order": 44,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "position",
+     "type": "IMAGE",
+     "link": 33
+    },
+    {
+     "name": "valid",
+     "type": "MASK",
+     "link": 34
+    },
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 35,
+     "shape": 7
+    }
+   ],
+   "outputs": [],
+   "properties": {
+    "Node name for S&R": "DepthPro2SavePLY",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "depthpro/points"
+   ],
+   "title": "Point cloud (PLY)"
+  },
+  {
+   "id": 45,
+   "type": "SetNode",
+   "pos": [
+    1540,
+    2230
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 45,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 36
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "COLOR"
+   },
+   "widgets_values": [
+    "COLOR"
+   ],
+   "title": "Set_COLOR",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 46,
+   "type": "SetNode",
+   "pos": [
+    1540,
+    2280
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 46,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 37
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "SKY_IMAGES"
+   },
+   "widgets_values": [
+    "SKY_IMAGES"
+   ],
+   "title": "Set_SKY_IMAGES",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 47,
+   "type": "GetNode",
+   "pos": [
+    1520,
+    0
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 47,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "*",
+     "type": "*",
+     "links": [
+      38
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FRAMES"
+   ],
+   "title": "Get_FRAMES",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 48,
+   "type": "GetNode",
+   "pos": [
+    1520,
+    50
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 48,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      39,
+      41
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "COLOR"
+   ],
+   "title": "Get_COLOR",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 49,
+   "type": "GetNode",
+   "pos": [
+    1520,
+    620
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 49,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      42
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "DEPTH_GREY"
+   ],
+   "title": "Get_DEPTH_GREY",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 50,
+   "type": "GetNode",
+   "pos": [
+    1520,
+    670
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 50,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      43
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "SKY_IMAGES"
+   ],
+   "title": "Get_SKY_IMAGES",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 51,
+   "type": "ImageStitch",
+   "pos": [
+    1780,
+    0
+   ],
+   "size": [
+    300,
+    170
+   ],
+   "flags": {},
+   "order": 51,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image1",
+     "type": "IMAGE",
+     "link": 38
+    },
+    {
+     "name": "image2",
+     "type": "IMAGE",
+     "link": 39,
+     "shape": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      40
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageStitch",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "right",
+    true,
+    0,
+    "white"
+   ],
+   "title": "Source | depth"
+  },
+  {
+   "id": 52,
+   "type": "PreviewImage",
+   "pos": [
+    2120,
+    0
+   ],
+   "size": [
+    700,
+    560
+   ],
+   "flags": {},
+   "order": 52,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 40
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PreviewImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "SOURCE | DEPTH (near = red)"
+  },
+  {
+   "id": 53,
+   "type": "SaveImage",
+   "pos": [
+    1780,
+    620
+   ],
+   "size": [
+    330,
+    330
+   ],
+   "flags": {},
+   "order": 53,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 41
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "depthpro/color/depth"
+   ],
+   "title": "Colour depth (saved)"
+  },
+  {
+   "id": 54,
+   "type": "SaveImage",
+   "pos": [
+    2130,
+    620
+   ],
+   "size": [
+    330,
+    330
+   ],
+   "flags": {},
+   "order": 54,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 42
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "depthpro/grey/depth"
+   ],
+   "title": "Grey depth, white = near (saved)"
+  },
+  {
+   "id": 55,
+   "type": "SaveImage",
+   "pos": [
+    2480,
+    620
+   ],
+   "size": [
+    330,
+    330
+   ],
+   "flags": {},
+   "order": 55,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 43
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "depthpro/sky/sky"
+   ],
+   "title": "Sky mask (saved)"
+  },
+  {
+   "id": 56,
+   "type": "MarkdownNote",
+   "pos": [
+    -660,
+    1380
+   ],
+   "size": [
+    600,
+    560
+   ],
+   "flags": {},
+   "order": 56,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## Under the hood\n\n- **Depth Pro 2 Video** (community pack *ComfyUI-DepthPro2*) looks at 16 frames at a time (4 shared between windows) and uses **one focal length** for the clip, so depth doesn't flicker. A still is a one-frame video.\n- Outputs: grey depth (white = near), **depth in metres** (its own data type, not an image), the focal length in pixels, and a sky mask.\n- **Save Float** writes the metres to EXR channel *Z*, with the focal length in the header.\n- **Position pass**: every pixel's X, Y, Z from the depth and the focal length (a pinhole camera), saved as a 3-channel EXR. Points past FAR LIMIT are dropped.\n- **Point cloud**: the first frame's positions, coloured by the source, as PLY."
+   ],
+   "title": "Under the hood",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 57,
+   "type": "MarkdownNote",
+   "pos": [
+    -640,
+    2040
+   ],
+   "size": [
+    580,
+    760
+   ],
+   "flags": {},
+   "order": 57,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## How this was built\n\nNo ComfyUI template yet: built from the pack's own *v2depth* example. The pack's **Estimate** node treats a batch as unrelated photos; the **Video** node treats it as one shot, so one Video node serves both a still and a clip, and the IS VIDEO switch only chooses the frames.\n\n**The test** (street still, RTX 3090): S, L and H all download on first use (H is 3.5 GB). S and H were sharp; S put the umbrella too far back, H got it right. L returned empty depth with *auto* precision (fp16 overflows), so *precision* is **bf16**.\n\n**Compared with 3-passes/passes**: Depth Anything 3 is faster and fine for AI control; MoGe 3 gives geometry and normals. Depth Pro 2 is the one to hand a compositor: real metres and clean edges.\n\n**Try this**: FOCAL LENGTH 24 vs 85 and compare the Z values; *colormap* gray; DEPTH MODEL S vs H on hair."
+   ],
+   "title": "How this was built",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 58,
+   "type": "MarkdownNote",
+   "pos": [
+    2860,
+    0
+   ],
+   "size": [
+    520,
+    560
+   ],
+   "flags": {},
+   "order": 58,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## Next →\n\n- **Defocus or fog in Nuke**: Read `depthpro/z/` (channel Z, metres) → ZDefocus, or a Grade keyed by depth.\n- **Depth fog inside ComfyUI**: **3-passes/use-the-passes**.\n- **3D**: open `depthpro/points_*.ply` in Blender (*File → Import → Stanford PLY*).\n- **A matte of one subject instead**: **6-mattes/draw-and-track**.\n\nResults: `output/depthpro/`."
+   ],
+   "title": "Next →",
+   "color": "#432",
+   "bgcolor": "#653"
+  }
+ ],
+ "links": [
+  [
+   1,
+   3,
+   0,
+   6,
+   0,
+   "IMAGE"
+  ],
+  [
+   2,
+   4,
+   0,
+   7,
+   0,
+   "VIDEO"
+  ],
+  [
+   3,
+   5,
+   0,
+   8,
+   0,
+   "BOOLEAN"
+  ],
+  [
+   4,
+   10,
+   0,
+   13,
+   0,
+   "FLOAT"
+  ],
+  [
+   5,
+   11,
+   0,
+   14,
+   0,
+   "FLOAT"
+  ],
+  [
+   6,
+   12,
+   0,
+   15,
+   0,
+   "DEPTHPRO2_MODEL"
+  ],
+  [
+   7,
+   17,
+   0,
+   21,
+   0,
+   "VIDEO"
+  ],
+  [
+   8,
+   16,
+   0,
+   22,
+   0,
+   "IMAGE"
+  ],
+  [
+   9,
+   21,
+   0,
+   22,
+   1,
+   "IMAGE"
+  ],
+  [
+   10,
+   18,
+   0,
+   22,
+   2,
+   "BOOLEAN"
+  ],
+  [
+   11,
+   19,
+   0,
+   23,
+   0,
+   "DEPTHPRO2_MODEL"
+  ],
+  [
+   12,
+   22,
+   0,
+   23,
+   1,
+   "*"
+  ],
+  [
+   13,
+   20,
+   0,
+   23,
+   2,
+   "FLOAT"
+  ],
+  [
+   14,
+   22,
+   0,
+   24,
+   0,
+   "*"
+  ],
+  [
+   15,
+   23,
+   0,
+   25,
+   0,
+   "IMAGE"
+  ],
+  [
+   16,
+   23,
+   1,
+   26,
+   0,
+   "DEPTHPRO2_DEPTH"
+  ],
+  [
+   17,
+   23,
+   2,
+   27,
+   0,
+   "FLOAT"
+  ],
+  [
+   18,
+   23,
+   3,
+   28,
+   0,
+   "MASK"
+  ],
+  [
+   19,
+   29,
+   0,
+   34,
+   0,
+   "DEPTHPRO2_DEPTH"
+  ],
+  [
+   20,
+   30,
+   0,
+   34,
+   1,
+   "FLOAT"
+  ],
+  [
+   21,
+   31,
+   0,
+   34,
+   2,
+   "FLOAT"
+  ],
+  [
+   22,
+   29,
+   0,
+   35,
+   0,
+   "DEPTHPRO2_DEPTH"
+  ],
+  [
+   23,
+   30,
+   0,
+   35,
+   1,
+   "FLOAT"
+  ],
+  [
+   24,
+   31,
+   0,
+   35,
+   2,
+   "FLOAT"
+  ],
+  [
+   25,
+   35,
+   0,
+   36,
+   0,
+   "IMAGE"
+  ],
+  [
+   26,
+   29,
+   0,
+   37,
+   0,
+   "DEPTHPRO2_DEPTH"
+  ],
+  [
+   27,
+   33,
+   0,
+   38,
+   0,
+   "MASK"
+  ],
+  [
+   28,
+   35,
+   0,
+   39,
+   0,
+   "IMAGE"
+  ],
+  [
+   29,
+   35,
+   1,
+   40,
+   0,
+   "MASK"
+  ],
+  [
+   30,
+   40,
+   0,
+   41,
+   0,
+   "IMAGE"
+  ],
+  [
+   31,
+   41,
+   0,
+   42,
+   0,
+   "IMAGE"
+  ],
+  [
+   32,
+   32,
+   0,
+   43,
+   0,
+   "*"
+  ],
+  [
+   33,
+   39,
+   0,
+   44,
+   0,
+   "IMAGE"
+  ],
+  [
+   34,
+   42,
+   0,
+   44,
+   1,
+   "MASK"
+  ],
+  [
+   35,
+   43,
+   0,
+   44,
+   2,
+   "IMAGE"
+  ],
+  [
+   36,
+   37,
+   0,
+   45,
+   0,
+   "IMAGE"
+  ],
+  [
+   37,
+   38,
+   0,
+   46,
+   0,
+   "IMAGE"
+  ],
+  [
+   38,
+   47,
+   0,
+   51,
+   0,
+   "*"
+  ],
+  [
+   39,
+   48,
+   0,
+   51,
+   1,
+   "IMAGE"
+  ],
+  [
+   40,
+   51,
+   0,
+   52,
+   0,
+   "IMAGE"
+  ],
+  [
+   41,
+   48,
+   0,
+   53,
+   0,
+   "IMAGE"
+  ],
+  [
+   42,
+   49,
+   0,
+   54,
+   0,
+   "IMAGE"
+  ],
+  [
+   43,
+   50,
+   0,
+   55,
+   0,
+   "IMAGE"
+  ]
+ ],
+ "groups": [
+  {
+   "id": 1,
+   "title": "① Source",
+   "bounding": [
+    -30,
+    -90,
+    1490,
+    700
+   ],
+   "color": "#3f789e",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 2,
+   "title": "② Lens",
+   "bounding": [
+    -30,
+    630,
+    970,
+    680
+   ],
+   "color": "#3f789e",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 3,
+   "title": "Depth · Depth Pro 2",
+   "bounding": [
+    -30,
+    1350,
+    800,
+    870
+   ],
+   "color": "#444",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 4,
+   "title": "Exports · EXR, point cloud",
+   "bounding": [
+    830,
+    1350,
+    1080,
+    1060
+   ],
+   "color": "#444",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 5,
+   "title": "③ Results (EXR and PLY files are in output/depthpro/)",
+   "bounding": [
+    1490,
+    -90,
+    1360,
+    1070
+   ],
+   "color": "#8A8",
+   "font_size": 28,
+   "flags": {}
+  }
+ ],
+ "config": {},
+ "extra": {
+  "ds": {
+   "scale": 0.55,
+   "offset": [
+    700,
+    120
+   ]
+  }
+ },
+ "version": 0.4
+}

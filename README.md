@@ -94,6 +94,8 @@ gated:              # Hugging Face licenses to accept before install (needs HF_T
   - https://huggingface.co/Lightricks/LTX-2.5
 nodes:              # node pack git URLs, cloned into data/custom_nodes with their requirements
   - https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite
+pip:                # extra Python packages a pack needs but doesn't list (optional extras)
+  - OpenEXR
 models:             # <data/models folder>: [{url, name}]
   loras:
     - url: https://huggingface.co/.../file.safetensors
@@ -124,29 +126,35 @@ Changing a generated workflow in ComfyUI: **Workflow → Save As** under a new n
 |---|---|---|
 | `0-tutorials` | **Eight lessons**: first image, how diffusion works, keeping it tidy, controls and switches, image to image, masks, batches and frames, reading a template | (Z-Image) |
 | `1-create/zimage` | **Image Generation (Z-Image-Turbo)**: cinematic images in seconds, LOOK presets, Fast/Best upscale | ~21 GB |
-| `1-create/krea2` | **Photo (Krea 2 Turbo)**: the most realistic people, streets and products | ~28 GB |
+| `1-create/krea2` | **Photo (Krea 2 Turbo)**: realistic people, streets and products, natural light | ~28 GB |
+| `1-create/flux3` | **Photo (FLUX 3 Klein)**: the most detailed photos (won the realism bake-off), ~5 s | ~25 GB |
 | `1-create/ming` | **Design Image (Ming-Image 0.2)**: posters, UI, infographics, exact text | ~35 GB |
 | `2-edit/edit` | **Edit (Qwen Image 2.1)**: change an image with a sentence; reference images; paint to limit the change | ~27 GB |
 | `2-edit/angles` | **Angles (Qwen Edit 2511)**: the subject from any camera angle, or a front/side/back turnaround | ~31 GB |
 | `3-passes/passes` | **Passes**: depth, normals, lines, pose, SAM 3.1 masks (+ Marigold normals/albedo), PNG + 32-bit EXR | ~28 GB |
 | `3-passes/use-the-passes` | **Use the passes**: re-imagine a shot guided by depth / lines / pose; depth fog by compositing | ~16 GB |
+| `3-passes/depth-pro` | **Depth Pro 2**: metric depth in metres (Z EXR), position pass, sky mask and a PLY point cloud, for a still or a clip | ~4.7 GB |
+| `3-passes/layers` | **Layers (Qwen-Image-Layered)**: split an image into RGBA layers, background filled in behind | ~30 GB |
 | `4-video/image-to-video` | **Image to video**: MiniMax H3 (start + optional last frame, best motion, ~95 s for 5 s) and LTX-2.5 (two-pass, ~45 s for 5 s), both with sound | ~45 / ~40 GB |
 | `5-sheets/character-sheet` | **Character sheet (Qwen Edit 2511)**: turnaround, close-up and expressions from one picture, labelled | ~31 GB |
 | `5-sheets/environment-sheet` | **Environment sheet**: establishing, reverse, sides, top-down and three moods of one place | ~31 GB |
-| `6-mattes/draw-and-track` | **Draw and track (SAM 3.1 + BiRefNet)**: matte a subject through a clip by word or painted first frame, hair-accurate edges, PNG sequences | ~2.6 GB |
+| `6-mattes/draw-and-track` | **Draw and track (SAM 3.1 + BiRefNet)**: matte a subject through a clip by word or painted first frame, hair-accurate edges, 16-bit PNG and half-float EXR matte sequences | ~2.6 GB |
+| `6-mattes/bgreplace` | Matte a talking head without a green screen, then comp it over a new background | ~41 GB |
 | `7-finish/upscale-video` | **Upscale video (SeedVR2 3B)**: 2× with real detail, whole clip or chunked, keeps sound | ~4.5 GB |
 | `7-finish/hdr-aces` | **HDR and ACES EXR**: SDR → HLG HDR → linear ACEScg 32-bit EXR (image or every frame) + 10-bit HDR video | core nodes |
+| `7-finish/hdr-video-ltx` | **HDR video (LTX-2.5 SDR → HDR)**: re-renders a clip in HDR, recovering clipped highlights; ACEScg EXR + 10-bit HLG | ~25 GB |
 | `8-face-body/face-track` | **Face track (MediaPipe)**: 478-point face mesh on every frame; face, skin and eyes+lips mask sequences | 5 MB |
 | `8-face-body/replace` | **Replace or animate a character (SCAIL-2)**: put a character from a picture into a clip, or make the picture perform the clip's motion | ~27 GB |
 | `8-face-body/wounds` | **Wounds and bruises on video (Bernini-R)**: a prompted edit through the clip, kept inside the tracked face | ~36 GB |
+| `8-face-body/body-capture` | **Body and face capture (SAM 3D Body)**: animated GLB body with 72 face shapes, BVH mocap, check renders | ~5.5 GB |
 | `9-shots/shot-image` | **Shot from sheets, image (Qwen Image 2.1)**: a character sheet + a place picture become one new still | ~27 GB |
 | `9-shots/shot-video` | **Shot from sheets, video (MiniMax H3)**: the same two references become a 5-second shot with sound | ~52 GB |
+| `9-shots/shot-video-ltx` | **Shot from sheets, video (LTX-2.5 Ingredients)**: the same sheets through LTX's reference-sheet IC-LoRA | ~40 GB |
 | `lipsync` | LTX-2.3 Dub-It: an actor in a clip says a new line, voice cloned from the clip | ~50 GB |
-| `bgreplace` | Matte a talking head without a green screen, then comp it over a new background | ~41 GB |
 
 **Named links instead of long wires:** the image workflows use KJNodes' **Set / Get** nodes. A control feeds a `Set_NAME` node; anywhere else, a `Get_NAME` node with the same name receives it, so no wire crosses between groups. Right-click a Get → **Go to setter** to jump to its source, or a Set → **Show connections** / **Getters**. They are frontend-only: ComfyUI turns them back into normal links when it runs.
 
-**Licenses:** Z-Image-Turbo and SeedVR2 are Apache 2.0, Ming-Image is MIT, RealESRGAN is BSD-3. BiRefNet is MIT, SAM 3.1 is the SAM License. SCAIL-2, Wan and Bernini-R are Apache 2.0. MiniMax H3 has its own model license; Qwen Image 2.1 is Apache 2.0. LTX-2.3/2.5 and their LoRAs are under the LTX-2.x Community License (commercial use allowed for entities under $10M annual revenue). Check before client work.
+**Licenses:** Z-Image-Turbo and SeedVR2 are Apache 2.0, Ming-Image is MIT, RealESRGAN is BSD-3. BiRefNet is MIT, SAM 3.1 and SAM 3D Body are under the SAM License, MoGe is MIT, Qwen-Image-Layered is Apache 2.0. Depth Pro 2's weights are under Apple's ML research licence (research use). SCAIL-2, Wan and Bernini-R are Apache 2.0. MiniMax H3 has its own model license; Qwen Image 2.1 is Apache 2.0; FLUX 3 Klein has the Black Forest Labs FLUX.3 [klein] license. LTX-2.3/2.5 and their LoRAs are under the LTX-2.x Community License (commercial use allowed for entities under $10M annual revenue). Check before client work.
 
 ## Troubleshooting
 

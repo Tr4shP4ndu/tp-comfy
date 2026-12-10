@@ -1,8 +1,8 @@
 {
  "id": "889e1cc9-3ce2-5166-a659-36fa3c37800a",
  "revision": 0,
- "last_node_id": 69,
- "last_link_id": 59,
+ "last_node_id": 70,
+ "last_link_id": 60,
  "nodes": [
   {
    "id": 1,
@@ -2514,7 +2514,8 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      58
+      58,
+      59
      ]
     }
    ],
@@ -2551,7 +2552,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      59
+      60
      ]
     }
    ],
@@ -2646,7 +2647,7 @@
   },
   {
    "id": 65,
-   "type": "SaveImage",
+   "type": "SaveImageAdvanced",
    "pos": [
     1720,
     1120
@@ -2673,24 +2674,27 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "SaveImage",
+    "Node name for S&R": "SaveImageAdvanced",
     "cnr_id": "comfy-core"
    },
    "widgets_values": [
-    "mattes/matte_seq/matte"
+    "mattes/matte_seq/matte",
+    "png",
+    "16-bit",
+    "sRGB"
    ],
-   "title": "MATTE PNG sequence"
+   "title": "MATTE PNG sequence (16-bit)"
   },
   {
    "id": 66,
-   "type": "SaveImage",
+   "type": "SaveImageAdvanced",
    "pos": [
-    2130,
-    1120
+    1720,
+    1500
    ],
    "size": [
     390,
-    340
+    280
    ],
    "flags": {},
    "order": 66,
@@ -2710,6 +2714,46 @@
     }
    ],
    "properties": {
+    "Node name for S&R": "SaveImageAdvanced",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "mattes/matte_exr/matte",
+    "exr",
+    "16-bit float",
+    "linear"
+   ],
+   "title": "MATTE EXR sequence (half float)"
+  },
+  {
+   "id": 67,
+   "type": "SaveImage",
+   "pos": [
+    2130,
+    1120
+   ],
+   "size": [
+    390,
+    340
+   ],
+   "flags": {},
+   "order": 67,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 60
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
     "Node name for S&R": "SaveImage",
     "cnr_id": "comfy-core"
    },
@@ -2719,7 +2763,7 @@
    "title": "CUT-OUT RGBA sequence"
   },
   {
-   "id": 67,
+   "id": 68,
    "type": "MarkdownNote",
    "pos": [
     -660,
@@ -2730,20 +2774,20 @@
     600
    ],
    "flags": {},
-   "order": 67,
+   "order": 68,
    "mode": 0,
    "inputs": [],
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "## Under the hood\n\n- **Frames**: the video is split into a batch of frames (and its fps); frame 1 is saved so you can paint on it.\n- **Track**: SAM 3.1 runs over every frame. *By word*: the word is encoded with SAM's own text model and new matches are detected as they appear. *Painted*: your mask on frame 1 is the object to follow. A switch keeps only the chosen tracker running.\n- **Edges**: BiRefNet matting gives soft alpha (hair, fur) for every frame but has no idea *which* object you want; multiplying it by SAM's grown mask keeps the soft edges only on your subject.\n- **Outputs**: matte video and PNG sequence, an RGBA cut-out sequence, and the subject over red for checking."
+    "## Under the hood\n\n- **Frames**: the video is split into a batch of frames (and its fps); frame 1 is saved so you can paint on it.\n- **Track**: SAM 3.1 runs over every frame. *By word*: the word is encoded with SAM's own text model and new matches are detected as they appear. *Painted*: your mask on frame 1 is the object to follow. A switch keeps only the chosen tracker running.\n- **Edges**: BiRefNet matting gives soft alpha (hair, fur) for every frame but has no idea *which* object you want; multiplying it by SAM's grown mask keeps the soft edges only on your subject.\n- **Outputs**: matte video, a 16-bit PNG and a half-float EXR matte sequence, an RGBA cut-out sequence, and the subject over red for checking. The EXR is written as *linear*: a matte is data (0 = out, 1 = in), so no colour curve is applied."
    ],
    "title": "Under the hood",
    "color": "#432",
    "bgcolor": "#653"
   },
   {
-   "id": 68,
+   "id": 69,
    "type": "MarkdownNote",
    "pos": [
     -640,
@@ -2754,7 +2798,7 @@
     760
    ],
    "flags": {},
-   "order": 68,
+   "order": 69,
    "mode": 0,
    "inputs": [],
    "outputs": [],
@@ -2767,7 +2811,7 @@
    "bgcolor": "#653"
   },
   {
-   "id": 69,
+   "id": 70,
    "type": "MarkdownNote",
    "pos": [
     2600,
@@ -2778,13 +2822,13 @@
     560
    ],
    "flags": {},
-   "order": 69,
+   "order": 70,
    "mode": 0,
    "inputs": [],
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "## Next →\n\n- **Comp the subject on a new background**: the cut-out sequence in Nuke / Resolve, or **bgreplace**.\n- **Replace or change the subject**: **8-face-body**.\n- **Upscale the shot**: **7-finish**.\n\nResults: `output/mattes/` (`matte_seq/` and `cutout_seq/` are numbered frames)."
+    "## Next →\n\n- **Comp the subject on a new background**: the cut-out sequence in Nuke / Resolve, or **6-mattes/bgreplace**.\n- **Replace or change the subject**: **8-face-body**.\n- **Upscale the shot**: **7-finish**.\n\nResults: `output/mattes/` (`matte_seq/`, `matte_exr/` and `cutout_seq/` are numbered frames). In Nuke: Read the EXR sequence and Copy its red channel into alpha (or Shuffle), then Premult."
    ],
    "title": "Next →",
    "color": "#432",
@@ -3258,9 +3302,17 @@
   ],
   [
    59,
-   62,
+   61,
    0,
    66,
+   0,
+   "IMAGE"
+  ],
+  [
+   60,
+   62,
+   0,
+   67,
    0,
    "IMAGE"
   ]
@@ -3364,7 +3416,7 @@
     1430,
     -90,
     1120,
-    1580
+    1900
    ],
    "color": "#8A8",
    "font_size": 28,

@@ -1,0 +1,18 @@
+# Layers: split an image into RGBA layers with Qwen-Image-Layered (fp8, 20.5 GB) + Qwen2.5-VL 7B text encoder. ~30 GB. Apache 2.0.
+
+nodes:
+  - https://github.com/kijai/ComfyUI-KJNodes
+
+models:
+  diffusion_models:
+    - url: https://huggingface.co/Comfy-Org/Qwen-Image-Layered_ComfyUI/resolve/main/split_files/diffusion_models/qwen_image_layered_fp8mixed.safetensors
+      name: qwen_image_layered_fp8mixed.safetensors
+  text_encoders:
+    - url: https://huggingface.co/Comfy-Org/HunyuanVideo_1.5_repackaged/resolve/main/split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors
+      name: qwen_2.5_vl_7b_fp8_scaled.safetensors
+  vae:
+    - url: https://huggingface.co/Comfy-Org/Qwen-Image-Layered_ComfyUI/resolve/main/split_files/vae/qwen_image_layered_vae.safetensors
+      name: qwen_image_layered_vae.safetensors
+
+inputs:
+  - assets/layers_cafe.jpg

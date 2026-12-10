@@ -1,4 +1,4 @@
-"""8-face-body: face tracking (MediaPipe), character replacement / motion transfer (SCAIL-2), wounds and bruises on video (Bernini-R)."""
+"""8-face-body: face tracking (MediaPipe), character replacement / motion transfer (SCAIL-2), wounds and bruises on video (Bernini-R), body and face capture (SAM 3D Body)."""
 from wf import G_HOOD, G_RESULT, G_STEP, USER, WORKFLOWS, Graph, add_teaching_notes, hf
 
 CX = 430
@@ -643,7 +643,167 @@ Results: `output/face/`.""",
     return g
 
 
+def body_capture():
+    g = Graph()
+    g.note((-660, -60), (600, 1250), """# Body and face capture · SAM 3D Body
+
+Motion capture from an ordinary clip, no suit, no markers. For one person it gives:
+
+- an animated **3D body (GLB)**: a skinned mesh with 127 bones and **72 face shapes** (smile, blink, jaw, brows) keyed on every frame. Open it in Blender, Maya, Houdini, Unreal;
+- **BVH** mocap: the skeleton only, the standard file for retargeting onto any character;
+- a **check video**: the mesh over the clip, to see how well it fits;
+- a **face render**: the mesh with face regions coloured, to check the expressions.
+
+## How to use it
+1. **① Video**: a clip with the person visible (full body is best; half body works).
+2. **② Who and how**: the word for who to follow, and how strong the face expressions are.
+3. **Run**. ~80 s for 5 s at 24 fps (RTX 3090). Files in `output/body/`.""", title="START HERE")
+    n1 = g.note((0, 0), (400, 320), """**The clip.** One person moving is the easy case. Keep it short (5-10 s); hands and face must be visible for fingers and expressions.
+
+Use your own footage, or results from **4-video**.""", title="Your video")
+    vid = g.node("LoadVideo", (CX, 0), (560, 420), [("file", FACE_CLIP), ("upload", "image")], title="VIDEO", style=USER)
+    s_vid = g.set_("VIDEO", vid, 0, (CX, 450))
+    g.group("① Video", [n1, vid, s_vid], G_STEP)
+
+    y = 600
+    n2 = g.note((0, y), (400, 520), """**WHO**: a word for the person to capture (*woman*, *man in a suit*, *child*). SAM 3.1 tracks them through the clip so other people don't get mixed in.
+
+**EXPRESSION**: how strongly the face shapes follow the face. **1** = as measured; **1.5** for more readable acting on a stylised character; **0** = neutral face.
+
+**SMOOTHING**: removes jitter from the body motion. **1** = default; **0** = raw; higher = calmer but softer motion.""", title="Who and how")
+    who = g.node("PrimitiveString", (CX, y), (560, 70), [("value", "woman")], title="WHO", style=USER)
+    expr = g.node("PrimitiveFloat", (CX, y + 110), (560, 80), [("value", 1.0)], title="EXPRESSION", style=USER)
+    smooth = g.node("PrimitiveFloat", (CX, y + 230), (560, 80), [("value", 1.0)], title="SMOOTHING", style=USER)
+    sets2 = [g.set_("WHO", who, 0, (CX, y + 350)), g.set_("EXPRESSION", expr, 0, (CX + 280, y + 350)), g.set_("SMOOTHING", smooth, 0, (CX, y + 400))]
+    g.group("② Who and how", [n2, who, expr, smooth] + sets2, G_STEP)
+
+    HY = 1340
+    gv, gw = g.get("VIDEO", (0, HY)), g.get("WHO", (0, HY + 50))
+    comps = g.node("GetVideoComponents", (260, HY), (340, 140), [], title="Video → frames, fps")
+    ckpt = g.node("CheckpointLoaderSimple", (260, HY + 180), (340, 100), [("ckpt_name", "sam3.1_multiplex_fp16.safetensors")],
+                  models=hf("Comfy-Org/sam3.1", "checkpoints/sam3.1_multiplex_fp16.safetensors", "checkpoints"))
+    txt = g.node("CLIPTextEncode", (260, HY + 320), (340, 110), [("text", "")], title="The word (SAM's text model)")
+    trk = g.node("SAM3_VideoTrack", (260, HY + 470), (340, 160), [("detection_threshold", 0.5), ("max_objects", 1), ("detect_interval", 1)], title="Track the person")
+    det = g.node("UNETLoader", (640, HY), (380, 90), [("unet_name", "rt_detr_v4-x-hgnet_fp16.safetensors"), ("weight_dtype", "default")], title="Person detector (RT-DETR)",
+                 models=hf("Comfy-Org/SDPose", "diffusion_models/rt_detr_v4-x-hgnet_fp16.safetensors", "diffusion_models"))
+    box = g.node("RTDETR_detect", (640, HY + 130), (380, 130), [("threshold", 0.5), ("class_name", "person"), ("max_detections", 100)], title="Boxes around people")
+    moge = g.node("LoadMoGeModel", (640, HY + 300), (380, 60), [("model_name", "moge_2_vitl_normal_fp16.safetensors")],
+                  models=hf("Comfy-Org/MoGe", "geometry_estimation/moge_2_vitl_normal_fp16.safetensors", "geometry_estimation"))
+    mg = g.node("MoGeInference", (640, HY + 400), (380, 230), [("resolution_level", 9), ("fov_x_degrees", 0.0), ("batch_size", 4), ("force_projection", True),
+                                                             ("apply_mask", True), ("refine_steps", 3)], title="Scene geometry (MoGe 2)")
+    fov = g.node("MoGeGeometryToFOV", (640, HY + 670), (380, 100), [("axis", "vertical"), ("unit", "degrees")], title="→ the lens's field of view")
+    g.link(gv, 0, comps, "video")
+    g.link(ckpt, 1, txt, "clip")
+    g.link(gw, 0, txt, "text", "STRING")
+    g.link(comps, 0, trk, "images")
+    g.link(ckpt, 0, trk, "model")
+    g.link(txt, 0, trk, "conditioning")
+    g.link(det, 0, box, "model")
+    g.link(comps, 0, box, "image")
+    g.link(moge, 0, mg, "moge_model")
+    g.link(comps, 0, mg, "image")
+    g.link(mg, 0, fov, "moge_geometry")
+    hsets = [g.set_("FRAMES", comps, 0, (260, HY + 670)), g.set_("FPS", comps, 2, (260, HY + 720)), g.set_("TRACK", trk, 0, (260, HY + 770)),
+             g.set_("BOXES", box, 0, (640, HY + 810)), g.set_("FOV", fov, 0, (640, HY + 860))]
+    g.group("Find the person and the lens", [gv, gw, comps, ckpt, txt, trk, det, box, moge, mg, fov] + hsets, G_HOOD)
+
+    x = 1160
+    gf, gt, gb, gfo, ge, gsm = (g.get(n, (x, HY + i * 50)) for i, n in enumerate(("FRAMES", "TRACK", "BOXES", "FOV", "EXPRESSION", "SMOOTHING")))
+    body = g.node("SAM3DBody_Loader", (x + 260, HY), (380, 60), [("model_file", "sam_3d_body_dinov3_int8_convrot.safetensors")], title="SAM 3D Body",
+                  models=hf("Comfy-Org/sam-3d-body", "detection/sam_3d_body_dinov3_int8_convrot.safetensors", "detection"))
+    pred = g.node("SAM3DBody_Predict", (x + 260, HY + 100), (380, 150), [("run_hand_refinement", True), ("fov", 0.0), ("batch_size", 64)], title="Body + hands, every frame")
+    face = g.node("SAM3DBody_FaceExpression", (x + 260, HY + 290), (380, 250), [("strength", 1.0), ("mouth_strength", 1.0), ("eye_strength", 2.0), ("brow_strength", 2.0),
+                                                                              ("input_threshold", 0.02), ("blendshape_smooth_window", 7)], title="+ face expressions (MediaPipe)")
+    sm = g.node("SAM3DBody_Smooth", (x + 260, HY + 580), (380, 160), [("strength", 1.0), ("method", "gaussian"), ("window", 7), ("rotation_threshold_degrees", 15.0)],
+                title="Smooth the motion")
+    g.link(body, 0, pred, "sam3d_body_model")
+    g.link(gf, 0, pred, "image")
+    g.link(gfo, 0, pred, "fov", "FLOAT")
+    g.link(gt, 0, pred, "track_data")
+    g.link(gb, 0, pred, "bboxes")
+    g.link(body, 0, face, "sam3d_body_model")
+    g.link(pred, 0, face, "mhr_pose_data")
+    g.link(gf, 0, face, "image")
+    g.link(ge, 0, face, "strength", "FLOAT")
+    g.link(face, 0, sm, "mhr_pose_data")
+    g.link(gsm, 0, sm, "strength", "FLOAT")
+    psets = [g.set_("POSE", sm, 0, (x + 260, HY + 780)), g.set_("BODY_MODEL", body, 0, (x + 260, HY + 830))]
+    g.group("Capture · SAM 3D Body", [gf, gt, gb, gfo, ge, gsm, body, pred, face, sm] + psets, G_HOOD)
+
+    x2 = 1900
+    gp, gbm, gf2, gfps = (g.get(n, (x2, HY + i * 50)) for i, n in enumerate(("POSE", "BODY_MODEL", "FRAMES", "FPS")))
+    over = g.node("SAM3DBody_Render", (x2 + 260, HY), (380, 230), [("width", 0), ("height", 0), ("render_style", "mesh"), ("render_style.shader", "default"),
+                  ("render_style.opacity", 0.6), ("render_style.person_palette_falloff", 0.6), ("render_style.region", "full_body")], title="Mesh over the clip")
+    ov_v = g.node("CreateVideo", (x2 + 260, HY + 270), (380, 100), [("fps", 24.0)], title="Check video")
+    fr = g.node("SAM3DBody_Render", (x2 + 260, HY + 410), (380, 280), [("width", 0), ("height", 0), ("render_style", "mesh"), ("render_style.shader", "rainbow_face_semantic"),
+                ("render_style.shader.rainbow_tilt_z", -35.0), ("render_style.shader.rainbow_tilt_x", 0.0), ("render_style.opacity", 1.0),
+                ("render_style.person_palette_falloff", 0.6), ("render_style.region", "full_body")], title="Mesh alone, face regions coloured")
+    fr_v = g.node("CreateVideo", (x2 + 260, HY + 730), (380, 100), [("fps", 24.0)], title="Face render video")
+    glb = g.node("BuildPoseFile", (x2 + 680, HY), (380, 230), [("format", "glb"), ("format.mesh_style", "body_mesh"), ("format.mesh_style.bone_vis", "off"),
+                 ("format.mesh_style.shader", "default"), ("format.bone_smooth_window", 0), ("fps", 24.0), ("camera_translation", "off"), ("track_index", -1)],
+                 title="Animated body (GLB)")
+    bvh = g.node("BuildPoseFile", (x2 + 680, HY + 270), (380, 170), [("format", "bvh"), ("format.units", "cm"), ("fps", 24.0), ("camera_translation", "off"),
+                 ("track_index", -1)], title="Skeleton mocap (BVH)")
+    g.link(gp, 0, over, "pose_data")
+    g.link(gf2, 0, over, "background")
+    g.link(over, 0, ov_v, "images")
+    g.link(gfps, 0, ov_v, "fps", "FLOAT")
+    g.link(gp, 0, fr, "pose_data")
+    g.link(fr, 0, fr_v, "images")
+    g.link(gfps, 0, fr_v, "fps", "FLOAT")
+    for n in (glb, bvh):
+        g.link(gp, 0, n, "pose_data")
+        g.link(gbm, 0, n, "sam3d_body_model")
+        g.link(gfps, 0, n, "fps", "FLOAT")
+    osets = [g.set_("CHECK_VIDEO", ov_v, 0, (x2 + 680, HY + 480)), g.set_("FACE_VIDEO", fr_v, 0, (x2 + 680, HY + 530)),
+             g.set_("GLB", glb, 0, (x2 + 680, HY + 580)), g.set_("BVH", bvh, 0, (x2 + 680, HY + 630))]
+    g.group("Renders and files", [gp, gbm, gf2, gfps, over, ov_v, fr, fr_v, glb, bvh] + osets, G_HOOD)
+
+    RX = 1100
+    r1, r2 = g.get("CHECK_VIDEO", (RX, 0)), g.get("FACE_VIDEO", (RX, 560))
+    r3, r4 = g.get("GLB", (RX + 1120, 0)), g.get("BVH", (RX + 1120, 560))
+    sv1 = g.node("SaveVideo", (RX + 260, 0), (800, 520), [("filename_prefix", "body/check"), ("format", "auto"), ("format.codec", "auto")], title="CHECK: mesh over the clip (saved)")
+    sv2 = g.node("SaveVideo", (RX + 260, 560), (800, 520), [("filename_prefix", "body/face_render"), ("format", "auto"), ("format.codec", "auto")],
+                 title="FACE: expressions on the mesh (saved)")
+    s3d = g.node("Save3DAdvanced", (RX + 1380, 0), (640, 520), [("filename_prefix", "body/body"), ("viewport_state", ""), ("width", 1024), ("height", 1024)],
+                 title="3D BODY (GLB, saved; drag to orbit)")
+    sbv = g.node("Save3DAdvanced", (RX + 1380, 560), (640, 300), [("filename_prefix", "body/mocap"), ("viewport_state", ""), ("width", 1024), ("height", 1024)],
+                 title="MOCAP (BVH, saved)")
+    g.link(r1, 0, sv1, "video")
+    g.link(r2, 0, sv2, "video")
+    g.link(r3, 0, s3d, "model_3d")
+    g.link(r4, 0, sbv, "model_3d")
+    g.group("③ Results", [r1, r2, r3, r4, sv1, sv2, s3d, sbv], G_RESULT)
+
+    g.note((-660, HY - 60), (600, 600), """## Under the hood
+
+- **Find the person**: SAM 3.1 tracks WHO through the clip; RT-DETR draws boxes around people; MoGe 2 measures the scene to get the lens's **field of view**, so the 3D body sits at the right scale and perspective.
+- **SAM 3D Body** (Meta) fits a full parametric body (MHR: 127 bones, hands included) to every frame.
+- **Face expression**: SAM 3D Body doesn't read faces, so MediaPipe's face landmarks are turned into the 72 face shapes.
+- **Smooth**: a Gaussian filter over time, so the motion doesn't jitter.
+- **Build Pose File** writes the result as an animated GLB (mesh + bones + face shapes) or a BVH (bones only).""", title="Under the hood")
+    add_teaching_notes(g, {
+        "license": "SAM License (SAM 3D Body, SAM 3.1), MIT (MoGe), Apache 2.0 (MediaPipe, RT-DETR).",
+        "built_note": """## How this was built
+
+ComfyUI's template **SAM 3D Body** in the house layout. Changed: the int8 body model (2 GB instead of 2.8), **one** tracked person by word, two exports instead of SCAIL sticks: the **body mesh GLB with face shapes** (for 3D apps) and **BVH** (for retargeting), and the check renders.
+
+**Save 3D (Advanced)** also shows the GLB in a 3D viewer right in the node: drag to orbit, scroll to zoom.
+
+**Try this**: EXPRESSION 1.5; SMOOTHING 0 vs 2 (watch the hands); in *Mesh over the clip* set shader *normals*; in *Animated body* set *camera_translation* to *absolute* to keep the walk through space.""",
+        "next_note": """## Next →
+
+- **Blender**: *File → Import → glTF* for the body (face shapes are under *Shape Keys*), or *Import → BVH* and retarget to your rig.
+- **Drive a generated character with this motion**: **8-face-body/replace** (animate mode).
+- **Face masks for compositing**: **8-face-body/face-track**.
+
+Results: `output/body/`.""",
+    }, hood_y=HY, right_x=RX + 2060)
+    return g
+
+
 def build():
     return [(WORKFLOWS / "8-face-body/face-track/Face track (MediaPipe).json", face_track()),
             (WORKFLOWS / "8-face-body/replace/Replace or animate a character (SCAIL-2).json", replace_character()),
-            (WORKFLOWS / "8-face-body/wounds/Wounds and bruises on video (Bernini-R).json", wounds())]
+            (WORKFLOWS / "8-face-body/wounds/Wounds and bruises on video (Bernini-R).json", wounds()),
+            (WORKFLOWS / "8-face-body/body-capture/Body and face capture (SAM 3D Body).json", body_capture())]

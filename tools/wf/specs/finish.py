@@ -1,8 +1,10 @@
-"""7-finish: upscale video (SeedVR2 3B) and SDR to HDR to ACEScg EXR."""
+"""7-finish: upscale video (SeedVR2 3B), SDR to HDR to ACEScg EXR, and AI HDR video (LTX-2.5 SDR-to-HDR IC-LoRA)."""
 from wf import G_HOOD, G_RESULT, G_STEP, USER, WORKFLOWS, Graph, add_teaching_notes, hf
 
 CX = 430
 CLIP = "finish_clip.mp4"
+M1 = [{"name": "values.a", "type": "FLOAT,INT,BOOLEAN", "shape": 7, "label": "a"}]
+LTX_SIGMAS = "1.0, 0.99375, 0.9875, 0.98125, 0.975, 0.909375, 0.725, 0.421875, 0.0"
 
 
 def upscale_video():
@@ -216,6 +218,196 @@ Results: `output/hdr/`.""",
     return g
 
 
+def hdr_video_ltx():
+    g = Graph()
+    g.note((-660, -60), (600, 1250), """# HDR video · LTX-2.5 SDR → HDR
+
+**hdr-aces** stretches the brightness you already have; it can't bring back a lamp or a sky that clipped to white. This one **regenerates** the clip in HDR with an AI model trained for it (Lightricks' *SDR-to-HDR IC-LoRA*): blown highlights get real detail and colour above white, while everything else follows the source frame by frame.
+
+What you get:
+- **linear ACEScg EXR** frames (32-bit float), same as hdr-aces, ready for Nuke / Resolve;
+- a **10-bit HDR video** (HLG) with the original sound;
+- a **before | after** video (tone-mapped back to SDR so you can compare on any screen).
+
+## How to use it
+1. **① Video**: the clip, and how many seconds of it.
+2. **Run**. ~1-2 min for 5 s at 768 × 512 (RTX 3090). Files in `output/hdr_ltx/`.
+
+It re-renders the clip, so tiny details can shift; for a pure colour transform use **hdr-aces**.""", title="START HERE")
+    n1 = g.note((0, 0), (400, 420), """**The clip** (SDR, a normal MP4). Generated clips from **4-video** or **7-finish/upscale-video**, or your own footage.
+
+**DURATION**: seconds to process from the start (**0** = all). Memory grows with length: 5 s is safe at 768 × 512; keep long or large clips short, or split them.""", title="Your video")
+    vid = g.node("LoadVideo", (CX, 0), (520, 420), [("file", CLIP), ("upload", "image")], title="VIDEO", style=USER)
+    dur = g.node("PrimitiveFloat", (CX, 460), (520, 80), [("value", 5.0)], title="DURATION (seconds, 0 for all)", style=USER)
+    sets = [g.set_("VIDEO", vid, 0, (CX, 580)), g.set_("DURATION", dur, 0, (CX + 260, 580))]
+    g.group("① Video", [n1, vid, dur] + sets, G_STEP)
+
+    HY = 1300
+    R = "Lightricks/LTX-2.5"
+    gv, gd = g.get("VIDEO", (0, HY)), g.get("DURATION", (0, HY + 50))
+    sl = g.node("Video Slice", (260, HY), (340, 130), [("start_time", 0.0), ("duration", 5.0), ("strict_duration", False)], title="Trim")
+    comps = g.node("GetVideoComponents", (260, HY + 170), (340, 140), [], title="Video → frames, sound, fps")
+    to_cct = g.node("ImageColorSpace", (260, HY + 350), (340, 110), [("source", "sRGB"), ("destination", "HDR ACEScct")], title="sRGB → ACEScct (the LoRA's space)")
+    fit = g.node("ResizeImageMaskNode", (260, HY + 500), (340, 130), [("resize_type", "scale to multiple"), ("resize_type.multiple", 32), ("scale_method", "lanczos")],
+                 title="Size → multiple of 32")
+    size = g.node("GetImageSize", (260, HY + 670), (340, 100), [])
+    flen = g.node("ComfyMathExpression", (260, HY + 810), (340, 110), [("expression", "1 + floor((a - 1) / 8) * 8")], title="Frames → 8n + 1", sockets=M1)
+    take = g.node("ImageFromBatch", (260, HY + 960), (340, 100), [("batch_index", 0), ("length", 121)], title="Keep 8n + 1 frames")
+    cfps = g.node("ComfyMathExpression", (260, HY + 1100), (340, 110), [("expression", "a if a <= 30 else 30")], title="Conditioning fps (max 30)", sockets=M1)
+    g.link(gv, 0, sl, "video")
+    g.link(gd, 0, sl, "duration", "FLOAT")
+    g.link(sl, 0, comps, "video")
+    g.link(comps, 0, to_cct, "image")
+    g.link(to_cct, 0, fit, "input")
+    g.link(fit, 0, size, "image")
+    g.link(size, 2, flen, "values.a", "INT")
+    g.link(fit, 0, take, "image")
+    g.link(flen, 1, take, "length", "INT")
+    g.link(comps, 2, cfps, "values.a", "FLOAT")
+    hsets = [g.set_("GUIDE", take, 0, (260, HY + 1250)), g.set_("W", size, 0, (260, HY + 1300)), g.set_("H", size, 1, (520, HY + 1300)),
+             g.set_("LENGTH", flen, 1, (260, HY + 1350)), g.set_("FPS", comps, 2, (520, HY + 1350)), g.set_("COND_FPS", cfps, 0, (260, HY + 1400)),
+             g.set_("AUDIO", comps, 1, (520, HY + 1400)), g.set_("SOURCE", comps, 0, (260, HY + 1450))]
+    g.group("Frames · trim, ACEScct, 8n + 1", [gv, gd, sl, comps, to_cct, fit, size, flen, take, cfps] + hsets, G_HOOD)
+
+    x = 820
+    unet = g.node("UNETLoader", (x, HY), (420, 90), [("unet_name", "ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors"), ("weight_dtype", "default")],
+                  models=hf(R, "diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors", "diffusion_models"))
+    lora = g.node("LTXICLoRALoaderModelOnly", (x, HY + 130), (420, 100), [("lora_name", "ltx-2.5-22b-ic-lora-sdr-to-hdr-1.0.safetensors"), ("strength_model", 1.0)],
+                  title="SDR → HDR IC-LoRA", models=hf("Lightricks/LTX-2.5-22b-IC-LoRA-SDR-To-HDR", "ltx-2.5-22b-ic-lora-sdr-to-hdr-1.0.safetensors", "loras"))
+    vvae = g.node("VAELoader", (x, HY + 270), (420, 60), [("vae_name", "ltx-2.5-video-vae-bf16.safetensors")], title="Video VAE",
+                  models=hf(R, "vae/ltx-2.5-video-vae-bf16.safetensors", "vae"))
+    f32 = g.node("LTXVVAEForceFloat32", (x, HY + 370), (420, 50), [], title="VAE in float32 (HDR range)")
+    avae = g.node("VAELoader", (x, HY + 460), (420, 60), [("vae_name", "ltx-2.5-audio-vae-bf16.safetensors")], title="Audio VAE",
+                  models=hf(R, "vae/ltx-2.5-audio-vae-bf16.safetensors", "vae"))
+    emb = g.node("LTXVLoadConditioning", (x, HY + 560), (420, 80), [("file_name", "ltx-2.5-22b-ic-lora-sdr-to-hdr-scene-emb.safetensors"), ("device", "cpu")],
+                 title="Scene embedding (fixed 'prompt')",
+                 models=hf("Lightricks/LTX-2.5-22b-IC-LoRA-SDR-To-HDR", "ltx-2.5-22b-ic-lora-sdr-to-hdr-scene-emb.safetensors", "embeddings"))
+    g.link(unet, 0, lora, "model")
+    g.link(vvae, 0, f32, "vae")
+
+    x2 = 1280
+    gg, gw, gh, gl, gcf, gfp = (g.get(n, (x2, HY + i * 50)) for i, n in enumerate(("GUIDE", "W", "H", "LENGTH", "COND_FPS", "FPS")))
+    cond = g.node("LTXVConditioning", (x2 + 260, HY), (360, 100), [("frame_rate", 24.0)])
+    empty = g.node("EmptyLTXVLatentVideo", (x2 + 260, HY + 140), (360, 150), [("width", 768), ("height", 512), ("length", 121), ("batch_size", 1)])
+    guide = g.node("LTXAddVideoICLoRAGuide", (x2 + 260, HY + 330), (360, 340), [("frame_idx", 0), ("strength", 1.0), ("latent_downscale_factor", 1.0), ("crop", "disabled"),
+                   ("use_tiled_encode", False), ("tile_size", 256), ("tile_overlap", 64), ("use_streaming", False), ("tile_frames", 97)], title="The source as the IC-LoRA guide")
+    aud = g.node("LTXVEmptyLatentAudio", (x2 + 260, HY + 710), (360, 130), [("frames_number", 121), ("frame_rate", 24.0), ("batch_size", 1)], title="Empty audio")
+    cat = g.node("LTXVConcatAVLatent", (x2 + 260, HY + 880), (360, 70), [])
+    g.link(emb, 0, cond, "positive")
+    g.link(emb, 0, cond, "negative")
+    g.link(gcf, 0, cond, "frame_rate", "FLOAT")
+    g.link(gw, 0, empty, "width", "INT")
+    g.link(gh, 0, empty, "height", "INT")
+    g.link(gl, 0, empty, "length", "INT")
+    g.link(cond, 0, guide, "positive")
+    g.link(cond, 1, guide, "negative")
+    g.link(f32, 0, guide, "vae")
+    g.link(empty, 0, guide, "latent")
+    g.link(gg, 0, guide, "image")
+    g.link(lora, 1, guide, "latent_downscale_factor", "FLOAT")
+    g.link(avae, 0, aud, "audio_vae")
+    g.link(gl, 0, aud, "frames_number", "INT")
+    g.link(gfp, 0, aud, "frame_rate")
+    g.link(guide, 2, cat, "video_latent")
+    g.link(aud, 0, cat, "audio_latent")
+
+    x3 = 1960
+    cfg = g.node("CFGGuider", (x3, HY), (340, 130), [("cfg", 1.0)])
+    noise = g.node("RandomNoise", (x3, HY + 170), (340, 90), [("noise_seed", 42), ("control_after_generate", "fixed")])
+    samp = g.node("KSamplerSelect", (x3, HY + 300), (340, 60), [("sampler_name", "euler")])
+    sig = g.node("ManualSigmas", (x3, HY + 400), (340, 100), [("sigmas", LTX_SIGMAS)], title="8 distilled steps")
+    sca = g.node("SamplerCustomAdvanced", (x3, HY + 540), (340, 140), [])
+    sep = g.node("LTXVSeparateAVLatent", (x3, HY + 720), (340, 70), [])
+    crop = g.node("LTXVCropGuides", (x3, HY + 830), (340, 100), [], title="Remove the guide frames")
+    dec = g.node("VAEDecodeTiled", (x3, HY + 970), (340, 150), [("tile_size", 512), ("overlap", 64), ("temporal_size", 128), ("temporal_overlap", 32)],
+                 title="Decode (float32, ACEScct)")
+    g.link(lora, 0, cfg, "model")
+    g.link(guide, 0, cfg, "positive")
+    g.link(guide, 1, cfg, "negative")
+    g.link(noise, 0, sca, "noise")
+    g.link(cfg, 0, sca, "guider")
+    g.link(samp, 0, sca, "sampler")
+    g.link(sig, 0, sca, "sigmas")
+    g.link(cat, 0, sca, "latent_image")
+    g.link(sca, 0, sep, "av_latent")
+    g.link(guide, 0, crop, "positive")
+    g.link(guide, 1, crop, "negative")
+    g.link(sep, 0, crop, "latent")
+    g.link(crop, 2, dec, "samples")
+    g.link(f32, 0, dec, "vae")
+    dsets = [g.set_("HDR_CCT", dec, 0, (x3, HY + 1160))]
+    g.group("Model · LTX-2.5 + SDR→HDR IC-LoRA (8 steps)", [unet, lora, vvae, f32, avae, emb, gg, gw, gh, gl, gcf, gfp, cond, empty, guide, aud, cat,
+                                                              cfg, noise, samp, sig, sca, sep, crop, dec] + dsets, G_HOOD)
+
+    x4 = 2360
+    gc, ga, gf2, gs = (g.get(n, (x4, HY + i * 50)) for i, n in enumerate(("HDR_CCT", "AUDIO", "FPS", "SOURCE")))
+    aces = g.node("ImageColorSpace", (x4 + 260, HY), (360, 110), [("source", "HDR ACEScct"), ("destination", "linear ACEScg")], title="ACEScct → linear ACEScg")
+    exr = g.node("SaveImageAdvanced", (x4 + 260, HY + 150), (360, 300), [("filename_prefix", "hdr_ltx/acescg"), ("format", "exr"), ("format.bit_depth", "32-bit float"),
+                 ("format.input_color_space", "linear ACEScg")], title="ACEScg EXR (32-bit float)")
+    hlg = g.node("ImageColorSpace", (x4 + 260, HY + 490), (360, 110), [("source", "HDR ACEScct"), ("destination", "HDR")], title="ACEScct → HLG")
+    hv = g.node("CreateVideo", (x4 + 260, HY + 640), (360, 160), [("fps", 24.0), ("bit_depth", 10), ("color_space", "HDR"), ("codec", "auto")],
+                title="HDR video (10-bit HLG)", sockets=[{"name": "images", "type": "IMAGE"}, {"name": "audio", "type": "AUDIO", "shape": 7}])
+    sdr = g.node("ImageColorSpace", (x4 + 660, HY), (360, 110), [("source", "HDR ACEScct"), ("destination", "sRGB")], title="→ SDR, for the comparison")
+    fit2 = g.node("ResizeImageMaskNode", (x4 + 660, HY + 150), (360, 130), [("resize_type", "match size"), ("resize_type.crop", "disabled"), ("scale_method", "lanczos")],
+                  title="Source at the same size", sockets=[{"name": "input", "type": "*"}, {"name": "resize_type.match", "type": "IMAGE,MASK"}])
+    st = g.node("ImageStitch", (x4 + 660, HY + 320), (360, 170), [("direction", "right"), ("match_image_size", True), ("spacing_width", 0), ("spacing_color", "white")],
+                title="Before | after")
+    cv = g.node("CreateVideo", (x4 + 660, HY + 530), (360, 100), [("fps", 24.0)], title="Comparison video")
+    g.link(gc, 0, aces, "image")
+    g.link(aces, 0, exr, "images")
+    g.link(gc, 0, hlg, "image")
+    g.link(hlg, 0, hv, "images")
+    g.link(ga, 0, hv, "audio")
+    g.link(gf2, 0, hv, "fps", "FLOAT")
+    g.link(gc, 0, sdr, "image")
+    g.link(gs, 0, fit2, "input")
+    g.link(sdr, 0, fit2, "resize_type.match")
+    g.link(fit2, 0, st, "image1")
+    g.link(sdr, 0, st, "image2")
+    g.link(st, 0, cv, "images")
+    g.link(ga, 0, cv, "audio")
+    g.link(gf2, 0, cv, "fps", "FLOAT")
+    osets = [g.set_("HDR_VIDEO", hv, 0, (x4 + 260, HY + 840)), g.set_("COMPARE", cv, 0, (x4 + 660, HY + 670))]
+    g.group("Save · EXR, HLG, comparison", [gc, ga, gf2, gs, aces, exr, hlg, hv, sdr, fit2, st, cv] + osets, G_HOOD)
+
+    RX = 1100
+    r1, r2 = g.get("COMPARE", (RX, 0)), g.get("HDR_VIDEO", (RX, 460))
+    s1 = g.node("SaveVideo", (RX + 260, 0), (900, 420), [("filename_prefix", "hdr_ltx/compare"), ("format", "auto"), ("format.codec", "auto")],
+                title="BEFORE | AFTER (tone-mapped to SDR; saved)")
+    s2 = g.node("SaveVideo", (RX + 260, 460), (900, 360), [("filename_prefix", "hdr_ltx/hdr_hlg"), ("format", "auto"), ("format.codec", "auto")],
+                title="HDR video, 10-bit HLG (saved; view on an HDR screen)")
+    g.link(r1, 0, s1, "video")
+    g.link(r2, 0, s2, "video")
+    g.group("② Results (EXR frames are in output/hdr_ltx/)", [r1, r2, s1, s2], G_RESULT)
+
+    g.note((-660, HY - 60), (600, 600), """## Under the hood
+
+- **Frames**: the clip is trimmed, converted from sRGB to **ACEScct** (the log space the LoRA was trained in), sized to a multiple of 32 and cut to 8n + 1 frames (LTX's rule).
+- **IC-LoRA guide**: the source frames are attached to the generation as an in-context guide; the LoRA has learnt to output the *same* frames in HDR.
+- **No prompt**: a fixed *scene embedding* from Lightricks replaces the text encoder (and saves its memory).
+- **8 distilled steps**, CFG 1; the guide frames are cropped off; the VAE decodes in **float32** so values above 1.0 survive.
+- **Save**: ACEScct → linear ACEScg EXR, ACEScct → HLG video, ACEScct → sRGB for the comparison.""", title="Under the hood")
+    add_teaching_notes(g, {
+        "license": "LTX-2.x Community License (LTX-2.5 and the SDR-to-HDR IC-LoRA): free commercial use under $10M yearly revenue.",
+        "built_note": """## How this was built
+
+From Lightricks' example **LTX-2.5 IC-LoRA SDR to HDR (distilled)** in the ComfyUI-LTXVideo pack, unpacked from its subgraphs. Changed: the int8 transformer (fits the 3090), a DURATION trim, the frames cut to 8n + 1 automatically, and the saving done with the **core** colour nodes, exactly like **hdr-aces**, so both HDR routes give the same kind of EXR.
+
+**hdr-aces vs this**: hdr-aces is maths (instant, exact, can't invent highlight detail); this is a model (a minute or two, re-renders, recovers clipped highlights).
+
+**Try this**: compare a sky or a lamp in both EXRs at -3 stops in Nuke; the tiled-fusion example in the pack does the same at 4K.""",
+        "next_note": """## Next →
+
+- **Grade / comp**: Nuke or Resolve, Read colourspace **ACES - ACEScg**.
+- **Upscale first, then HDR**: **7-finish/upscale-video** → this.
+- **The maths-only route** for comparison: **7-finish/hdr-aces**.
+
+Results: `output/hdr_ltx/`.""",
+    }, hood_y=HY, right_x=RX + 1200)
+    return g
+
+
 def build():
     return [(WORKFLOWS / "7-finish/upscale-video/Upscale video (SeedVR2).json", upscale_video()),
-            (WORKFLOWS / "7-finish/hdr-aces/HDR and ACES EXR.json", hdr_aces())]
+            (WORKFLOWS / "7-finish/hdr-aces/HDR and ACES EXR.json", hdr_aces()),
+            (WORKFLOWS / "7-finish/hdr-video-ltx/HDR video (LTX-2.5 SDR to HDR).json", hdr_video_ltx())]

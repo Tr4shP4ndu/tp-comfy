@@ -274,6 +274,8 @@ def cmd_install(args):
             sys.exit(1)
         for url in deps.get("nodes") or []:
             install_node(url)
+        if deps.get("pip"):
+            pip(*deps["pip"])
         if todo:
             say(f"Downloading {len(todo)} model file(s)")
             download(todo)

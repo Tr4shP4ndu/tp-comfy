@@ -1,4 +1,4 @@
-"""9-shots: character and environment sheets combined into a new image (Qwen Image 2.1) or a video (MiniMax H3 reference-to-video)."""
+"""9-shots: character and environment sheets combined into a new image (Qwen Image 2.1) or a video (MiniMax H3 reference-to-video, LTX-2.5 Ingredients IC-LoRA)."""
 from wf import G_HOOD, G_RESULT, G_STEP, USER, WORKFLOWS, Graph, add_teaching_notes, hf
 
 CX = 430
@@ -286,6 +286,177 @@ Results: `output/shots/`.""",
     return g
 
 
+LTX_PROMPT = ("The reference sheet shows, at the top, an old library with tall dark wooden bookshelves, a spiral staircase, green reading lamps and tall arched windows; "
+              "at the bottom, Maya, a young woman with a short black bob in a long bright yellow hooded raincoat, a green backpack and black rubber boots, seen from the "
+              "front, side and back with close-ups of her face.\n"
+              "Cinematic shot in the library from the top of the sheet: Maya from the bottom of the sheet walks between the bookshelves towards the camera, pushes her wet "
+              "hood back and looks up at the shelves with a smile. Slow dolly-in, warm lamplight and window light, dust in the air. Rain patters on the windows, "
+              "her footsteps creak on the wooden floor.")
+
+
+def shot_video_ltx():
+    g = Graph()
+    g.note((-660, -60), (600, 1250), """# Shot from sheets · video with LTX-2.5 Ingredients
+
+The same idea as the MiniMax H3 version, through a different door: Lightricks' **Ingredients IC-LoRA** reads **one reference sheet** (characters, props, wardrobe, a location laid out side by side) and keeps it in view on every frame while it generates the shot, with sound.
+
+Here the sheet is made for you: the **place** on top, the **character sheet** below, fitted onto a white 16:9 page.
+
+## How to use it
+1. **① Character** and **② Place**: as in the other shot workflows.
+2. **③ The shot**: describe the elements **by their position on the sheet** (*the library at the top*, *Maya at the bottom*), then the action, camera and sound.
+3. **④ Length**: seconds, and SEED.
+4. **Run**. About 1 min for 5 s at 960 × 544 (RTX 3090).
+
+Compare it with **shot-video** (MiniMax H3): same sheets, same story, different model.""", title="START HERE")
+    references(g, """**Where it happens**: a view of the location, or one panel of an environment sheet. It goes at the **top** of the reference sheet.""",
+               """**Who it is**: a character sheet (turnaround + close-ups) from **5-sheets/character-sheet**. It goes at the **bottom** of the reference sheet.""")
+    y = 1200
+    n3 = g.note((0, y), (400, 460), """**SHOT**: first describe what's on the sheet and **where** (*at the top… at the bottom…*), then the shot: who does what, where, the camera, the light, the sound.
+
+The model looks at the sheet on every frame, so the character's outfit and the room stay consistent, but it doesn't understand *Picture 1 / Picture 2* tags like MiniMax: positions are the way to point.""", title="The shot")
+    shot = g.node("PrimitiveStringMultiline", (CX, y), (520, 380), [("value", LTX_PROMPT)], title="SHOT", style=USER)
+    s3 = g.set_("SHOT", shot, 0, (CX, y + 410))
+    g.group("③ The shot", [n3, shot, s3], G_STEP)
+    y = 1840
+    n4 = g.note((0, y), (400, 260), """**DURATION**: seconds (up to ~10 at this size).
+
+**SEED**: another take of the same shot.""", title="Length")
+    dur = g.node("PrimitiveFloat", (CX, y), (520, 80), [("value", 5.0)], title="DURATION (seconds)", style=USER)
+    seed = g.node("PrimitiveInt", (CX, y + 120), (520, 80), [("value", 42), ("control_after_generate", "randomize")], title="SEED", style=USER)
+    sets4 = [g.set_("DURATION", dur, 0, (CX, y + 240)), g.set_("SEED", seed, 0, (CX + 260, y + 240))]
+    g.group("④ Length", [n4, dur, seed] + sets4, G_STEP)
+
+    HY = 2280
+    R = "Lightricks/LTX-2.5"
+    gc, gp, gd = (g.get(n, (0, HY + i * 50)) for i, n in enumerate(("CHARACTER", "PLACE", "DURATION")))
+    stitch = g.node("ImageStitch", (260, HY), (340, 170), [("direction", "down"), ("match_image_size", True), ("spacing_width", 16), ("spacing_color", "white")],
+                    title="Place on top, character below")
+    pad = g.node("ResizeAndPadImage", (260, HY + 210), (340, 150), [("target_width", 960), ("target_height", 544), ("padding_color", "white"), ("interpolation", "lanczos")],
+                 title="Fit on a white 960 × 544 page")
+    pre = g.node("LTXVPreprocess", (260, HY + 400), (340, 80), [("img_compression", 18)], title="Light compression (like video)")
+    flen = g.node("ComfyMathExpression", (260, HY + 520), (340, 110), [("expression", "1 + floor(a * 24 / 8) * 8")], title="Seconds → frames (8n + 1)", sockets=M1)
+    rep = g.node("RepeatImageBatch", (260, HY + 670), (340, 80), [("amount", 121)], title="The sheet on every frame")
+    g.link(gp, 0, stitch, "image1")
+    g.link(gc, 0, stitch, "image2")
+    g.link(stitch, 0, pad, "image")
+    g.link(pad, 0, pre, "image")
+    g.link(gd, 0, flen, "values.a", "FLOAT")
+    g.link(pre, 0, rep, "image")
+    g.link(flen, 1, rep, "amount", "INT")
+    hsets = [g.set_("SHEET", pre, 0, (260, HY + 790)), g.set_("GUIDE", rep, 0, (520, HY + 790)), g.set_("LENGTH", flen, 1, (260, HY + 840))]
+    g.group("The reference sheet", [gc, gp, gd, stitch, pad, pre, flen, rep] + hsets, G_HOOD)
+
+    x = 820
+    unet = g.node("UNETLoader", (x, HY), (420, 90), [("unet_name", "ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors"), ("weight_dtype", "default")],
+                  models=hf(R, "diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors", "diffusion_models"))
+    lora = g.node("LTXICLoRALoaderModelOnly", (x, HY + 130), (420, 100), [("lora_name", "ltx-2.3-22b-ic-lora-ingredients-0.9.safetensors"), ("strength_model", 1.3)],
+                  title="Ingredients IC-LoRA (1.3)", models=hf("Lightricks/LTX-2.3-22b-IC-LoRA-Ingredients", "ltx-2.3-22b-ic-lora-ingredients-0.9.safetensors", "loras"))
+    clip = g.node("CLIPLoader", (x, HY + 270), (420, 110), [("clip_name", "gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors"), ("type", "ltxv"), ("device", "default")],
+                  title="Text model (Gemma 4 12B)", models=hf(R, "text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors", "text_encoders"))
+    vvae = g.node("VAELoader", (x, HY + 420), (420, 60), [("vae_name", "ltx-2.5-video-vae-bf16.safetensors")], title="Video VAE",
+                  models=hf(R, "vae/ltx-2.5-video-vae-bf16.safetensors", "vae"))
+    avae = g.node("VAELoader", (x, HY + 520), (420, 60), [("vae_name", "ltx-2.5-audio-vae-bf16.safetensors")], title="Audio VAE",
+                  models=hf(R, "vae/ltx-2.5-audio-vae-bf16.safetensors", "vae"))
+    fps = g.node("PrimitiveFloat", (x, HY + 620), (420, 80), [("value", 24.0)], title="FPS")
+    g.link(unet, 0, lora, "model")
+
+    x2 = 1280
+    gs, gg, gl, gsd = (g.get(n, (x2, HY + i * 50)) for i, n in enumerate(("SHOT", "GUIDE", "LENGTH", "SEED")))
+    pos = g.node("CLIPTextEncode", (x2 + 260, HY), (360, 120), [("text", "")], title="Shot")
+    neg = g.node("CLIPTextEncode", (x2 + 260, HY + 160), (360, 120), [("text", "")], title="Empty negative")
+    cond = g.node("LTXVConditioning", (x2 + 260, HY + 320), (360, 100), [("frame_rate", 24.0)])
+    empty = g.node("EmptyLTXVLatentVideo", (x2 + 260, HY + 460), (360, 150), [("width", 960), ("height", 544), ("length", 121), ("batch_size", 1)], title="Empty video, 960 × 544")
+    guide = g.node("LTXAddVideoICLoRAGuide", (x2 + 260, HY + 650), (360, 340), [("frame_idx", 0), ("strength", 1.0), ("latent_downscale_factor", 1.0), ("crop", "disabled"),
+                   ("use_tiled_encode", False), ("tile_size", 256), ("tile_overlap", 64), ("use_streaming", False), ("tile_frames", 97)], title="The sheet as the IC-LoRA guide")
+    aud = g.node("LTXVEmptyLatentAudio", (x2 + 260, HY + 1030), (360, 130), [("frames_number", 121), ("frame_rate", 24.0), ("batch_size", 1)], title="Empty audio")
+    cat = g.node("LTXVConcatAVLatent", (x2 + 260, HY + 1200), (360, 70), [])
+    g.link(clip, 0, pos, "clip")
+    g.link(gs, 0, pos, "text", "STRING")
+    g.link(clip, 0, neg, "clip")
+    g.link(pos, 0, cond, "positive")
+    g.link(neg, 0, cond, "negative")
+    g.link(gl, 0, empty, "length", "INT")
+    g.link(cond, 0, guide, "positive")
+    g.link(cond, 1, guide, "negative")
+    g.link(vvae, 0, guide, "vae")
+    g.link(empty, 0, guide, "latent")
+    g.link(gg, 0, guide, "image")
+    g.link(lora, 1, guide, "latent_downscale_factor", "FLOAT")
+    g.link(avae, 0, aud, "audio_vae")
+    g.link(gl, 0, aud, "frames_number", "INT")
+    g.link(fps, 0, aud, "frame_rate")
+    g.link(guide, 2, cat, "video_latent")
+    g.link(aud, 0, cat, "audio_latent")
+
+    x3 = 1960
+    cfg = g.node("CFGGuider", (x3, HY), (340, 130), [("cfg", 1.0)])
+    noise = g.node("RandomNoise", (x3, HY + 170), (340, 90), [("noise_seed", 42), ("control_after_generate", "fixed")])
+    samp = g.node("KSamplerSelect", (x3, HY + 300), (340, 60), [("sampler_name", "euler_ancestral_cfg_pp")])
+    sig = g.node("ManualSigmas", (x3, HY + 400), (340, 100), [("sigmas", "1.0, 0.99375, 0.9875, 0.98125, 0.975, 0.909375, 0.725, 0.421875, 0.0")], title="8 distilled steps")
+    sca = g.node("SamplerCustomAdvanced", (x3, HY + 540), (340, 140), [])
+    sep = g.node("LTXVSeparateAVLatent", (x3, HY + 720), (340, 70), [])
+    crop = g.node("LTXVCropGuides", (x3, HY + 830), (340, 100), [], title="Remove the guide frames")
+    vdec = g.node("VAEDecodeTiled", (x3, HY + 970), (340, 150), [("tile_size", 512), ("overlap", 64), ("temporal_size", 128), ("temporal_overlap", 32)], title="Decode frames (tiled)")
+    adec = g.node("LTXVAudioVAEDecode", (x3, HY + 1160), (340, 70), [], title="Decode sound")
+    video = g.node("CreateVideo", (x3, HY + 1270), (340, 100), [("fps", 24.0)], title="Frames + sound → video (24 fps)")
+    g.link(lora, 0, cfg, "model")
+    g.link(guide, 0, cfg, "positive")
+    g.link(guide, 1, cfg, "negative")
+    g.link(gsd, 0, noise, "noise_seed", "INT")
+    g.link(noise, 0, sca, "noise")
+    g.link(cfg, 0, sca, "guider")
+    g.link(samp, 0, sca, "sampler")
+    g.link(sig, 0, sca, "sigmas")
+    g.link(cat, 0, sca, "latent_image")
+    g.link(sca, 0, sep, "av_latent")
+    g.link(guide, 0, crop, "positive")
+    g.link(guide, 1, crop, "negative")
+    g.link(sep, 0, crop, "latent")
+    g.link(crop, 2, vdec, "samples")
+    g.link(vvae, 0, vdec, "vae")
+    g.link(sep, 1, adec, "samples")
+    g.link(avae, 0, adec, "audio_vae")
+    g.link(vdec, 0, video, "images")
+    g.link(adec, 0, video, "audio")
+    s_v = g.set_("VIDEO", video, 0, (x3, HY + 1410))
+    g.group("Model · LTX-2.5 + Ingredients IC-LoRA (8 steps)", [unet, lora, clip, vvae, avae, fps, gs, gg, gl, gsd, pos, neg, cond, empty, guide, aud, cat,
+                                                                 cfg, noise, samp, sig, sca, sep, crop, vdec, adec, video, s_v], G_HOOD)
+
+    RX = 1100
+    r1, r2 = g.get("VIDEO", (RX, 0)), g.get("SHEET", (RX, 760))
+    sv = g.node("SaveVideo", (RX + 260, 0), (960, 700), [("filename_prefix", "shots/ltx"), ("format", "auto"), ("format.codec", "auto")], title="THE SHOT (saved)")
+    pv = g.node("PreviewImage", (RX + 260, 760), (600, 400), [], title="The reference sheet it used")
+    g.link(r1, 0, sv, "video")
+    g.link(r2, 0, pv, "images")
+    g.group("⑤ Result", [r1, r2, sv, pv], G_RESULT)
+
+    g.note((-660, HY - 60), (600, 600), """## Under the hood
+
+- **The reference sheet**: place and character stacked, fitted onto a white 960 × 544 page, lightly compressed like a video frame, and repeated for every frame of the shot.
+- **IC-LoRA guide**: those repeated sheets are attached as in-context frames; the Ingredients LoRA has learnt to *draw from* them rather than copy them.
+- **Text**: Gemma 4 12B encodes the SHOT.
+- **8 distilled steps** (CFG 1, *euler ancestral cfg++*) generate video and sound together; the guide frames are cropped off before decoding.""", title="Under the hood")
+    add_teaching_notes(g, {
+        "license": "LTX-2.x Community License (LTX-2.5, Ingredients IC-LoRA): free commercial use under $10M yearly revenue.",
+        "built_note": """## How this was built
+
+From Lightricks' example **LTX-2.5 IC-LoRA Ingredients (single stage, distilled)** in the ComfyUI-LTXVideo pack, unpacked. Changed: the int8 transformer and text model (fit the 3090), the sheet **built in the graph** from the place and the character sheet (the example loads one ready-made sheet), a fixed 16:9 page so the video is 16:9, and the API-key prompt-enhancer route left out.
+
+The LoRA is from LTX-2.3 and is used on LTX-2.5 as in Lightricks' own example; its strength is **1.3**.
+
+**Try this**: sheet order swapped (character on top, change the prompt to match); LoRA strength 1.0 vs 1.5; add a prop to the sheet with another Image Stitch.""",
+        "next_note": """## Next →
+
+- **The other model on the same sheets**: **9-shots/shot-video** (MiniMax H3).
+- **Upscale it**: **7-finish/upscale-video**. **HDR**: **7-finish/hdr-video-ltx**.
+
+Results: `output/shots/`.""",
+    }, hood_y=HY, right_x=RX + 1280)
+    return g
+
+
 def build():
     return [(WORKFLOWS / "9-shots/shot-image/Shot from sheets - image (Qwen Image 2.1).json", shot_image()),
-            (WORKFLOWS / "9-shots/shot-video/Shot from sheets - video (MiniMax H3).json", shot_video())]
+            (WORKFLOWS / "9-shots/shot-video/Shot from sheets - video (MiniMax H3).json", shot_video()),
+            (WORKFLOWS / "9-shots/shot-video-ltx/Shot from sheets - video (LTX-2.5 Ingredients).json", shot_video_ltx())]
