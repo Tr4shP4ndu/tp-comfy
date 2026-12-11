@@ -21,7 +21,7 @@ help: ## Show the commands
 setup: ## ComfyUI + PyTorch + Manager + essentials.yaml nodes, data/ (TORCH=cu130 forces CUDA 13)
 	@$(CTL) setup
 
-install: ## A workflow's nodes and models from its deps.yaml: W=lipsync (no W = all)
+install: ## A workflow's nodes and models from its deps.yaml: W=8-face-body/lipsync (no W = all)
 	@$(CTL) install $(W)
 
 run: ## Start ComfyUI on the network (ARGS=--lowvram etc. go to ComfyUI)
@@ -32,7 +32,7 @@ update: ## Pull ComfyUI and the installed custom nodes, reinstall their deps
 
 # --- From anywhere: on the GPU machine, or another computer with GPU_HOST/COMFY_URL in .env
 
-check: ## GPU and ComfyUI; W=lipsync also checks that workflow's nodes and models
+check: ## GPU and ComfyUI; W=8-face-body/lipsync also checks that workflow's nodes and models
 	@$(CTL) check $(W)
 
 # --- Building workflows (tools/wf) --------------------------------------------

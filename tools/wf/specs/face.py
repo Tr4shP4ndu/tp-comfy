@@ -802,8 +802,402 @@ Results: `output/body/`.""",
     return g
 
 
+LIPSYNC_PROMPT = ('A woman with short grey hair in a dark green blazer sits at her desk in a bright home office, looking at the camera, '
+                  'speaking in English saying: "Hello all, great to see you here. Now let me walk you through our brand new studio."')
+LTX_SIGMAS_1 = "1.0, 0.99375, 0.9875, 0.98125, 0.975, 0.909375, 0.725, 0.421875, 0.0"
+LTX_SIGMAS_2 = "0.909375, 0.725, 0.421875, 0.0"
+
+
+def lipsync():
+    g = Graph()
+    g.note((-660, -60), (600, 1500), """# LipSync · make an actor say a new line
+
+Takes a clip of someone talking and makes them say **something else**: new lip movement **and** new audio, with the voice **cloned from the clip**. Same person, same shot, new words. Rephrase a line, fix a fluffed take, or **dub** into another language.
+
+Two ways to give the new line:
+- **Text** (default): write the words; the model speaks them in the actor's voice.
+- **Recorded audio**: your recording is kept exactly as is; only the lips are redrawn to match it.
+
+## How to use it
+1. **① Actor clip**: one person talking, face visible, 3-8 s.
+2. **② New line**: the scene, then *speaking in <language> saying: "<the words>"*.
+3. **③ Recorded voice** (optional): switch on and load the recording.
+4. **④ Face crop** (optional): for wide shots, so the model's pixels go to the mouth.
+5. **⑤ Quality**, then **Run**. ~5 min for 5 s on the RTX 3090; ~8 min for a 4 MP ultrawide with face crop. Saved to `output/lipsync/`.
+
+It's generative: the whole frame is re-rendered, so tiny details shift. Check the before | after.""", title="START HERE")
+    n1 = g.note((0, 0), (400, 420), """**The actor clip.** What works best:
+
+- **One speaker**, face clearly visible, mouth not covered, near-frontal.
+- **One steady shot**, 3-8 s (memory grows with length).
+- **Clean dialogue**: the clip's own sound is the voice to clone, so no music bed.
+
+LTX needs 8n + 1 frames: it renders a few extra and they're cut off. The fps comes from the clip.""", title="Actor clip")
+    vid = g.node("LoadVideo", (CX, 0), (560, 420), [("file", "lipsync_actor.mp4"), ("upload", "image")], title="ACTOR CLIP", style=USER)
+    s_vid = g.set_("VIDEO", vid, 0, (CX, 450))
+    g.group("① Actor clip", [n1, vid, s_vid], G_STEP)
+
+    y = 600
+    n2 = g.note((0, y), (400, 560), """**Format**: the scene as it is, then **speaking in <language> saying: "<exact words>"**.
+
+- Write the words **yourself**: it doesn't translate. Use the language's own script (Cyrillic, 中文, العربية…).
+- Keep it **about as long as the original line**: longer and words get skipped, shorter and the speech drags.
+- Describe the actor and the scene as they are: it helps keep the identity.
+- **Dub** example: *…speaking in Portuguese saying: "Olá a todos, obrigada por virem."*
+- In **recorded** mode, write the transcript of the recording here.""", title="New line")
+    line = g.node("PrimitiveStringMultiline", (CX, y), (560, 300), [("value", LIPSYNC_PROMPT)], title="NEW LINE", style=USER)
+    s_line = g.set_("LINE", line, 0, (CX, y + 330))
+    g.group("② New line", [n2, line, s_line], G_STEP)
+
+    y = 1320
+    n3 = g.note((0, y), (400, 420), """**USE RECORDED AUDIO**: off = the text is spoken in the cloned voice. On = **RECORDING** is the soundtrack exactly as recorded, and only the lips are generated to match it.
+
+- Any audio file (wav, mp3, m4a) or a video's sound.
+- It's used from 0 s for the length of the clip: line it up before uploading.
+- Leave it on *no_audio.wav* in text mode (the node needs a file even when it's off). *lipsync_voiceover.wav* is a sample to try.""", title="Recorded voice")
+    use_rec = g.node("PrimitiveBoolean", (CX, y), (560, 70), [("value", False)], title="USE RECORDED AUDIO", style=USER)
+    rec = g.node("LoadAudio", (CX, y + 110), (560, 160), [("audio", "no_audio.wav"), ("audioUI", None), ("upload", "")], title="RECORDING", style=USER)
+    sets3 = [g.set_("USE_REC", use_rec, 0, (CX, y + 310)), g.set_("RECORDING", rec, 0, (CX + 280, y + 310))]
+    g.group("③ Recorded voice (optional)", [n3, use_rec, rec] + sets3, G_STEP)
+
+    y = 1880
+    n4 = g.note((0, y), (400, 420), """**CROP TO FACE**: for wide shots. The face is tracked, the model works on a box around it (so the lips get the resolution), and the result is pasted back into the full frame with a soft border.
+
+**FACE ZOOM**: the box size as a multiple of the face (1.8 keeps the chin and some hair).
+
+**TRACKING SMOOTHING**: 0-1; lower = a steadier box.
+
+A faint edge where the box is pasted back? Raise *border_blending* in **Paste the face back** (0.25 → 0.4).""", title="Face crop")
+    crop = g.node("PrimitiveBoolean", (CX, y), (560, 70), [("value", False)], title="CROP TO FACE", style=USER)
+    zoom = g.node("PrimitiveFloat", (CX, y + 110), (560, 80), [("value", 1.8)], title="FACE ZOOM", style=USER)
+    smooth = g.node("PrimitiveFloat", (CX, y + 230), (560, 80), [("value", 0.3)], title="TRACKING SMOOTHING", style=USER)
+    sets4 = [g.set_("CROP", crop, 0, (CX, y + 350)), g.set_("ZOOM", zoom, 0, (CX + 280, y + 350)), g.set_("SMOOTH", smooth, 0, (CX, y + 400))]
+    g.group("④ Face crop (optional)", [n4, crop, zoom, smooth] + sets4, G_STEP)
+
+    y = 2460
+    n5 = g.note((0, y), (400, 380), """**SIZE**: megapixels of the first pass; the second pass doubles each side, so the output is about **4×** this (0.52 → ~2 MP). **0.34** if you run out of memory, **0.22** for quick previews.
+
+**SEED**: another take of the same line (delivery, small gestures).""", title="Quality")
+    size = g.node("PrimitiveFloat", (CX, y), (560, 80), [("value", 0.52)], title="SIZE (megapixels, first pass)", style=USER)
+    seed = g.node("PrimitiveInt", (CX, y + 120), (560, 80), [("value", 43), ("control_after_generate", "fixed")], title="SEED", style=USER)
+    sets5 = [g.set_("SIZE", size, 0, (CX, y + 240)), g.set_("SEED", seed, 0, (CX + 280, y + 240))]
+    g.group("⑤ Quality", [n5, size, seed] + sets5, G_STEP)
+
+    HY = 3020
+    R = "Lightricks/LTX-2.5"
+    # Frames, face crop, sizes
+    gv, gcr, gz, gsm, gsz = (g.get(n, (0, HY + i * 50)) for i, n in enumerate(("VIDEO", "CROP", "ZOOM", "SMOOTH", "SIZE")))
+    comps = g.node("GetVideoComponents", (260, HY), (360, 140), [], title="Video → frames, sound, fps")
+    allc = g.node("GetImageSize", (660, HY + 1160), (340, 100), [], title="Frames in the clip")
+    n8 = g.node("ComfyMathExpression", (660, HY + 1300), (340, 110), [("expression", "int((a + 6) / 8) * 8 + 1")], title="→ 8n + 1, rounded up (LTX's rule)", sockets=M1)
+    det = g.node("LoadMediaPipeFaceLandmarker", (260, HY + 180), (360, 70), [("model_name", "mediapipe_face_fp32.safetensors")],
+                 models=hf("Comfy-Org/mediapipe", "detection/mediapipe_face_fp32.safetensors", "detection"))
+    lm = g.node("MediaPipeFaceLandmarker", (260, HY + 290), (360, 200), [("detector_variant", "full"), ("num_faces", 1), ("min_confidence", 0.5),
+                                                                      ("missing_frame_fallback", "interpolate")], title="Find the face")
+    fm = g.node("MediaPipeFaceMask", (260, HY + 530), (360, 250), [("regions", "custom"), ("regions.face_oval", True), ("regions.lips", False),
+                                                                ("regions.left_eye", False), ("regions.right_eye", False), ("regions.irises", False)], title="Face oval")
+    mult = g.node("ComfyMathExpression", (260, HY + 820), (360, 120), [("expression", "a / b")], title="Box size (zoom ÷ smoothing)", sockets=M3[:2])
+    bc = g.node("BatchCropFromMask", (260, HY + 980), (360, 160), [("crop_size_mult", 1.0), ("bbox_smooth_alpha", 0.3)], title="Crop around the face")
+    pick = g.node("ComfySwitchNode", (260, HY + 1180), (360, 100), [("switch", False)], title="CROP TO FACE? face box : full frame")
+    g.link(gv, 0, comps, "video")
+    g.link(comps, 0, allc, "image")
+    g.link(allc, 2, n8, "values.a", "INT")
+    g.link(det, 0, lm, "face_detection_model")
+    g.link(comps, 0, lm, "image")
+    g.link(lm, 0, fm, "face_landmarks")
+    g.link(gz, 0, mult, "values.a", "FLOAT")
+    g.link(gsm, 0, mult, "values.b", "FLOAT")
+    g.link(comps, 0, bc, "original_images")
+    g.link(fm, 0, bc, "masks")
+    g.link(mult, 0, bc, "crop_size_mult", "FLOAT")
+    g.link(gsm, 0, bc, "bbox_smooth_alpha", "FLOAT")
+    g.link(comps, 0, pick, "on_false")
+    g.link(bc, 1, pick, "on_true")
+    g.link(gcr, 0, pick, "switch", "BOOLEAN")
+
+    fsize = g.node("GetImageSize", (660, HY), (360, 100), [], title="Work frames: size")
+    w1 = g.node("ComfyMathExpression", (660, HY + 140), (360, 120), [("expression", "round(sqrt(c * 1000000 * a / b) / 32) * 32")], title="Pass 1 width", sockets=M3)
+    h1 = g.node("ComfyMathExpression", (660, HY + 300), (360, 120), [("expression", "round(sqrt(c * 1000000 * b / a) / 32) * 32")], title="Pass 1 height", sockets=M3)
+    w2 = g.node("ComfyMathExpression", (660, HY + 460), (360, 110), [("expression", "a * 2")], title="Pass 2 width", sockets=M1)
+    h2 = g.node("ComfyMathExpression", (660, HY + 610), (360, 110), [("expression", "a * 2")], title="Pass 2 height", sockets=M1)
+    r1 = g.node("ResizeImageMaskNode", (660, HY + 760), (360, 160), [("resize_type", "scale dimensions"), ("resize_type.width", 896), ("resize_type.height", 576),
+                                                                    ("resize_type.crop", "disabled"), ("scale_method", "area")], title="Frames at pass 1 size")
+    r2 = g.node("ResizeImageMaskNode", (660, HY + 960), (360, 160), [("resize_type", "scale dimensions"), ("resize_type.width", 1792), ("resize_type.height", 1152),
+                                                                    ("resize_type.crop", "disabled"), ("scale_method", "area")], title="Frames at pass 2 size")
+    secs = g.node("ComfyMathExpression", (660, HY + 1450), (360, 120), [("expression", "a / b")], title="Clip seconds", sockets=M3[:2])
+    fint = g.node("LTXFloatToInt", (660, HY + 1610), (360, 60), [("a", 24.0)], title="fps as a whole number")
+    g.link(pick, 0, fsize, "image")
+    for e in (w1, h1):
+        g.link(fsize, 0, e, "values.a", "INT")
+        g.link(fsize, 1, e, "values.b", "INT")
+        g.link(gsz, 0, e, "values.c", "FLOAT")
+    g.link(w1, 1, w2, "values.a", "INT")
+    g.link(h1, 1, h2, "values.a", "INT")
+    g.link(pick, 0, r1, "input")
+    g.link(w1, 1, r1, "resize_type.width", "INT")
+    g.link(h1, 1, r1, "resize_type.height", "INT")
+    g.link(pick, 0, r2, "input")
+    g.link(w2, 1, r2, "resize_type.width", "INT")
+    g.link(h2, 1, r2, "resize_type.height", "INT")
+    g.link(n8, 1, secs, "values.a", "INT")
+    g.link(comps, 2, secs, "values.b", "FLOAT")
+    g.link(comps, 2, fint, "a", "FLOAT")
+    fsets = [g.set_("F1", r1, 0, (260, HY + 1460)), g.set_("F2", r2, 0, (260, HY + 1510)), g.set_("W1", w1, 1, (260, HY + 1560)), g.set_("H1", h1, 1, (260, HY + 1610)),
+             g.set_("LENGTH", n8, 1, (260, HY + 1660)), g.set_("SECONDS", secs, 0, (260, HY + 1710)), g.set_("FPS", comps, 2, (260, HY + 1760)),
+             g.set_("FPS_INT", fint, 0, (260, HY + 1810)), g.set_("SRC_AUDIO", comps, 1, (660, HY + 1710)), g.set_("ORIGINALS", comps, 0, (660, HY + 1760)), g.set_("N_FRAMES", allc, 2, (660, HY + 1910)),
+             g.set_("BBOXES", bc, 2, (660, HY + 1810)), g.set_("FACE_MASKS", fm, 0, (660, HY + 1860))]
+    g.group("Frames · face crop · sizes", [gv, gcr, gz, gsm, gsz, comps, allc, n8, det, lm, fm, mult, bc, pick, fsize, w1, h1, w2, h2, r1, r2, secs, fint] + fsets, G_HOOD)
+
+    # Voice source
+    x = 1080
+    gur, grec, gsec, gsa = (g.get(n, (x, HY + i * 50)) for i, n in enumerate(("USE_REC", "RECORDING", "SECONDS", "SRC_AUDIO")))
+    trim = g.node("TrimAudioDuration", (x + 260, HY), (360, 120), [("start_index", 0.0), ("duration", 5.0)], title="Recording, trimmed to the clip")
+    asrc = g.node("ComfySwitchNode", (x + 260, HY + 160), (360, 100), [("switch", False)], title="RECORDED? recording : clip's own sound")
+    g.link(grec, 0, trim, "audio")
+    g.link(gsec, 0, trim, "duration", "FLOAT")
+    g.link(gsa, 0, asrc, "on_false")
+    g.link(trim, 0, asrc, "on_true")
+    g.link(gur, 0, asrc, "switch", "BOOLEAN")
+    vsets = [g.set_("VOICE", asrc, 0, (x + 260, HY + 300))]
+    g.group("Voice source", [gur, grec, gsec, gsa, trim, asrc] + vsets, G_HOOD)
+
+    # Models
+    y2 = HY + 480
+    unet = g.node("UNETLoader", (x, y2), (420, 90), [("unet_name", "ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors"), ("weight_dtype", "default")],
+                  models=hf(R, "diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors", "diffusion_models"))
+    dub = g.node("LTXICLoRALoaderModelOnly", (x, y2 + 130), (420, 100), [("lora_name", "ltx-2.3-22b-ic-lora-dubit-0.9.safetensors"), ("strength_model", 1.0)],
+                 title="Dub-It IC-LoRA", models=hf("Lightricks/LTX-2.3-22b-IC-LoRA-DubIt", "ltx-2.3-22b-ic-lora-dubit-0.9.safetensors", "loras"))
+    clip = g.node("CLIPLoader", (x, y2 + 270), (420, 110), [("clip_name", "gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors"), ("type", "ltxv"), ("device", "default")],
+                  title="Text model (Gemma 4 12B)", models=hf(R, "text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors", "text_encoders"))
+    vvae = g.node("VAELoader", (x, y2 + 420), (420, 60), [("vae_name", "ltx-2.5-video-vae-bf16.safetensors")], title="Video VAE",
+                  models=hf(R, "vae/ltx-2.5-video-vae-bf16.safetensors", "vae"))
+    avae = g.node("VAELoader", (x, y2 + 520), (420, 60), [("vae_name", "ltx-2.5-audio-vae-bf16.safetensors")], title="Audio VAE",
+                  models=hf(R, "vae/ltx-2.5-audio-vae-bf16.safetensors", "vae"))
+    upm = g.node("LatentUpscaleModelLoader", (x, y2 + 620), (420, 60), [("model_name", "ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors")], title="2× latent upscaler",
+                 models=hf(R, "latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors", "latent_upscale_models"))
+    g.link(unet, 0, dub, "model")
+    msets = [g.set_(n, src, 0, (x, y2 + 720 + i * 50)) for i, (n, src) in enumerate((("MODEL", dub), ("CLIP", clip), ("VAE", vvae), ("AUDIO_VAE", avae), ("UPSCALER", upm)))]
+    g.group("Model · LTX-2.5 + Dub-It IC-LoRA", [unet, dub, clip, vvae, avae, upm] + msets, G_HOOD)
+
+    # Pass 1
+    x = 1780
+    gets1 = {n: g.get(n, (x, HY + i * 50)) for i, n in enumerate(("LINE", "CLIP", "MODEL", "VAE", "AUDIO_VAE", "F1", "W1", "H1", "LENGTH", "FPS", "FPS_INT", "VOICE", "USE_REC", "SEED"))}
+    pos = g.node("CLIPTextEncode", (x + 260, HY), (360, 120), [("text", "")], title="New line")
+    neg = g.node("CLIPTextEncode", (x + 260, HY + 160), (360, 120), [("text", "pc game, console game, video game, cartoon, childish, ugly")], title="Negative")
+    cond = g.node("LTXVConditioning", (x + 260, HY + 320), (360, 100), [("frame_rate", 24.0)])
+    empty = g.node("EmptyLTXVLatentVideo", (x + 260, HY + 460), (360, 150), [("width", 896), ("height", 576), ("length", 121), ("batch_size", 1)], title="Empty video (pass 1 size)")
+    guide1 = g.node("LTXAddVideoICLoRAGuide", (x + 260, HY + 650), (360, 340), [("frame_idx", 0), ("strength", 1.0), ("latent_downscale_factor", 1.0), ("crop", "disabled"),
+                    ("use_tiled_encode", True), ("tile_size", 256), ("tile_overlap", 64), ("use_streaming", False), ("tile_frames", 97)], title="The clip as the guide")
+    aenc = g.node("LTXVAudioVAEEncode", (x + 260, HY + 1030), (360, 70), [], title="Encode the voice")
+    ref1 = g.node("LTXVSetAudioRefTokens", (x + 260, HY + 1140), (360, 100), [], title="Voice to clone")
+    eaud = g.node("LTXVEmptyLatentAudio", (x + 260, HY + 1280), (360, 130), [("frames_number", 121), ("frame_rate", 24), ("batch_size", 1)], title="Empty audio (new speech)")
+    asw = g.node("ComfySwitchNode", (x + 260, HY + 1450), (360, 100), [("switch", False)], title="RECORDED? keep recording : new speech")
+    g.link(gets1["CLIP"], 0, pos, "clip")
+    g.link(gets1["LINE"], 0, pos, "text", "STRING")
+    g.link(gets1["CLIP"], 0, neg, "clip")
+    g.link(pos, 0, cond, "positive")
+    g.link(neg, 0, cond, "negative")
+    g.link(gets1["FPS"], 0, cond, "frame_rate", "FLOAT")
+    g.link(gets1["W1"], 0, empty, "width", "INT")
+    g.link(gets1["H1"], 0, empty, "height", "INT")
+    g.link(gets1["LENGTH"], 0, empty, "length", "INT")
+    g.link(cond, 0, guide1, "positive")
+    g.link(cond, 1, guide1, "negative")
+    g.link(gets1["VAE"], 0, guide1, "vae")
+    g.link(empty, 0, guide1, "latent")
+    g.link(gets1["F1"], 0, guide1, "image")
+    g.link(gets1["VOICE"], 0, aenc, "audio")
+    g.link(gets1["AUDIO_VAE"], 0, aenc, "audio_vae")
+    g.link(guide1, 0, ref1, "positive")
+    g.link(guide1, 1, ref1, "negative")
+    g.link(aenc, 0, ref1, "audio_latent")
+    g.link(gets1["AUDIO_VAE"], 0, eaud, "audio_vae")
+    g.link(gets1["LENGTH"], 0, eaud, "frames_number", "INT")
+    g.link(gets1["FPS_INT"], 0, eaud, "frame_rate", "INT")
+    g.link(eaud, 0, asw, "on_false")
+    g.link(ref1, 2, asw, "on_true")
+    g.link(gets1["USE_REC"], 0, asw, "switch", "BOOLEAN")
+
+    x1 = x + 660
+    cat1 = g.node("LTXVConcatAVLatent", (x1, HY), (340, 70), [])
+    cfg1 = g.node("CFGGuider", (x1, HY + 110), (340, 130), [("cfg", 1.0)])
+    noise1 = g.node("RandomNoise", (x1, HY + 280), (340, 90), [("noise_seed", 43), ("control_after_generate", "fixed")])
+    samp1 = g.node("KSamplerSelect", (x1, HY + 410), (340, 60), [("sampler_name", "euler")])
+    sig1 = g.node("ManualSigmas", (x1, HY + 510), (340, 100), [("sigmas", LTX_SIGMAS_1)], title="8 distilled steps")
+    sca1 = g.node("SamplerCustomAdvanced", (x1, HY + 650), (340, 140), [], title="Pass 1 (lips + speech)")
+    sep1 = g.node("LTXVSeparateAVLatent", (x1, HY + 830), (340, 70), [])
+    crop1 = g.node("LTXVCropGuides", (x1, HY + 940), (340, 100), [], title="Remove the guide frames")
+    g.link(guide1, 2, cat1, "video_latent")
+    g.link(asw, 0, cat1, "audio_latent")
+    g.link(gets1["MODEL"], 0, cfg1, "model")
+    g.link(ref1, 0, cfg1, "positive")
+    g.link(ref1, 1, cfg1, "negative")
+    g.link(gets1["SEED"], 0, noise1, "noise_seed", "INT")
+    g.link(noise1, 0, sca1, "noise")
+    g.link(cfg1, 0, sca1, "guider")
+    g.link(samp1, 0, sca1, "sampler")
+    g.link(sig1, 0, sca1, "sigmas")
+    g.link(cat1, 0, sca1, "latent_image")
+    g.link(sca1, 0, sep1, "av_latent")
+    g.link(guide1, 0, crop1, "positive")
+    g.link(guide1, 1, crop1, "negative")
+    g.link(sep1, 0, crop1, "latent")
+    p1sets = [g.set_("P1_POS", crop1, 0, (x1, HY + 1080)), g.set_("P1_NEG", crop1, 1, (x1, HY + 1130)), g.set_("P1_VIDEO", crop1, 2, (x1, HY + 1180)),
+              g.set_("P1_AUDIO", sep1, 1, (x1, HY + 1230))]
+    g.group("Pass 1 · lips and speech at low resolution (8 steps)", list(gets1.values()) + [pos, neg, cond, empty, guide1, aenc, ref1, eaud, asw,
+                                                                                         cat1, cfg1, noise1, samp1, sig1, sca1, sep1, crop1] + p1sets, G_HOOD)
+
+    # Pass 2
+    x = 2860
+    gets2 = {n: g.get(n, (x, HY + i * 50)) for i, n in enumerate(("P1_POS", "P1_NEG", "P1_VIDEO", "P1_AUDIO", "UPSCALER", "VAE", "MODEL", "F2", "SEED", "AUDIO_VAE"))}
+    ups = g.node("LTXVLatentUpsampler", (x + 260, HY), (360, 100), [], title="2× (in latent space)")
+    ref2 = g.node("LTXVSetAudioRefTokens", (x + 260, HY + 140), (360, 100), [], title="Pass 1's speech as the voice")
+    guide2 = g.node("LTXAddVideoICLoRAGuide", (x + 260, HY + 280), (360, 340), [("frame_idx", 0), ("strength", 1.0), ("latent_downscale_factor", 1.0), ("crop", "disabled"),
+                    ("use_tiled_encode", True), ("tile_size", 256), ("tile_overlap", 64), ("use_streaming", False), ("tile_frames", 97)], title="The clip again, at pass 2 size")
+    cat2 = g.node("LTXVConcatAVLatent", (x + 260, HY + 660), (360, 70), [])
+    g.link(gets2["P1_VIDEO"], 0, ups, "samples")
+    g.link(gets2["UPSCALER"], 0, ups, "upscale_model")
+    g.link(gets2["VAE"], 0, ups, "vae")
+    g.link(gets2["P1_POS"], 0, ref2, "positive")
+    g.link(gets2["P1_NEG"], 0, ref2, "negative")
+    g.link(gets2["P1_AUDIO"], 0, ref2, "audio_latent")
+    g.link(ref2, 0, guide2, "positive")
+    g.link(ref2, 1, guide2, "negative")
+    g.link(gets2["VAE"], 0, guide2, "vae")
+    g.link(ups, 0, guide2, "latent")
+    g.link(gets2["F2"], 0, guide2, "image")
+    g.link(guide2, 2, cat2, "video_latent")
+    g.link(ref2, 2, cat2, "audio_latent")
+    x2 = x + 660
+    cfg2 = g.node("CFGGuider", (x2, HY), (340, 130), [("cfg", 1.0)])
+    noise2 = g.node("RandomNoise", (x2, HY + 170), (340, 90), [("noise_seed", 43), ("control_after_generate", "fixed")])
+    samp2 = g.node("KSamplerSelect", (x2, HY + 300), (340, 60), [("sampler_name", "euler")])
+    sig2 = g.node("ManualSigmas", (x2, HY + 400), (340, 100), [("sigmas", LTX_SIGMAS_2)], title="3 refine steps")
+    sca2 = g.node("SamplerCustomAdvanced", (x2, HY + 540), (340, 140), [], title="Pass 2 (detail)")
+    sep2 = g.node("LTXVSeparateAVLatent", (x2, HY + 720), (340, 70), [])
+    crop2 = g.node("LTXVCropGuides", (x2, HY + 830), (340, 100), [], title="Remove the guide frames")
+    vdec = g.node("VAEDecodeTiled", (x2, HY + 970), (340, 150), [("tile_size", 512), ("overlap", 64), ("temporal_size", 64), ("temporal_overlap", 8)], title="Decode frames (tiled)")
+    adec = g.node("LTXVAudioVAEDecode", (x2, HY + 1160), (340, 70), [], title="Decode speech")
+    g.link(gets2["MODEL"], 0, cfg2, "model")
+    g.link(guide2, 0, cfg2, "positive")
+    g.link(guide2, 1, cfg2, "negative")
+    g.link(gets2["SEED"], 0, noise2, "noise_seed", "INT")
+    g.link(noise2, 0, sca2, "noise")
+    g.link(cfg2, 0, sca2, "guider")
+    g.link(samp2, 0, sca2, "sampler")
+    g.link(sig2, 0, sca2, "sigmas")
+    g.link(cat2, 0, sca2, "latent_image")
+    g.link(sca2, 0, sep2, "av_latent")
+    g.link(guide2, 0, crop2, "positive")
+    g.link(guide2, 1, crop2, "negative")
+    g.link(sep2, 0, crop2, "latent")
+    g.link(crop2, 2, vdec, "samples")
+    g.link(gets2["VAE"], 0, vdec, "vae")
+    g.link(sep2, 1, adec, "samples")
+    g.link(gets2["AUDIO_VAE"], 0, adec, "audio_vae")
+    p2sets = [g.set_("NEW_FRAMES", vdec, 0, (x2, HY + 1270)), g.set_("NEW_SPEECH", adec, 0, (x2, HY + 1320))]
+    g.group("Pass 2 · 2× upscale and refine (3 steps)", list(gets2.values()) + [ups, ref2, guide2, cat2, cfg2, noise2, samp2, sig2, sca2, sep2, crop2, vdec, adec] + p2sets, G_HOOD)
+
+    # Paste back, soundtrack, outputs
+    x = 3940
+    gets3 = {n: g.get(n, (x, HY + i * 50)) for i, n in enumerate(("NEW_FRAMES", "NEW_SPEECH", "VOICE", "USE_REC", "CROP", "ORIGINALS", "BBOXES", "FPS", "FACE_MASKS", "N_FRAMES"))}
+    cut = g.node("ImageFromBatch", (x + 260, HY - 140), (360, 100), [("batch_index", 0), ("length", 121)], title="Generated frames, cut to the clip's count")
+    g.link(gets3["NEW_FRAMES"], 0, cut, "image")
+    g.link(gets3["N_FRAMES"], 0, cut, "length", "INT")
+    unc = g.node("BatchUncrop", (x + 260, HY + 140), (360, 270), [("border_blending", 0.25), ("crop_rescale", 1.0), ("border_top", True), ("border_bottom", True),
+                                                                 ("border_left", True), ("border_right", True)], title="Paste the face back (soft border)")
+    fsw = g.node("ComfySwitchNode", (x + 260, HY + 450), (360, 100), [("switch", False)], title="CROP TO FACE? pasted back : as generated")
+    snd = g.node("ComfySwitchNode", (x + 260, HY + 590), (360, 100), [("switch", False)], title="RECORDED? recording : new speech")
+    vid_ = g.node("CreateVideo", (x + 260, HY + 730), (360, 100), [("fps", 24.0)], title="Result video")
+    sb = g.node("ResizeImageMaskNode", (x + 660, HY), (360, 130), [("resize_type", "scale height"), ("resize_type.height", 540), ("scale_method", "area")], title="Before, 540 high")
+    sa = g.node("ResizeImageMaskNode", (x + 660, HY + 170), (360, 130), [("resize_type", "scale height"), ("resize_type.height", 540), ("scale_method", "area")], title="After, 540 high")
+    cmpf = g.node("ImageStitch", (x + 660, HY + 340), (360, 170), [("direction", "right"), ("match_image_size", True), ("spacing_width", 0), ("spacing_color", "white")],
+                  title="Before | after")
+    cmpv = g.node("CreateVideo", (x + 660, HY + 550), (360, 100), [("fps", 24.0)], title="Comparison (new sound)")
+    f_img = g.node("ImageFromBatch", (x + 1060, HY), (360, 100), [("batch_index", 0), ("length", 1)], title="Frame 1")
+    m_img = g.node("MaskToImage", (x + 1060, HY + 140), (360, 50), [], title="face masks → image")
+    m_one = g.node("ImageFromBatch", (x + 1060, HY + 230), (360, 100), [("batch_index", 0), ("length", 1)], title="Mask of frame 1")
+    m_msk = g.node("ImageToMask", (x + 1060, HY + 370), (360, 80), [("channel", "red")], title="→ mask")
+    ov = g.node("ImageAndMaskPreview", (x + 1060, HY + 490), (360, 160), [("mask_opacity", 0.35), ("mask_color", "0, 255, 0"), ("pass_through", True)], title="Face in green")
+    box = g.node("BboxVisualize", (x + 1060, HY + 690), (360, 100), [("line_width", 6), ("bbox_format", "xywh")], title="+ the crop box")
+    first = g.node("ComfySwitchNode", (x + 1060, HY + 830), (360, 100), [("switch", False)], title="CROP TO FACE? box check : plain frame 1")
+    g.link(gets3["ORIGINALS"], 0, unc, "original_images")
+    g.link(cut, 0, unc, "cropped_images")
+    g.link(gets3["BBOXES"], 0, unc, "bboxes")
+    g.link(cut, 0, fsw, "on_false")
+    g.link(unc, 0, fsw, "on_true")
+    g.link(gets3["CROP"], 0, fsw, "switch", "BOOLEAN")
+    g.link(gets3["NEW_SPEECH"], 0, snd, "on_false")
+    g.link(gets3["VOICE"], 0, snd, "on_true")
+    g.link(gets3["USE_REC"], 0, snd, "switch", "BOOLEAN")
+    g.link(fsw, 0, vid_, "images")
+    g.link(snd, 0, vid_, "audio")
+    g.link(gets3["FPS"], 0, vid_, "fps", "FLOAT")
+    g.link(gets3["ORIGINALS"], 0, sb, "input")
+    g.link(fsw, 0, sa, "input")
+    g.link(sb, 0, cmpf, "image1")
+    g.link(sa, 0, cmpf, "image2")
+    g.link(cmpf, 0, cmpv, "images")
+    g.link(snd, 0, cmpv, "audio")
+    g.link(gets3["FPS"], 0, cmpv, "fps", "FLOAT")
+    g.link(gets3["ORIGINALS"], 0, f_img, "image")
+    g.link(gets3["FACE_MASKS"], 0, m_img, "mask")
+    g.link(m_img, 0, m_one, "image")
+    g.link(m_one, 0, m_msk, "image")
+    g.link(f_img, 0, ov, "image")
+    g.link(m_msk, 0, ov, "mask")
+    g.link(ov, 0, box, "images")
+    g.link(gets3["BBOXES"], 0, box, "bboxes")
+    g.link(f_img, 0, first, "on_false")
+    g.link(box, 0, first, "on_true")
+    g.link(gets3["CROP"], 0, first, "switch", "BOOLEAN")
+    osets = [g.set_("RESULT", vid_, 0, (x + 260, HY + 870)), g.set_("COMPARE", cmpv, 0, (x + 660, HY + 690)), g.set_("CROP_CHECK", first, 0, (x + 1060, HY + 970))]
+    g.group("Paste back · soundtrack · videos", list(gets3.values()) + [cut, unc, fsw, snd, vid_, sb, sa, cmpf, cmpv, f_img, m_img, m_one, m_msk, ov, box, first] + osets, G_HOOD)
+
+    RX = 1100
+    rr, rc, rk = g.get("RESULT", (RX, 0)), g.get("COMPARE", (RX, 660)), g.get("CROP_CHECK", (RX + 1220, 660))
+    sres = g.node("SaveVideo", (RX + 260, 0), (900, 600), [("filename_prefix", "lipsync/dub"), ("format", "auto"), ("format.codec", "auto")], title="RESULT (saved)")
+    scmp = g.node("SaveVideo", (RX + 260, 660), (900, 460), [("filename_prefix", "lipsync/compare"), ("format", "auto"), ("format.codec", "auto")],
+                  title="BEFORE | AFTER (saved)")
+    pchk = g.node("PreviewImage", (RX + 1480, 660), (520, 420), [], title="Face crop box (frame 1; with CROP TO FACE)", mode=0)
+    g.link(rr, 0, sres, "video")
+    g.link(rc, 0, scmp, "video")
+    g.link(rk, 0, pchk, "images")
+    g.group("⑥ Result", [rr, rc, rk, sres, scmp, pchk], G_RESULT)
+
+    g.note((-660, HY - 60), (600, 600), """## Under the hood
+
+- **Frames**: the clip (or the face box) is sized for two passes; LTX renders the next 8n + 1 frame count up, and the extras are cut off at the end (cheaper than copying every full-size frame).
+- **Guide + voice**: the original frames are attached as the **IC-LoRA guide** (identity, motion, background); the clip's sound (or your recording) is encoded as **voice reference tokens**.
+- **Pass 1**: lips and a brand-new speech track are generated together at low resolution (8 distilled steps). In recorded mode the speech track is your recording, **frozen**, so only the lips move to it.
+- **Pass 2**: the video is upscaled 2× in latent space and refined (3 steps), with pass 1's speech as the voice.
+- **Paste back** (face crop only): the generated face box goes back into the original frames with a soft border.
+- Big clips use a lot of **system RAM** (every frame is held as 32-bit float): keep them to ~4 MP and ~5 s; the before | after is made at 540 px high to save memory.""", title="Under the hood")
+    add_teaching_notes(g, {
+        "license": "LTX-2.x Community License (LTX-2.5, Dub-It IC-LoRA): free commercial use under $10M yearly revenue. Apache 2.0 (MediaPipe).",
+        "built_note": """## How this was built
+
+Lightricks' example **LTX-2.3 IC-LoRA Dub-It (two stages, distilled)** from the ComfyUI-LTXVideo pack, which this library first had as a hand-built workflow, rebuilt in the house layout and moved to **LTX-2.5**: the int8 transformer, Gemma 4 text model and VAEs shared with **4-video** and the other LTX workflows. The Dub-It LoRA is from LTX-2.3; Lightricks run their 2.3 IC-LoRAs on 2.5 in their own examples.
+
+**The A/B** (same clip, same new line, RTX 3090): LTX-2.3 fp8 and LTX-2.5 int8 both said the new line word for word (checked with a speech-to-text model) and looked the same; the voice was equally close. 2.5 was faster and needs ~40 GB less on disk.
+
+Kept from the hand-built version: text / recorded modes, face crop with smoothing, sizes from the frame's shape. New: the result is **saved pasted back** in face-crop mode, and a before | after video.
+
+**Try this**: a Portuguese or Spanish dub of the same line; SEED for another delivery; CROP TO FACE on a wide shot.""",
+        "next_note": """## Next →
+
+- **Mix the room sound back**: the result has only the new speech; lay the original background under it in your editor.
+- **Upscale**: **7-finish/upscale-video**.
+- **Face masks for compositing the mouth area only**: **8-face-body/face-track**.
+
+Results: `output/lipsync/`.""",
+    }, hood_y=HY, right_x=RX + 2060)
+    return g
+
+
 def build():
     return [(WORKFLOWS / "8-face-body/face-track/Face track (MediaPipe).json", face_track()),
             (WORKFLOWS / "8-face-body/replace/Replace or animate a character (SCAIL-2).json", replace_character()),
             (WORKFLOWS / "8-face-body/wounds/Wounds and bruises on video (Bernini-R).json", wounds()),
-            (WORKFLOWS / "8-face-body/body-capture/Body and face capture (SAM 3D Body).json", body_capture())]
+            (WORKFLOWS / "8-face-body/body-capture/Body and face capture (SAM 3D Body).json", body_capture()),
+            (WORKFLOWS / "8-face-body/lipsync/LipSync (LTX Dub-It).json", lipsync())]
