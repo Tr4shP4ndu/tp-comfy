@@ -1,0 +1,36 @@
+# LondonWW 3b · Plate to video: MiniMax H3 image-to-video (int8, 8-step Turbo LoRA) + the Fun ControlNet Union (depth). ~45 GB (shared with 4-video).
+# MiniMax H3 Community License. SeedVR2: Apache 2.0.
+
+nodes:
+  - https://github.com/kijai/ComfyUI-KJNodes
+
+models:
+  diffusion_models:
+    - url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors
+      name: minimax_h3_fl2va_pruned_int8_convrot.safetensors
+    # SHARPEN LOOK: SeedVR2 7B redraws the start look at 2x before it is animated
+    - url: https://huggingface.co/Comfy-Org/SeedVR2/resolve/main/diffusion_models/seedvr2_7b_int8_convrot.safetensors
+      name: seedvr2_7b_int8_convrot.safetensors
+  loras:
+    - url: https://huggingface.co/lightx2v/Minimax-h3-Turbo/resolve/main/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors
+      name: minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors
+  model_patches:
+    # Alibaba PAI's ControlNet Union for H3 (canny / depth / pose / inpaint in one), packaged by Comfy-Org
+    - url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/model_patches/minimax_h3_fun_controlnet_union_pruned_int8_convrot.safetensors
+      name: minimax_h3_fun_controlnet_union_pruned_int8_convrot.safetensors
+  text_encoders:
+    # int8, not the templates' NVFP4 file (that format is for RTX 50-series cards)
+    - url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors
+      name: qwen3vl_32b_minimax_h3_int8_convrot.safetensors
+  vae:
+    - url: https://huggingface.co/Comfy-Org/SeedVR2/resolve/main/vae/seedvr2_ema_vae_fp16.safetensors
+      name: seedvr2_ema_vae_fp16.safetensors
+    - url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors
+      name: minimax_h3_video_vae_int8_convrot.safetensors
+    - url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors
+      name: minimax_h3_audio_vae_fp32.safetensors
+
+inputs:
+  - assets/londonww_look.jpg
+  - assets/londonww_end.jpg
+  - assets/londonww_depth.mp4

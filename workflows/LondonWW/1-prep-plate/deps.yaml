@@ -1,0 +1,17 @@
+# LondonWW 1 · Prep the plate: 4 s of footage at 24 fps, its Depth Pro 2 depth video, first and last frame. ~4.7 GB (Depth Pro 2, all sizes).
+# The Depth Pro 2 pack downloads its weights from Hugging Face (apple/DepthPro2-*) into data/models/depthpro2 on first use.
+# Apple: sample-code licence (code) and ML research licence (weights).
+
+nodes:
+  - https://github.com/StanShumsky/ComfyUI-DepthPro2
+  - https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite
+  - https://github.com/kijai/ComfyUI-KJNodes
+
+pip:
+  # The Depth Pro 2 pack's EXR writer needs it, but lists it only as a dev extra
+  - OpenEXR
+
+inputs:
+  # A generated London street plate (FLUX 3 Klein still → LTX-2.5 push-in), so the pipeline runs before you have footage
+  - assets/londonww_plate.mp4
+  - assets/londonww_first.jpg
