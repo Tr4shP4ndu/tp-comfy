@@ -1,0 +1,3311 @@
+{
+ "id": "a1b412ca-96d8-5eed-9edb-8d6e7d8f7791",
+ "revision": 0,
+ "last_node_id": 67,
+ "last_link_id": 55,
+ "nodes": [
+  {
+   "id": 1,
+   "type": "MarkdownNote",
+   "pos": [
+    -660,
+    -60
+   ],
+   "size": [
+    600,
+    1250
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "# LondonWW 1 · Prep the plate\n\nTurns a piece of footage (a London street, a drone shot) into what the next two steps need:\n\n- **plate.mp4**: the 4 seconds you picked, at **24 fps** and **1920 × 1080** (centre-cropped to 16:9).\n- **depth.mp4**: **Depth Pro 2** depth of every frame (white = near). This *is* the camera move for step 3: push-ins, orbits and parallax all show up in it.\n- **first.png** / **last.png**: the **first and last frame** of those 4 seconds. Step 2 restyles both as a matching pair, so the video can start and end on them.\n\n## How to use it\n1. **① Plate**: load the clip, set **START** (seconds into the clip) and **SECONDS** (4).\n2. **Run**. ~3 min for 4 s at 1920 × 1080 (RTX 3090, depth model H). Files in `output/londonww/plate/`.\n\nNo clip yet, only a screenshot? Turn **IS VIDEO** off and load it as **IMAGE**: you get the first frame and its depth, enough for step 2.\n\n## The three steps\n1. **1-prep-plate** (Depth Pro 2): 4 s of your footage at 24 fps, its depth video, first and last frame.\n2. **2-ww2-look** (Qwen Image 2.1 Edit): the first frame as wartime London, a few variations (optionally a last frame too).\n3. **3-plate-to-video** (LTX-2.5 + Union Control): the chosen look + the depth video → 4 s that move like the plate (the default and the most stable).\n   Or **3b-plate-to-video-h3** (MiniMax H3): the same with another model.\n   Or **3c-plate-to-video-matched-end**: step 3 run twice, so the last second is held on an end frame that matches your look.\n\nEach step loads one model family and saves to `output/londonww/`, so run them one after the other.\n\n**License:** Apple Depth Pro 2: Apple sample-code licence (code) and ML research licence (weights, research use). Footage from YouTube is for internal lookdev only.\n\n---\n**Your own version:** this file is rebuilt by `make build`, so use **Workflow → Save As** (e.g. into `my/`) before changing it."
+   ],
+   "title": "START HERE",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 2,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    0
+   ],
+   "size": [
+    400,
+    560
+   ],
+   "flags": {},
+   "order": 2,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**VIDEO**: any clip (MP4, MOV). It is read at **24 fps** whatever its own rate (25, 30, 60 fps footage is resampled), so 4 seconds stays 4 seconds.\n\n**START**: where the 4 seconds begin, in seconds from the start of the clip. The frame at START is the **first frame**; the one SECONDS later is the **last frame**.\n\n**SECONDS**: how long (4). LTX in step 3 needs 8n + 1 frames: 4 s → 97 frames.\n\n**IS VIDEO** off: use **IMAGE** instead (a still, e.g. a screenshot).\n\nPick a stretch with **one steady move** (a drone drift, a slow push down the street) and no cuts."
+   ],
+   "title": "Your plate",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 3,
+   "type": "VHS_LoadVideo",
+   "pos": [
+    430,
+    0
+   ],
+   "size": [
+    480,
+    640
+   ],
+   "flags": {},
+   "order": 3,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "meta_batch",
+     "type": "VHS_BatchManager",
+     "link": null,
+     "shape": 7
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": null,
+     "shape": 7
+    },
+    {
+     "name": "skip_first_frames",
+     "type": "INT",
+     "widget": {
+      "name": "skip_first_frames"
+     },
+     "link": 6
+    },
+    {
+     "name": "frame_load_cap",
+     "type": "INT",
+     "widget": {
+      "name": "frame_load_cap"
+     },
+     "link": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      1
+     ]
+    },
+    {
+     "name": "frame_count",
+     "type": "INT",
+     "links": null
+    },
+    {
+     "name": "audio",
+     "type": "AUDIO",
+     "links": null
+    },
+    {
+     "name": "video_info",
+     "type": "VHS_VIDEOINFO",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VHS_LoadVideo",
+    "cnr_id": "comfyui-videohelpersuite"
+   },
+   "widgets_values": {
+    "video": "londonww_plate.mp4",
+    "force_rate": 24,
+    "custom_width": 0,
+    "custom_height": 1080,
+    "frame_load_cap": 97,
+    "skip_first_frames": 0,
+    "select_every_nth": 1,
+    "format": "AnimateDiff",
+    "choose video to upload": "image",
+    "videopreview": {
+     "hidden": false,
+     "paused": false,
+     "params": {}
+    }
+   },
+   "title": "VIDEO",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 4,
+   "type": "LoadImage",
+   "pos": [
+    950,
+    0
+   ],
+   "size": [
+    440,
+    400
+   ],
+   "flags": {},
+   "order": 4,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      2
+     ]
+    },
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LoadImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "londonww_first.jpg",
+    "image"
+   ],
+   "title": "IMAGE (when IS VIDEO is off)",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 5,
+   "type": "PrimitiveBoolean",
+   "pos": [
+    950,
+    440
+   ],
+   "size": [
+    440,
+    70
+   ],
+   "flags": {},
+   "order": 5,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": [
+      3
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveBoolean",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    true
+   ],
+   "title": "IS VIDEO",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 6,
+   "type": "PrimitiveFloat",
+   "pos": [
+    950,
+    550
+   ],
+   "size": [
+    440,
+    80
+   ],
+   "flags": {},
+   "order": 6,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
+      4
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveFloat",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    0.0
+   ],
+   "title": "START (seconds)",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 7,
+   "type": "PrimitiveFloat",
+   "pos": [
+    950,
+    670
+   ],
+   "size": [
+    440,
+    80
+   ],
+   "flags": {},
+   "order": 7,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
+      5
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveFloat",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    4.0
+   ],
+   "title": "SECONDS",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 8,
+   "type": "SetNode",
+   "pos": [
+    430,
+    690
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 8,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 1
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "FRAMES_IN"
+   },
+   "widgets_values": [
+    "FRAMES_IN"
+   ],
+   "title": "Set_FRAMES_IN",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 9,
+   "type": "SetNode",
+   "pos": [
+    690,
+    690
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 9,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 2
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "IMAGE"
+   },
+   "widgets_values": [
+    "IMAGE"
+   ],
+   "title": "Set_IMAGE",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 10,
+   "type": "SetNode",
+   "pos": [
+    430,
+    740
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 10,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "link": 3
+    }
+   ],
+   "outputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "IS_VIDEO"
+   },
+   "widgets_values": [
+    "IS_VIDEO"
+   ],
+   "title": "Set_IS_VIDEO",
+   "color": "#533",
+   "bgcolor": "#744"
+  },
+  {
+   "id": 11,
+   "type": "ComfyMathExpression",
+   "pos": [
+    1430,
+    0
+   ],
+   "size": [
+    300,
+    110
+   ],
+   "flags": {},
+   "order": 11,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "FLOAT,INT,BOOLEAN",
+     "shape": 7,
+     "label": "a",
+     "link": 4
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": null
+    },
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      6
+     ]
+    },
+    {
+     "name": "BOOL",
+     "type": "BOOLEAN",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfyMathExpression",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "round(a * 24)"
+   ],
+   "title": "START → frames to skip"
+  },
+  {
+   "id": 12,
+   "type": "ComfyMathExpression",
+   "pos": [
+    1430,
+    150
+   ],
+   "size": [
+    300,
+    110
+   ],
+   "flags": {},
+   "order": 12,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "FLOAT,INT,BOOLEAN",
+     "shape": 7,
+     "label": "a",
+     "link": 5
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": null
+    },
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      7
+     ]
+    },
+    {
+     "name": "BOOL",
+     "type": "BOOLEAN",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfyMathExpression",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "1 + floor(a * 24 / 8) * 8"
+   ],
+   "title": "SECONDS → 8n + 1 frames"
+  },
+  {
+   "id": 13,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    900
+   ],
+   "size": [
+    400,
+    380
+   ],
+   "flags": {},
+   "order": 13,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**FOCAL LENGTH**: the lens as a 35 mm equivalent, if you know it (drone cameras are often ~24 mm). **0** = let Depth Pro 2 estimate it. Step 3 only needs near/far, so 0 is fine; a known lens matters for the Z EXR.\n\n**DEPTH MODEL**: **H** (sharpest, default). *precision* stays **bf16**."
+   ],
+   "title": "Lens and model",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 14,
+   "type": "PrimitiveFloat",
+   "pos": [
+    430,
+    900
+   ],
+   "size": [
+    480,
+    80
+   ],
+   "flags": {},
+   "order": 14,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
+      8
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveFloat",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    0.0
+   ],
+   "title": "FOCAL LENGTH (mm, 0 = estimate)",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 15,
+   "type": "DepthPro2Loader",
+   "pos": [
+    430,
+    1020
+   ],
+   "size": [
+    480,
+    130
+   ],
+   "flags": {},
+   "order": 15,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "model",
+     "type": "DEPTHPRO2_MODEL",
+     "links": [
+      9
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "DepthPro2Loader",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "depthpro2-h",
+    "bf16",
+    "auto"
+   ],
+   "title": "DEPTH MODEL",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 16,
+   "type": "SetNode",
+   "pos": [
+    430,
+    1190
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 16,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "link": 8
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "FOCAL_MM"
+   },
+   "widgets_values": [
+    "FOCAL_MM"
+   ],
+   "title": "Set_FOCAL_MM",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 17,
+   "type": "SetNode",
+   "pos": [
+    690,
+    1190
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 17,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "DEPTHPRO2_MODEL",
+     "type": "DEPTHPRO2_MODEL",
+     "link": 9
+    }
+   ],
+   "outputs": [
+    {
+     "name": "DEPTHPRO2_MODEL",
+     "type": "DEPTHPRO2_MODEL",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "DP_MODEL"
+   },
+   "widgets_values": [
+    "DP_MODEL"
+   ],
+   "title": "Set_DP_MODEL",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 18,
+   "type": "GetNode",
+   "pos": [
+    0,
+    1500
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 18,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      10
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "IMAGE"
+   ],
+   "title": "Get_IMAGE",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 19,
+   "type": "GetNode",
+   "pos": [
+    0,
+    1550
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 19,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      11
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FRAMES_IN"
+   ],
+   "title": "Get_FRAMES_IN",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 20,
+   "type": "GetNode",
+   "pos": [
+    0,
+    1600
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 20,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": [
+      12
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "IS_VIDEO"
+   ],
+   "title": "Get_IS_VIDEO",
+   "color": "#533",
+   "bgcolor": "#744"
+  },
+  {
+   "id": 21,
+   "type": "GetNode",
+   "pos": [
+    0,
+    1650
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 21,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "DEPTHPRO2_MODEL",
+     "type": "DEPTHPRO2_MODEL",
+     "links": [
+      30
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "DP_MODEL"
+   ],
+   "title": "Get_DP_MODEL",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 22,
+   "type": "GetNode",
+   "pos": [
+    0,
+    1700
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 22,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
+      32
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FOCAL_MM"
+   ],
+   "title": "Get_FOCAL_MM",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 23,
+   "type": "ComfySwitchNode",
+   "pos": [
+    260,
+    1500
+   ],
+   "size": [
+    340,
+    100
+   ],
+   "flags": {},
+   "order": 23,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "on_false",
+     "type": "*",
+     "link": 10,
+     "shape": 7
+    },
+    {
+     "name": "on_true",
+     "type": "*",
+     "link": 11,
+     "shape": 7
+    },
+    {
+     "name": "switch",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "switch"
+     },
+     "link": 12
+    }
+   ],
+   "outputs": [
+    {
+     "name": "output",
+     "type": "*",
+     "links": [
+      13
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfySwitchNode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    true
+   ],
+   "title": "IS VIDEO? frames : image"
+  },
+  {
+   "id": 24,
+   "type": "ImageScale",
+   "pos": [
+    260,
+    1640
+   ],
+   "size": [
+    340,
+    150
+   ],
+   "flags": {},
+   "order": 24,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 13
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      14
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageScale",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "lanczos",
+    1920,
+    1080,
+    "center"
+   ],
+   "title": "→ 1920 × 1080 (centre crop)"
+  },
+  {
+   "id": 25,
+   "type": "GetImageSizeAndCount",
+   "pos": [
+    640,
+    1500
+   ],
+   "size": [
+    300,
+    120
+   ],
+   "flags": {},
+   "order": 25,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 14
+    }
+   ],
+   "outputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "links": [
+      16,
+      22,
+      25
+     ]
+    },
+    {
+     "name": "width",
+     "type": "INT",
+     "links": null
+    },
+    {
+     "name": "height",
+     "type": "INT",
+     "links": null
+    },
+    {
+     "name": "count",
+     "type": "INT",
+     "links": [
+      15,
+      18,
+      20
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetImageSizeAndCount",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "How many frames"
+  },
+  {
+   "id": 26,
+   "type": "ComfyMathExpression",
+   "pos": [
+    640,
+    1660
+   ],
+   "size": [
+    300,
+    110
+   ],
+   "flags": {},
+   "order": 26,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "FLOAT,INT,BOOLEAN",
+     "shape": 7,
+     "label": "a",
+     "link": 15
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": null
+    },
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      17,
+      19,
+      21
+     ]
+    },
+    {
+     "name": "BOOL",
+     "type": "BOOLEAN",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfyMathExpression",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "1 + round((a - 1) / 8) * 8"
+   ],
+   "title": "→ nearest 8n + 1 (LTX)"
+  },
+  {
+   "id": 27,
+   "type": "ImageFromBatch",
+   "pos": [
+    640,
+    1810
+   ],
+   "size": [
+    300,
+    100
+   ],
+   "flags": {},
+   "order": 27,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 16
+    },
+    {
+     "name": "length",
+     "type": "INT",
+     "widget": {
+      "name": "length"
+     },
+     "link": 17
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      27
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageFromBatch",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    0,
+    97
+   ],
+   "title": "Keep up to 8n + 1 frames"
+  },
+  {
+   "id": 28,
+   "type": "ComfyMathExpression",
+   "pos": [
+    640,
+    1950
+   ],
+   "size": [
+    300,
+    110
+   ],
+   "flags": {},
+   "order": 28,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "FLOAT,INT,BOOLEAN",
+     "shape": 7,
+     "label": "a",
+     "link": 18
+    },
+    {
+     "name": "values.b",
+     "type": "FLOAT,INT,BOOLEAN",
+     "shape": 7,
+     "label": "b",
+     "link": 19
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": null
+    },
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      24
+     ]
+    },
+    {
+     "name": "BOOL",
+     "type": "BOOLEAN",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfyMathExpression",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "max(b - a, 1)"
+   ],
+   "title": "Frames short (max 4)"
+  },
+  {
+   "id": 29,
+   "type": "ComfyMathExpression",
+   "pos": [
+    640,
+    2100
+   ],
+   "size": [
+    300,
+    110
+   ],
+   "flags": {},
+   "order": 29,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "FLOAT,INT,BOOLEAN",
+     "shape": 7,
+     "label": "a",
+     "link": 20
+    },
+    {
+     "name": "values.b",
+     "type": "FLOAT,INT,BOOLEAN",
+     "shape": 7,
+     "label": "b",
+     "link": 21
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": null
+    },
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": null
+    },
+    {
+     "name": "BOOL",
+     "type": "BOOLEAN",
+     "links": [
+      29
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfyMathExpression",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "b > a"
+   ],
+   "title": "Short of it?"
+  },
+  {
+   "id": 30,
+   "type": "ImageFromBatch",
+   "pos": [
+    980,
+    1500
+   ],
+   "size": [
+    300,
+    100
+   ],
+   "flags": {},
+   "order": 30,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 22
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      23
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageFromBatch",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    -1,
+    1
+   ],
+   "title": "Last frame"
+  },
+  {
+   "id": 31,
+   "type": "RepeatImageBatch",
+   "pos": [
+    980,
+    1640
+   ],
+   "size": [
+    300,
+    80
+   ],
+   "flags": {},
+   "order": 31,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 23
+    },
+    {
+     "name": "amount",
+     "type": "INT",
+     "widget": {
+      "name": "amount"
+     },
+     "link": 24
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      26
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "RepeatImageBatch",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    1
+   ],
+   "title": "Hold it"
+  },
+  {
+   "id": 32,
+   "type": "ImageBatch",
+   "pos": [
+    980,
+    1760
+   ],
+   "size": [
+    300,
+    70
+   ],
+   "flags": {},
+   "order": 32,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image1",
+     "type": "IMAGE",
+     "link": 25
+    },
+    {
+     "name": "image2",
+     "type": "IMAGE",
+     "link": 26
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      28
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageBatch",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Frames + held last frame"
+  },
+  {
+   "id": 33,
+   "type": "ComfySwitchNode",
+   "pos": [
+    980,
+    1870
+   ],
+   "size": [
+    300,
+    100
+   ],
+   "flags": {},
+   "order": 33,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "on_false",
+     "type": "*",
+     "link": 27,
+     "shape": 7
+    },
+    {
+     "name": "on_true",
+     "type": "*",
+     "link": 28,
+     "shape": 7
+    },
+    {
+     "name": "switch",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "switch"
+     },
+     "link": 29
+    }
+   ],
+   "outputs": [
+    {
+     "name": "output",
+     "type": "*",
+     "links": [
+      31,
+      33
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfySwitchNode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    false
+   ],
+   "title": "Short? padded : cut"
+  },
+  {
+   "id": 34,
+   "type": "DepthPro2Video",
+   "pos": [
+    260,
+    1830
+   ],
+   "size": [
+    340,
+    260
+   ],
+   "flags": {},
+   "order": 34,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "DEPTHPRO2_MODEL",
+     "link": 30
+    },
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 31
+    },
+    {
+     "name": "focal_length_mm",
+     "type": "FLOAT",
+     "widget": {
+      "name": "focal_length_mm"
+     },
+     "link": 32
+    }
+   ],
+   "outputs": [
+    {
+     "name": "depth_image",
+     "type": "IMAGE",
+     "links": [
+      34
+     ]
+    },
+    {
+     "name": "depth_meters",
+     "type": "DEPTHPRO2_DEPTH",
+     "links": [
+      35
+     ]
+    },
+    {
+     "name": "focal_length_px",
+     "type": "FLOAT",
+     "links": [
+      36
+     ]
+    },
+    {
+     "name": "sky_mask",
+     "type": "MASK",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "DepthPro2Video",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    16,
+    4,
+    true,
+    "buffered",
+    0.0,
+    0
+   ],
+   "title": "Depth Pro 2 (frames together)"
+  },
+  {
+   "id": 35,
+   "type": "SetNode",
+   "pos": [
+    260,
+    2130
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 35,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "*",
+     "type": "*",
+     "link": 33
+    }
+   ],
+   "outputs": [
+    {
+     "name": "*",
+     "type": "*",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "FRAMES"
+   },
+   "widgets_values": [
+    "FRAMES"
+   ],
+   "title": "Set_FRAMES",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 36,
+   "type": "SetNode",
+   "pos": [
+    260,
+    2180
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 36,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 34
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "DEPTH"
+   },
+   "widgets_values": [
+    "DEPTH"
+   ],
+   "title": "Set_DEPTH",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 37,
+   "type": "SetNode",
+   "pos": [
+    260,
+    2230
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 37,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "DEPTHPRO2_DEPTH",
+     "type": "DEPTHPRO2_DEPTH",
+     "link": 35
+    }
+   ],
+   "outputs": [
+    {
+     "name": "DEPTHPRO2_DEPTH",
+     "type": "DEPTHPRO2_DEPTH",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "DEPTH_M"
+   },
+   "widgets_values": [
+    "DEPTH_M"
+   ],
+   "title": "Set_DEPTH_M",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 38,
+   "type": "SetNode",
+   "pos": [
+    260,
+    2280
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 38,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "link": 36
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "FOCAL_PX"
+   },
+   "widgets_values": [
+    "FOCAL_PX"
+   ],
+   "title": "Set_FOCAL_PX",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 39,
+   "type": "GetNode",
+   "pos": [
+    1360,
+    1500
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 39,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "*",
+     "type": "*",
+     "links": [
+      37,
+      38,
+      42
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FRAMES"
+   ],
+   "title": "Get_FRAMES",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 40,
+   "type": "GetNode",
+   "pos": [
+    1360,
+    1550
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 40,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      39,
+      43
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "DEPTH"
+   ],
+   "title": "Get_DEPTH",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 41,
+   "type": "GetNode",
+   "pos": [
+    1360,
+    1600
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 41,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "DEPTHPRO2_DEPTH",
+     "type": "DEPTHPRO2_DEPTH",
+     "links": [
+      44
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "DEPTH_M"
+   ],
+   "title": "Get_DEPTH_M",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 42,
+   "type": "GetNode",
+   "pos": [
+    1360,
+    1650
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 42,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
+      45
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FOCAL_PX"
+   ],
+   "title": "Get_FOCAL_PX",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 43,
+   "type": "ImageFromBatch",
+   "pos": [
+    1620,
+    1500
+   ],
+   "size": [
+    340,
+    100
+   ],
+   "flags": {},
+   "order": 43,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 37
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      40,
+      46
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageFromBatch",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    0,
+    1
+   ],
+   "title": "First frame"
+  },
+  {
+   "id": 44,
+   "type": "ImageFromBatch",
+   "pos": [
+    1620,
+    1640
+   ],
+   "size": [
+    340,
+    100
+   ],
+   "flags": {},
+   "order": 44,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 38
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      47
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageFromBatch",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    -1,
+    1
+   ],
+   "title": "Last frame"
+  },
+  {
+   "id": 45,
+   "type": "ImageFromBatch",
+   "pos": [
+    1620,
+    1780
+   ],
+   "size": [
+    340,
+    100
+   ],
+   "flags": {},
+   "order": 45,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 39
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      41
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageFromBatch",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    0,
+    1
+   ],
+   "title": "First depth frame"
+  },
+  {
+   "id": 46,
+   "type": "ImageStitch",
+   "pos": [
+    1620,
+    1920
+   ],
+   "size": [
+    340,
+    170
+   ],
+   "flags": {},
+   "order": 46,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image1",
+     "type": "IMAGE",
+     "link": 40
+    },
+    {
+     "name": "image2",
+     "type": "IMAGE",
+     "link": 41,
+     "shape": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      48
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageStitch",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "right",
+    true,
+    0,
+    "white"
+   ],
+   "title": "First frame | its depth"
+  },
+  {
+   "id": 47,
+   "type": "CreateVideo",
+   "pos": [
+    2000,
+    1500
+   ],
+   "size": [
+    340,
+    100
+   ],
+   "flags": {},
+   "order": 47,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 42
+    },
+    {
+     "name": "audio",
+     "type": "AUDIO",
+     "link": null,
+     "shape": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      49
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CreateVideo",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    24.0
+   ],
+   "title": "Plate → video (24 fps)"
+  },
+  {
+   "id": 48,
+   "type": "CreateVideo",
+   "pos": [
+    2000,
+    1640
+   ],
+   "size": [
+    340,
+    100
+   ],
+   "flags": {},
+   "order": 48,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 43
+    },
+    {
+     "name": "audio",
+     "type": "AUDIO",
+     "link": null,
+     "shape": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      50
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CreateVideo",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    24.0
+   ],
+   "title": "Depth → video (24 fps)"
+  },
+  {
+   "id": 49,
+   "type": "DepthPro2SaveFloat",
+   "pos": [
+    2000,
+    1780
+   ],
+   "size": [
+    340,
+    170
+   ],
+   "flags": {},
+   "order": 49,
+   "mode": 2,
+   "inputs": [
+    {
+     "name": "depth",
+     "type": "DEPTHPRO2_DEPTH",
+     "link": 44
+    },
+    {
+     "name": "focal_length_px",
+     "type": "FLOAT",
+     "widget": {
+      "name": "focal_length_px"
+     },
+     "link": 45
+    }
+   ],
+   "outputs": [],
+   "properties": {
+    "Node name for S&R": "DepthPro2SaveFloat",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "londonww/plate/z/depth",
+    "exr",
+    1000.0
+   ],
+   "title": "Z depth EXR, metres (muted: Ctrl+M to save)"
+  },
+  {
+   "id": 50,
+   "type": "SetNode",
+   "pos": [
+    2000,
+    1990
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 50,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 46
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "FIRST"
+   },
+   "widgets_values": [
+    "FIRST"
+   ],
+   "title": "Set_FIRST",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 51,
+   "type": "SetNode",
+   "pos": [
+    2260,
+    1990
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 51,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 47
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "LAST"
+   },
+   "widgets_values": [
+    "LAST"
+   ],
+   "title": "Set_LAST",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 52,
+   "type": "SetNode",
+   "pos": [
+    2000,
+    2040
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 52,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 48
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "CHECK"
+   },
+   "widgets_values": [
+    "CHECK"
+   ],
+   "title": "Set_CHECK",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 53,
+   "type": "SetNode",
+   "pos": [
+    2260,
+    2040
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 53,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "link": 49
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "PLATE_VIDEO"
+   },
+   "widgets_values": [
+    "PLATE_VIDEO"
+   ],
+   "title": "Set_PLATE_VIDEO",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 54,
+   "type": "SetNode",
+   "pos": [
+    2000,
+    2090
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 54,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "link": 50
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "DEPTH_VIDEO"
+   },
+   "widgets_values": [
+    "DEPTH_VIDEO"
+   ],
+   "title": "Set_DEPTH_VIDEO",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 55,
+   "type": "GetNode",
+   "pos": [
+    2700,
+    0
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 55,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      51
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "CHECK"
+   ],
+   "title": "Get_CHECK",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 56,
+   "type": "GetNode",
+   "pos": [
+    2700,
+    640
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 56,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      52
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FIRST"
+   ],
+   "title": "Get_FIRST",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 57,
+   "type": "GetNode",
+   "pos": [
+    2700,
+    690
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 57,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      53
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "LAST"
+   ],
+   "title": "Get_LAST",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 58,
+   "type": "GetNode",
+   "pos": [
+    2700,
+    1080
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 58,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      54
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "PLATE_VIDEO"
+   ],
+   "title": "Get_PLATE_VIDEO",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 59,
+   "type": "GetNode",
+   "pos": [
+    2700,
+    1130
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 59,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      55
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "DEPTH_VIDEO"
+   ],
+   "title": "Get_DEPTH_VIDEO",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 60,
+   "type": "PreviewImage",
+   "pos": [
+    2960,
+    0
+   ],
+   "size": [
+    900,
+    560
+   ],
+   "flags": {},
+   "order": 60,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 51
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PreviewImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "FIRST FRAME | DEPTH (white = near)"
+  },
+  {
+   "id": 61,
+   "type": "SaveImage",
+   "pos": [
+    2960,
+    640
+   ],
+   "size": [
+    440,
+    380
+   ],
+   "flags": {},
+   "order": 61,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 52
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "londonww/plate/first"
+   ],
+   "title": "FIRST FRAME → step 2 (first.png)"
+  },
+  {
+   "id": 62,
+   "type": "SaveImage",
+   "pos": [
+    3420,
+    640
+   ],
+   "size": [
+    440,
+    380
+   ],
+   "flags": {},
+   "order": 62,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 53
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "londonww/plate/last"
+   ],
+   "title": "LAST FRAME → step 2 (last.png)"
+  },
+  {
+   "id": 63,
+   "type": "SaveVideo",
+   "pos": [
+    2960,
+    1080
+   ],
+   "size": [
+    440,
+    400
+   ],
+   "flags": {},
+   "order": 63,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "link": 54
+    }
+   ],
+   "outputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveVideo",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "londonww/plate/plate",
+    "auto",
+    "auto"
+   ],
+   "title": "plate.mp4 (to compare with step 3)"
+  },
+  {
+   "id": 64,
+   "type": "SaveVideo",
+   "pos": [
+    3420,
+    1080
+   ],
+   "size": [
+    440,
+    400
+   ],
+   "flags": {},
+   "order": 64,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "link": 55
+    }
+   ],
+   "outputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveVideo",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "londonww/plate/depth",
+    "auto",
+    "auto"
+   ],
+   "title": "depth.mp4 → step 3"
+  },
+  {
+   "id": 65,
+   "type": "MarkdownNote",
+   "pos": [
+    -660,
+    1440
+   ],
+   "size": [
+    600,
+    560
+   ],
+   "flags": {},
+   "order": 65,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## Under the hood\n\n- **Load Video (VideoHelperSuite)** reads the clip at a forced 24 fps and **1080 high** (4K footage would need ~10 GB of memory at full size), skipping START × 24 frames and keeping 8n + 1 (97 for 4 s).\n- The frames are centre-cropped to **1920 × 1080**, then brought to the **nearest** 8n + 1 (LTX needs 89 or 97): a clip a hair short of 4 s gives 96 frames, so the last one is held for 1 frame more (never more than 4).\n- **Depth Pro 2 Video** looks at 16 frames at a time (4 shared) with **one focal length** and normalises the grey depth over the **whole clip**, so it doesn't pump or flicker: step 3 reads its changes as camera motion.\n- **Exports**: first and last frame, plate and depth as 24 fps videos, and (muted) the metric Z depth as an EXR sequence for comp."
+   ],
+   "title": "Under the hood",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 66,
+   "type": "MarkdownNote",
+   "pos": [
+    -640,
+    2100
+   ],
+   "size": [
+    580,
+    760
+   ],
+   "flags": {},
+   "order": 66,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## How this was built\n\nFrom **3-passes/depth-pro**, cut down to what the pipeline needs: the frames conformed to 24 fps and 16:9 (ComfyUI's own video loader can't change the frame rate, so this uses VideoHelperSuite's), the depth as a **video** for the IC-LoRA, and the frames step 2 restyles. The full set of passes (position EXR, point cloud, sky mask) is in **3-passes/depth-pro**.\n\n**Why depth, not lines (canny):** edges would carry every modern detail (signs, cars, intact window frames) into the WW2 shot; depth carries the move and the big shapes only.\n\n**Try this**: a drone clip vs a street clip; FOCAL LENGTH 24; Ctrl+M on the Z EXR node to also get metres for Nuke."
+   ],
+   "title": "How this was built",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 67,
+   "type": "MarkdownNote",
+   "pos": [
+    3920,
+    0
+   ],
+   "size": [
+    520,
+    560
+   ],
+   "flags": {},
+   "order": 67,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## Next →\n\n- **Step 2**: *LondonWW/2-ww2-look*: `first_…png` as FIRST FRAME and `last_…png` as LAST FRAME.\n- **Step 3** needs `depth.mp4` from here: download it (right-click → Save) and load it as DEPTH VIDEO there.\n\nResults: `output/londonww/plate/`."
+   ],
+   "title": "Next →",
+   "color": "#432",
+   "bgcolor": "#653"
+  }
+ ],
+ "links": [
+  [
+   1,
+   3,
+   0,
+   8,
+   0,
+   "IMAGE"
+  ],
+  [
+   2,
+   4,
+   0,
+   9,
+   0,
+   "IMAGE"
+  ],
+  [
+   3,
+   5,
+   0,
+   10,
+   0,
+   "BOOLEAN"
+  ],
+  [
+   4,
+   6,
+   0,
+   11,
+   0,
+   "FLOAT"
+  ],
+  [
+   5,
+   7,
+   0,
+   12,
+   0,
+   "FLOAT"
+  ],
+  [
+   6,
+   11,
+   1,
+   3,
+   2,
+   "INT"
+  ],
+  [
+   7,
+   12,
+   1,
+   3,
+   3,
+   "INT"
+  ],
+  [
+   8,
+   14,
+   0,
+   16,
+   0,
+   "FLOAT"
+  ],
+  [
+   9,
+   15,
+   0,
+   17,
+   0,
+   "DEPTHPRO2_MODEL"
+  ],
+  [
+   10,
+   18,
+   0,
+   23,
+   0,
+   "IMAGE"
+  ],
+  [
+   11,
+   19,
+   0,
+   23,
+   1,
+   "IMAGE"
+  ],
+  [
+   12,
+   20,
+   0,
+   23,
+   2,
+   "BOOLEAN"
+  ],
+  [
+   13,
+   23,
+   0,
+   24,
+   0,
+   "*"
+  ],
+  [
+   14,
+   24,
+   0,
+   25,
+   0,
+   "IMAGE"
+  ],
+  [
+   15,
+   25,
+   3,
+   26,
+   0,
+   "INT"
+  ],
+  [
+   16,
+   25,
+   0,
+   27,
+   0,
+   "IMAGE"
+  ],
+  [
+   17,
+   26,
+   1,
+   27,
+   1,
+   "INT"
+  ],
+  [
+   18,
+   25,
+   3,
+   28,
+   0,
+   "INT"
+  ],
+  [
+   19,
+   26,
+   1,
+   28,
+   1,
+   "INT"
+  ],
+  [
+   20,
+   25,
+   3,
+   29,
+   0,
+   "INT"
+  ],
+  [
+   21,
+   26,
+   1,
+   29,
+   1,
+   "INT"
+  ],
+  [
+   22,
+   25,
+   0,
+   30,
+   0,
+   "IMAGE"
+  ],
+  [
+   23,
+   30,
+   0,
+   31,
+   0,
+   "IMAGE"
+  ],
+  [
+   24,
+   28,
+   1,
+   31,
+   1,
+   "INT"
+  ],
+  [
+   25,
+   25,
+   0,
+   32,
+   0,
+   "IMAGE"
+  ],
+  [
+   26,
+   31,
+   0,
+   32,
+   1,
+   "IMAGE"
+  ],
+  [
+   27,
+   27,
+   0,
+   33,
+   0,
+   "IMAGE"
+  ],
+  [
+   28,
+   32,
+   0,
+   33,
+   1,
+   "IMAGE"
+  ],
+  [
+   29,
+   29,
+   2,
+   33,
+   2,
+   "BOOLEAN"
+  ],
+  [
+   30,
+   21,
+   0,
+   34,
+   0,
+   "DEPTHPRO2_MODEL"
+  ],
+  [
+   31,
+   33,
+   0,
+   34,
+   1,
+   "*"
+  ],
+  [
+   32,
+   22,
+   0,
+   34,
+   2,
+   "FLOAT"
+  ],
+  [
+   33,
+   33,
+   0,
+   35,
+   0,
+   "*"
+  ],
+  [
+   34,
+   34,
+   0,
+   36,
+   0,
+   "IMAGE"
+  ],
+  [
+   35,
+   34,
+   1,
+   37,
+   0,
+   "DEPTHPRO2_DEPTH"
+  ],
+  [
+   36,
+   34,
+   2,
+   38,
+   0,
+   "FLOAT"
+  ],
+  [
+   37,
+   39,
+   0,
+   43,
+   0,
+   "*"
+  ],
+  [
+   38,
+   39,
+   0,
+   44,
+   0,
+   "*"
+  ],
+  [
+   39,
+   40,
+   0,
+   45,
+   0,
+   "IMAGE"
+  ],
+  [
+   40,
+   43,
+   0,
+   46,
+   0,
+   "IMAGE"
+  ],
+  [
+   41,
+   45,
+   0,
+   46,
+   1,
+   "IMAGE"
+  ],
+  [
+   42,
+   39,
+   0,
+   47,
+   0,
+   "*"
+  ],
+  [
+   43,
+   40,
+   0,
+   48,
+   0,
+   "IMAGE"
+  ],
+  [
+   44,
+   41,
+   0,
+   49,
+   0,
+   "DEPTHPRO2_DEPTH"
+  ],
+  [
+   45,
+   42,
+   0,
+   49,
+   1,
+   "FLOAT"
+  ],
+  [
+   46,
+   43,
+   0,
+   50,
+   0,
+   "IMAGE"
+  ],
+  [
+   47,
+   44,
+   0,
+   51,
+   0,
+   "IMAGE"
+  ],
+  [
+   48,
+   46,
+   0,
+   52,
+   0,
+   "IMAGE"
+  ],
+  [
+   49,
+   47,
+   0,
+   53,
+   0,
+   "VIDEO"
+  ],
+  [
+   50,
+   48,
+   0,
+   54,
+   0,
+   "VIDEO"
+  ],
+  [
+   51,
+   55,
+   0,
+   60,
+   0,
+   "IMAGE"
+  ],
+  [
+   52,
+   56,
+   0,
+   61,
+   0,
+   "IMAGE"
+  ],
+  [
+   53,
+   57,
+   0,
+   62,
+   0,
+   "IMAGE"
+  ],
+  [
+   54,
+   58,
+   0,
+   63,
+   0,
+   "VIDEO"
+  ],
+  [
+   55,
+   59,
+   0,
+   64,
+   0,
+   "VIDEO"
+  ]
+ ],
+ "groups": [
+  {
+   "id": 1,
+   "title": "① Plate",
+   "bounding": [
+    -30,
+    -90,
+    1790,
+    890
+   ],
+   "color": "#3f789e",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 2,
+   "title": "② Lens",
+   "bounding": [
+    -30,
+    810,
+    970,
+    500
+   ],
+   "color": "#3f789e",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 3,
+   "title": "Frames and depth · Depth Pro 2",
+   "bounding": [
+    -30,
+    1410,
+    1340,
+    930
+   ],
+   "color": "#444",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 4,
+   "title": "Exports · first / last frame, videos, Z EXR",
+   "bounding": [
+    1330,
+    1410,
+    1180,
+    740
+   ],
+   "color": "#444",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 5,
+   "title": "③ Results (saved to output/londonww/plate/)",
+   "bounding": [
+    2670,
+    -90,
+    1220,
+    1600
+   ],
+   "color": "#8A8",
+   "font_size": 28,
+   "flags": {}
+  }
+ ],
+ "config": {},
+ "extra": {
+  "ds": {
+   "scale": 0.55,
+   "offset": [
+    700,
+    120
+   ]
+  }
+ },
+ "version": 0.4
+}

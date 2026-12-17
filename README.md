@@ -100,11 +100,13 @@ models:             # <data/models folder>: [{url, name}]
   loras:
     - url: https://huggingface.co/.../file.safetensors
       name: file.safetensors
-inputs:             # files from this folder copied into data/input
+inputs:             # sample files from this folder (assets/, not in git) copied into data/input when present
   - placeholder.wav
 ```
 
 A workflow can sit one stage folder deep (`1-create/zimage`); `W=1-create` means every workflow in that stage.
+
+**Sample inputs aren't in the repo.** The images and clips a workflow opens with live in its `assets/` folder, which git ignores (they stay on the machines that have them). On a fresh clone `make install` skips them and the workflow opens with an empty loader: upload your own image or clip there.
 
 ```bash
 make install W=<name>   # clone its nodes, install their requirements, download missing models
@@ -153,6 +155,26 @@ Changing a generated workflow in ComfyUI: **Workflow → Save As** under a new n
 | `9-shots/shot-video-ltx` | **Shot from sheets, video (LTX-2.5 Ingredients)**: the same sheets through LTX's reference-sheet IC-LoRA | ~40 GB |
 
 **Named links instead of long wires:** the image workflows use KJNodes' **Set / Get** nodes. A control feeds a `Set_NAME` node; anywhere else, a `Get_NAME` node with the same name receives it, so no wire crosses between groups. Right-click a Get → **Go to setter** to jump to its source, or a Set → **Show connections** / **Getters**. They are frontend-only: ComfyUI turns them back into normal links when it runs.
+
+### LondonWW (a lookdev pipeline, outside the tutorial stages)
+
+`workflows/LondonWW/` turns a 4-second plate of London (street or drone) into the same shot in WW2 / Blitz damage, keeping the plate's camera move. The move needs no tracker: the plate's **Depth Pro 2** depth video carries it, and LTX's **Union Control IC-LoRA** follows it. There are three small steps, one model family each (step 3 comes in three versions), so run them in order and only one sits on the GPU at a time:
+
+| Workflow | What | Models |
+|---|---|---|
+| `LondonWW/1-prep-plate` | **Prep the plate (Depth Pro 2)**: 4 s at 24 fps (resampled, read at 1080p), 1920 × 1080, its depth video, and the first and last frame for step 2 | ~4.7 GB |
+| `LondonWW/2-ww2-look` | **WW2 look frames (Qwen Image 2.1 Edit)**: the first frame as wartime London, several variations, layout kept; optionally a last frame too | ~27 GB (shared with 2-edit) |
+| `LondonWW/3-plate-to-video` | **Plate to video (LTX-2.5 + Union Control)**: the picked look + depth video → 4 s at 1920 × 1080 that moves like the plate, with sound (default: start look only, the steadiest). FOLLOW THE PLATE off goes from a first to a last frame instead | ~40 GB (shared with 4-video) |
+| `LondonWW/3b-plate-to-video-h3` | **Plate to video (MiniMax H3 + Fun ControlNet)**: the alternative to step 3. Follows the depth video, or with FOLLOW THE PLATE off takes any still (a screenshot) and moves as the prompt says. ~1280 × 720, with sound | ~45 GB (shared with 4-video) |
+| `LondonWW/3c-plate-to-video-matched-end` | **Plate to video, matching end frame (LTX-2.5)**: step 3 run twice: the start look following the plate, then its own last frame (sharpened) as the end frame for a second run, so the last second is held without the mid-shot fade a separately made end look causes. ~5–6 min | ~40 GB (same models as step 3) |
+
+The specs are in `tools/wf/specs/londonww.py`. Footage taken from YouTube is for internal lookdev only: don't commit it.
+
+**LondonWW2** (work in progress, built one step at a time next to LondonWW, which stays as is; spec `tools/wf/specs/londonww2.py`):
+
+| Workflow | What it does | Download |
+|---|---|---|
+| `LondonWW2/1-frames` | **Frames (Qwen Image 2.1 + Depth Pro 2)**: one hub for the start picture. SOURCE = generate from text / my image / a frame of my video; CHANGE IT = as is / WW2 look (same layout) / my edit, with variations. From a video it also saves first, middle and last frames, the plate, its depth video and optionally a matching last frame. Switches run only what you pick | ~32 GB (shared with 2-edit and depth-pro) |
 
 **Licenses:** Z-Image-Turbo and SeedVR2 are Apache 2.0, Ming-Image is MIT, RealESRGAN is BSD-3. BiRefNet is MIT, SAM 3.1 and SAM 3D Body are under the SAM License, MoGe is MIT, Qwen-Image-Layered is Apache 2.0. Depth Pro 2's weights are under Apple's ML research licence (research use). SCAIL-2, Wan and Bernini-R are Apache 2.0. MiniMax H3 has its own model license; Qwen Image 2.1 is Apache 2.0; FLUX 3 Klein has the Black Forest Labs FLUX.3 [klein] license. LTX-2.3/2.5 and their LoRAs are under the LTX-2.x Community License (commercial use allowed for entities under $10M annual revenue). Check before client work.
 

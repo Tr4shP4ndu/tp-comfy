@@ -281,7 +281,11 @@ def cmd_install(args):
             download(todo)
         ok("models present")
         for item in deps.get("inputs") or []:
-            shutil.copy(WORKFLOWS / name / item, DATA / "input" / Path(item).name)
+            src = WORKFLOWS / name / item
+            if src.exists():
+                shutil.copy(src, DATA / "input" / Path(item).name)
+            else:  # sample inputs aren't in the git repo; the workflow still loads, with your own files
+                print(f"  - sample input {item} not here (not in the repo): load your own in the workflow")
     say("Done. Restart ComfyUI if it is running, so it loads new nodes")
 
 
