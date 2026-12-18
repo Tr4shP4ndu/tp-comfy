@@ -1,5 +1,8 @@
-"""7-finish: upscale video (SeedVR2 3B), SDR to HDR to ACEScg EXR, and AI HDR video (LTX-2.5 SDR-to-HDR IC-LoRA)."""
-from wf import G_HOOD, G_RESULT, G_STEP, USER, WORKFLOWS, Graph, add_teaching_notes, hf
+"""7-finish: the lens and film finish on your own image or clip (house layout), upscale video (SeedVR2 3B), SDR to HDR
+to ACEScg EXR, and AI HDR video (LTX-2.5 SDR-to-HDR IC-LoRA)."""
+from blocks import (FINISH_LICENSES_NOTE, G_FLOW, GAP, control_panel, defocus_step, depth_loader, film_step, finish_library, finish_rows,
+                    flow_note, result_step)
+from wf import G_HOOD, G_RESULT, G_STEP, SAVE_AS, USER, WORKFLOWS, Graph, add_teaching_notes, hf
 
 CX = 430
 CLIP = "finish_clip.mp4"
@@ -407,7 +410,115 @@ Results: `output/hdr_ltx/`.""",
     return g
 
 
+# ============================================================================
+# Lens and film finish (house layout): your image or clip → defocus → film look → result
+# ============================================================================
+
+def lens_finish(video):
+    g = Graph()
+    if video:
+        shot = ("Your shot", """**VIDEO**: the clip to finish: a take from **4-video**, a render, or real footage.
+
+**START / DURATION**: the part to finish, in seconds. DURATION **0** = to the end.
+
+Tip: test on 2 seconds first. Long or 4K clips: finish them in parts (the bokeh holds the whole part on the GPU).""", 700,
+                [("VIDEO", "LoadVideo", 420, [("file", CLIP), ("upload", "image")], "the clip to finish", None),
+                 ("START", "PrimitiveFloat", 90, [("value", 0.0)], "from (seconds)", None),
+                 ("DURATION", "PrimitiveFloat", 90, [("value", 0.0)], "how long (seconds), 0 = to the end", None)])
+    else:
+        shot = ("Your shot", """**IMAGE**: the picture to finish: a still from **1-create**, a render, a photo.
+
+The finish works on any size; a 4K image takes a few seconds more.""", 480,
+                [("IMAGE", "LoadImage", 440, [("image", "finish_image.jpg"), ("upload", "image")], "the picture to finish", [("SOURCE", 0)])])
+    panel = control_panel(g, 0, 0, [shot], title="CONTROL PANEL · your shot")
+    panel += control_panel(g, g.right(panel) + 120, 0, finish_rows(finish="Anamorphic 35mm", defocus=2, crop=0, focus=(0.5, 0.45)),
+                           title="FINISH PANEL · the lens and film look")
+
+    hy = max(g.bottom(panel), 1900) + GAP
+    models = depth_loader(g, 0, hy)
+    g.group("Models · loaded once, nothing to change", models, G_HOOD)
+    tx = g.right(models) + GAP
+    flib = g.node("PrimitiveStringMultiline", (tx, hy), (760, 560), [("value", finish_library())],
+                  what="FINISH LIBRARY: four lines per finish (lens, glow, flare, grain)")
+    texts = [flib, g.set_("FINISH_LIBRARY", flib, 0, (tx + 790, hy + 10))]
+    g.group("The finishes (edit to change them)", texts, G_HOOD)
+
+    num = iter("①②③④⑤")
+    x = g.right(panel) + GAP
+    steps = []
+    if video:
+        y0 = 270
+        gets = {n: g.get(n, (x, y0 + i * 50)) for i, n in enumerate(("VIDEO", "START", "DURATION"))}
+        sl = g.node("Video Slice", (x + 270, y0), (360, 130), [("start_time", 0.0), ("duration", 0.0), ("strict_duration", False)],
+                    what="the part to finish")
+        comps = g.node("GetVideoComponents", (x + 270, y0 + 170), (360, 140), [], what="frames, sound, frame rate")
+        g.link(gets["VIDEO"], 0, sl, "video")
+        g.link(gets["START"], 0, sl, "start_time", "FLOAT")
+        g.link(gets["DURATION"], 0, sl, "duration", "FLOAT")
+        g.link(sl, 0, comps, "video")
+        note = flow_note(g, x, 0, 630, "*Video Slice* cuts the part to finish; *Get Video Components* splits it into **frames** (an image batch), the **sound** and the **frame rate**. The frames go through the finish; the sound waits for the end.")
+        steps = [note, *gets.values(), sl, comps, g.set_("SOURCE", comps, 0, (x + 270, y0 + 350)), g.set_("AUDIO", comps, 1, (x + 270, y0 + 400)),
+                 g.set_("FPS", comps, 2, (x + 270, y0 + 450))]
+        g.group(f"{next(num)} Frames", steps, G_FLOW)
+        x = g.right(steps) + GAP
+    steps += defocus_step(g, x, 0, src="SOURCE", video=video, title=f"{next(num)} Defocus (DEFOCUS on)")
+    steps += film_step(g, g.right(steps) + GAP, 0, src="DEFOCUSED", title=f"{next(num)} Film look: lens, glow, flare, grain, crop")
+    rx = g.right(steps) + GAP
+    if video:
+        gets = [g.get(n, (rx, 50 * i)) for i, n in enumerate(("FINISHED", "AUDIO", "FPS", "SOURCE", "FINISHED"))]
+        make = g.node("CreateVideo", (rx + 270, 0), (360, 100), [("fps", 24.0)], what="finished frames + the original sound")
+        save = g.node("SaveVideo", (rx + 670, 0), (900, 640), [("filename_prefix", "finish/lens"), ("format", "auto"), ("format.codec", "auto")],
+                      what="saved to output/finish/")
+        first_a = g.node("ImageFromBatch", (rx + 270, 700), (360, 100), [("batch_index", 0), ("length", 1)], what="first frame, before")
+        first_b = g.node("ImageFromBatch", (rx + 270, 840), (360, 100), [("batch_index", 0), ("length", 1)], what="first frame, after")
+        cmp_ = g.node("ImageCompare", (rx + 670, 700), (900, 650), [], what="the first frame, before / after (drag)")
+        g.link(gets[0], 0, make, "images")
+        g.link(gets[1], 0, make, "audio")
+        g.link(gets[2], 0, make, "fps", "FLOAT")
+        g.link(make, 0, save, "video")
+        g.link(gets[3], 0, first_a, "image")
+        g.link(gets[4], 0, first_b, "image")
+        g.link(first_a, 0, cmp_, "image_a")
+        g.link(first_b, 0, cmp_, "image_b")
+        steps += gets + [make, save, first_a, first_b, cmp_]
+        g.group(f"{next(num)} Result", gets + [make, save, first_a, first_b, cmp_], G_RESULT)
+    else:
+        steps += result_step(g, rx, 0, "finish/lens", src="FINISHED", before="SOURCE", title=f"{next(num)} Result", compare="before / after (drag)")
+    assert g.bottom(steps) + 100 < hy
+    g.note((g.right(steps) + GAP, 0), (560, 640), f"""## Next →
+
+- **Same look on a still and its video**: finish the still in **1-create** (same FINISH), then the clip here.
+- **Add fire or smoke first**: **6-mattes/elements** (comp onto your shot), then finish here so the grain and lens sit over everything.
+- **Bigger**: **7-finish/upscale-video** *before* this (grain should be the last thing).
+
+Results: `output/finish/`.""", title="Next →")
+    g.note((g.right(texts) + GAP, hy), (640, 700), f"""## How this was built
+
+The same finish as the **1-create** workflows (shared block), on your own {"clip" if video else "image"}:
+
+- **Defocus**: *Depth Pro 2* depth{" (its video node, steady across frames)" if video else ""}, *Remove Background* (BiRefNet) or a point for the focus, *Realistic Bokeh* (round or anamorphic).
+- **Film look**: *ER VFX Nodepack* Lens Effects, Glow, Lens Flare, Regrain, from the **FINISH LIBRARY** lines; KJNodes *Resize Image v2* (crop mode) for CINEMA CROP.
+
+**Try this**: FINISH Anamorphic 35mm vs 16mm documentary; DEFOCUS Off to keep only the film look; F STOP 1.4.""", title="How this was built")
+    what = "clip" if video else "image"
+    g.note((-720, -60), (640, 1500), f"""# Lens and film finish · {"video" if video else "image"}
+
+Give any {what} a **real lens and film character**: depth-based **defocus** (round or anamorphic oval bokeh), **halation**, **glow**, **lens flares**, **film grain** and a **cinema crop**. For AI renders that look too clean, for matching shots to a film look, for a quick grade.
+
+## Read it left to right
+1. **CONTROL PANEL**: your {what}.
+2. **FINISH PANEL**: FINISH (the preset), DEFOCUS and FOCUS, FLARES, CINEMA CROP.
+3. {"**① Frames** → **② Defocus** → **③ Film look** → **④ Result** (with the original sound)" if video else "**① Defocus** → **② Film look** → **③ Result**"}, saved to `output/finish/`.
+
+Every step shows its result on the node, so you see what each part adds.
+
+**License:** {FINISH_LICENSES_NOTE}{SAVE_AS}""", title="START HERE")
+    return g
+
+
 def build():
-    return [(WORKFLOWS / "7-finish/upscale-video/Upscale video (SeedVR2).json", upscale_video()),
+    return [(WORKFLOWS / "7-finish/lens-film-finish/Lens and film finish (video).json", lens_finish(True)),
+            (WORKFLOWS / "7-finish/lens-film-finish/Lens and film finish (image).json", lens_finish(False)),
+            (WORKFLOWS / "7-finish/upscale-video/Upscale video (SeedVR2).json", upscale_video()),
             (WORKFLOWS / "7-finish/hdr-aces/HDR and ACES EXR.json", hdr_aces()),
             (WORKFLOWS / "7-finish/hdr-video-ltx/HDR video (LTX-2.5 SDR to HDR).json", hdr_video_ltx())]

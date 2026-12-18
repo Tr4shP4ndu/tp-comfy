@@ -1,0 +1,6018 @@
+{
+ "id": "2352f4b2-d38f-5ca6-a4ad-86846406724b",
+ "revision": 0,
+ "last_node_id": 121,
+ "last_link_id": 113,
+ "nodes": [
+  {
+   "id": 1,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    0
+   ],
+   "size": [
+    400,
+    520
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**ELEMENT**: what to make. Fire, smoke plume, explosion, sparks, embers, dust burst, water splash, steam, magic energy, lightning, muzzle flash.\n\n**DETAILS**: anything to add or change, in your own words: *small campfire, blue flames, seen from below, very thin smoke*. Leave it empty for the standard element.\n\nYour own element: add `ELEMENT · Name:: what it looks like` (and `MOTION · Name:: how it moves` for clips) to **ELEMENT LIBRARY** (bottom row), then type the Name into ELEMENT's empty option."
+   ],
+   "title": "The element",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 2,
+   "type": "CustomCombo",
+   "pos": [
+    559,
+    0
+   ],
+   "size": [
+    500,
+    110
+   ],
+   "flags": {},
+   "order": 2,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      1
+     ]
+    },
+    {
+     "name": "INDEX",
+     "type": "INT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CustomCombo",
+    "cnr_id": "comfy-core",
+    "tp_key": "ELEMENT"
+   },
+   "widgets_values": [
+    "Fire",
+    0,
+    "Fire",
+    "Smoke plume",
+    "Explosion",
+    "Sparks",
+    "Embers",
+    "Dust burst",
+    "Water splash",
+    "Steam",
+    "Magic energy",
+    "Lightning",
+    "Muzzle flash",
+    ""
+   ],
+   "title": "Custom Combo - ELEMENT: what to make",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 3,
+   "type": "SetNode",
+   "pos": [
+    1248,
+    13
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 3,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "link": 1
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "ELEMENT"
+   },
+   "widgets_values": [
+    "ELEMENT"
+   ],
+   "title": "Set_ELEMENT",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 4,
+   "type": "PrimitiveStringMultiline",
+   "pos": [
+    559,
+    221
+   ],
+   "size": [
+    500,
+    200
+   ],
+   "flags": {},
+   "order": 4,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      2
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveStringMultiline",
+    "cnr_id": "comfy-core",
+    "tp_key": "DETAILS"
+   },
+   "widgets_values": [
+    ""
+   ],
+   "title": "Text (Multiline) - DETAILS: your own details (optional)",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 5,
+   "type": "SetNode",
+   "pos": [
+    1248,
+    234
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 5,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "link": 2
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "DETAILS"
+   },
+   "widgets_values": [
+    "DETAILS"
+   ],
+   "title": "Set_DETAILS",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 6,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    780
+   ],
+   "size": [
+    400,
+    400
+   ],
+   "flags": {},
+   "order": 6,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**DURATION**: whole seconds (2–8). Most elements read in **4**.\n\n**SIZE**: megapixels of the clip: **0.9** (about 1280 × 720) by default, **0.4** for quick tests.\n\n**SEED**: randomize for a new element (both the still and the motion change)."
+   ],
+   "title": "Length and size",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 7,
+   "type": "PrimitiveInt",
+   "pos": [
+    559,
+    780
+   ],
+   "size": [
+    500,
+    90
+   ],
+   "flags": {},
+   "order": 7,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      3
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveInt",
+    "cnr_id": "comfy-core",
+    "tp_key": "DURATION"
+   },
+   "widgets_values": [
+    4,
+    "fixed"
+   ],
+   "title": "Int - DURATION: seconds",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 8,
+   "type": "SetNode",
+   "pos": [
+    1248,
+    793
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 8,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "link": 3
+    }
+   ],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "DURATION"
+   },
+   "widgets_values": [
+    "DURATION"
+   ],
+   "title": "Set_DURATION",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 9,
+   "type": "PrimitiveFloat",
+   "pos": [
+    559,
+    975
+   ],
+   "size": [
+    500,
+    90
+   ],
+   "flags": {},
+   "order": 9,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
+      4
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveFloat",
+    "cnr_id": "comfy-core",
+    "tp_key": "SIZE"
+   },
+   "widgets_values": [
+    0.9
+   ],
+   "title": "Float - SIZE: megapixels",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 10,
+   "type": "SetNode",
+   "pos": [
+    1248,
+    988
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 10,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "link": 4
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "SIZE"
+   },
+   "widgets_values": [
+    "SIZE"
+   ],
+   "title": "Set_SIZE",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 11,
+   "type": "PrimitiveInt",
+   "pos": [
+    559,
+    1170
+   ],
+   "size": [
+    500,
+    100
+   ],
+   "flags": {},
+   "order": 11,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      5
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveInt",
+    "cnr_id": "comfy-core",
+    "tp_key": "SEED"
+   },
+   "widgets_values": [
+    21,
+    "randomize"
+   ],
+   "title": "Int - SEED: same number = same element",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 12,
+   "type": "SetNode",
+   "pos": [
+    1248,
+    1183
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 12,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "link": 5
+    }
+   ],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "SEED"
+   },
+   "widgets_values": [
+    "SEED"
+   ],
+   "title": "Set_SEED",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 13,
+   "type": "UNETLoader",
+   "pos": [
+    0,
+    2808
+   ],
+   "size": [
+    440,
+    90
+   ],
+   "flags": {},
+   "order": 13,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      6
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "UNETLoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "flux3-image-klein-int8-convrot.safetensors",
+      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3-image-klein-int8-convrot.safetensors",
+      "directory": "diffusion_models"
+     }
+    ]
+   },
+   "widgets_values": [
+    "flux3-image-klein-int8-convrot.safetensors",
+    "default"
+   ],
+   "title": "Load Diffusion Model - loads FLUX 3 Klein, the model that draws"
+  },
+  {
+   "id": 14,
+   "type": "CLIPLoader",
+   "pos": [
+    0,
+    2990
+   ],
+   "size": [
+    440,
+    110
+   ],
+   "flags": {},
+   "order": 14,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": [
+      7
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CLIPLoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "qwen3vl_4b_int8_convrot.safetensors",
+      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3vl_4b_int8_convrot.safetensors",
+      "directory": "text_encoders"
+     }
+    ]
+   },
+   "widgets_values": [
+    "qwen3vl_4b_int8_convrot.safetensors",
+    "flux3",
+    "default"
+   ],
+   "title": "Load CLIP - loads the text encoder that reads your prompt"
+  },
+  {
+   "id": 15,
+   "type": "VAELoader",
+   "pos": [
+    0,
+    3198
+   ],
+   "size": [
+    440,
+    60
+   ],
+   "flags": {},
+   "order": 15,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": [
+      8
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAELoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "flux2-vae.safetensors",
+      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/vae/flux2-vae.safetensors",
+      "directory": "vae"
+     }
+    ]
+   },
+   "widgets_values": [
+    "flux2-vae.safetensors"
+   ],
+   "title": "Load VAE - loads the VAE (latent ↔ pixels)"
+  },
+  {
+   "id": 16,
+   "type": "SetNode",
+   "pos": [
+    611,
+    2821
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 16,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "link": 6
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "MODEL"
+   },
+   "widgets_values": [
+    "MODEL"
+   ],
+   "title": "Set_MODEL",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 17,
+   "type": "SetNode",
+   "pos": [
+    611,
+    3003
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 17,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "link": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "CLIP"
+   },
+   "widgets_values": [
+    "CLIP"
+   ],
+   "title": "Set_CLIP",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 18,
+   "type": "SetNode",
+   "pos": [
+    611,
+    3211
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 18,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "link": 8
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "VAE"
+   },
+   "widgets_values": [
+    "VAE"
+   ],
+   "title": "Set_VAE",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 19,
+   "type": "UNETLoader",
+   "pos": [
+    0,
+    3354
+   ],
+   "size": [
+    440,
+    90
+   ],
+   "flags": {},
+   "order": 19,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      9
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "UNETLoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors",
+      "url": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors",
+      "directory": "diffusion_models"
+     }
+    ]
+   },
+   "widgets_values": [
+    "ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors",
+    "default"
+   ],
+   "title": "Load Diffusion Model - loads LTX-2.5, the video model"
+  },
+  {
+   "id": 20,
+   "type": "CLIPLoader",
+   "pos": [
+    0,
+    3536
+   ],
+   "size": [
+    440,
+    110
+   ],
+   "flags": {},
+   "order": 20,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": [
+      10
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CLIPLoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors",
+      "url": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors",
+      "directory": "text_encoders"
+     }
+    ]
+   },
+   "widgets_values": [
+    "gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors",
+    "ltxv",
+    "default"
+   ],
+   "title": "Load CLIP - loads its text model (Gemma 4 12B)"
+  },
+  {
+   "id": 21,
+   "type": "VAELoader",
+   "pos": [
+    0,
+    3744
+   ],
+   "size": [
+    440,
+    60
+   ],
+   "flags": {},
+   "order": 21,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": [
+      11
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAELoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "ltx-2.5-video-vae-bf16.safetensors",
+      "url": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-video-vae-bf16.safetensors",
+      "directory": "vae"
+     }
+    ]
+   },
+   "widgets_values": [
+    "ltx-2.5-video-vae-bf16.safetensors"
+   ],
+   "title": "Load VAE - the video VAE"
+  },
+  {
+   "id": 22,
+   "type": "VAELoader",
+   "pos": [
+    0,
+    3887
+   ],
+   "size": [
+    440,
+    60
+   ],
+   "flags": {},
+   "order": 22,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": [
+      12
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAELoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "ltx-2.5-audio-vae-bf16.safetensors",
+      "url": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-audio-vae-bf16.safetensors",
+      "directory": "vae"
+     }
+    ]
+   },
+   "widgets_values": [
+    "ltx-2.5-audio-vae-bf16.safetensors"
+   ],
+   "title": "Load VAE - the audio VAE"
+  },
+  {
+   "id": 23,
+   "type": "LatentUpscaleModelLoader",
+   "pos": [
+    0,
+    4030
+   ],
+   "size": [
+    440,
+    60
+   ],
+   "flags": {},
+   "order": 23,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "LATENT_UPSCALE_MODEL",
+     "type": "LATENT_UPSCALE_MODEL",
+     "links": [
+      13
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LatentUpscaleModelLoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors",
+      "url": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors",
+      "directory": "latent_upscale_models"
+     }
+    ]
+   },
+   "widgets_values": [
+    "ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors"
+   ],
+   "title": "Load Latent Upscale Model - the 2× latent upscaler"
+  },
+  {
+   "id": 24,
+   "type": "SetNode",
+   "pos": [
+    611,
+    3367
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 24,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "link": 9
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "LTX_MODEL"
+   },
+   "widgets_values": [
+    "LTX_MODEL"
+   ],
+   "title": "Set_LTX_MODEL",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 25,
+   "type": "SetNode",
+   "pos": [
+    611,
+    3549
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 25,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "link": 10
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "LTX_CLIP"
+   },
+   "widgets_values": [
+    "LTX_CLIP"
+   ],
+   "title": "Set_LTX_CLIP",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 26,
+   "type": "SetNode",
+   "pos": [
+    611,
+    3757
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 26,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "link": 11
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "LTX_VVAE"
+   },
+   "widgets_values": [
+    "LTX_VVAE"
+   ],
+   "title": "Set_LTX_VVAE",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 27,
+   "type": "SetNode",
+   "pos": [
+    611,
+    3900
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 27,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "link": 12
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "LTX_AVAE"
+   },
+   "widgets_values": [
+    "LTX_AVAE"
+   ],
+   "title": "Set_LTX_AVAE",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 28,
+   "type": "SetNode",
+   "pos": [
+    611,
+    4043
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 28,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "LATENT_UPSCALE_MODEL",
+     "type": "LATENT_UPSCALE_MODEL",
+     "link": 13
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT_UPSCALE_MODEL",
+     "type": "LATENT_UPSCALE_MODEL",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "LTX_UPSCALER"
+   },
+   "widgets_values": [
+    "LTX_UPSCALER"
+   ],
+   "title": "Set_LTX_UPSCALER",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 29,
+   "type": "PrimitiveStringMultiline",
+   "pos": [
+    1235,
+    2808
+   ],
+   "size": [
+    760,
+    560
+   ],
+   "flags": {},
+   "order": 29,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      14
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveStringMultiline",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "ELEMENT · Fire:: A tall roaring fire, only the licking tongues of orange and yellow flame rising from the bottom of the frame, no logs, no ground\nELEMENT · Smoke plume:: A thick billowing plume of dark grey smoke rising and curling, soft wispy edges\nELEMENT · Explosion:: A fiery explosion: a rolling orange fireball wrapped in thick black smoke, flying debris\nELEMENT · Sparks:: A burst of bright orange sparks flying outward in streaks, a few glowing fragments\nELEMENT · Embers:: Dozens of small glowing orange embers and flecks of ash floating in the air\nELEMENT · Dust burst:: A burst of sandy dust and small debris kicked up from the ground, soft billowing edges\nELEMENT · Water splash:: A crown splash of clear water with flying droplets, sharp highlights\nELEMENT · Steam:: Soft white steam rising in thin wisps\nELEMENT · Magic energy:: Swirling blue magical energy with glowing particles and thin arcs of light\nELEMENT · Lightning:: A branching bolt of bright blue-white lightning with a soft glow\nELEMENT · Muzzle flash:: A bright gunfire muzzle flash, a star-shaped burst of flame with a little smoke\nMOTION · Fire:: the flames burn and flicker, tongues of fire roll upward and curl, embers drift up and fade. Sound of crackling fire.\nMOTION · Smoke plume:: the smoke billows and rises slowly, curling and spreading as it climbs. Soft rumbling wind.\nMOTION · Explosion:: the explosion erupts, the fireball expands and rolls upward, then turns into rising black smoke. Sound of a deep explosion.\nMOTION · Sparks:: the sparks shower outward and fall in arcs, bouncing and fading. Sound of crackling sparks.\nMOTION · Embers:: the embers drift slowly upward, swirling and flickering out one by one. Soft crackle.\nMOTION · Dust burst:: the dust bursts outward and upward, then hangs and drifts away. Sound of a dull thump and wind.\nMOTION · Water splash:: the water splashes up in a crown and falls back in droplets. Sound of a splash.\nMOTION · Steam:: the steam rises and curls gently, thinning out as it climbs. Soft hiss.\nMOTION · Magic energy:: the energy swirls and pulses, particles orbit and sparkle. Sound of a humming magical whoosh.\nMOTION · Lightning:: the lightning strikes and flickers in a few quick flashes, branches appearing and vanishing. Sound of a thunder crack.\nMOTION · Muzzle flash:: a single bright flash bursts and vanishes in a few frames, leaving a wisp of smoke. Sound of a gunshot."
+   ],
+   "title": "Text (Multiline) - ELEMENT LIBRARY: one line per element, ELEMENT · Name:: looks, MOTION · Name:: moves"
+  },
+  {
+   "id": 30,
+   "type": "SetNode",
+   "pos": [
+    2262,
+    2821
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 30,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "link": 14
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "ELEMENT_LIBRARY"
+   },
+   "widgets_values": [
+    "ELEMENT_LIBRARY"
+   ],
+   "title": "Set_ELEMENT_LIBRARY",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 31,
+   "type": "GetNode",
+   "pos": [
+    1872,
+    351
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 31,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      15,
+      18
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "ELEMENT"
+   ],
+   "title": "Get_ELEMENT",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 32,
+   "type": "GetNode",
+   "pos": [
+    1872,
+    416
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 32,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      22,
+      24
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "DETAILS"
+   ],
+   "title": "Get_DETAILS",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 33,
+   "type": "GetNode",
+   "pos": [
+    1872,
+    481
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 33,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      16,
+      19
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "ELEMENT_LIBRARY"
+   ],
+   "title": "Get_ELEMENT_LIBRARY",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 34,
+   "type": "StringFormat",
+   "pos": [
+    2223,
+    351
+   ],
+   "size": [
+    340,
+    130
+   ],
+   "flags": {},
+   "order": 34,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "*",
+     "shape": 7,
+     "label": "a",
+     "link": 15
+    },
+    {
+     "name": "values.b",
+     "type": "*",
+     "label": "b",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      17
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "StringFormat",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "^ELEMENT · {a}::[ \\t]*(.*)$"
+   ],
+   "title": "Format Text - finds the ELEMENT line"
+  },
+  {
+   "id": 35,
+   "type": "RegexExtract",
+   "pos": [
+    2704,
+    351
+   ],
+   "size": [
+    340,
+    230
+   ],
+   "flags": {},
+   "order": 35,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "string",
+     "type": "STRING",
+     "widget": {
+      "name": "string"
+     },
+     "link": 16
+    },
+    {
+     "name": "regex_pattern",
+     "type": "STRING",
+     "widget": {
+      "name": "regex_pattern"
+     },
+     "link": 17
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      21
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "RegexExtract",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "",
+    "",
+    "First Group",
+    true,
+    true,
+    false,
+    1
+   ],
+   "title": "Extract Text - what it looks like"
+  },
+  {
+   "id": 36,
+   "type": "StringFormat",
+   "pos": [
+    2223,
+    715
+   ],
+   "size": [
+    340,
+    130
+   ],
+   "flags": {},
+   "order": 36,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "*",
+     "shape": 7,
+     "label": "a",
+     "link": 18
+    },
+    {
+     "name": "values.b",
+     "type": "*",
+     "label": "b",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      20
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "StringFormat",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "^MOTION · {a}::[ \\t]*(.*)$"
+   ],
+   "title": "Format Text - finds the MOTION line"
+  },
+  {
+   "id": 37,
+   "type": "RegexExtract",
+   "pos": [
+    2704,
+    715
+   ],
+   "size": [
+    340,
+    230
+   ],
+   "flags": {},
+   "order": 37,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "string",
+     "type": "STRING",
+     "widget": {
+      "name": "string"
+     },
+     "link": 19
+    },
+    {
+     "name": "regex_pattern",
+     "type": "STRING",
+     "widget": {
+      "name": "regex_pattern"
+     },
+     "link": 20
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      23
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "RegexExtract",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "",
+    "",
+    "First Group",
+    true,
+    true,
+    false,
+    1
+   ],
+   "title": "Extract Text - how it moves"
+  },
+  {
+   "id": 38,
+   "type": "StringFormat",
+   "pos": [
+    2223,
+    1079
+   ],
+   "size": [
+    710,
+    170
+   ],
+   "flags": {},
+   "order": 38,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "*",
+     "shape": 7,
+     "label": "a",
+     "link": 21
+    },
+    {
+     "name": "values.b",
+     "type": "*",
+     "shape": 7,
+     "label": "b",
+     "link": 22
+    },
+    {
+     "name": "values.c",
+     "type": "*",
+     "label": "c",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      25
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "StringFormat",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "VFX stock element: {a}. {b} Isolated on a pure black background, nothing else in the frame, shot on a high-speed cinema camera, locked-off."
+   ],
+   "title": "Format Text - the still's prompt (FLUX 3)"
+  },
+  {
+   "id": 39,
+   "type": "StringFormat",
+   "pos": [
+    2223,
+    1352
+   ],
+   "size": [
+    710,
+    170
+   ],
+   "flags": {},
+   "order": 39,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "*",
+     "shape": 7,
+     "label": "a",
+     "link": 23
+    },
+    {
+     "name": "values.b",
+     "type": "*",
+     "shape": 7,
+     "label": "b",
+     "link": 24
+    },
+    {
+     "name": "values.c",
+     "type": "*",
+     "label": "c",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      26
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "StringFormat",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "A VFX stock element on a pure black background: {a} {b} The background stays completely black. Locked-off static camera, no camera movement."
+   ],
+   "title": "Format Text - the motion prompt (LTX-2.5)"
+  },
+  {
+   "id": 40,
+   "type": "MarkdownNote",
+   "pos": [
+    1872,
+    0
+   ],
+   "size": [
+    1010,
+    220
+   ],
+   "flags": {},
+   "order": 40,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "Two prompts from the **ELEMENT**'s two lines in **ELEMENT LIBRARY**: what it **looks like** (for the still) and how it **moves** (and sounds, for the clip). Both say **pure black background** and **locked-off camera**: that's how real stock elements are shot, so they can be screened over any plate."
+   ],
+   "title": "What happens here",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 41,
+   "type": "SetNode",
+   "pos": [
+    2223,
+    1625
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 41,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "link": 25
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "STILL_PROMPT"
+   },
+   "widgets_values": [
+    "STILL_PROMPT"
+   ],
+   "title": "Set_STILL_PROMPT",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 42,
+   "type": "SetNode",
+   "pos": [
+    2548,
+    1625
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 42,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "link": 26
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "MOTION_PROMPT"
+   },
+   "widgets_values": [
+    "MOTION_PROMPT"
+   ],
+   "title": "Set_MOTION_PROMPT",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 43,
+   "type": "GetNode",
+   "pos": [
+    3523,
+    351
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 43,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      28
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "STILL_PROMPT"
+   ],
+   "title": "Get_STILL_PROMPT",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 44,
+   "type": "GetNode",
+   "pos": [
+    3523,
+    416
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 44,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      30
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "MODEL"
+   ],
+   "title": "Get_MODEL",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 45,
+   "type": "GetNode",
+   "pos": [
+    3523,
+    481
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 45,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": [
+      27
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "CLIP"
+   ],
+   "title": "Get_CLIP",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 46,
+   "type": "GetNode",
+   "pos": [
+    3523,
+    546
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 46,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": [
+      36
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "VAE"
+   ],
+   "title": "Get_VAE",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 47,
+   "type": "GetNode",
+   "pos": [
+    3523,
+    611
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 47,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      34
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "SEED"
+   ],
+   "title": "Get_SEED",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 48,
+   "type": "CLIPTextEncode",
+   "pos": [
+    3874,
+    351
+   ],
+   "size": [
+    380,
+    160
+   ],
+   "flags": {},
+   "order": 48,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "clip",
+     "type": "CLIP",
+     "link": 27
+    },
+    {
+     "name": "text",
+     "type": "STRING",
+     "widget": {
+      "name": "text"
+     },
+     "link": 28
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      29,
+      31
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CLIPTextEncode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    ""
+   ],
+   "title": "CLIP Text Encode (Prompt) - reads the prompt"
+  },
+  {
+   "id": 49,
+   "type": "ConditioningZeroOut",
+   "pos": [
+    3874,
+    611
+   ],
+   "size": [
+    380,
+    60
+   ],
+   "flags": {},
+   "order": 49,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "conditioning",
+     "type": "CONDITIONING",
+     "link": 29
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      32
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ConditioningZeroOut",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Conditioning Zero Out - empty negative prompt"
+  },
+  {
+   "id": 50,
+   "type": "EmptyFlux2LatentImage",
+   "pos": [
+    3874,
+    741
+   ],
+   "size": [
+    380,
+    130
+   ],
+   "flags": {},
+   "order": 50,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      33
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "EmptyFlux2LatentImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    1280,
+    720,
+    1
+   ],
+   "title": "Empty Flux 2 Latent - a 16:9 canvas"
+  },
+  {
+   "id": 51,
+   "type": "KSampler",
+   "pos": [
+    4420,
+    351
+   ],
+   "size": [
+    380,
+    300
+   ],
+   "flags": {},
+   "order": 51,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 30
+    },
+    {
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 31
+    },
+    {
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 32
+    },
+    {
+     "name": "latent_image",
+     "type": "LATENT",
+     "link": 33
+    },
+    {
+     "name": "seed",
+     "type": "INT",
+     "widget": {
+      "name": "seed"
+     },
+     "link": 34
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      35
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "KSampler",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    42,
+    "fixed",
+    15,
+    1.0,
+    "er_sde",
+    "simple",
+    1.0
+   ],
+   "title": "KSampler - draws it"
+  },
+  {
+   "id": 52,
+   "type": "VAEDecode",
+   "pos": [
+    4420,
+    793
+   ],
+   "size": [
+    380,
+    60
+   ],
+   "flags": {},
+   "order": 52,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "samples",
+     "type": "LATENT",
+     "link": 35
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 36
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      37,
+      38
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAEDecode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "VAE Decode - latent → pixels"
+  },
+  {
+   "id": 53,
+   "type": "PreviewImage",
+   "pos": [
+    4420,
+    936
+   ],
+   "size": [
+    380,
+    300
+   ],
+   "flags": {},
+   "order": 53,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 37
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PreviewImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Preview Image - the first frame"
+  },
+  {
+   "id": 54,
+   "type": "MarkdownNote",
+   "pos": [
+    3523,
+    0
+   ],
+   "size": [
+    1070,
+    220
+   ],
+   "flags": {},
+   "order": 54,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**FLUX 3 Klein** draws the element on black (15 steps, about 5 s): the first frame of the clip. FLUX 3 is better than a video model at the *look* of fire and smoke; LTX-2.5 then only has to make it move."
+   ],
+   "title": "What happens here",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 55,
+   "type": "SetNode",
+   "pos": [
+    4420,
+    1378
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 55,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 38
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "STILL"
+   },
+   "widgets_values": [
+    "STILL"
+   ],
+   "title": "Set_STILL",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 56,
+   "type": "GetNode",
+   "pos": [
+    5252,
+    351
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 56,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      39
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "STILL"
+   ],
+   "title": "Get_STILL",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 57,
+   "type": "GetNode",
+   "pos": [
+    5252,
+    416
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 57,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      47
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "MOTION_PROMPT"
+   ],
+   "title": "Get_MOTION_PROMPT",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 58,
+   "type": "GetNode",
+   "pos": [
+    5252,
+    481
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 58,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      45
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "DURATION"
+   ],
+   "title": "Get_DURATION",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 59,
+   "type": "GetNode",
+   "pos": [
+    5252,
+    546
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 59,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
+      40
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "SIZE"
+   ],
+   "title": "Get_SIZE",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 60,
+   "type": "GetNode",
+   "pos": [
+    5252,
+    611
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 60,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      65
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "SEED"
+   ],
+   "title": "Get_SEED",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 61,
+   "type": "GetNode",
+   "pos": [
+    5252,
+    676
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 61,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      62,
+      80
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "LTX_MODEL"
+   ],
+   "title": "Get_LTX_MODEL",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 62,
+   "type": "GetNode",
+   "pos": [
+    5252,
+    741
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 62,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": [
+      46,
+      48
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "LTX_CLIP"
+   ],
+   "title": "Get_LTX_CLIP",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 63,
+   "type": "GetNode",
+   "pos": [
+    5252,
+    806
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 63,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": [
+      54,
+      74,
+      75,
+      90
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "LTX_VVAE"
+   ],
+   "title": "Get_LTX_VVAE",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 64,
+   "type": "GetNode",
+   "pos": [
+    5252,
+    871
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 64,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": [
+      57,
+      92
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "LTX_AVAE"
+   ],
+   "title": "Get_LTX_AVAE",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 65,
+   "type": "GetNode",
+   "pos": [
+    5252,
+    936
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 65,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "LATENT_UPSCALE_MODEL",
+     "type": "LATENT_UPSCALE_MODEL",
+     "links": [
+      73
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "LTX_UPSCALER"
+   ],
+   "title": "Get_LTX_UPSCALER",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 66,
+   "type": "ImageScaleToTotalPixels",
+   "pos": [
+    5603,
+    351
+   ],
+   "size": [
+    360,
+    160
+   ],
+   "flags": {},
+   "order": 66,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 39
+    },
+    {
+     "name": "megapixels",
+     "type": "FLOAT",
+     "widget": {
+      "name": "megapixels"
+     },
+     "link": 40
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      41,
+      42
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageScaleToTotalPixels",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "lanczos",
+    0.9,
+    64
+   ],
+   "title": "Scale Image to Total Pixels - first frame → SIZE"
+  },
+  {
+   "id": 67,
+   "type": "LTXVPreprocess",
+   "pos": [
+    5603,
+    611
+   ],
+   "size": [
+    360,
+    80
+   ],
+   "flags": {},
+   "order": 67,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 41
+    }
+   ],
+   "outputs": [
+    {
+     "name": "output_image",
+     "type": "IMAGE",
+     "links": [
+      55,
+      76
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LTXVPreprocess",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    18
+   ],
+   "title": "LTXV Preprocess - light compression, like video"
+  },
+  {
+   "id": 68,
+   "type": "GetImageSize",
+   "pos": [
+    5603,
+    767
+   ],
+   "size": [
+    360,
+    100
+   ],
+   "flags": {},
+   "order": 68,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 42
+    }
+   ],
+   "outputs": [
+    {
+     "name": "width",
+     "type": "INT",
+     "links": [
+      43
+     ]
+    },
+    {
+     "name": "height",
+     "type": "INT",
+     "links": [
+      44
+     ]
+    },
+    {
+     "name": "batch_size",
+     "type": "INT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetImageSize",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Get Image Size - its size"
+  },
+  {
+   "id": 69,
+   "type": "ComfyMathExpression",
+   "pos": [
+    5603,
+    949
+   ],
+   "size": [
+    360,
+    110
+   ],
+   "flags": {},
+   "order": 69,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "FLOAT,INT,BOOLEAN",
+     "shape": 7,
+     "label": "a",
+     "link": 43
+    },
+    {
+     "name": "values.b",
+     "type": "FLOAT,INT,BOOLEAN",
+     "label": "b",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": null
+    },
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      51
+     ]
+    },
+    {
+     "name": "BOOL",
+     "type": "BOOLEAN",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfyMathExpression",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "a / 2"
+   ],
+   "title": "Math Expression - half width"
+  },
+  {
+   "id": 70,
+   "type": "ComfyMathExpression",
+   "pos": [
+    5603,
+    1144
+   ],
+   "size": [
+    360,
+    110
+   ],
+   "flags": {},
+   "order": 70,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "FLOAT,INT,BOOLEAN",
+     "shape": 7,
+     "label": "a",
+     "link": 44
+    },
+    {
+     "name": "values.b",
+     "type": "FLOAT,INT,BOOLEAN",
+     "label": "b",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": null
+    },
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      52
+     ]
+    },
+    {
+     "name": "BOOL",
+     "type": "BOOLEAN",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfyMathExpression",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "a / 2"
+   ],
+   "title": "Math Expression - half height"
+  },
+  {
+   "id": 71,
+   "type": "ComfyMathExpression",
+   "pos": [
+    5603,
+    1339
+   ],
+   "size": [
+    360,
+    110
+   ],
+   "flags": {},
+   "order": 71,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "FLOAT,INT,BOOLEAN",
+     "shape": 7,
+     "label": "a",
+     "link": 45
+    },
+    {
+     "name": "values.b",
+     "type": "FLOAT,INT,BOOLEAN",
+     "label": "b",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": null
+    },
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      53,
+      58
+     ]
+    },
+    {
+     "name": "BOOL",
+     "type": "BOOLEAN",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfyMathExpression",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "a * 24 + 1"
+   ],
+   "title": "Math Expression - frames = seconds × 24 + 1"
+  },
+  {
+   "id": 72,
+   "type": "CLIPTextEncode",
+   "pos": [
+    6123,
+    351
+   ],
+   "size": [
+    360,
+    120
+   ],
+   "flags": {},
+   "order": 72,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "clip",
+     "type": "CLIP",
+     "link": 46
+    },
+    {
+     "name": "text",
+     "type": "STRING",
+     "widget": {
+      "name": "text"
+     },
+     "link": 47
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      49
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CLIPTextEncode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    ""
+   ],
+   "title": "CLIP Text Encode (Prompt) - reads the motion prompt"
+  },
+  {
+   "id": 73,
+   "type": "CLIPTextEncode",
+   "pos": [
+    6123,
+    559
+   ],
+   "size": [
+    360,
+    120
+   ],
+   "flags": {},
+   "order": 73,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "clip",
+     "type": "CLIP",
+     "link": 48
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      50
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CLIPTextEncode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "camera movement, background, scenery, objects, text, cartoon"
+   ],
+   "title": "CLIP Text Encode (Prompt) - what to avoid"
+  },
+  {
+   "id": 74,
+   "type": "LTXVConditioning",
+   "pos": [
+    6123,
+    767
+   ],
+   "size": [
+    360,
+    100
+   ],
+   "flags": {},
+   "order": 74,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 49
+    },
+    {
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 50
+    }
+   ],
+   "outputs": [
+    {
+     "name": "positive",
+     "type": "CONDITIONING",
+     "links": [
+      63,
+      81
+     ]
+    },
+    {
+     "name": "negative",
+     "type": "CONDITIONING",
+     "links": [
+      64,
+      82
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LTXVConditioning",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    24.0
+   ],
+   "title": "LTXVConditioning - 24 fps"
+  },
+  {
+   "id": 75,
+   "type": "EmptyLTXVLatentVideo",
+   "pos": [
+    6123,
+    949
+   ],
+   "size": [
+    360,
+    150
+   ],
+   "flags": {},
+   "order": 75,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "width",
+     "type": "INT",
+     "widget": {
+      "name": "width"
+     },
+     "link": 51
+    },
+    {
+     "name": "height",
+     "type": "INT",
+     "widget": {
+      "name": "height"
+     },
+     "link": 52
+    },
+    {
+     "name": "length",
+     "type": "INT",
+     "widget": {
+      "name": "length"
+     },
+     "link": 53
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      56
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "EmptyLTXVLatentVideo",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    768,
+    512,
+    97,
+    1
+   ],
+   "title": "Empty LTXV Latent Video - empty video, half size"
+  },
+  {
+   "id": 76,
+   "type": "LTXVImgToVideoInplace",
+   "pos": [
+    6123,
+    1196
+   ],
+   "size": [
+    360,
+    130
+   ],
+   "flags": {},
+   "order": 76,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 54
+    },
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 55
+    },
+    {
+     "name": "latent",
+     "type": "LATENT",
+     "link": 56
+    }
+   ],
+   "outputs": [
+    {
+     "name": "latent",
+     "type": "LATENT",
+     "links": [
+      60
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LTXVImgToVideoInplace",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    0.8,
+    false
+   ],
+   "title": "LTXVImgToVideoInplace - the first frame in (0.8)"
+  },
+  {
+   "id": 77,
+   "type": "LTXVEmptyLatentAudio",
+   "pos": [
+    6123,
+    1417
+   ],
+   "size": [
+    360,
+    130
+   ],
+   "flags": {},
+   "order": 77,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "frame_rate",
+     "type": "FLOAT,INT",
+     "link": 59
+    },
+    {
+     "name": "audio_vae",
+     "type": "VAE",
+     "link": 57
+    },
+    {
+     "name": "frames_number",
+     "type": "INT",
+     "widget": {
+      "name": "frames_number"
+     },
+     "link": 58
+    }
+   ],
+   "outputs": [
+    {
+     "name": "Latent",
+     "type": "LATENT",
+     "links": [
+      61
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LTXVEmptyLatentAudio",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    97,
+    1
+   ],
+   "title": "Empty LTXV Latent Audio - empty sound track"
+  },
+  {
+   "id": 78,
+   "type": "PrimitiveFloat",
+   "pos": [
+    5603,
+    1534
+   ],
+   "size": [
+    360,
+    80
+   ],
+   "flags": {},
+   "order": 78,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
+      59
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveFloat",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    24.0
+   ],
+   "title": "Float - 24 fps"
+  },
+  {
+   "id": 79,
+   "type": "LTXVConcatAVLatent",
+   "pos": [
+    6643,
+    351
+   ],
+   "size": [
+    360,
+    70
+   ],
+   "flags": {},
+   "order": 79,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "video_latent",
+     "type": "LATENT",
+     "link": 60
+    },
+    {
+     "name": "audio_latent",
+     "type": "LATENT",
+     "link": 61
+    }
+   ],
+   "outputs": [
+    {
+     "name": "latent",
+     "type": "LATENT",
+     "links": [
+      70
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LTXVConcatAVLatent",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Concat AV Latent - video + sound together"
+  },
+  {
+   "id": 80,
+   "type": "LTXVDualCFGGuider",
+   "pos": [
+    6643,
+    494
+   ],
+   "size": [
+    360,
+    130
+   ],
+   "flags": {},
+   "order": 80,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 62
+    },
+    {
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 63
+    },
+    {
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 64
+    }
+   ],
+   "outputs": [
+    {
+     "name": "GUIDER",
+     "type": "GUIDER",
+     "links": [
+      67
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LTXVDualCFGGuider",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    1.0,
+    1.0
+   ],
+   "title": "LTXV Dual CFG Guider - follows the prompt"
+  },
+  {
+   "id": 81,
+   "type": "RandomNoise",
+   "pos": [
+    6643,
+    715
+   ],
+   "size": [
+    360,
+    90
+   ],
+   "flags": {},
+   "order": 81,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "noise_seed",
+     "type": "INT",
+     "widget": {
+      "name": "noise_seed"
+     },
+     "link": 65
+    }
+   ],
+   "outputs": [
+    {
+     "name": "NOISE",
+     "type": "NOISE",
+     "links": [
+      66
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "RandomNoise",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    7,
+    "fixed"
+   ],
+   "title": "RandomNoise - starting noise (SEED)"
+  },
+  {
+   "id": 82,
+   "type": "KSamplerSelect",
+   "pos": [
+    6643,
+    884
+   ],
+   "size": [
+    360,
+    60
+   ],
+   "flags": {},
+   "order": 82,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "SAMPLER",
+     "type": "SAMPLER",
+     "links": [
+      68
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "KSamplerSelect",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "euler_ancestral"
+   ],
+   "title": "KSamplerSelect - euler ancestral"
+  },
+  {
+   "id": 83,
+   "type": "ManualSigmas",
+   "pos": [
+    6643,
+    1014
+   ],
+   "size": [
+    360,
+    100
+   ],
+   "flags": {},
+   "order": 83,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "SIGMAS",
+     "type": "SIGMAS",
+     "links": [
+      69
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ManualSigmas",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "1.0, 0.99375, 0.9875, 0.98125, 0.975, 0.909375, 0.725, 0.421875, 0.0"
+   ],
+   "title": "ManualSigmas - pass 1: 8 steps"
+  },
+  {
+   "id": 84,
+   "type": "SamplerCustomAdvanced",
+   "pos": [
+    6643,
+    1196
+   ],
+   "size": [
+    360,
+    140
+   ],
+   "flags": {},
+   "order": 84,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "noise",
+     "type": "NOISE",
+     "link": 66
+    },
+    {
+     "name": "guider",
+     "type": "GUIDER",
+     "link": 67
+    },
+    {
+     "name": "sampler",
+     "type": "SAMPLER",
+     "link": 68
+    },
+    {
+     "name": "sigmas",
+     "type": "SIGMAS",
+     "link": 69
+    },
+    {
+     "name": "latent_image",
+     "type": "LATENT",
+     "link": 70
+    }
+   ],
+   "outputs": [
+    {
+     "name": "output",
+     "type": "LATENT",
+     "links": [
+      71
+     ]
+    },
+    {
+     "name": "denoised_output",
+     "type": "LATENT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SamplerCustomAdvanced",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "SamplerCustomAdvanced - pass 1, half size"
+  },
+  {
+   "id": 85,
+   "type": "LTXVSeparateAVLatent",
+   "pos": [
+    6643,
+    1430
+   ],
+   "size": [
+    360,
+    70
+   ],
+   "flags": {},
+   "order": 85,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "av_latent",
+     "type": "LATENT",
+     "link": 71
+    }
+   ],
+   "outputs": [
+    {
+     "name": "video_latent",
+     "type": "LATENT",
+     "links": [
+      72
+     ]
+    },
+    {
+     "name": "audio_latent",
+     "type": "LATENT",
+     "links": [
+      79
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LTXVSeparateAVLatent",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Separate AV Latent - video and sound apart"
+  },
+  {
+   "id": 86,
+   "type": "LTXVLatentUpsampler",
+   "pos": [
+    7163,
+    351
+   ],
+   "size": [
+    360,
+    100
+   ],
+   "flags": {},
+   "order": 86,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "samples",
+     "type": "LATENT",
+     "link": 72
+    },
+    {
+     "name": "upscale_model",
+     "type": "LATENT_UPSCALE_MODEL",
+     "link": 73
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 74
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      77
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LTXVLatentUpsampler",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "LTXVLatentUpsampler - 2× bigger, in latent space"
+  },
+  {
+   "id": 87,
+   "type": "LTXVImgToVideoInplace",
+   "pos": [
+    7163,
+    533
+   ],
+   "size": [
+    360,
+    130
+   ],
+   "flags": {},
+   "order": 87,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 75
+    },
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 76
+    },
+    {
+     "name": "latent",
+     "type": "LATENT",
+     "link": 77
+    }
+   ],
+   "outputs": [
+    {
+     "name": "latent",
+     "type": "LATENT",
+     "links": [
+      78
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LTXVImgToVideoInplace",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    1.0,
+    false
+   ],
+   "title": "LTXVImgToVideoInplace - the first frame again"
+  },
+  {
+   "id": 88,
+   "type": "LTXVConcatAVLatent",
+   "pos": [
+    7163,
+    754
+   ],
+   "size": [
+    360,
+    70
+   ],
+   "flags": {},
+   "order": 88,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "video_latent",
+     "type": "LATENT",
+     "link": 78
+    },
+    {
+     "name": "audio_latent",
+     "type": "LATENT",
+     "link": 79
+    }
+   ],
+   "outputs": [
+    {
+     "name": "latent",
+     "type": "LATENT",
+     "links": [
+      87
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LTXVConcatAVLatent",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Concat AV Latent - video + sound together"
+  },
+  {
+   "id": 89,
+   "type": "LTXVDualCFGGuider",
+   "pos": [
+    7163,
+    897
+   ],
+   "size": [
+    360,
+    130
+   ],
+   "flags": {},
+   "order": 89,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 80
+    },
+    {
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 81
+    },
+    {
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 82
+    }
+   ],
+   "outputs": [
+    {
+     "name": "GUIDER",
+     "type": "GUIDER",
+     "links": [
+      84
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LTXVDualCFGGuider",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    1.0,
+    1.0
+   ],
+   "title": "LTXV Dual CFG Guider - follows the prompt"
+  },
+  {
+   "id": 90,
+   "type": "RandomNoise",
+   "pos": [
+    7163,
+    1118
+   ],
+   "size": [
+    360,
+    90
+   ],
+   "flags": {},
+   "order": 90,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "NOISE",
+     "type": "NOISE",
+     "links": [
+      83
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "RandomNoise",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    42,
+    "fixed"
+   ],
+   "title": "RandomNoise - refine noise"
+  },
+  {
+   "id": 91,
+   "type": "KSamplerSelect",
+   "pos": [
+    7163,
+    1287
+   ],
+   "size": [
+    360,
+    60
+   ],
+   "flags": {},
+   "order": 91,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "SAMPLER",
+     "type": "SAMPLER",
+     "links": [
+      85
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "KSamplerSelect",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "euler_ancestral"
+   ],
+   "title": "KSamplerSelect - euler ancestral"
+  },
+  {
+   "id": 92,
+   "type": "ManualSigmas",
+   "pos": [
+    7163,
+    1417
+   ],
+   "size": [
+    360,
+    100
+   ],
+   "flags": {},
+   "order": 92,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "SIGMAS",
+     "type": "SIGMAS",
+     "links": [
+      86
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ManualSigmas",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "0.85, 0.7250, 0.4219, 0.0"
+   ],
+   "title": "ManualSigmas - pass 2: 3 refine steps"
+  },
+  {
+   "id": 93,
+   "type": "SamplerCustomAdvanced",
+   "pos": [
+    7683,
+    351
+   ],
+   "size": [
+    360,
+    140
+   ],
+   "flags": {},
+   "order": 93,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "noise",
+     "type": "NOISE",
+     "link": 83
+    },
+    {
+     "name": "guider",
+     "type": "GUIDER",
+     "link": 84
+    },
+    {
+     "name": "sampler",
+     "type": "SAMPLER",
+     "link": 85
+    },
+    {
+     "name": "sigmas",
+     "type": "SIGMAS",
+     "link": 86
+    },
+    {
+     "name": "latent_image",
+     "type": "LATENT",
+     "link": 87
+    }
+   ],
+   "outputs": [
+    {
+     "name": "output",
+     "type": "LATENT",
+     "links": [
+      88
+     ]
+    },
+    {
+     "name": "denoised_output",
+     "type": "LATENT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SamplerCustomAdvanced",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "SamplerCustomAdvanced - pass 2, full size"
+  },
+  {
+   "id": 94,
+   "type": "LTXVSeparateAVLatent",
+   "pos": [
+    7683,
+    585
+   ],
+   "size": [
+    360,
+    70
+   ],
+   "flags": {},
+   "order": 94,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "av_latent",
+     "type": "LATENT",
+     "link": 88
+    }
+   ],
+   "outputs": [
+    {
+     "name": "video_latent",
+     "type": "LATENT",
+     "links": [
+      89
+     ]
+    },
+    {
+     "name": "audio_latent",
+     "type": "LATENT",
+     "links": [
+      91
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LTXVSeparateAVLatent",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Separate AV Latent - video and sound apart"
+  },
+  {
+   "id": 95,
+   "type": "VAEDecodeTiled",
+   "pos": [
+    7683,
+    728
+   ],
+   "size": [
+    360,
+    150
+   ],
+   "flags": {},
+   "order": 95,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "samples",
+     "type": "LATENT",
+     "link": 89
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 90
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      93,
+      96
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAEDecodeTiled",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    512,
+    64,
+    64,
+    16
+   ],
+   "title": "VAE Decode (Tiled) - the frames (tiled)"
+  },
+  {
+   "id": 96,
+   "type": "LTXVAudioVAEDecode",
+   "pos": [
+    7683,
+    975
+   ],
+   "size": [
+    360,
+    70
+   ],
+   "flags": {},
+   "order": 96,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "samples",
+     "type": "LATENT",
+     "link": 91
+    },
+    {
+     "name": "audio_vae",
+     "type": "VAE",
+     "link": 92
+    }
+   ],
+   "outputs": [
+    {
+     "name": "Audio",
+     "type": "AUDIO",
+     "links": [
+      94
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LTXVAudioVAEDecode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "LTXV Audio VAE Decode - the sound"
+  },
+  {
+   "id": 97,
+   "type": "CreateVideo",
+   "pos": [
+    7683,
+    1118
+   ],
+   "size": [
+    360,
+    130
+   ],
+   "flags": {},
+   "order": 97,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 93
+    },
+    {
+     "name": "audio",
+     "type": "AUDIO",
+     "link": 94,
+     "shape": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      95
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CreateVideo",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    24.0,
+    "auto",
+    "sRGB",
+    "auto",
+    "none"
+   ],
+   "title": "Create Video - frames + sound, 24 fps"
+  },
+  {
+   "id": 98,
+   "type": "MarkdownNote",
+   "pos": [
+    5252,
+    0
+   ],
+   "size": [
+    2230.0,
+    220
+   ],
+   "flags": {},
+   "order": 98,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**LTX-2.5** turns the still into a clip **with sound**, in two passes (as in **4-video/image-to-video**): 8 steps at half size, a 2× upscale *in latent space*, then 3 refine steps at full size. The first frame is placed in both passes so the look stays FLUX 3's. **DURATION** seconds × 24 fps."
+   ],
+   "title": "What happens here",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 99,
+   "type": "SetNode",
+   "pos": [
+    7683,
+    1339
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 99,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "link": 95
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "CLIP"
+   },
+   "widgets_values": [
+    "CLIP"
+   ],
+   "title": "Set_CLIP",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 100,
+   "type": "SetNode",
+   "pos": [
+    7683,
+    1404
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 100,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 96
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "FRAMES"
+   },
+   "widgets_values": [
+    "FRAMES"
+   ],
+   "title": "Set_FRAMES",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 101,
+   "type": "GetNode",
+   "pos": [
+    8489,
+    351
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 101,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      97,
+      99,
+      101,
+      109
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FRAMES"
+   ],
+   "title": "Get_FRAMES",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 102,
+   "type": "ImageToMask",
+   "pos": [
+    8840,
+    351
+   ],
+   "size": [
+    300,
+    90
+   ],
+   "flags": {},
+   "order": 102,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 97
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": [
+      98
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageToMask",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "red"
+   ],
+   "title": "Convert Image to Mask - the red channel"
+  },
+  {
+   "id": 103,
+   "type": "InvertMask",
+   "pos": [
+    9269,
+    351
+   ],
+   "size": [
+    240,
+    60
+   ],
+   "flags": {},
+   "order": 103,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "mask",
+     "type": "MASK",
+     "link": 98
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": [
+      103
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "InvertMask",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Invert Mask - 1 − red"
+  },
+  {
+   "id": 104,
+   "type": "ImageToMask",
+   "pos": [
+    8840,
+    520
+   ],
+   "size": [
+    300,
+    90
+   ],
+   "flags": {},
+   "order": 104,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 99
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": [
+      100
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageToMask",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "green"
+   ],
+   "title": "Convert Image to Mask - the green channel"
+  },
+  {
+   "id": 105,
+   "type": "InvertMask",
+   "pos": [
+    9269,
+    520
+   ],
+   "size": [
+    240,
+    60
+   ],
+   "flags": {},
+   "order": 105,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "mask",
+     "type": "MASK",
+     "link": 100
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": [
+      104
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "InvertMask",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Invert Mask - 1 − green"
+  },
+  {
+   "id": 106,
+   "type": "ImageToMask",
+   "pos": [
+    8840,
+    689
+   ],
+   "size": [
+    300,
+    90
+   ],
+   "flags": {},
+   "order": 106,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 101
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": [
+      102
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageToMask",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "blue"
+   ],
+   "title": "Convert Image to Mask - the blue channel"
+  },
+  {
+   "id": 107,
+   "type": "InvertMask",
+   "pos": [
+    9269,
+    689
+   ],
+   "size": [
+    240,
+    60
+   ],
+   "flags": {},
+   "order": 107,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "mask",
+     "type": "MASK",
+     "link": 102
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": [
+      106
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "InvertMask",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Invert Mask - 1 − blue"
+  },
+  {
+   "id": 108,
+   "type": "MaskComposite",
+   "pos": [
+    8840,
+    871
+   ],
+   "size": [
+    300,
+    170
+   ],
+   "flags": {},
+   "order": 108,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "destination",
+     "type": "MASK",
+     "link": 103
+    },
+    {
+     "name": "source",
+     "type": "MASK",
+     "link": 104
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": [
+      105
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "MaskComposite",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    0,
+    0,
+    "multiply"
+   ],
+   "title": "Combine Masks - (1 − R) × (1 − G)"
+  },
+  {
+   "id": 109,
+   "type": "MaskComposite",
+   "pos": [
+    8840,
+    1144
+   ],
+   "size": [
+    300,
+    170
+   ],
+   "flags": {},
+   "order": 109,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "destination",
+     "type": "MASK",
+     "link": 105
+    },
+    {
+     "name": "source",
+     "type": "MASK",
+     "link": 106
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": [
+      107
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "MaskComposite",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    0,
+    0,
+    "multiply"
+   ],
+   "title": "Combine Masks - × (1 − B)"
+  },
+  {
+   "id": 110,
+   "type": "InvertMask",
+   "pos": [
+    9269,
+    1144
+   ],
+   "size": [
+    240,
+    60
+   ],
+   "flags": {},
+   "order": 110,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "mask",
+     "type": "MASK",
+     "link": 107
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": [
+      108
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "InvertMask",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Invert Mask - 1 − that = the alpha"
+  },
+  {
+   "id": 111,
+   "type": "InvertMask",
+   "pos": [
+    9620,
+    351
+   ],
+   "size": [
+    300,
+    60
+   ],
+   "flags": {},
+   "order": 111,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "mask",
+     "type": "MASK",
+     "link": 108
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": [
+      110
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "InvertMask",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Invert Mask - flip it (Join Image with Alpha expects it flipped)"
+  },
+  {
+   "id": 112,
+   "type": "JoinImageWithAlpha",
+   "pos": [
+    9620,
+    481
+   ],
+   "size": [
+    300,
+    80
+   ],
+   "flags": {},
+   "order": 112,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 109
+    },
+    {
+     "name": "alpha",
+     "type": "MASK",
+     "link": 110
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      111
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "JoinImageWithAlpha",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Join Image with Alpha - frames + alpha = RGBA"
+  },
+  {
+   "id": 113,
+   "type": "MarkdownNote",
+   "pos": [
+    8489,
+    0
+   ],
+   "size": [
+    1170,
+    220
+   ],
+   "flags": {},
+   "order": 113,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "An **alpha channel from brightness**, for apps that want transparency instead of screening: black → transparent, bright fire → solid, grey smoke → see-through. The colours stay **premultiplied by black** (as shot), so in Nuke set the Read to *premultiplied*, in After Effects *Premultiplied – Matted With Color: black*."
+   ],
+   "title": "What happens here",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 114,
+   "type": "SetNode",
+   "pos": [
+    9620,
+    637
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 114,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 111
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "KEYED"
+   },
+   "widgets_values": [
+    "KEYED"
+   ],
+   "title": "Set_KEYED",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 115,
+   "type": "GetNode",
+   "pos": [
+    10348,
+    0
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 115,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      112
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "CLIP"
+   ],
+   "title": "Get_CLIP",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 116,
+   "type": "GetNode",
+   "pos": [
+    10348,
+    910
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 116,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      113
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "KEYED"
+   ],
+   "title": "Get_KEYED",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 117,
+   "type": "SaveVideo",
+   "pos": [
+    10699,
+    0
+   ],
+   "size": [
+    900,
+    640
+   ],
+   "flags": {},
+   "order": 117,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "link": 112
+    }
+   ],
+   "outputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveVideo",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "elements/moving",
+    "auto",
+    "auto"
+   ],
+   "title": "Save Video - the element on black, with sound (screen it over your plate)"
+  },
+  {
+   "id": 118,
+   "type": "SaveImageAdvanced",
+   "pos": [
+    10699,
+    910
+   ],
+   "size": [
+    900,
+    640
+   ],
+   "flags": {},
+   "order": 118,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 113
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveImageAdvanced",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "elements/moving_alpha/frame",
+    "png",
+    "8-bit",
+    "sRGB"
+   ],
+   "title": "Save Image (Advanced) - a PNG sequence with alpha"
+  },
+  {
+   "id": 119,
+   "type": "MarkdownNote",
+   "pos": [
+    12207,
+    0
+   ],
+   "size": [
+    560,
+    640
+   ],
+   "flags": {},
+   "order": 119,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## Next →\n\n- **Put it into your shot**: *Comp an element onto your shot* (this folder).\n- **Transparent stills**: *Elements - stills with alpha*.\n- **The finish over everything**: **7-finish/lens-film-finish** after the comp, so grain and lens sit on top."
+   ],
+   "title": "Next →",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 120,
+   "type": "MarkdownNote",
+   "pos": [
+    2886,
+    2808
+   ],
+   "size": [
+    640,
+    800
+   ],
+   "flags": {},
+   "order": 120,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## How this was built\n\n- **② FLUX 3 Klein** (ComfyUI's distilled template) draws the first frame on black.\n- **③ LTX-2.5** two-pass image-to-video, as in ComfyUI's **LTX-2.5: Image to Video** template and **4-video**, with a negative prompt against camera moves and scenery.\n- **④** an alpha key from brightness with core mask nodes: 1 − (1−R)(1−G)(1−B).\n\n**Try this**: ELEMENT Explosion, DURATION 3; DETAILS *green toxic smoke*; SIZE 0.4 while exploring."
+   ],
+   "title": "How this was built",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 121,
+   "type": "MarkdownNote",
+   "pos": [
+    -936,
+    -78
+   ],
+   "size": [
+    640,
+    1500
+   ],
+   "flags": {},
+   "order": 121,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "# Elements · moving on black · FLUX 3 + LTX-2.5\n\n**Stock-style VFX element clips**: fire, smoke, explosions, sparks, embers, dust, splashes, steam, magic, lightning, muzzle flashes, **on pure black, with sound**, the way real elements are shot. Screen or add them over any plate in Nuke, After Effects, Resolve or Premiere, or use **Comp an element onto your shot** in this folder.\n\n## Read it left to right\n1. **CONTROL PANEL**: ELEMENT, DETAILS, DURATION, SIZE.\n2. **① Write the prompts** → **② The element on black** (FLUX 3, the look) → **③ Make it move** (LTX-2.5, the motion and the sound) → **④ Alpha from brightness** → **⑤ Result**: an mp4 on black and a PNG sequence with alpha, in `output/elements/`.\n\nAbout **1 minute** for 4 s on the RTX 3090.\n\n**License:** FLUX.3 [klein] license (Black Forest Labs; check the model card before commercial use); LTX-2.x Community License (free commercial use under $10M yearly revenue).\n\n---\n**Your own version:** this file is rebuilt by `make build`, so use **Workflow → Save As** (e.g. into `my/`) before changing it."
+   ],
+   "title": "START HERE",
+   "color": "#432",
+   "bgcolor": "#653"
+  }
+ ],
+ "links": [
+  [
+   1,
+   2,
+   0,
+   3,
+   0,
+   "STRING"
+  ],
+  [
+   2,
+   4,
+   0,
+   5,
+   0,
+   "STRING"
+  ],
+  [
+   3,
+   7,
+   0,
+   8,
+   0,
+   "INT"
+  ],
+  [
+   4,
+   9,
+   0,
+   10,
+   0,
+   "FLOAT"
+  ],
+  [
+   5,
+   11,
+   0,
+   12,
+   0,
+   "INT"
+  ],
+  [
+   6,
+   13,
+   0,
+   16,
+   0,
+   "MODEL"
+  ],
+  [
+   7,
+   14,
+   0,
+   17,
+   0,
+   "CLIP"
+  ],
+  [
+   8,
+   15,
+   0,
+   18,
+   0,
+   "VAE"
+  ],
+  [
+   9,
+   19,
+   0,
+   24,
+   0,
+   "MODEL"
+  ],
+  [
+   10,
+   20,
+   0,
+   25,
+   0,
+   "CLIP"
+  ],
+  [
+   11,
+   21,
+   0,
+   26,
+   0,
+   "VAE"
+  ],
+  [
+   12,
+   22,
+   0,
+   27,
+   0,
+   "VAE"
+  ],
+  [
+   13,
+   23,
+   0,
+   28,
+   0,
+   "LATENT_UPSCALE_MODEL"
+  ],
+  [
+   14,
+   29,
+   0,
+   30,
+   0,
+   "STRING"
+  ],
+  [
+   15,
+   31,
+   0,
+   34,
+   0,
+   "STRING"
+  ],
+  [
+   16,
+   33,
+   0,
+   35,
+   0,
+   "STRING"
+  ],
+  [
+   17,
+   34,
+   0,
+   35,
+   1,
+   "STRING"
+  ],
+  [
+   18,
+   31,
+   0,
+   36,
+   0,
+   "STRING"
+  ],
+  [
+   19,
+   33,
+   0,
+   37,
+   0,
+   "STRING"
+  ],
+  [
+   20,
+   36,
+   0,
+   37,
+   1,
+   "STRING"
+  ],
+  [
+   21,
+   35,
+   0,
+   38,
+   0,
+   "STRING"
+  ],
+  [
+   22,
+   32,
+   0,
+   38,
+   1,
+   "STRING"
+  ],
+  [
+   23,
+   37,
+   0,
+   39,
+   0,
+   "STRING"
+  ],
+  [
+   24,
+   32,
+   0,
+   39,
+   1,
+   "STRING"
+  ],
+  [
+   25,
+   38,
+   0,
+   41,
+   0,
+   "STRING"
+  ],
+  [
+   26,
+   39,
+   0,
+   42,
+   0,
+   "STRING"
+  ],
+  [
+   27,
+   45,
+   0,
+   48,
+   0,
+   "CLIP"
+  ],
+  [
+   28,
+   43,
+   0,
+   48,
+   1,
+   "STRING"
+  ],
+  [
+   29,
+   48,
+   0,
+   49,
+   0,
+   "CONDITIONING"
+  ],
+  [
+   30,
+   44,
+   0,
+   51,
+   0,
+   "MODEL"
+  ],
+  [
+   31,
+   48,
+   0,
+   51,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   32,
+   49,
+   0,
+   51,
+   2,
+   "CONDITIONING"
+  ],
+  [
+   33,
+   50,
+   0,
+   51,
+   3,
+   "LATENT"
+  ],
+  [
+   34,
+   47,
+   0,
+   51,
+   4,
+   "INT"
+  ],
+  [
+   35,
+   51,
+   0,
+   52,
+   0,
+   "LATENT"
+  ],
+  [
+   36,
+   46,
+   0,
+   52,
+   1,
+   "VAE"
+  ],
+  [
+   37,
+   52,
+   0,
+   53,
+   0,
+   "IMAGE"
+  ],
+  [
+   38,
+   52,
+   0,
+   55,
+   0,
+   "IMAGE"
+  ],
+  [
+   39,
+   56,
+   0,
+   66,
+   0,
+   "IMAGE"
+  ],
+  [
+   40,
+   59,
+   0,
+   66,
+   1,
+   "FLOAT"
+  ],
+  [
+   41,
+   66,
+   0,
+   67,
+   0,
+   "IMAGE"
+  ],
+  [
+   42,
+   66,
+   0,
+   68,
+   0,
+   "IMAGE"
+  ],
+  [
+   43,
+   68,
+   0,
+   69,
+   0,
+   "INT"
+  ],
+  [
+   44,
+   68,
+   1,
+   70,
+   0,
+   "INT"
+  ],
+  [
+   45,
+   58,
+   0,
+   71,
+   0,
+   "INT"
+  ],
+  [
+   46,
+   62,
+   0,
+   72,
+   0,
+   "CLIP"
+  ],
+  [
+   47,
+   57,
+   0,
+   72,
+   1,
+   "STRING"
+  ],
+  [
+   48,
+   62,
+   0,
+   73,
+   0,
+   "CLIP"
+  ],
+  [
+   49,
+   72,
+   0,
+   74,
+   0,
+   "CONDITIONING"
+  ],
+  [
+   50,
+   73,
+   0,
+   74,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   51,
+   69,
+   1,
+   75,
+   0,
+   "INT"
+  ],
+  [
+   52,
+   70,
+   1,
+   75,
+   1,
+   "INT"
+  ],
+  [
+   53,
+   71,
+   1,
+   75,
+   2,
+   "INT"
+  ],
+  [
+   54,
+   63,
+   0,
+   76,
+   0,
+   "VAE"
+  ],
+  [
+   55,
+   67,
+   0,
+   76,
+   1,
+   "IMAGE"
+  ],
+  [
+   56,
+   75,
+   0,
+   76,
+   2,
+   "LATENT"
+  ],
+  [
+   57,
+   64,
+   0,
+   77,
+   1,
+   "VAE"
+  ],
+  [
+   58,
+   71,
+   1,
+   77,
+   2,
+   "INT"
+  ],
+  [
+   59,
+   78,
+   0,
+   77,
+   0,
+   "FLOAT"
+  ],
+  [
+   60,
+   76,
+   0,
+   79,
+   0,
+   "LATENT"
+  ],
+  [
+   61,
+   77,
+   0,
+   79,
+   1,
+   "LATENT"
+  ],
+  [
+   62,
+   61,
+   0,
+   80,
+   0,
+   "MODEL"
+  ],
+  [
+   63,
+   74,
+   0,
+   80,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   64,
+   74,
+   1,
+   80,
+   2,
+   "CONDITIONING"
+  ],
+  [
+   65,
+   60,
+   0,
+   81,
+   0,
+   "INT"
+  ],
+  [
+   66,
+   81,
+   0,
+   84,
+   0,
+   "NOISE"
+  ],
+  [
+   67,
+   80,
+   0,
+   84,
+   1,
+   "GUIDER"
+  ],
+  [
+   68,
+   82,
+   0,
+   84,
+   2,
+   "SAMPLER"
+  ],
+  [
+   69,
+   83,
+   0,
+   84,
+   3,
+   "SIGMAS"
+  ],
+  [
+   70,
+   79,
+   0,
+   84,
+   4,
+   "LATENT"
+  ],
+  [
+   71,
+   84,
+   0,
+   85,
+   0,
+   "LATENT"
+  ],
+  [
+   72,
+   85,
+   0,
+   86,
+   0,
+   "LATENT"
+  ],
+  [
+   73,
+   65,
+   0,
+   86,
+   1,
+   "LATENT_UPSCALE_MODEL"
+  ],
+  [
+   74,
+   63,
+   0,
+   86,
+   2,
+   "VAE"
+  ],
+  [
+   75,
+   63,
+   0,
+   87,
+   0,
+   "VAE"
+  ],
+  [
+   76,
+   67,
+   0,
+   87,
+   1,
+   "IMAGE"
+  ],
+  [
+   77,
+   86,
+   0,
+   87,
+   2,
+   "LATENT"
+  ],
+  [
+   78,
+   87,
+   0,
+   88,
+   0,
+   "LATENT"
+  ],
+  [
+   79,
+   85,
+   1,
+   88,
+   1,
+   "LATENT"
+  ],
+  [
+   80,
+   61,
+   0,
+   89,
+   0,
+   "MODEL"
+  ],
+  [
+   81,
+   74,
+   0,
+   89,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   82,
+   74,
+   1,
+   89,
+   2,
+   "CONDITIONING"
+  ],
+  [
+   83,
+   90,
+   0,
+   93,
+   0,
+   "NOISE"
+  ],
+  [
+   84,
+   89,
+   0,
+   93,
+   1,
+   "GUIDER"
+  ],
+  [
+   85,
+   91,
+   0,
+   93,
+   2,
+   "SAMPLER"
+  ],
+  [
+   86,
+   92,
+   0,
+   93,
+   3,
+   "SIGMAS"
+  ],
+  [
+   87,
+   88,
+   0,
+   93,
+   4,
+   "LATENT"
+  ],
+  [
+   88,
+   93,
+   0,
+   94,
+   0,
+   "LATENT"
+  ],
+  [
+   89,
+   94,
+   0,
+   95,
+   0,
+   "LATENT"
+  ],
+  [
+   90,
+   63,
+   0,
+   95,
+   1,
+   "VAE"
+  ],
+  [
+   91,
+   94,
+   1,
+   96,
+   0,
+   "LATENT"
+  ],
+  [
+   92,
+   64,
+   0,
+   96,
+   1,
+   "VAE"
+  ],
+  [
+   93,
+   95,
+   0,
+   97,
+   0,
+   "IMAGE"
+  ],
+  [
+   94,
+   96,
+   0,
+   97,
+   1,
+   "AUDIO"
+  ],
+  [
+   95,
+   97,
+   0,
+   99,
+   0,
+   "VIDEO"
+  ],
+  [
+   96,
+   95,
+   0,
+   100,
+   0,
+   "IMAGE"
+  ],
+  [
+   97,
+   101,
+   0,
+   102,
+   0,
+   "IMAGE"
+  ],
+  [
+   98,
+   102,
+   0,
+   103,
+   0,
+   "MASK"
+  ],
+  [
+   99,
+   101,
+   0,
+   104,
+   0,
+   "IMAGE"
+  ],
+  [
+   100,
+   104,
+   0,
+   105,
+   0,
+   "MASK"
+  ],
+  [
+   101,
+   101,
+   0,
+   106,
+   0,
+   "IMAGE"
+  ],
+  [
+   102,
+   106,
+   0,
+   107,
+   0,
+   "MASK"
+  ],
+  [
+   103,
+   103,
+   0,
+   108,
+   0,
+   "MASK"
+  ],
+  [
+   104,
+   105,
+   0,
+   108,
+   1,
+   "MASK"
+  ],
+  [
+   105,
+   108,
+   0,
+   109,
+   0,
+   "MASK"
+  ],
+  [
+   106,
+   107,
+   0,
+   109,
+   1,
+   "MASK"
+  ],
+  [
+   107,
+   109,
+   0,
+   110,
+   0,
+   "MASK"
+  ],
+  [
+   108,
+   110,
+   0,
+   111,
+   0,
+   "MASK"
+  ],
+  [
+   109,
+   101,
+   0,
+   112,
+   0,
+   "IMAGE"
+  ],
+  [
+   110,
+   111,
+   0,
+   112,
+   1,
+   "MASK"
+  ],
+  [
+   111,
+   112,
+   0,
+   114,
+   0,
+   "IMAGE"
+  ],
+  [
+   112,
+   115,
+   0,
+   117,
+   0,
+   "VIDEO"
+  ],
+  [
+   113,
+   116,
+   0,
+   118,
+   0,
+   "IMAGE"
+  ]
+ ],
+ "groups": [
+  {
+   "id": 1,
+   "title": "CONTROL PANEL · everything you change is here",
+   "bounding": [
+    -30,
+    -90,
+    1528,
+    1390
+   ],
+   "color": "#3f789e",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 2,
+   "title": "Models · loaded once, nothing to change",
+   "bounding": [
+    -30,
+    2718,
+    891,
+    1402
+   ],
+   "color": "#444",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 3,
+   "title": "The library (edit to add your own)",
+   "bounding": [
+    1205,
+    2718,
+    1307,
+    680
+   ],
+   "color": "#444",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 4,
+   "title": "① Write the prompts",
+   "bounding": [
+    1842,
+    -90,
+    1232,
+    1775
+   ],
+   "color": "#2e6b6b",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 5,
+   "title": "② The element on black (FLUX 3)",
+   "bounding": [
+    3493,
+    -90,
+    1337,
+    1528
+   ],
+   "color": "#2e6b6b",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 6,
+   "title": "③ Make it move (LTX-2.5)",
+   "bounding": [
+    5222,
+    -90,
+    2851,
+    1734
+   ],
+   "color": "#2e6b6b",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 7,
+   "title": "④ Alpha from brightness",
+   "bounding": [
+    8459,
+    -90,
+    1491,
+    1434
+   ],
+   "color": "#2e6b6b",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 8,
+   "title": "⑤ Result",
+   "bounding": [
+    10318,
+    -90,
+    1311,
+    1670
+   ],
+   "color": "#8A8",
+   "font_size": 28,
+   "flags": {}
+  }
+ ],
+ "config": {},
+ "extra": {
+  "ds": {
+   "scale": 0.55,
+   "offset": [
+    700,
+    120
+   ]
+  }
+ },
+ "version": 0.4
+}

@@ -1,20 +1,49 @@
-# Tutorials: small lessons on Z-Image-Turbo (~12 GB, shared with 1-create/zimage).
+# Tutorials: twelve small lessons on FLUX 3 Klein, the library's image model (~19 GB, shared with 1-create).
+# Lesson 9 adds FLUX 3's prompt upsampler (the local prompt helper, 6.7 GB). Lesson 10 adds the lens and film finish
+# (Depth Pro 2, Realistic Bokeh, ER VFX Nodepack, BiRefNet). Lesson 12 adds Anima (~5 GB, non-commercial licence).
+# FLUX 3 Klein is gated: accept its license on Hugging Face and put HF_TOKEN in .env.
+
+gated:
+  - https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy
 
 nodes:
   - https://github.com/kijai/ComfyUI-KJNodes
+  # Depth Pro 2: depth for the defocus (downloads its weights on first use)
+  - https://github.com/StanShumsky/ComfyUI-DepthPro2
+  # Realistic Bokeh: depth-driven defocus, round or anamorphic (MIT)
+  - https://github.com/marcsole96/ComfyUI-RealisticBokeh
+  # ER VFX Nodepack: lens effects, glow, flares, film grain (MIT)
+  - https://github.com/esperandoelrender/ComfyUI-ER-VFX-Nodepack
 
 models:
   diffusion_models:
-    - url: https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/diffusion_models/z_image_turbo_int8_convrot.safetensors
-      name: z_image_turbo_int8_convrot.safetensors
+    - url: https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3-image-klein-int8-convrot.safetensors
+      name: flux3-image-klein-int8-convrot.safetensors
+    - url: https://huggingface.co/circlestone-labs/Anima/resolve/main/split_files/diffusion_models/anima-base-v1.0.safetensors
+      name: anima-base-v1.0.safetensors
+  loras:
+    # The official turbo LoRA: QUALITY Fast, 8 steps
+    - url: https://huggingface.co/circlestone-labs/Anima-Official-LoRAs/resolve/main/anima-turbo-lora-v0.2.safetensors
+      name: anima-turbo-lora-v0.2.safetensors
   text_encoders:
-    - url: https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/text_encoders/qwen_3_4b_fp8_mixed.safetensors
-      name: qwen_3_4b_fp8_mixed.safetensors
+    - url: https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3vl_4b_int8_convrot.safetensors
+      name: qwen3vl_4b_int8_convrot.safetensors
+    # The prompt helper (PROMPT HELPER = Local)
+    - url: https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3.5_9b_flux3_prompt_upsampler_w4a8.safetensors
+      name: qwen3.5_9b_flux3_prompt_upsampler_w4a8.safetensors
+    - url: https://huggingface.co/circlestone-labs/Anima/resolve/main/split_files/text_encoders/qwen_3_06b_base.safetensors
+      name: qwen_3_06b_base.safetensors
   vae:
-    - url: https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/vae/ae.safetensors
-      name: ae.safetensors
+    - url: https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/vae/flux2-vae.safetensors
+      name: flux2-vae.safetensors
+    - url: https://huggingface.co/circlestone-labs/Anima/resolve/main/split_files/vae/qwen_image_vae.safetensors
+      name: qwen_image_vae.safetensors
+  background_removal:
+    # BiRefNet: finds the main subject (FOCUS Main subject)
+    - url: https://huggingface.co/Comfy-Org/BiRefNet/resolve/main/background_removal/birefnet.safetensors
+      name: birefnet.safetensors
 
-# The lessons' sample image and mask, copied into data/input
+# The sample files, copied into data/input
 inputs:
   - assets/tutorial_cafe.jpg
   - assets/tutorial_cafe_mask.png

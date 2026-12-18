@@ -39,9 +39,14 @@ def convert(text: str):
 
 
 def apply(prompt: dict, overrides: str, strict: bool = True):
+    def norm(s):
+        return s.strip().lower().replace("_", " ")
+
     for item in filter(None, (s.strip() for s in overrides.split(";"))):
         title, _, value = item.partition("=")
-        node = next((n for n in prompt.values() if n["_meta"]["title"].lower() == title.strip().lower()), None)
+        # a control's key (PROMPT HELPER / PROMPT_HELPER), else a node's full title
+        node = (next((n for n in prompt.values() if norm(n["_meta"].get("key", "")) == norm(title)), None)
+                or next((n for n in prompt.values() if n["_meta"]["title"].lower() == title.strip().lower()), None))
         if node is None:
             if strict:
                 sys.exit(f"  ✗ no node titled '{title.strip()}'")

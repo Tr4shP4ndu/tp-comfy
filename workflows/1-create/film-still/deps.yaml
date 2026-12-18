@@ -1,0 +1,38 @@
+# Film stills with FLUX 3 Klein: SHOT, LENS and LOOK libraries, the prompt helper, SeedVR2 upscale and the lens
+# and film finish (Depth Pro 2 defocus with anamorphic bokeh, halation, glow, flares, grain, cinema crop). ~33 GB.
+# FLUX 3 Klein is gated: accept its license on Hugging Face and put HF_TOKEN in .env.
+
+gated:
+  - https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy
+
+nodes:
+  - https://github.com/kijai/ComfyUI-KJNodes
+  # Depth Pro 2: depth for the defocus (downloads its weights on first use)
+  - https://github.com/StanShumsky/ComfyUI-DepthPro2
+  # Realistic Bokeh: depth-driven defocus, round or anamorphic (MIT)
+  - https://github.com/marcsole96/ComfyUI-RealisticBokeh
+  # ER VFX Nodepack: lens effects, glow, flares, film grain (MIT)
+  - https://github.com/esperandoelrender/ComfyUI-ER-VFX-Nodepack
+
+models:
+  diffusion_models:
+    - url: https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3-image-klein-int8-convrot.safetensors
+      name: flux3-image-klein-int8-convrot.safetensors
+    # SeedVR2 7B: UPSCALE on
+    - url: https://huggingface.co/Comfy-Org/SeedVR2/resolve/main/diffusion_models/seedvr2_7b_int8_convrot.safetensors
+      name: seedvr2_7b_int8_convrot.safetensors
+  text_encoders:
+    - url: https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3vl_4b_int8_convrot.safetensors
+      name: qwen3vl_4b_int8_convrot.safetensors
+    # The prompt helper (PROMPT HELPER = Local)
+    - url: https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3.5_9b_flux3_prompt_upsampler_w4a8.safetensors
+      name: qwen3.5_9b_flux3_prompt_upsampler_w4a8.safetensors
+  vae:
+    - url: https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/vae/flux2-vae.safetensors
+      name: flux2-vae.safetensors
+    - url: https://huggingface.co/Comfy-Org/SeedVR2/resolve/main/vae/seedvr2_ema_vae_fp16.safetensors
+      name: seedvr2_ema_vae_fp16.safetensors
+  background_removal:
+    # BiRefNet: finds the main subject (FOCUS Main subject)
+    - url: https://huggingface.co/Comfy-Org/BiRefNet/resolve/main/background_removal/birefnet.safetensors
+      name: birefnet.safetensors

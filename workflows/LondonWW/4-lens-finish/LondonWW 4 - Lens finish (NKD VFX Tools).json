@@ -1,0 +1,3121 @@
+{
+ "id": "d88338a0-63f4-52f9-a0d6-696417cbc41e",
+ "revision": 0,
+ "last_node_id": 66,
+ "last_link_id": 46,
+ "nodes": [
+  {
+   "id": 1,
+   "type": "MarkdownNote",
+   "pos": [
+    -858,
+    -78
+   ],
+   "size": [
+    600,
+    1400
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "# LondonWW 4 · Lens finish\n\nAfter step 3: give the finished shot the things a real camera adds and a video model doesn't: a **focus plane** and a **lens**. Both run on every frame, so the whole shot gets them.\n\n- **② Focus**: depth of field from the plate's depth video (step 1): click where focus lands; nearer and further things soften in proportion to their distance. It follows the camera move, because the depth does.\n- **③ Lens character**: barrel distortion, colour fringing at the edges and a vignette, like a real lens. Or straighten a wide-angle look instead (undistort).\n\n## How to use it\n1. **① The shot**: a take from step 3 / 3b / 3c and `depth.mp4` from step 1 (the same plate).\n2. **② Focus** and **③ Lens**: set them on the nodes (run once first so they show the shot). Off to skip either.\n3. **⑤ SHOT · LOOK NAME · TAKE**: the take's names, so the result lands in its folder as `…_lens`.\n4. **Run**: about a minute for 4 s at 1920 × 1080 (no models, just image processing).\n\n**NKD VFX Tools** nodes have their own editor on the node (the light sphere, the focus point, the four corners, the lens). Run once so they get the picture, set them by eye, run again: the heavy parts (MoGe, Qwen, the video decode) are cached, so the second run only redoes what changed.\n\n## The three steps\n1. **1-prep-plate** (Depth Pro 2): 4 s of your footage at 24 fps, its depth video, first and last frame.\n2. **2-ww2-look** (Qwen Image 2.1 Edit): the first frame as wartime London, a few variations (optionally a last frame too).\n3. **3-plate-to-video** (LTX-2.5 + Union Control): the chosen look + the depth video → 4 s that move like the plate (the default and the most stable).\n   Or **3b-plate-to-video-h3** (MiniMax H3): the same with another model.\n   Or **3c-plate-to-video-matched-end**: step 3 run twice, so the last second is held on an end frame that matches your look.\n\nOptional, with **NKD VFX Tools**: **2b-touch-up-look** (a poster or sign on a wall, a new light, before step 3) and **4-lens-finish** (focus and a real lens on the finished take).\n\nEach step loads one model family, so run them one after the other. Everything is filed by **SHOT** (the same name in every step): `output/londonww/SHOT/plate/`, `…/SHOT/looks/`, and one folder per take, `…/SHOT/LOOK/TAKE/`.\n\n**License:** NKD VFX Tools (Nekodificador): GPL-3.0, installed as a node pack, not copied into this repo.\n\n---\n**Your own version:** this file is rebuilt by `make build`, so use **Workflow → Save As** (e.g. into `my/`) before changing it."
+   ],
+   "title": "START HERE",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 2,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    0
+   ],
+   "size": [
+    400,
+    480
+   ],
+   "flags": {},
+   "order": 2,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**SHOT VIDEO**: the take to finish (`output/londonww/SHOT/LOOK/TAKE/…mp4` from step 3, 3b or 3c). Its sound is kept.\n\n**DEPTH VIDEO**: `depth.mp4` from step 1, the plate the shot follows. Frame by frame it tells the focus what is near and far, so the focus follows the camera move. (H3 takes are shorter: the depth's first frames are used.)"
+   ],
+   "title": "The shot",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 3,
+   "type": "LoadVideo",
+   "pos": [
+    559,
+    0
+   ],
+   "size": [
+    290,
+    400
+   ],
+   "flags": {},
+   "order": 3,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      1
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LoadVideo",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "londonww_shot.mp4",
+    "image"
+   ],
+   "title": "SHOT VIDEO",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 4,
+   "type": "LoadVideo",
+   "pos": [
+    962,
+    0
+   ],
+   "size": [
+    290,
+    400
+   ],
+   "flags": {},
+   "order": 4,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      2
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LoadVideo",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "londonww_depth.mp4",
+    "image"
+   ],
+   "title": "DEPTH VIDEO",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 5,
+   "type": "SetNode",
+   "pos": [
+    559,
+    572
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 5,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "link": 1
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "SHOT_VIDEO"
+   },
+   "widgets_values": [
+    "SHOT_VIDEO"
+   ],
+   "title": "Set_SHOT_VIDEO",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 6,
+   "type": "SetNode",
+   "pos": [
+    897,
+    572
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 6,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "link": 2
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "DEPTH_VIDEO"
+   },
+   "widgets_values": [
+    "DEPTH_VIDEO"
+   ],
+   "title": "Set_DEPTH_VIDEO",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 7,
+   "type": "PrimitiveString",
+   "pos": [
+    1768,
+    0
+   ],
+   "size": [
+    300,
+    70
+   ],
+   "flags": {},
+   "order": 7,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      3
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveString",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "street"
+   ],
+   "title": "SHOT (folder)",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 8,
+   "type": "PrimitiveString",
+   "pos": [
+    2197,
+    0
+   ],
+   "size": [
+    300,
+    70
+   ],
+   "flags": {},
+   "order": 8,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      4
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveString",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "look1"
+   ],
+   "title": "LOOK NAME (folder)",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 9,
+   "type": "PrimitiveString",
+   "pos": [
+    2626,
+    0
+   ],
+   "size": [
+    300,
+    70
+   ],
+   "flags": {},
+   "order": 9,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      5
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveString",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "ltx"
+   ],
+   "title": "TAKE (folder + file name)",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 10,
+   "type": "SetNode",
+   "pos": [
+    1768,
+    143
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 10,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "link": 3
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "SHOT"
+   },
+   "widgets_values": [
+    "SHOT"
+   ],
+   "title": "Set_SHOT",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 11,
+   "type": "SetNode",
+   "pos": [
+    2197,
+    143
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 11,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "link": 4
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "LOOK_NAME"
+   },
+   "widgets_values": [
+    "LOOK_NAME"
+   ],
+   "title": "Set_LOOK_NAME",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 12,
+   "type": "SetNode",
+   "pos": [
+    2626,
+    143
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 12,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "link": 5
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "TAKE"
+   },
+   "widgets_values": [
+    "TAKE"
+   ],
+   "title": "Set_TAKE",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 13,
+   "type": "GetNode",
+   "pos": [
+    0,
+    3900
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 13,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      6
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "SHOT_VIDEO"
+   ],
+   "title": "Get_SHOT_VIDEO",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 14,
+   "type": "GetNode",
+   "pos": [
+    0,
+    3965
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 14,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      7
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "DEPTH_VIDEO"
+   ],
+   "title": "Get_DEPTH_VIDEO",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 15,
+   "type": "GetVideoComponents",
+   "pos": [
+    338,
+    3900
+   ],
+   "size": [
+    340,
+    140
+   ],
+   "flags": {},
+   "order": 15,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "link": 6
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": [
+      8
+     ]
+    },
+    {
+     "name": "audio",
+     "type": "AUDIO",
+     "links": [
+      9
+     ]
+    },
+    {
+     "name": "fps",
+     "type": "FLOAT",
+     "links": null
+    },
+    {
+     "name": "bit_depth",
+     "type": "COMBO",
+     "links": null
+    },
+    {
+     "name": "color_space",
+     "type": "COMBO",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetVideoComponents",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Shot → frames + sound"
+  },
+  {
+   "id": 16,
+   "type": "GetVideoComponents",
+   "pos": [
+    338,
+    4134
+   ],
+   "size": [
+    340,
+    140
+   ],
+   "flags": {},
+   "order": 16,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "link": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": [
+      10
+     ]
+    },
+    {
+     "name": "audio",
+     "type": "AUDIO",
+     "links": null
+    },
+    {
+     "name": "fps",
+     "type": "FLOAT",
+     "links": null
+    },
+    {
+     "name": "bit_depth",
+     "type": "COMBO",
+     "links": null
+    },
+    {
+     "name": "color_space",
+     "type": "COMBO",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetVideoComponents",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Depth → frames"
+  },
+  {
+   "id": 17,
+   "type": "SetNode",
+   "pos": [
+    338,
+    4368
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 17,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 8
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "FRAMES"
+   },
+   "widgets_values": [
+    "FRAMES"
+   ],
+   "title": "Set_FRAMES",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 18,
+   "type": "SetNode",
+   "pos": [
+    338,
+    4433
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 18,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "AUDIO",
+     "type": "AUDIO",
+     "link": 9
+    }
+   ],
+   "outputs": [
+    {
+     "name": "AUDIO",
+     "type": "AUDIO",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "AUDIO"
+   },
+   "widgets_values": [
+    "AUDIO"
+   ],
+   "title": "Set_AUDIO",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 19,
+   "type": "SetNode",
+   "pos": [
+    338,
+    4498
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 19,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 10
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "DEPTHF"
+   },
+   "widgets_values": [
+    "DEPTHF"
+   ],
+   "title": "Set_DEPTHF",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 20,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    806
+   ],
+   "size": [
+    400,
+    640
+   ],
+   "flags": {},
+   "order": 20,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**FOCUS** (on): **NKD Lens Blur** blurs each frame by its depth: a sharp band around the focus distance, softer in front of and behind it. A prompt can't ask a video model for a real focus plane; this is one.\n\n**THE FOCUS**: after the first run the first frame shows on the node: **click** where focus lands (the default is the middle of the frame, a little low), set how strong the blur is and how deep the sharp band is.\n\nThe depth comes from the plate, so the focus stays on the same thing as the camera moves (a fixed focus distance, not a focus pull). Keep it subtle: a little softness behind the subject reads as a lens; a lot reads as a miniature."
+   ],
+   "title": "Focus",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 21,
+   "type": "PrimitiveBoolean",
+   "pos": [
+    559,
+    806
+   ],
+   "size": [
+    520,
+    70
+   ],
+   "flags": {},
+   "order": 21,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": [
+      13
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveBoolean",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    true
+   ],
+   "title": "FOCUS (depth of field)",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 22,
+   "type": "GetNode",
+   "pos": [
+    559,
+    988
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 22,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      11
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FRAMES"
+   ],
+   "title": "Get_FRAMES",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 23,
+   "type": "GetNode",
+   "pos": [
+    559,
+    1053
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 23,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      12
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "DEPTHF"
+   ],
+   "title": "Get_DEPTHF",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 24,
+   "type": "NKDLensBlurNode",
+   "pos": [
+    559,
+    1118
+   ],
+   "size": [
+    520,
+    560
+   ],
+   "flags": {},
+   "order": 24,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "rgb",
+     "type": "IMAGE",
+     "link": 11
+    },
+    {
+     "name": "depth",
+     "type": "IMAGE",
+     "link": 12
+    }
+   ],
+   "outputs": [
+    {
+     "name": "blurred_image",
+     "type": "IMAGE",
+     "links": [
+      14
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "NKDLensBlurNode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "{\"blurStrength\": 1.5, \"fieldOfDepth\": 0.15, \"focusX\": 0.5, \"focusY\": 0.55}"
+   ],
+   "title": "THE FOCUS · click where it lands",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 25,
+   "type": "SetNode",
+   "pos": [
+    559,
+    1898
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 25,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "link": 13
+    }
+   ],
+   "outputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "DO_FOCUS"
+   },
+   "widgets_values": [
+    "DO_FOCUS"
+   ],
+   "title": "Set_DO_FOCUS",
+   "color": "#533",
+   "bgcolor": "#744"
+  },
+  {
+   "id": 26,
+   "type": "SetNode",
+   "pos": [
+    897,
+    1898
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 26,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 14
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "BLURRED"
+   },
+   "widgets_values": [
+    "BLURRED"
+   ],
+   "title": "Set_BLURRED",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 27,
+   "type": "GetNode",
+   "pos": [
+    910,
+    3900
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 27,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      16
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "BLURRED"
+   ],
+   "title": "Get_BLURRED",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 28,
+   "type": "GetNode",
+   "pos": [
+    910,
+    3965
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 28,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      15
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FRAMES"
+   ],
+   "title": "Get_FRAMES",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 29,
+   "type": "GetNode",
+   "pos": [
+    910,
+    4030
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 29,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": [
+      17
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "DO_FOCUS"
+   ],
+   "title": "Get_DO_FOCUS",
+   "color": "#533",
+   "bgcolor": "#744"
+  },
+  {
+   "id": 30,
+   "type": "ComfySwitchNode",
+   "pos": [
+    1248,
+    3900
+   ],
+   "size": [
+    340,
+    100
+   ],
+   "flags": {},
+   "order": 30,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "on_false",
+     "type": "*",
+     "link": 15,
+     "shape": 7
+    },
+    {
+     "name": "on_true",
+     "type": "*",
+     "link": 16,
+     "shape": 7
+    },
+    {
+     "name": "switch",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "switch"
+     },
+     "link": 17
+    }
+   ],
+   "outputs": [
+    {
+     "name": "output",
+     "type": "*",
+     "links": [
+      18
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfySwitchNode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    true
+   ],
+   "title": "FOCUS? blurred : as is"
+  },
+  {
+   "id": 31,
+   "type": "SetNode",
+   "pos": [
+    1248,
+    4082
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 31,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "*",
+     "type": "*",
+     "link": 18
+    }
+   ],
+   "outputs": [
+    {
+     "name": "*",
+     "type": "*",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "FOCUSED"
+   },
+   "widgets_values": [
+    "FOCUSED"
+   ],
+   "title": "Set_FOCUSED",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 32,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    2132
+   ],
+   "size": [
+    400,
+    720
+   ],
+   "flags": {},
+   "order": 32,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**LENS CHARACTER** (on): **NKD Lens Distort** gives the clean AI frames what a real lens does: **distortion** (k1: + barrel, − pincushion), **colour fringing** towards the edges (ca red / ca blue a hair either side of 1), a **vignette**, and a slight **zoom** so the bent edges stay outside the frame.\n\nDefaults: a gentle barrel (k1 0.03, zoom 1.03), fringing 1.003 / 0.997, vignette 0.3: noticeable side by side, invisible on its own, which is the point.\n\n**Match the plate's lens**: open the node's editor on a frame of the **plate** and trace a few lines that are straight in reality (a kerb, a roofline, a door frame): it solves k1 / k2 for that lens. Copy the numbers here, and the WW2 shot bends exactly like the footage it replaces, so it cuts in.\n\n**mode undistort** does the opposite: straightens a wide-angle shot."
+   ],
+   "title": "Lens character",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 33,
+   "type": "PrimitiveBoolean",
+   "pos": [
+    559,
+    2132
+   ],
+   "size": [
+    520,
+    70
+   ],
+   "flags": {},
+   "order": 33,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": [
+      20
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveBoolean",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    true
+   ],
+   "title": "LENS CHARACTER",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 34,
+   "type": "GetNode",
+   "pos": [
+    559,
+    2314
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 34,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "*",
+     "type": "*",
+     "links": [
+      19
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FOCUSED"
+   ],
+   "title": "Get_FOCUSED",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 35,
+   "type": "NKDLensDistort",
+   "pos": [
+    559,
+    2379
+   ],
+   "size": [
+    520,
+    900
+   ],
+   "flags": {},
+   "order": 35,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 19
+    },
+    {
+     "name": "mask",
+     "type": "MASK",
+     "link": null,
+     "shape": 7
+    },
+    {
+     "name": "lens_data",
+     "type": "NKD_LENSDATA",
+     "link": null,
+     "shape": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "links": [
+      21
+     ]
+    },
+    {
+     "name": "lens_data",
+     "type": "NKD_LENSDATA",
+     "links": null
+    },
+    {
+     "name": "mask",
+     "type": "MASK",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "NKDLensDistort",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "{}",
+    "distort",
+    0.03,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.03,
+    1.003,
+    0.997,
+    1.0,
+    0.3,
+    2.5,
+    "reflect",
+    true,
+    8,
+    0.0,
+    0.02
+   ],
+   "title": "THE LENS · distortion, fringing, vignette",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 36,
+   "type": "SetNode",
+   "pos": [
+    559,
+    3601
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 36,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "link": 20
+    }
+   ],
+   "outputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "DO_LENS"
+   },
+   "widgets_values": [
+    "DO_LENS"
+   ],
+   "title": "Set_DO_LENS",
+   "color": "#533",
+   "bgcolor": "#744"
+  },
+  {
+   "id": 37,
+   "type": "SetNode",
+   "pos": [
+    897,
+    3601
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 37,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 21
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "LENSED"
+   },
+   "widgets_values": [
+    "LENSED"
+   ],
+   "title": "Set_LENSED",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 38,
+   "type": "GetNode",
+   "pos": [
+    1872,
+    3900
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 38,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      29
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "LENSED"
+   ],
+   "title": "Get_LENSED",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 39,
+   "type": "GetNode",
+   "pos": [
+    1872,
+    3965
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 39,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "*",
+     "type": "*",
+     "links": [
+      28
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FOCUSED"
+   ],
+   "title": "Get_FOCUSED",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 40,
+   "type": "GetNode",
+   "pos": [
+    1872,
+    4030
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 40,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": [
+      30
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "DO_LENS"
+   ],
+   "title": "Get_DO_LENS",
+   "color": "#533",
+   "bgcolor": "#744"
+  },
+  {
+   "id": 41,
+   "type": "GetNode",
+   "pos": [
+    1872,
+    4095
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 41,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "AUDIO",
+     "type": "AUDIO",
+     "links": [
+      32,
+      38
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "AUDIO"
+   ],
+   "title": "Get_AUDIO",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 42,
+   "type": "GetNode",
+   "pos": [
+    1872,
+    4160
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 42,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      33
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FRAMES"
+   ],
+   "title": "Get_FRAMES",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 43,
+   "type": "GetNode",
+   "pos": [
+    1872,
+    4225
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 43,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      22,
+      25
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "SHOT"
+   ],
+   "title": "Get_SHOT",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 44,
+   "type": "GetNode",
+   "pos": [
+    1872,
+    4290
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 44,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      23,
+      26
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "LOOK_NAME"
+   ],
+   "title": "Get_LOOK_NAME",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 45,
+   "type": "GetNode",
+   "pos": [
+    1872,
+    4355
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 45,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      24,
+      27
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "TAKE"
+   ],
+   "title": "Get_TAKE",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 46,
+   "type": "ComfySwitchNode",
+   "pos": [
+    2210,
+    3900
+   ],
+   "size": [
+    340,
+    100
+   ],
+   "flags": {},
+   "order": 46,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "on_false",
+     "type": "*",
+     "link": 28,
+     "shape": 7
+    },
+    {
+     "name": "on_true",
+     "type": "*",
+     "link": 29,
+     "shape": 7
+    },
+    {
+     "name": "switch",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "switch"
+     },
+     "link": 30
+    }
+   ],
+   "outputs": [
+    {
+     "name": "output",
+     "type": "*",
+     "links": [
+      31,
+      34
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfySwitchNode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    true
+   ],
+   "title": "LENS? with it : as is"
+  },
+  {
+   "id": 47,
+   "type": "CreateVideo",
+   "pos": [
+    2210,
+    4082
+   ],
+   "size": [
+    340,
+    100
+   ],
+   "flags": {},
+   "order": 47,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 31
+    },
+    {
+     "name": "audio",
+     "type": "AUDIO",
+     "link": 32,
+     "shape": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      39
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CreateVideo",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    24.0
+   ],
+   "title": "Finished frames + sound → video"
+  },
+  {
+   "id": 48,
+   "type": "ImageScale",
+   "pos": [
+    2704,
+    3900
+   ],
+   "size": [
+    300,
+    150
+   ],
+   "flags": {},
+   "order": 48,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 33
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      35
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageScale",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "lanczos",
+    960,
+    540,
+    "center"
+   ],
+   "title": "Before → 960 × 540"
+  },
+  {
+   "id": 49,
+   "type": "ImageScale",
+   "pos": [
+    2704,
+    4147
+   ],
+   "size": [
+    300,
+    150
+   ],
+   "flags": {},
+   "order": 49,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 34
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      36
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageScale",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "lanczos",
+    960,
+    540,
+    "center"
+   ],
+   "title": "After → 960 × 540"
+  },
+  {
+   "id": 50,
+   "type": "ImageStitch",
+   "pos": [
+    2704,
+    4394
+   ],
+   "size": [
+    300,
+    170
+   ],
+   "flags": {},
+   "order": 50,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image1",
+     "type": "IMAGE",
+     "link": 35
+    },
+    {
+     "name": "image2",
+     "type": "IMAGE",
+     "link": 36,
+     "shape": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      37
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageStitch",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "right",
+    true,
+    8,
+    "black"
+   ],
+   "title": "Before | after"
+  },
+  {
+   "id": 51,
+   "type": "CreateVideo",
+   "pos": [
+    2704,
+    4667
+   ],
+   "size": [
+    300,
+    100
+   ],
+   "flags": {},
+   "order": 51,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 37
+    },
+    {
+     "name": "audio",
+     "type": "AUDIO",
+     "link": 38,
+     "shape": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      40
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CreateVideo",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    24.0
+   ],
+   "title": "→ video"
+  },
+  {
+   "id": 52,
+   "type": "StringFormat",
+   "pos": [
+    3146,
+    3900
+   ],
+   "size": [
+    340,
+    130
+   ],
+   "flags": {},
+   "order": 52,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "*",
+     "shape": 7,
+     "label": "a",
+     "link": 22
+    },
+    {
+     "name": "values.b",
+     "type": "*",
+     "shape": 7,
+     "label": "b",
+     "link": 23
+    },
+    {
+     "name": "values.c",
+     "type": "*",
+     "shape": 7,
+     "label": "c",
+     "link": 24
+    },
+    {
+     "name": "values.d",
+     "type": "*",
+     "label": "d",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      41
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "StringFormat",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "londonww/{a}/{b}/{c}/{a}_{b}_{c}_lens"
+   ],
+   "title": "file name · _lens"
+  },
+  {
+   "id": 53,
+   "type": "StringFormat",
+   "pos": [
+    3146,
+    4121
+   ],
+   "size": [
+    340,
+    130
+   ],
+   "flags": {},
+   "order": 53,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "*",
+     "shape": 7,
+     "label": "a",
+     "link": 25
+    },
+    {
+     "name": "values.b",
+     "type": "*",
+     "shape": 7,
+     "label": "b",
+     "link": 26
+    },
+    {
+     "name": "values.c",
+     "type": "*",
+     "shape": 7,
+     "label": "c",
+     "link": 27
+    },
+    {
+     "name": "values.d",
+     "type": "*",
+     "label": "d",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      42
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "StringFormat",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "londonww/{a}/{b}/{c}/{a}_{b}_{c}_lens_before-after"
+   ],
+   "title": "file name · _lens_before-after"
+  },
+  {
+   "id": 54,
+   "type": "SetNode",
+   "pos": [
+    3146,
+    4368
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 54,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "link": 39
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "FINISHED"
+   },
+   "widgets_values": [
+    "FINISHED"
+   ],
+   "title": "Set_FINISHED",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 55,
+   "type": "SetNode",
+   "pos": [
+    3146,
+    4433
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 55,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "link": 40
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "COMPARE"
+   },
+   "widgets_values": [
+    "COMPARE"
+   ],
+   "title": "Set_COMPARE",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 56,
+   "type": "SetNode",
+   "pos": [
+    3146,
+    4498
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 56,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "link": 41
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "P_LENS"
+   },
+   "widgets_values": [
+    "P_LENS"
+   ],
+   "title": "Set_P_LENS",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 57,
+   "type": "SetNode",
+   "pos": [
+    3146,
+    4563
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 57,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "link": 42
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "P_CMP"
+   },
+   "widgets_values": [
+    "P_CMP"
+   ],
+   "title": "Set_P_CMP",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 58,
+   "type": "GetNode",
+   "pos": [
+    1430,
+    221
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 58,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      43
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FINISHED"
+   ],
+   "title": "Get_FINISHED",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 59,
+   "type": "GetNode",
+   "pos": [
+    1430,
+    286
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 59,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      44
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "P_LENS"
+   ],
+   "title": "Get_P_LENS",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 60,
+   "type": "GetNode",
+   "pos": [
+    1430,
+    1131
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 60,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      45
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "COMPARE"
+   ],
+   "title": "Get_COMPARE",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 61,
+   "type": "GetNode",
+   "pos": [
+    1430,
+    1196
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 61,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      46
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "P_CMP"
+   ],
+   "title": "Get_P_CMP",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 62,
+   "type": "SaveVideo",
+   "pos": [
+    1768,
+    221
+   ],
+   "size": [
+    1000,
+    640
+   ],
+   "flags": {},
+   "order": 62,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "link": 43
+    },
+    {
+     "name": "filename_prefix",
+     "type": "STRING",
+     "widget": {
+      "name": "filename_prefix"
+     },
+     "link": 44
+    }
+   ],
+   "outputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveVideo",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "londonww/video/lens",
+    "auto",
+    "auto"
+   ],
+   "title": "THE FINISHED SHOT (…_lens, in the take's folder)"
+  },
+  {
+   "id": 63,
+   "type": "SaveVideo",
+   "pos": [
+    1768,
+    1131
+   ],
+   "size": [
+    1000,
+    340
+   ],
+   "flags": {},
+   "order": 63,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "link": 45
+    },
+    {
+     "name": "filename_prefix",
+     "type": "STRING",
+     "widget": {
+      "name": "filename_prefix"
+     },
+     "link": 46
+    }
+   ],
+   "outputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveVideo",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "londonww/video/lens_cmp",
+    "auto",
+    "auto"
+   ],
+   "title": "Before | after (…_lens_before-after)"
+  },
+  {
+   "id": 64,
+   "type": "MarkdownNote",
+   "pos": [
+    -858,
+    3822
+   ],
+   "size": [
+    600,
+    520
+   ],
+   "flags": {},
+   "order": 64,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## Under the hood\n\n- The shot is split into frames and sound; the depth video into frames (white = near).\n- **Lens Blur**, frame by frame: the sharp band sits around the depth under the focus point; outside it, a bank of 8 blurs is mixed by distance from the band (smoothed, so there are no rings at its edges).\n- **Lens Distort**: a Brown-Conrady lens model (k1–k3 radial, p1/p2 tangential) remaps every frame, red and blue scaled slightly apart for the fringing, then the vignette; *reflect* fills any edge pixels the zoom doesn't hide.\n- Switches skip what is off; the frames are joined with the original sound at 24 fps, plus a before | after video at half size."
+   ],
+   "title": "Under the hood",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 65,
+   "type": "MarkdownNote",
+   "pos": [
+    -832,
+    4680
+   ],
+   "size": [
+    580,
+    760
+   ],
+   "flags": {},
+   "order": 65,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## How this was built\n\nNew for LondonWW, around the **NKD VFX Tools** pack (Lens Blur, Lens Distort). No AI model: it is the camera part of compositing, done in ComfyUI so the take comes out finished, in its own folder.\n\n**Try this**: focus on the pub vs on the car in front; LENS with k1 0.08 (obvious) then back to 0.03; trace the plate's kerbs in the lens editor and use its numbers."
+   ],
+   "title": "How this was built",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 66,
+   "type": "MarkdownNote",
+   "pos": [
+    3146,
+    0
+   ],
+   "size": [
+    520,
+    560
+   ],
+   "flags": {},
+   "order": 66,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## Next →\n\n- **Upscale / HDR**: **7-finish/upscale-video**, **7-finish/hdr-aces**.\n- **A different light**: back to **2b-touch-up-look**, then step 3 again.\n\nResults: `output/londonww/SHOT/LOOK/TAKE/…_lens`."
+   ],
+   "title": "Next →",
+   "color": "#432",
+   "bgcolor": "#653"
+  }
+ ],
+ "links": [
+  [
+   1,
+   3,
+   0,
+   5,
+   0,
+   "VIDEO"
+  ],
+  [
+   2,
+   4,
+   0,
+   6,
+   0,
+   "VIDEO"
+  ],
+  [
+   3,
+   7,
+   0,
+   10,
+   0,
+   "STRING"
+  ],
+  [
+   4,
+   8,
+   0,
+   11,
+   0,
+   "STRING"
+  ],
+  [
+   5,
+   9,
+   0,
+   12,
+   0,
+   "STRING"
+  ],
+  [
+   6,
+   13,
+   0,
+   15,
+   0,
+   "VIDEO"
+  ],
+  [
+   7,
+   14,
+   0,
+   16,
+   0,
+   "VIDEO"
+  ],
+  [
+   8,
+   15,
+   0,
+   17,
+   0,
+   "IMAGE"
+  ],
+  [
+   9,
+   15,
+   1,
+   18,
+   0,
+   "AUDIO"
+  ],
+  [
+   10,
+   16,
+   0,
+   19,
+   0,
+   "IMAGE"
+  ],
+  [
+   11,
+   22,
+   0,
+   24,
+   0,
+   "IMAGE"
+  ],
+  [
+   12,
+   23,
+   0,
+   24,
+   1,
+   "IMAGE"
+  ],
+  [
+   13,
+   21,
+   0,
+   25,
+   0,
+   "BOOLEAN"
+  ],
+  [
+   14,
+   24,
+   0,
+   26,
+   0,
+   "IMAGE"
+  ],
+  [
+   15,
+   28,
+   0,
+   30,
+   0,
+   "IMAGE"
+  ],
+  [
+   16,
+   27,
+   0,
+   30,
+   1,
+   "IMAGE"
+  ],
+  [
+   17,
+   29,
+   0,
+   30,
+   2,
+   "BOOLEAN"
+  ],
+  [
+   18,
+   30,
+   0,
+   31,
+   0,
+   "*"
+  ],
+  [
+   19,
+   34,
+   0,
+   35,
+   0,
+   "*"
+  ],
+  [
+   20,
+   33,
+   0,
+   36,
+   0,
+   "BOOLEAN"
+  ],
+  [
+   21,
+   35,
+   0,
+   37,
+   0,
+   "IMAGE"
+  ],
+  [
+   22,
+   43,
+   0,
+   52,
+   0,
+   "STRING"
+  ],
+  [
+   23,
+   44,
+   0,
+   52,
+   1,
+   "STRING"
+  ],
+  [
+   24,
+   45,
+   0,
+   52,
+   2,
+   "STRING"
+  ],
+  [
+   25,
+   43,
+   0,
+   53,
+   0,
+   "STRING"
+  ],
+  [
+   26,
+   44,
+   0,
+   53,
+   1,
+   "STRING"
+  ],
+  [
+   27,
+   45,
+   0,
+   53,
+   2,
+   "STRING"
+  ],
+  [
+   28,
+   39,
+   0,
+   46,
+   0,
+   "*"
+  ],
+  [
+   29,
+   38,
+   0,
+   46,
+   1,
+   "IMAGE"
+  ],
+  [
+   30,
+   40,
+   0,
+   46,
+   2,
+   "BOOLEAN"
+  ],
+  [
+   31,
+   46,
+   0,
+   47,
+   0,
+   "*"
+  ],
+  [
+   32,
+   41,
+   0,
+   47,
+   1,
+   "AUDIO"
+  ],
+  [
+   33,
+   42,
+   0,
+   48,
+   0,
+   "IMAGE"
+  ],
+  [
+   34,
+   46,
+   0,
+   49,
+   0,
+   "*"
+  ],
+  [
+   35,
+   48,
+   0,
+   50,
+   0,
+   "IMAGE"
+  ],
+  [
+   36,
+   49,
+   0,
+   50,
+   1,
+   "IMAGE"
+  ],
+  [
+   37,
+   50,
+   0,
+   51,
+   0,
+   "IMAGE"
+  ],
+  [
+   38,
+   41,
+   0,
+   51,
+   1,
+   "AUDIO"
+  ],
+  [
+   39,
+   47,
+   0,
+   54,
+   0,
+   "VIDEO"
+  ],
+  [
+   40,
+   51,
+   0,
+   55,
+   0,
+   "VIDEO"
+  ],
+  [
+   41,
+   52,
+   0,
+   56,
+   0,
+   "STRING"
+  ],
+  [
+   42,
+   53,
+   0,
+   57,
+   0,
+   "STRING"
+  ],
+  [
+   43,
+   58,
+   0,
+   62,
+   0,
+   "VIDEO"
+  ],
+  [
+   44,
+   59,
+   0,
+   62,
+   1,
+   "STRING"
+  ],
+  [
+   45,
+   60,
+   0,
+   63,
+   0,
+   "VIDEO"
+  ],
+  [
+   46,
+   61,
+   0,
+   63,
+   1,
+   "STRING"
+  ]
+ ],
+ "groups": [
+  {
+   "id": 1,
+   "title": "① The shot",
+   "bounding": [
+    -30,
+    -90,
+    1312,
+    722
+   ],
+   "color": "#3f789e",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 2,
+   "title": "② Focus (depth of field from the plate's depth)",
+   "bounding": [
+    -30,
+    716,
+    1177,
+    1242
+   ],
+   "color": "#3f789e",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 3,
+   "title": "③ Lens character",
+   "bounding": [
+    -30,
+    2042,
+    1177,
+    1619
+   ],
+   "color": "#3f789e",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 4,
+   "title": "Frames, focus and lens switches, the finished video and its file names",
+   "bounding": [
+    -30,
+    3810,
+    3546,
+    987
+   ],
+   "color": "#444",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 5,
+   "title": "⑤ Result · filed with the take (SHOT / LOOK / TAKE)",
+   "bounding": [
+    1400,
+    -90,
+    1556,
+    1591
+   ],
+   "color": "#8A8",
+   "font_size": 28,
+   "flags": {}
+  }
+ ],
+ "config": {},
+ "extra": {
+  "ds": {
+   "scale": 0.55,
+   "offset": [
+    700,
+    120
+   ]
+  }
+ },
+ "version": 0.4
+}

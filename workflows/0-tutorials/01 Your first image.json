@@ -1,19 +1,19 @@
 {
  "id": "3a04c2ae-124c-5d55-8bce-f3f1e2373e91",
  "revision": 0,
- "last_node_id": 16,
- "last_link_id": 10,
+ "last_node_id": 15,
+ "last_link_id": 9,
  "nodes": [
   {
    "id": 1,
    "type": "MarkdownNote",
    "pos": [
-    -660,
-    -60
+    -936,
+    -78
    ],
    "size": [
-    600,
-    1100
+    640,
+    1500
    ],
    "flags": {},
    "order": 1,
@@ -22,7 +22,7 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "# Lesson 1 · Your first image\n\n**Goal:** know what's on the screen and make your first image.\n\n## Nodes, sockets, links\nEvery box is a **node**: it does one job (load a model, turn text into numbers, draw, save).\n\n- Dots on the **left** are **inputs**, on the **right** **outputs**.\n- A **link** (wire) carries data from an output to an input. The colour is the data type: purple MODEL, yellow CLIP, red VAE, orange CONDITIONING, pink LATENT, blue IMAGE. Only the same colours connect.\n- **Widgets** are the settings inside a node: text, numbers, dropdowns.\n\n## Run it\nPress **Run** (top right) or **Ctrl+Enter**. Nodes light up as they run. The image appears in **Save Image** and is saved to `output/tutorials/`.\n\n## Read it left to right\n① load the models → ② encode the prompt → ③ sample: noise becomes an image in 8 steps → ④ save.\n\n## Moving around\n- Drag empty canvas to pan, scroll to zoom, **.** (period) to fit everything.\n- **Double-click** empty canvas to search and add a node.\n- Drag from an output into empty space: it suggests nodes that accept it.\n- **Ctrl+Z** undo. Right-click a node for its options."
+    "# Lesson 1 · Your first image\n\n**Goal:** know what's on the screen and make your first **film still** with **FLUX 3 Klein**, the library's image model: a rainy night street through an anamorphic lens, in a widescreen frame.\n\n## Nodes, sockets, links\nEvery box is a **node**: it does one job (load a model, read the prompt, draw, save).\n\n- Dots on the **left** are **inputs**, on the **right** **outputs**.\n- A **link** (wire) carries data from an output to an input. The colour is the data type: purple MODEL, yellow CLIP, red VAE, orange CONDITIONING, pink LATENT, blue IMAGE. Only the same colours connect.\n- **Widgets** are the settings inside a node: text, numbers, dropdowns.\n\n## Run it\nPress **Run** (top right) or **Ctrl+Enter**. Nodes light up as they run; the image appears in **Save Image** and lands in `output/tutorials/`. The first run loads the models (~30 s), then each image takes about 5 s.\n\n## How every workflow here is laid out\n- Read it **left → right**: the numbered groups ① ② ③ run in that order.\n- **Green** nodes are the ones you change. The **grey** group at the bottom loads the models: nothing to change there.\n- Every node keeps ComfyUI's own name, then what it does: *Load Diffusion Model - loads FLUX 3 Klein*. Search for the first part (double-click the canvas) to add one yourself.\n\n## Moving around\n- Drag empty canvas to pan, scroll to zoom, **.** (period) to fit everything.\n- **Double-click** empty canvas to search and add a node.\n- Drag from an output into empty space: it suggests nodes that accept it.\n- **Ctrl+Z** undo. Right-click a node for its options.\n\n**First time?** FLUX 3 Klein is gated: accept its license on Hugging Face, put `HF_TOKEN` in `.env`, then `make install W=0-tutorials`."
    ],
    "title": "START HERE",
    "color": "#432",
@@ -36,7 +36,7 @@
     0
    ],
    "size": [
-    400,
+    440,
     90
    ],
    "flags": {},
@@ -48,7 +48,7 @@
      "name": "MODEL",
      "type": "MODEL",
      "links": [
-      1
+      3
      ]
     }
    ],
@@ -57,27 +57,27 @@
     "cnr_id": "comfy-core",
     "models": [
      {
-      "name": "z_image_turbo_int8_convrot.safetensors",
-      "url": "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/diffusion_models/z_image_turbo_int8_convrot.safetensors",
+      "name": "flux3-image-klein-int8-convrot.safetensors",
+      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3-image-klein-int8-convrot.safetensors",
       "directory": "diffusion_models"
      }
     ]
    },
    "widgets_values": [
-    "z_image_turbo_int8_convrot.safetensors",
+    "flux3-image-klein-int8-convrot.safetensors",
     "default"
    ],
-   "title": "Load Diffusion Model"
+   "title": "Load Diffusion Model - loads FLUX 3 Klein (the model that draws)"
   },
   {
    "id": 3,
    "type": "CLIPLoader",
    "pos": [
     0,
-    130
+    182
    ],
    "size": [
-    400,
+    440,
     110
    ],
    "flags": {},
@@ -89,7 +89,7 @@
      "name": "CLIP",
      "type": "CLIP",
      "links": [
-      2
+      1
      ]
     }
    ],
@@ -98,28 +98,28 @@
     "cnr_id": "comfy-core",
     "models": [
      {
-      "name": "qwen_3_4b_fp8_mixed.safetensors",
-      "url": "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/text_encoders/qwen_3_4b_fp8_mixed.safetensors",
+      "name": "qwen3vl_4b_int8_convrot.safetensors",
+      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3vl_4b_int8_convrot.safetensors",
       "directory": "text_encoders"
      }
     ]
    },
    "widgets_values": [
-    "qwen_3_4b_fp8_mixed.safetensors",
-    "lumina2",
+    "qwen3vl_4b_int8_convrot.safetensors",
+    "flux3",
     "default"
    ],
-   "title": "Load CLIP (text encoder)"
+   "title": "Load CLIP - loads the text encoder (reads the prompt)"
   },
   {
    "id": 4,
    "type": "VAELoader",
    "pos": [
     0,
-    280
+    390
    ],
    "size": [
-    400,
+    440,
     60
    ],
    "flags": {},
@@ -131,7 +131,7 @@
      "name": "VAE",
      "type": "VAE",
      "links": [
-      9
+      8
      ]
     }
    ],
@@ -140,99 +140,102 @@
     "cnr_id": "comfy-core",
     "models": [
      {
-      "name": "ae.safetensors",
-      "url": "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/vae/ae.safetensors",
+      "name": "flux2-vae.safetensors",
+      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/vae/flux2-vae.safetensors",
       "directory": "vae"
      }
     ]
    },
    "widgets_values": [
-    "ae.safetensors"
+    "flux2-vae.safetensors"
    ],
-   "title": "Load VAE"
+   "title": "Load VAE - loads the VAE (latent ↔ pixels)"
   },
   {
    "id": 5,
-   "type": "ModelSamplingAuraFlow",
-   "pos": [
-    0,
-    380
-   ],
-   "size": [
-    400,
-    80
-   ],
-   "flags": {},
-   "order": 5,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "model",
-     "type": "MODEL",
-     "link": 1
-    }
-   ],
-   "outputs": [
-    {
-     "name": "MODEL",
-     "type": "MODEL",
-     "links": [
-      4
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "ModelSamplingAuraFlow",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    3.0,
-    "flow"
-   ],
-   "title": "Model sampling (shift 3)"
-  },
-  {
-   "id": 6,
    "type": "MarkdownNote",
    "pos": [
     0,
-    520
+    572
    ],
    "size": [
-    400,
-    420
+    440,
+    440
    ],
    "flags": {},
-   "order": 6,
+   "order": 5,
    "mode": 0,
    "inputs": [],
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "**① Load the models.** An image model is three parts:\n\n- **Load Diffusion Model**: the model that draws (Z-Image-Turbo).\n- **Load CLIP**: the *text encoder*. It reads your prompt and turns it into numbers the drawing model understands.\n- **Load VAE**: translates between pixels and the model's small working format, the *latent*.\n- **Model sampling (shift)**: a Z-Image setting: how its steps are spread between big shapes and fine detail."
+    "**① Load the models.** An image model comes in three parts:\n\n- **Load Diffusion Model**: the model that draws (FLUX 3 Klein).\n- **Load CLIP**: the *text encoder*. It reads your prompt and turns it into numbers the drawing model understands (a small Qwen language model).\n- **Load VAE**: translates between pixels and the model's small working format, the *latent*."
    ],
    "title": "What these do",
    "color": "#432",
    "bgcolor": "#653"
   },
   {
-   "id": 7,
+   "id": 6,
    "type": "CLIPTextEncode",
    "pos": [
-    480,
+    910,
     0
    ],
    "size": [
     440,
-    240
+    220
+   ],
+   "flags": {},
+   "order": 6,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "clip",
+     "type": "CLIP",
+     "link": 1
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      2,
+      4
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CLIPTextEncode",
+    "cnr_id": "comfy-core",
+    "tp_key": "PROMPT"
+   },
+   "widgets_values": [
+    "Cinematic film still: a woman in a red raincoat waits under a flickering neon sign on a rain-soaked Tokyo side street at night, steam rising from a grate, reflections on the wet asphalt. Shot on an anamorphic 40mm lens, shallow depth of field, oval bokeh, Kodak Vision3 500T, subtle film grain."
+   ],
+   "title": "CLIP Text Encode (Prompt) - PROMPT: what you want",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 7,
+   "type": "ConditioningZeroOut",
+   "pos": [
+    910,
+    351
+   ],
+   "size": [
+    440,
+    60
    ],
    "flags": {},
    "order": 7,
    "mode": 0,
    "inputs": [
     {
-     "name": "clip",
-     "type": "CLIP",
+     "name": "conditioning",
+     "type": "CONDITIONING",
      "link": 2
     }
    ],
@@ -241,49 +244,7 @@
      "name": "CONDITIONING",
      "type": "CONDITIONING",
      "links": [
-      3,
       5
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "CLIPTextEncode",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    "A red fox curled up asleep in fresh snow at dawn, soft pink light, shallow depth of field, photorealistic."
-   ],
-   "title": "Prompt (what you want)",
-   "color": "#223322",
-   "bgcolor": "#335533"
-  },
-  {
-   "id": 8,
-   "type": "ConditioningZeroOut",
-   "pos": [
-    480,
-    290
-   ],
-   "size": [
-    440,
-    60
-   ],
-   "flags": {},
-   "order": 8,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "conditioning",
-     "type": "CONDITIONING",
-     "link": 3
-    }
-   ],
-   "outputs": [
-    {
-     "name": "CONDITIONING",
-     "type": "CONDITIONING",
-     "links": [
-      6
      ]
     }
    ],
@@ -292,47 +253,103 @@
     "cnr_id": "comfy-core"
    },
    "widgets_values": [],
-   "title": "Negative: nothing (Turbo models skip it)"
+   "title": "Conditioning Zero Out - empty negative (FLUX 3 runs at CFG 1)"
   },
   {
-   "id": 9,
+   "id": 8,
    "type": "MarkdownNote",
    "pos": [
-    480,
-    400
+    910,
+    494
    ],
    "size": [
     440,
-    380
+    400
    ],
    "flags": {},
-   "order": 9,
+   "order": 8,
    "mode": 0,
    "inputs": [],
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "**② Say what you want.** *CLIP Text Encode* turns your prompt into **conditioning** (orange): the instructions for the sampler.\n\nThe sampler also takes a **negative** conditioning: what to avoid. Turbo models like Z-Image ignore it, so it is just *zeroed out* here.\n\nWrite prompts as full sentences: subject, setting, light, style."
+    "**② Say what you want.** *CLIP Text Encode* turns your prompt into **conditioning** (orange): the instructions for the sampler.\n\nThe sampler also takes a **negative** conditioning: what to avoid. FLUX 3 Klein is *distilled* to run without one (CFG 1), so it is just *zeroed out*.\n\nWrite prompts like a cinematographer: **subject, setting, light, lens, film stock**. *Anamorphic 40mm*, *shallow depth of field* and *500T* all change the picture."
    ],
    "title": "What these do",
    "color": "#432",
    "bgcolor": "#653"
   },
   {
-   "id": 10,
-   "type": "EmptySD3LatentImage",
+   "id": 9,
+   "type": "EmptyFlux2LatentImage",
    "pos": [
-    1000,
+    1820,
     0
    ],
    "size": [
-    400,
+    440,
     130
+   ],
+   "flags": {},
+   "order": 9,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      6
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "EmptyFlux2LatentImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    1536,
+    640,
+    1
+   ],
+   "title": "Empty Flux 2 Latent - the canvas: 1536 × 640, a 2.4:1 widescreen frame"
+  },
+  {
+   "id": 10,
+   "type": "KSampler",
+   "pos": [
+    1820,
+    234
+   ],
+   "size": [
+    440,
+    300
    ],
    "flags": {},
    "order": 10,
    "mode": 0,
-   "inputs": [],
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 3
+    },
+    {
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 4
+    },
+    {
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 5
+    },
+    {
+     "name": "latent_image",
+     "type": "LATENT",
+     "link": 6
+    }
+   ],
    "outputs": [
     {
      "name": "LATENT",
@@ -343,99 +360,44 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "EmptySD3LatentImage",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    1024,
-    1024,
-    1
-   ],
-   "title": "Empty latent (the canvas size)"
-  },
-  {
-   "id": 11,
-   "type": "KSampler",
-   "pos": [
-    1000,
-    180
-   ],
-   "size": [
-    400,
-    300
-   ],
-   "flags": {},
-   "order": 11,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "model",
-     "type": "MODEL",
-     "link": 4
-    },
-    {
-     "name": "positive",
-     "type": "CONDITIONING",
-     "link": 5
-    },
-    {
-     "name": "negative",
-     "type": "CONDITIONING",
-     "link": 6
-    },
-    {
-     "name": "latent_image",
-     "type": "LATENT",
-     "link": 7
-    }
-   ],
-   "outputs": [
-    {
-     "name": "LATENT",
-     "type": "LATENT",
-     "links": [
-      8
-     ]
-    }
-   ],
-   "properties": {
     "Node name for S&R": "KSampler",
     "cnr_id": "comfy-core"
    },
    "widgets_values": [
     42,
     "randomize",
-    8,
+    15,
     1.0,
-    "res_multistep",
+    "er_sde",
     "simple",
     1.0
-   ]
+   ],
+   "title": "KSampler - draws the image in 15 steps"
   },
   {
-   "id": 12,
+   "id": 11,
    "type": "VAEDecode",
    "pos": [
-    1000,
-    520
+    1820,
+    689
    ],
    "size": [
-    400,
-    50
+    440,
+    60
    ],
    "flags": {},
-   "order": 12,
+   "order": 11,
    "mode": 0,
    "inputs": [
     {
      "name": "samples",
      "type": "LATENT",
-     "link": 8
+     "link": 7
     },
     {
      "name": "vae",
      "type": "VAE",
-     "link": 9
+     "link": 8
     }
    ],
    "outputs": [
@@ -443,7 +405,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      10
+      9
      ]
     }
    ],
@@ -451,51 +413,52 @@
     "Node name for S&R": "VAEDecode",
     "cnr_id": "comfy-core"
    },
-   "widgets_values": []
+   "widgets_values": [],
+   "title": "VAE Decode - latent → pixels"
   },
   {
-   "id": 13,
+   "id": 12,
    "type": "MarkdownNote",
    "pos": [
-    1000,
-    620
+    1820,
+    832
    ],
    "size": [
-    400,
-    400
+    440,
+    420
    ],
    "flags": {},
-   "order": 13,
+   "order": 12,
    "mode": 0,
    "inputs": [],
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "**③ Make the image.**\n\n- **Empty latent**: a blank canvas of random noise at the size you want (width × height).\n- **KSampler**: the drawing loop. In each of its **8 steps** it removes some noise, guided by the prompt, until an image is left. The **seed** decides the starting noise; *randomize* gives a new one every run.\n- **VAE Decode**: turns the finished latent into pixels (blue IMAGE)."
+    "**③ Make the image.**\n\n- **Empty Flux 2 Latent**: a blank canvas of random noise at your size (width × height). **1536 × 640** is the cinema *scope* shape (about 2.4 : 1) at one megapixel, the size FLUX 3 likes.\n- **KSampler**: the drawing loop. In each of its **15 steps** it removes some noise, guided by the prompt, until an image is left. The **seed** decides the starting noise; *randomize* gives a new one every run.\n- **VAE Decode**: turns the finished latent into pixels (blue IMAGE)."
    ],
    "title": "What these do",
    "color": "#432",
    "bgcolor": "#653"
   },
   {
-   "id": 14,
+   "id": 13,
    "type": "SaveImage",
    "pos": [
-    1480,
+    2730,
     0
    ],
    "size": [
-    600,
-    640
+    620,
+    660
    ],
    "flags": {},
-   "order": 14,
+   "order": 13,
    "mode": 0,
    "inputs": [
     {
      "name": "images",
      "type": "IMAGE",
-     "link": 10
+     "link": 9
     }
    ],
    "outputs": [
@@ -511,38 +474,39 @@
    },
    "widgets_values": [
     "tutorials/01_first"
-   ]
+   ],
+   "title": "Save Image - saves to output/tutorials/"
   },
   {
-   "id": 15,
+   "id": 14,
    "type": "MarkdownNote",
    "pos": [
-    1480,
-    720
+    3718,
+    0
    ],
    "size": [
     520,
-    380
+    400
    ],
    "flags": {},
-   "order": 15,
+   "order": 14,
    "mode": 0,
    "inputs": [],
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "## Your turn\n\n1. Change the **prompt** to something of your own and Run.\n2. Make it landscape: Empty latent **width 1344, height 768**.\n3. In KSampler set **control after generate** to **fixed** and Run twice: the same image both times. Change one word of the prompt: same composition, small change.\n4. Find your images: the **Queue** / **Assets** panel on the left, or `output/tutorials/` on the server."
+    "## Your turn\n\n1. Change the **prompt** to a shot of your own: keep the *lens* and *film stock* words, change the subject.\n2. Make it a vertical **poster**: Empty Flux 2 Latent **width 832, height 1216**.\n3. In KSampler set **control after generate** to **fixed** and Run twice: the same image both times. Change one word of the prompt: same composition, small change.\n4. Find your images: the **Queue** / **Assets** panel on the left, or `output/tutorials/` on the server."
    ],
    "title": "Your turn",
    "color": "#432",
    "bgcolor": "#653"
   },
   {
-   "id": 16,
+   "id": 15,
    "type": "MarkdownNote",
    "pos": [
-    1480,
-    1140
+    3718,
+    572
    ],
    "size": [
     520,
@@ -551,7 +515,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 16,
+   "order": 15,
    "mode": 0,
    "inputs": [],
    "outputs": [],
@@ -567,81 +531,73 @@
  "links": [
   [
    1,
-   2,
-   0,
-   5,
-   0,
-   "MODEL"
-  ],
-  [
-   2,
    3,
    0,
-   7,
+   6,
    0,
    "CLIP"
   ],
   [
-   3,
-   7,
+   2,
+   6,
    0,
-   8,
+   7,
    0,
    "CONDITIONING"
   ],
   [
-   4,
-   5,
+   3,
+   2,
    0,
-   11,
+   10,
    0,
    "MODEL"
   ],
   [
-   5,
-   7,
+   4,
+   6,
    0,
-   11,
+   10,
    1,
    "CONDITIONING"
   ],
   [
-   6,
-   8,
+   5,
+   7,
    0,
-   11,
+   10,
    2,
    "CONDITIONING"
   ],
   [
-   7,
-   10,
+   6,
+   9,
    0,
-   11,
+   10,
    3,
    "LATENT"
   ],
   [
-   8,
-   11,
+   7,
+   10,
    0,
-   12,
+   11,
    0,
    "LATENT"
   ],
   [
-   9,
+   8,
    4,
    0,
-   12,
+   11,
    1,
    "VAE"
   ],
   [
-   10,
-   12,
+   9,
+   11,
    0,
-   14,
+   13,
    0,
    "IMAGE"
   ]
@@ -653,10 +609,10 @@
    "bounding": [
     -30,
     -90,
-    460,
-    1060
+    500,
+    1132
    ],
-   "color": "#3f789e",
+   "color": "#444",
    "font_size": 28,
    "flags": {}
   },
@@ -664,12 +620,12 @@
    "id": 2,
    "title": "② Say what you want",
    "bounding": [
-    450,
+    880,
     -90,
     500,
-    900
+    1014
    ],
-   "color": "#3f789e",
+   "color": "#2e6b6b",
    "font_size": 28,
    "flags": {}
   },
@@ -677,12 +633,12 @@
    "id": 3,
    "title": "③ Make the image",
    "bounding": [
-    970,
+    1790,
     -90,
-    460,
-    1140
+    500,
+    1372
    ],
-   "color": "#3f789e",
+   "color": "#2e6b6b",
    "font_size": 28,
    "flags": {}
   },
@@ -690,10 +646,10 @@
    "id": 4,
    "title": "④ Look at it",
    "bounding": [
-    1450,
+    2700,
     -90,
-    660,
-    760
+    680,
+    780
    ],
    "color": "#8A8",
    "font_size": 28,

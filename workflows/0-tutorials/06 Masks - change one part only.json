@@ -1,19 +1,19 @@
 {
  "id": "05841881-242b-5b69-8ecd-2cde46b673d6",
  "revision": 0,
- "last_node_id": 23,
- "last_link_id": 25,
+ "last_node_id": 22,
+ "last_link_id": 24,
  "nodes": [
   {
    "id": 1,
    "type": "MarkdownNote",
    "pos": [
-    -660,
-    -60
+    -936,
+    -78
    ],
    "size": [
-    600,
-    1080
+    640,
+    1400
    ],
    "flags": {},
    "order": 1,
@@ -22,7 +22,7 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "# Lesson 6 · Masks: change one part only\n\n**Goal:** paint (or load) a mask, clean it up, and redraw only that area. This is *inpainting*. Here it **removes the chalkboard sign**: a clean plate, an everyday VFX job.\n\n## A mask\nA black-and-white image: white = change, black = keep. Grey values = partly.\n\n## Clean-up tools\n- **Grow Mask With Blur** (KJNodes): *expand* grows the mask (negative shrinks it) so the edit covers the edges; *blur_radius* softens its edge so the paste-back blends. Core has **Grow Mask** for the first half; core's **Feather Mask** sounds like the second but only fades the mask towards the *image borders*.\n- Also worth knowing: **Threshold Mask** (hard black/white), **Combine Masks** (add, subtract, intersect), **Invert Mask**.\n\n## Inpainting, step by step\n1. **VAE Encode** the whole image.\n2. **Set Latent Noise Mask**: tells the sampler to redraw only inside the mask.\n3. **KSampler**, denoise 1.0: the masked area is redrawn from scratch, guided by the prompt and by everything around it.\n4. **Composite** the new pixels onto the original through the softened mask, so everything outside stays pixel-identical.\n\n## Paint your own mask\nRight-click **Load Image** → **Open in MaskEditor**, paint, Save. Then flip **USE MY PAINTED MASK** on."
+    "# Lesson 6 · Masks: change one part only\n\n**Goal:** paint (or load) a mask, clean it up, and redraw only that area. This is *inpainting*. Here it **removes the chalkboard sign**: a clean plate, an everyday VFX job.\n\n## A mask\nA black-and-white image: white = change, black = keep. Grey values = partly.\n\n## Clean-up tools\n- **Grow Mask With Blur** (KJNodes): *expand* grows the mask (negative shrinks it) so the edit covers the edges; *blur_radius* softens its edge so the paste-back blends.\n- Also worth knowing: **Threshold Mask** (hard black/white), **Combine Masks** (add, subtract, intersect), **Invert Mask**.\n\n## Inpainting, left → right\n1. **Clean up the mask** (grow + soften).\n2. **VAE Encode** the whole image; **Set Latent Noise Mask** tells the sampler to redraw only inside the mask.\n3. **KSampler**, denoise 1.0: the masked area is redrawn from scratch, guided by the prompt and everything around it.\n4. **Image Composite Masked** pastes the new pixels onto the original through the soft mask, so everything outside stays pixel-identical.\n\n## Paint your own mask\nRight-click **Load Image** → **Open in MaskEditor**, paint, Save. Then flip **USE MY PAINTED MASK** on."
    ],
    "title": "START HERE",
    "color": "#432",
@@ -30,14 +30,14 @@
   },
   {
    "id": 2,
-   "type": "UNETLoader",
+   "type": "LoadImage",
    "pos": [
     0,
     0
    ],
    "size": [
-    400,
-    90
+    460,
+    460
    ],
    "flags": {},
    "order": 2,
@@ -45,180 +45,19 @@
    "inputs": [],
    "outputs": [
     {
-     "name": "MODEL",
-     "type": "MODEL",
-     "links": [
-      1
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "UNETLoader",
-    "cnr_id": "comfy-core",
-    "models": [
-     {
-      "name": "z_image_turbo_int8_convrot.safetensors",
-      "url": "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/diffusion_models/z_image_turbo_int8_convrot.safetensors",
-      "directory": "diffusion_models"
-     }
-    ]
-   },
-   "widgets_values": [
-    "z_image_turbo_int8_convrot.safetensors",
-    "default"
-   ]
-  },
-  {
-   "id": 3,
-   "type": "CLIPLoader",
-   "pos": [
-    0,
-    130
-   ],
-   "size": [
-    400,
-    110
-   ],
-   "flags": {},
-   "order": 3,
-   "mode": 0,
-   "inputs": [],
-   "outputs": [
-    {
-     "name": "CLIP",
-     "type": "CLIP",
-     "links": [
-      12
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "CLIPLoader",
-    "cnr_id": "comfy-core",
-    "models": [
-     {
-      "name": "qwen_3_4b_fp8_mixed.safetensors",
-      "url": "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/text_encoders/qwen_3_4b_fp8_mixed.safetensors",
-      "directory": "text_encoders"
-     }
-    ]
-   },
-   "widgets_values": [
-    "qwen_3_4b_fp8_mixed.safetensors",
-    "lumina2",
-    "default"
-   ]
-  },
-  {
-   "id": 4,
-   "type": "VAELoader",
-   "pos": [
-    0,
-    280
-   ],
-   "size": [
-    400,
-    60
-   ],
-   "flags": {},
-   "order": 4,
-   "mode": 0,
-   "inputs": [],
-   "outputs": [
-    {
-     "name": "VAE",
-     "type": "VAE",
-     "links": [
-      9,
-      19
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "VAELoader",
-    "cnr_id": "comfy-core",
-    "models": [
-     {
-      "name": "ae.safetensors",
-      "url": "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/vae/ae.safetensors",
-      "directory": "vae"
-     }
-    ]
-   },
-   "widgets_values": [
-    "ae.safetensors"
-   ]
-  },
-  {
-   "id": 5,
-   "type": "ModelSamplingAuraFlow",
-   "pos": [
-    0,
-    380
-   ],
-   "size": [
-    400,
-    80
-   ],
-   "flags": {},
-   "order": 5,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "model",
-     "type": "MODEL",
-     "link": 1
-    }
-   ],
-   "outputs": [
-    {
-     "name": "MODEL",
-     "type": "MODEL",
-     "links": [
-      14
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "ModelSamplingAuraFlow",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    3.0,
-    "flow"
-   ],
-   "title": "Model sampling (shift 3)"
-  },
-  {
-   "id": 6,
-   "type": "LoadImage",
-   "pos": [
-    480,
-    0
-   ],
-   "size": [
-    400,
-    420
-   ],
-   "flags": {},
-   "order": 6,
-   "mode": 0,
-   "inputs": [],
-   "outputs": [
-    {
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      8,
-      20,
-      24
+      7,
+      19,
+      23
      ]
     },
     {
      "name": "MASK",
      "type": "MASK",
      "links": [
-      3
+      2
      ]
     }
    ],
@@ -230,23 +69,102 @@
     "tutorial_cafe.jpg",
     "image"
    ],
-   "title": "Load Image (paint here)",
+   "title": "Load Image - your picture (paint the mask here)",
    "color": "#223322",
    "bgcolor": "#335533"
   },
   {
-   "id": 7,
-   "type": "LoadImageMask",
+   "id": 3,
+   "type": "PrimitiveBoolean",
    "pos": [
-    480,
-    470
+    0,
+    676
    ],
    "size": [
-    400,
-    380
+    460,
+    70
    ],
    "flags": {},
-   "order": 7,
+   "order": 3,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": [
+      3
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveBoolean",
+    "cnr_id": "comfy-core",
+    "tp_key": "USE_MY_PAINTED_MASK"
+   },
+   "widgets_values": [
+    false
+   ],
+   "title": "Boolean - USE MY PAINTED MASK: off = the ready-made one",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 4,
+   "type": "CLIPTextEncode",
+   "pos": [
+    0,
+    845
+   ],
+   "size": [
+    460,
+    200
+   ],
+   "flags": {},
+   "order": 4,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "clip",
+     "type": "CLIP",
+     "link": 11
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      12,
+      14
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CLIPTextEncode",
+    "cnr_id": "comfy-core",
+    "tp_key": "PROMPT"
+   },
+   "widgets_values": [
+    "An empty wooden counter behind a café window, nothing standing on it, the café interior softly out of focus behind."
+   ],
+   "title": "CLIP Text Encode (Prompt) - PROMPT: what goes in the masked area",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 5,
+   "type": "LoadImageMask",
+   "pos": [
+    0,
+    1183
+   ],
+   "size": [
+    460,
+    400
+   ],
+   "flags": {},
+   "order": 5,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -254,7 +172,7 @@
      "name": "MASK",
      "type": "MASK",
      "links": [
-      2
+      1
      ]
     }
    ],
@@ -267,110 +185,33 @@
     "red",
     "image"
    ],
-   "title": "Ready-made mask (the chalkboard)"
+   "title": "Load Image (as Mask) - the ready-made mask (the chalkboard)"
   },
   {
-   "id": 8,
-   "type": "PrimitiveBoolean",
-   "pos": [
-    480,
-    900
-   ],
-   "size": [
-    400,
-    70
-   ],
-   "flags": {},
-   "order": 8,
-   "mode": 0,
-   "inputs": [],
-   "outputs": [
-    {
-     "name": "BOOLEAN",
-     "type": "BOOLEAN",
-     "links": [
-      4
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "PrimitiveBoolean",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    false
-   ],
-   "title": "USE MY PAINTED MASK",
-   "color": "#223322",
-   "bgcolor": "#335533"
-  },
-  {
-   "id": 9,
-   "type": "CLIPTextEncode",
-   "pos": [
-    480,
-    1010
-   ],
-   "size": [
-    400,
-    180
-   ],
-   "flags": {},
-   "order": 9,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "clip",
-     "type": "CLIP",
-     "link": 12
-    }
-   ],
-   "outputs": [
-    {
-     "name": "CONDITIONING",
-     "type": "CONDITIONING",
-     "links": [
-      13,
-      15
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "CLIPTextEncode",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    "An empty wooden counter behind a café window, nothing standing on it, the café interior softly out of focus behind."
-   ],
-   "title": "Prompt: what goes in the masked area",
-   "color": "#223322",
-   "bgcolor": "#335533"
-  },
-  {
-   "id": 10,
+   "id": 6,
    "type": "ComfySwitchNode",
    "pos": [
-    960,
+    910,
     0
    ],
    "size": [
-    360,
+    440,
     100
    ],
    "flags": {},
-   "order": 10,
+   "order": 6,
    "mode": 0,
    "inputs": [
     {
      "name": "on_false",
      "type": "*",
-     "link": 2,
+     "link": 1,
      "shape": 7
     },
     {
      "name": "on_true",
      "type": "*",
-     "link": 3,
+     "link": 2,
      "shape": 7
     },
     {
@@ -379,7 +220,7 @@
      "widget": {
       "name": "switch"
      },
-     "link": 4
+     "link": 3
     }
    ],
    "outputs": [
@@ -387,7 +228,7 @@
      "name": "output",
      "type": "*",
      "links": [
-      5
+      4
      ]
     }
    ],
@@ -398,27 +239,27 @@
    "widgets_values": [
     false
    ],
-   "title": "Painted mask or ready-made one"
+   "title": "If/Else Switch - painted mask or the ready-made one"
   },
   {
-   "id": 11,
+   "id": 7,
    "type": "GrowMaskWithBlur",
    "pos": [
-    960,
-    150
+    910,
+    195
    ],
    "size": [
-    360,
-    300
+    440,
+    310
    ],
    "flags": {},
-   "order": 11,
+   "order": 7,
    "mode": 0,
    "inputs": [
     {
      "name": "mask",
      "type": "MASK",
-     "link": 5
+     "link": 4
     }
    ],
    "outputs": [
@@ -426,9 +267,9 @@
      "name": "mask",
      "type": "MASK",
      "links": [
-      6,
-      11,
-      22
+      5,
+      10,
+      21
      ]
     },
     {
@@ -451,27 +292,27 @@
     1.0,
     false
    ],
-   "title": "Grow + soften the mask"
+   "title": "Grow Mask With Blur - grows and softens the mask"
   },
   {
-   "id": 12,
+   "id": 8,
    "type": "MaskToImage",
    "pos": [
-    960,
-    500
+    910,
+    663
    ],
    "size": [
-    360,
-    50
+    440,
+    60
    ],
    "flags": {},
-   "order": 12,
+   "order": 8,
    "mode": 0,
    "inputs": [
     {
      "name": "mask",
      "type": "MASK",
-     "link": 6
+     "link": 5
     }
    ],
    "outputs": [
@@ -479,7 +320,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      7
+      6
      ]
     }
    ],
@@ -487,27 +328,28 @@
     "Node name for S&R": "MaskToImage",
     "cnr_id": "comfy-core"
    },
-   "widgets_values": []
+   "widgets_values": [],
+   "title": "Convert Mask to Image - so we can look at it"
   },
   {
-   "id": 13,
+   "id": 9,
    "type": "PreviewImage",
    "pos": [
-    960,
-    600
+    910,
+    806
    ],
    "size": [
-    360,
-    380
+    440,
+    420
    ],
    "flags": {},
-   "order": 13,
+   "order": 9,
    "mode": 0,
    "inputs": [
     {
      "name": "images",
      "type": "IMAGE",
-     "link": 7
+     "link": 6
     }
    ],
    "outputs": [
@@ -522,32 +364,32 @@
     "cnr_id": "comfy-core"
    },
    "widgets_values": [],
-   "title": "The mask after grow + soften"
+   "title": "Preview Image - the mask after grow + soften"
   },
   {
-   "id": 14,
+   "id": 10,
    "type": "VAEEncode",
    "pos": [
-    1400,
+    1820,
     0
    ],
    "size": [
-    380,
-    50
+    440,
+    60
    ],
    "flags": {},
-   "order": 14,
+   "order": 10,
    "mode": 0,
    "inputs": [
     {
      "name": "pixels",
      "type": "IMAGE",
-     "link": 8
+     "link": 7
     },
     {
      "name": "vae",
      "type": "VAE",
-     "link": 9
+     "link": 8
     }
    ],
    "outputs": [
@@ -555,7 +397,7 @@
      "name": "LATENT",
      "type": "LATENT",
      "links": [
-      10
+      9
      ]
     }
    ],
@@ -563,32 +405,122 @@
     "Node name for S&R": "VAEEncode",
     "cnr_id": "comfy-core"
    },
-   "widgets_values": []
+   "widgets_values": [],
+   "title": "VAE Encode - pixels → latent"
   },
   {
-   "id": 15,
+   "id": 11,
    "type": "SetLatentNoiseMask",
    "pos": [
-    1400,
-    100
+    1820,
+    143
    ],
    "size": [
-    380,
+    440,
     70
    ],
    "flags": {},
-   "order": 15,
+   "order": 11,
    "mode": 0,
    "inputs": [
     {
      "name": "samples",
      "type": "LATENT",
-     "link": 10
+     "link": 9
     },
     {
      "name": "mask",
      "type": "MASK",
-     "link": 11
+     "link": 10
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      16
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetLatentNoiseMask",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Set Latent Noise Mask - redraw only inside the mask"
+  },
+  {
+   "id": 12,
+   "type": "ConditioningZeroOut",
+   "pos": [
+    1820,
+    299
+   ],
+   "size": [
+    440,
+    60
+   ],
+   "flags": {},
+   "order": 12,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "conditioning",
+     "type": "CONDITIONING",
+     "link": 12
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      15
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ConditioningZeroOut",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Conditioning Zero Out - empty negative (FLUX 3 runs at CFG 1)"
+  },
+  {
+   "id": 13,
+   "type": "KSampler",
+   "pos": [
+    1820,
+    442
+   ],
+   "size": [
+    440,
+    300
+   ],
+   "flags": {},
+   "order": 13,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 13
+    },
+    {
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 14
+    },
+    {
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 15
+    },
+    {
+     "name": "latent_image",
+     "type": "LATENT",
+     "link": 16
     }
    ],
    "outputs": [
@@ -601,131 +533,44 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "SetLatentNoiseMask",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [],
-   "title": "Only redraw inside the mask"
-  },
-  {
-   "id": 16,
-   "type": "ConditioningZeroOut",
-   "pos": [
-    1400,
-    220
-   ],
-   "size": [
-    380,
-    50
-   ],
-   "flags": {},
-   "order": 16,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "conditioning",
-     "type": "CONDITIONING",
-     "link": 13
-    }
-   ],
-   "outputs": [
-    {
-     "name": "CONDITIONING",
-     "type": "CONDITIONING",
-     "links": [
-      16
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "ConditioningZeroOut",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": []
-  },
-  {
-   "id": 17,
-   "type": "KSampler",
-   "pos": [
-    1400,
-    320
-   ],
-   "size": [
-    380,
-    300
-   ],
-   "flags": {},
-   "order": 17,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "model",
-     "type": "MODEL",
-     "link": 14
-    },
-    {
-     "name": "positive",
-     "type": "CONDITIONING",
-     "link": 15
-    },
-    {
-     "name": "negative",
-     "type": "CONDITIONING",
-     "link": 16
-    },
-    {
-     "name": "latent_image",
-     "type": "LATENT",
-     "link": 17
-    }
-   ],
-   "outputs": [
-    {
-     "name": "LATENT",
-     "type": "LATENT",
-     "links": [
-      18
-     ]
-    }
-   ],
-   "properties": {
     "Node name for S&R": "KSampler",
     "cnr_id": "comfy-core"
    },
    "widgets_values": [
     42,
     "randomize",
-    8,
+    15,
     1.0,
-    "res_multistep",
+    "er_sde",
     "simple",
     1.0
-   ]
+   ],
+   "title": "KSampler - redraws the masked area"
   },
   {
-   "id": 18,
+   "id": 14,
    "type": "VAEDecode",
    "pos": [
-    1400,
-    670
+    1820,
+    897
    ],
    "size": [
-    380,
-    50
+    440,
+    60
    ],
    "flags": {},
-   "order": 18,
+   "order": 14,
    "mode": 0,
    "inputs": [
     {
      "name": "samples",
      "type": "LATENT",
-     "link": 18
+     "link": 17
     },
     {
      "name": "vae",
      "type": "VAE",
-     "link": 19
+     "link": 18
     }
    ],
    "outputs": [
@@ -733,7 +578,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      21
+      20
      ]
     }
    ],
@@ -741,37 +586,38 @@
     "Node name for S&R": "VAEDecode",
     "cnr_id": "comfy-core"
    },
-   "widgets_values": []
+   "widgets_values": [],
+   "title": "VAE Decode - latent → pixels"
   },
   {
-   "id": 19,
+   "id": 15,
    "type": "ImageCompositeMasked",
    "pos": [
-    1400,
-    770
+    1820,
+    1040
    ],
    "size": [
-    380,
+    440,
     160
    ],
    "flags": {},
-   "order": 19,
+   "order": 15,
    "mode": 0,
    "inputs": [
     {
      "name": "destination",
      "type": "IMAGE",
-     "link": 20
+     "link": 19
     },
     {
      "name": "source",
      "type": "IMAGE",
-     "link": 21
+     "link": 20
     },
     {
      "name": "mask",
      "type": "MASK",
-     "link": 22,
+     "link": 21,
      "shape": 7
     }
    ],
@@ -780,8 +626,8 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      23,
-      25
+      22,
+      24
      ]
     }
    ],
@@ -794,27 +640,27 @@
     0,
     false
    ],
-   "title": "Paste back through the mask"
+   "title": "Image Composite Masked - pastes the new area back through the mask"
   },
   {
-   "id": 20,
+   "id": 16,
    "type": "SaveImage",
    "pos": [
-    1860,
+    2730,
     0
    ],
    "size": [
-    560,
-    600
+    620,
+    620
    ],
    "flags": {},
-   "order": 20,
+   "order": 16,
    "mode": 0,
    "inputs": [
     {
      "name": "images",
      "type": "IMAGE",
-     "link": 23
+     "link": 22
     }
    ],
    "outputs": [
@@ -830,33 +676,34 @@
    },
    "widgets_values": [
     "tutorials/06_inpaint"
-   ]
+   ],
+   "title": "Save Image - saves to output/tutorials/"
   },
   {
-   "id": 21,
+   "id": 17,
    "type": "ImageCompare",
    "pos": [
-    1860,
-    650
+    2730,
+    884
    ],
    "size": [
-    560,
-    560
+    620,
+    600
    ],
    "flags": {},
-   "order": 21,
+   "order": 17,
    "mode": 0,
    "inputs": [
     {
      "name": "image_a",
      "type": "IMAGE",
-     "link": 24,
+     "link": 23,
      "shape": 7
     },
     {
      "name": "image_b",
      "type": "IMAGE",
-     "link": 25,
+     "link": 24,
      "shape": 7
     }
    ],
@@ -866,38 +713,162 @@
     "cnr_id": "comfy-core"
    },
    "widgets_values": [],
-   "title": "Before / after (drag)"
+   "title": "Compare Images - before / after (drag)"
   },
   {
-   "id": 22,
+   "id": 18,
+   "type": "UNETLoader",
+   "pos": [
+    0,
+    2080
+   ],
+   "size": [
+    440,
+    90
+   ],
+   "flags": {},
+   "order": 18,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      13
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "UNETLoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "flux3-image-klein-int8-convrot.safetensors",
+      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3-image-klein-int8-convrot.safetensors",
+      "directory": "diffusion_models"
+     }
+    ]
+   },
+   "widgets_values": [
+    "flux3-image-klein-int8-convrot.safetensors",
+    "default"
+   ],
+   "title": "Load Diffusion Model - loads FLUX 3 Klein (the model that draws)"
+  },
+  {
+   "id": 19,
+   "type": "CLIPLoader",
+   "pos": [
+    0,
+    2262
+   ],
+   "size": [
+    440,
+    110
+   ],
+   "flags": {},
+   "order": 19,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": [
+      11
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CLIPLoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "qwen3vl_4b_int8_convrot.safetensors",
+      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3vl_4b_int8_convrot.safetensors",
+      "directory": "text_encoders"
+     }
+    ]
+   },
+   "widgets_values": [
+    "qwen3vl_4b_int8_convrot.safetensors",
+    "flux3",
+    "default"
+   ],
+   "title": "Load CLIP - loads the text encoder (reads the prompt)"
+  },
+  {
+   "id": 20,
+   "type": "VAELoader",
+   "pos": [
+    0,
+    2470
+   ],
+   "size": [
+    440,
+    60
+   ],
+   "flags": {},
+   "order": 20,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": [
+      8,
+      18
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAELoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "flux2-vae.safetensors",
+      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/vae/flux2-vae.safetensors",
+      "directory": "vae"
+     }
+    ]
+   },
+   "widgets_values": [
+    "flux2-vae.safetensors"
+   ],
+   "title": "Load VAE - loads the VAE (latent ↔ pixels)"
+  },
+  {
+   "id": 21,
    "type": "MarkdownNote",
    "pos": [
-    2500,
+    3718,
     0
    ],
    "size": [
     520,
-    380
+    400
    ],
    "flags": {},
-   "order": 22,
+   "order": 21,
    "mode": 0,
    "inputs": [],
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "## Your turn\n\n1. Set the KSampler seed to **fixed** and Run with a few seeds: each fills the gap differently, nothing outside the mask moves.\n2. Paint your own mask over the **coffee cup** (MaskEditor), flip USE MY PAINTED MASK on, prompt *a glass of orange juice*.\n3. Set **expand** and **blur_radius** to **0**: see the hard seam. That's why the clean-up matters.\n4. Now try to **add** something: *a plate of croissants on the counter*, or a sign that reads *\"OPEN\"*. Notice how often it's ignored or misspelled."
+    "## Your turn\n\n1. Set the KSampler seed to **fixed** and Run with a few seeds: each fills the gap differently, nothing outside the mask moves.\n2. Paint your own mask over the **coffee cup** (MaskEditor), flip USE MY PAINTED MASK on, prompt *a glass of orange juice*.\n3. Set **expand** and **blur_radius** to **0**: see the hard seam. That's why the clean-up matters.\n4. Now try to **add** something: *a plate of croissants on the counter*, or a sign that reads *\"OPEN\"*."
    ],
    "title": "Your turn",
    "color": "#432",
    "bgcolor": "#653"
   },
   {
-   "id": 23,
+   "id": 22,
    "type": "MarkdownNote",
    "pos": [
-    2500,
-    420
+    3718,
+    572
    ],
    "size": [
     520,
@@ -906,13 +877,13 @@
    "flags": {
     "collapsed": true
    },
-   "order": 23,
+   "order": 22,
    "mode": 0,
    "inputs": [],
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "**2.** The painted mask lives inside Load Image's second output (MASK).\n\n**4.** Plain inpainting with an 8-step model fills the hole with whatever fits the scene: great for removing, unreliable for adding a specific object or text. For edits that understand the whole scene (exact text, replace, add, remove, relight), the library's **2-edit/edit** uses a dedicated edit model; this lesson shows the classic technique underneath."
+    "**2.** The painted mask lives inside Load Image's second output (MASK).\n\n**4.** Plain inpainting fills the hole with whatever fits the scene: great for removing, less reliable for adding a specific object or text. For edits that understand the whole scene (exact text, replace, add, remove, relight), the library's **2-edit/edit** uses a dedicated edit model; this lesson shows the classic technique underneath."
    ],
    "title": "Solution (expand me)",
    "color": "#233",
@@ -922,201 +893,193 @@
  "links": [
   [
    1,
-   2,
-   0,
    5,
    0,
-   "MODEL"
+   6,
+   0,
+   "MASK"
   ],
   [
    2,
-   7,
-   0,
-   10,
-   0,
+   2,
+   1,
+   6,
+   1,
    "MASK"
   ],
   [
    3,
-   6,
-   1,
-   10,
-   1,
-   "MASK"
-  ],
-  [
-   4,
-   8,
+   3,
    0,
-   10,
+   6,
    2,
    "BOOLEAN"
   ],
   [
-   5,
-   10,
+   4,
+   6,
    0,
-   11,
+   7,
    0,
    "*"
   ],
   [
-   6,
-   11,
+   5,
+   7,
    0,
-   12,
+   8,
    0,
    "MASK"
   ],
   [
-   7,
-   12,
+   6,
+   8,
    0,
-   13,
+   9,
+   0,
+   "IMAGE"
+  ],
+  [
+   7,
+   2,
+   0,
+   10,
    0,
    "IMAGE"
   ],
   [
    8,
-   6,
+   20,
    0,
-   14,
-   0,
-   "IMAGE"
-  ],
-  [
-   9,
-   4,
-   0,
-   14,
+   10,
    1,
    "VAE"
   ],
   [
+   9,
    10,
-   14,
    0,
-   15,
+   11,
    0,
    "LATENT"
   ],
   [
-   11,
-   11,
+   10,
+   7,
    0,
-   15,
+   11,
    1,
    "MASK"
   ],
   [
-   12,
-   3,
+   11,
+   19,
    0,
-   9,
+   4,
    0,
    "CLIP"
   ],
   [
-   13,
-   9,
+   12,
+   4,
    0,
-   16,
+   12,
    0,
    "CONDITIONING"
   ],
   [
-   14,
-   5,
+   13,
+   18,
    0,
-   17,
+   13,
    0,
    "MODEL"
   ],
   [
-   15,
-   9,
+   14,
+   4,
    0,
-   17,
+   13,
    1,
    "CONDITIONING"
   ],
   [
-   16,
-   16,
+   15,
+   12,
    0,
-   17,
+   13,
    2,
    "CONDITIONING"
   ],
   [
-   17,
-   15,
+   16,
+   11,
    0,
-   17,
+   13,
    3,
    "LATENT"
   ],
   [
-   18,
    17,
+   13,
    0,
-   18,
+   14,
    0,
    "LATENT"
   ],
   [
-   19,
-   4,
-   0,
    18,
+   20,
+   0,
+   14,
    1,
    "VAE"
   ],
   [
-   20,
-   6,
-   0,
    19,
+   2,
+   0,
+   15,
    0,
    "IMAGE"
   ],
   [
-   21,
-   18,
+   20,
+   14,
    0,
-   19,
+   15,
    1,
    "IMAGE"
   ],
   [
-   22,
-   11,
+   21,
+   7,
    0,
-   19,
+   15,
    2,
    "MASK"
   ],
   [
-   23,
-   19,
+   22,
+   15,
    0,
-   20,
+   16,
+   0,
+   "IMAGE"
+  ],
+  [
+   23,
+   2,
+   0,
+   17,
    0,
    "IMAGE"
   ],
   [
    24,
-   6,
+   15,
    0,
-   21,
-   0,
-   "IMAGE"
-  ],
-  [
-   25,
-   19,
-   0,
-   21,
+   17,
    1,
    "IMAGE"
   ]
@@ -1124,66 +1087,66 @@
  "groups": [
   {
    "id": 1,
-   "title": "Models",
+   "title": "CONTROL PANEL",
    "bounding": [
     -30,
     -90,
-    460,
-    580
+    520,
+    1703
    ],
-   "color": "#444",
+   "color": "#3f789e",
    "font_size": 28,
    "flags": {}
   },
   {
    "id": 2,
-   "title": "Image, mask and prompt",
+   "title": "① Clean up the mask",
    "bounding": [
-    450,
+    880,
     -90,
-    460,
-    1310
+    500,
+    1346
    ],
-   "color": "#3f789e",
+   "color": "#2e6b6b",
    "font_size": 28,
    "flags": {}
   },
   {
    "id": 3,
-   "title": "Clean up the mask",
+   "title": "② Redraw inside the mask",
    "bounding": [
-    930,
+    1790,
     -90,
-    420,
-    1100
+    500,
+    1320
    ],
-   "color": "#3f789e",
+   "color": "#2e6b6b",
    "font_size": 28,
    "flags": {}
   },
   {
    "id": 4,
-   "title": "Inpaint",
+   "title": "③ Result",
    "bounding": [
-    1370,
+    2700,
     -90,
-    440,
-    1050
+    680,
+    1604
    ],
-   "color": "#3f789e",
+   "color": "#8A8",
    "font_size": 28,
    "flags": {}
   },
   {
    "id": 5,
-   "title": "Result",
+   "title": "Models · loaded once, nothing to change",
    "bounding": [
-    1830,
-    -90,
-    620,
-    1330
+    -30,
+    1990,
+    500,
+    570
    ],
-   "color": "#8A8",
+   "color": "#444",
    "font_size": 28,
    "flags": {}
   }

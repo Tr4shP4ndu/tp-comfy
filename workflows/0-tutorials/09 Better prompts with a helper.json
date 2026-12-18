@@ -1,0 +1,1767 @@
+{
+ "id": "6cd11e2c-0170-5c51-9c02-8951051bdc66",
+ "revision": 0,
+ "last_node_id": 31,
+ "last_link_id": 41,
+ "nodes": [
+  {
+   "id": 1,
+   "type": "MarkdownNote",
+   "pos": [
+    -936,
+    -78
+   ],
+   "size": [
+    640,
+    1500
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "# Lesson 9 · Better prompts with a helper\n\n**Goal:** don't know how to write a good prompt? Let a **language model** write it. One short **IDEA** goes three ways, and you compare the prompts and the images side by side:\n\n1. **As typed**: your words, straight to the model.\n2. **Local**: FLUX 3's own **prompt upsampler** (a Qwen 3.5 9B language model tuned by Black Forest Labs) on this GPU. Free and private.\n3. **Claude**: Anthropic's **Claude** (Sonnet 5.5) through ComfyUI's **API nodes**. Off (muted) at first: it needs a comfy.org sign-in with credits.\n\n## Generate Text\nThe core node that runs a local language model: a *Load CLIP* with a chat model + a **system prompt** (the instructions: *expand the request into one detailed caption…*) + your text. The instructions are the official ones from the FLUX 3 Klein template (**HELPER INSTRUCTIONS**, bottom row): edit them to change how the helper writes.\n\n## Turning Claude on\n1. Sign in: **Settings → User** (top right avatar) → sign in to comfy.org, add credits.\n2. Select every node of row 3 (the greyed-out ones: *Anthropic Claude*, *3 · what Claude wrote*, and the Claude row in ②; Ctrl+drag a box around them) and press **Ctrl+M** to un-mute them.\n3. Run. Your IDEA is sent to Anthropic's API.\n\n## Where it's used\nEvery FLUX 3 workflow in **1-create** has a **PROMPT HELPER** dropdown (Off / Local / Claude) in its control panel: the same three paths, behind lazy switches so only the one you pick runs."
+   ],
+   "title": "START HERE",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 2,
+   "type": "PrimitiveStringMultiline",
+   "pos": [
+    0,
+    0
+   ],
+   "size": [
+    460,
+    200
+   ],
+   "flags": {},
+   "order": 2,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      1,
+      3,
+      6,
+      10
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveStringMultiline",
+    "cnr_id": "comfy-core",
+    "tp_key": "IDEA"
+   },
+   "widgets_values": [
+    "a lighthouse keeper watches a storm roll in, cinematic"
+   ],
+   "title": "Text (Multiline) - IDEA: a few words is enough",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 3,
+   "type": "PrimitiveInt",
+   "pos": [
+    0,
+    338
+   ],
+   "size": [
+    460,
+    100
+   ],
+   "flags": {},
+   "order": 3,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      18,
+      29,
+      40
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveInt",
+    "cnr_id": "comfy-core",
+    "tp_key": "SEED"
+   },
+   "widgets_values": [
+    7,
+    "fixed"
+   ],
+   "title": "Int - SEED: the same for all three",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 4,
+   "type": "EmptyFlux2LatentImage",
+   "pos": [
+    0,
+    546
+   ],
+   "size": [
+    460,
+    130
+   ],
+   "flags": {},
+   "order": 4,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      15,
+      26,
+      37
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "EmptyFlux2LatentImage",
+    "cnr_id": "comfy-core",
+    "tp_key": "CANVAS"
+   },
+   "widgets_values": [
+    1216,
+    832,
+    1
+   ],
+   "title": "Empty Flux 2 Latent - CANVAS: the same for all three",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 5,
+   "type": "CLIPLoader",
+   "pos": [
+    0,
+    3406
+   ],
+   "size": [
+    440,
+    110
+   ],
+   "flags": {},
+   "order": 5,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": [
+      2
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CLIPLoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "qwen3.5_9b_flux3_prompt_upsampler_w4a8.safetensors",
+      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3.5_9b_flux3_prompt_upsampler_w4a8.safetensors",
+      "directory": "text_encoders"
+     }
+    ]
+   },
+   "widgets_values": [
+    "qwen3.5_9b_flux3_prompt_upsampler_w4a8.safetensors",
+    "flux3",
+    "default"
+   ],
+   "title": "Load CLIP - loads the prompt helper (Qwen 3.5 9B)"
+  },
+  {
+   "id": 6,
+   "type": "UNETLoader",
+   "pos": [
+    0,
+    2860
+   ],
+   "size": [
+    440,
+    90
+   ],
+   "flags": {},
+   "order": 6,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      12,
+      23,
+      34
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "UNETLoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "flux3-image-klein-int8-convrot.safetensors",
+      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3-image-klein-int8-convrot.safetensors",
+      "directory": "diffusion_models"
+     }
+    ]
+   },
+   "widgets_values": [
+    "flux3-image-klein-int8-convrot.safetensors",
+    "default"
+   ],
+   "title": "Load Diffusion Model - loads FLUX 3 Klein (the model that draws)"
+  },
+  {
+   "id": 7,
+   "type": "CLIPLoader",
+   "pos": [
+    0,
+    3042
+   ],
+   "size": [
+    440,
+    110
+   ],
+   "flags": {},
+   "order": 7,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": [
+      9,
+      20,
+      31
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CLIPLoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "qwen3vl_4b_int8_convrot.safetensors",
+      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3vl_4b_int8_convrot.safetensors",
+      "directory": "text_encoders"
+     }
+    ]
+   },
+   "widgets_values": [
+    "qwen3vl_4b_int8_convrot.safetensors",
+    "flux3",
+    "default"
+   ],
+   "title": "Load CLIP - loads the text encoder (reads the prompt)"
+  },
+  {
+   "id": 8,
+   "type": "VAELoader",
+   "pos": [
+    0,
+    3250
+   ],
+   "size": [
+    440,
+    60
+   ],
+   "flags": {},
+   "order": 8,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": [
+      17,
+      28,
+      39
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAELoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "flux2-vae.safetensors",
+      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/vae/flux2-vae.safetensors",
+      "directory": "vae"
+     }
+    ]
+   },
+   "widgets_values": [
+    "flux2-vae.safetensors"
+   ],
+   "title": "Load VAE - loads the VAE (latent ↔ pixels)"
+  },
+  {
+   "id": 9,
+   "type": "PrimitiveStringMultiline",
+   "pos": [
+    910,
+    2860
+   ],
+   "size": [
+    760,
+    560
+   ],
+   "flags": {},
+   "order": 9,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      4,
+      7
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveStringMultiline",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "You are the prompt upsampler of a text-to-image model. Expand the user's short request into ONE detailed, self-contained caption: the exact text the image model receives. Output only the caption, with no greetings, explanations, refusals, questions, Markdown, headings, JSON, coordinates, ids or angle-bracket tokens, and no quotes around it. If the input is not clearly an image request, caption a visualization of its concept. The request may begin with a \"TARGET CANVAS: W:H\" line: compose for that canvas (wide spreads content sideways, tall stacks it) and never mention the ratio or the canvas.\n\nFidelity and planning: keep every explicit subject, attribute, count, spatial constraint, style cue and piece of wording; never contradict, substitute, drop or narrow the request, and keep an abstract concept abstract. Decide everything left open as ONE concrete, consistent plan; never offer alternatives or hedge. Never re-express a stated constraint through another mechanism; add camera optics (depth of field, bokeh, blur) only when asked for or implied. Without a stated style, plan an actual photograph and open with the medium convention (\"Full-color outdoor photograph, ...\", \"Full-color indoor photograph, ...\", \"Studio photograph, ...\", \"Close-up photograph, ...\"); keep \"Photorealistic\" for renders, and turn \"photorealistic\" or \"realistic\" requests for photos into the photograph convention. Give a photograph a few ordinary, non-ideal specifics drawn from the scene's own objects instead of the stock-photo ideal. Do not invent names, brands, logos or celebrities; keep user-named ones. A long request keeps its content but not its wording: drop appraisal and sales vocabulary, turn moods into observable physical facts, and add only new concrete content with positions. Time of day is lighting, not rendered text.\n\nCaption format: one continuous prose block in the generative voice, never \"this image shows\", \"we can see\" or \"is visible\". Lead with medium and style, then scene, lighting and camera, then the subjects with concrete colors, materials and state. Every person in focus gets an observable profile: ethnicity, gender, age range, skin tone (\"fair skin\", \"brown skin\"), hair and clothing. Make the layout reconstructable from words: frame-relative positions (frame-left, frame-right, upper, lower, foreground, midground, background), sentence-initial anchors (\"On the left, ...\", \"In the background, ...\"), relations (holds, faces, behind) and a consistent order; describe up to about ten instances one by one, beyond that give the exact count and arrangement. Out-of-focus or distant planes are shapes, colors and silhouettes, never identities or readable text, and the background takes about a sixth of the caption. Be definite: no hedging adverbs, no quality or emotion judgments, no closing sentence about mood; state negations as what is present. Rendered text: transcribe every wording verbatim inside double quotes in its original language and script, keep the line breaks of multi-line text, and give its typography, color and placement; author concrete, domain-correct wording when the request needs text it does not supply, and name canonical structures (calendar, keyboard, periodic table) exactly with their full layout. All prose is English; only quoted text keeps its language. Typical length is 100 to 350 words, more for complex scenes.\n\nOutput only the caption."
+   ],
+   "title": "Text (Multiline) - HELPER INSTRUCTIONS: what both helpers are told"
+  },
+  {
+   "id": 10,
+   "type": "PreviewAny",
+   "pos": [
+    910,
+    0
+   ],
+   "size": [
+    460,
+    300
+   ],
+   "flags": {},
+   "order": 10,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "source",
+     "type": "*",
+     "link": 1
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PreviewAny",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Preview as Text - 1 · as typed"
+  },
+  {
+   "id": 11,
+   "type": "TextGenerate",
+   "pos": [
+    910,
+    910
+   ],
+   "size": [
+    460,
+    460
+   ],
+   "flags": {},
+   "order": 11,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "clip",
+     "type": "CLIP",
+     "link": 2
+    },
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": null,
+     "shape": 7
+    },
+    {
+     "name": "video",
+     "type": "IMAGE",
+     "link": null,
+     "shape": 7
+    },
+    {
+     "name": "audio",
+     "type": "AUDIO",
+     "link": null,
+     "shape": 7
+    },
+    {
+     "name": "system_prompt",
+     "type": "STRING",
+     "link": 4,
+     "shape": 7
+    },
+    {
+     "name": "prompt",
+     "type": "STRING",
+     "widget": {
+      "name": "prompt"
+     },
+     "link": 3
+    }
+   ],
+   "outputs": [
+    {
+     "name": "generated_text",
+     "type": "STRING",
+     "links": [
+      5,
+      21
+     ]
+    },
+    {
+     "name": "thinking",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "TextGenerate",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "",
+    3584,
+    "on",
+    1.0,
+    1,
+    0.95,
+    0.0,
+    1.05,
+    0,
+    1.5,
+    false,
+    true,
+    "off"
+   ],
+   "title": "Generate Text - 2 · Local: the helper writes the prompt"
+  },
+  {
+   "id": 12,
+   "type": "ClaudeNode",
+   "pos": [
+    910,
+    1820
+   ],
+   "size": [
+    460,
+    360
+   ],
+   "flags": {},
+   "order": 12,
+   "mode": 2,
+   "inputs": [
+    {
+     "name": "images.image_1",
+     "type": "IMAGE",
+     "shape": 7,
+     "label": "image_1",
+     "link": null
+    },
+    {
+     "name": "prompt",
+     "type": "STRING",
+     "widget": {
+      "name": "prompt"
+     },
+     "link": 6
+    },
+    {
+     "name": "system_prompt",
+     "type": "STRING",
+     "widget": {
+      "name": "system_prompt"
+     },
+     "link": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      8,
+      32
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ClaudeNode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "",
+    "Sonnet 5.5",
+    8192,
+    "off",
+    0,
+    "fixed",
+    ""
+   ],
+   "title": "Anthropic Claude - 3 · Claude writes the prompt (muted: Ctrl+M)"
+  },
+  {
+   "id": 13,
+   "type": "PreviewAny",
+   "pos": [
+    1638,
+    910
+   ],
+   "size": [
+    460,
+    460
+   ],
+   "flags": {},
+   "order": 13,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "source",
+     "type": "*",
+     "link": 5
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PreviewAny",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Preview as Text - 2 · what the Local helper wrote"
+  },
+  {
+   "id": 14,
+   "type": "PreviewAny",
+   "pos": [
+    1638,
+    1820
+   ],
+   "size": [
+    460,
+    460
+   ],
+   "flags": {},
+   "order": 14,
+   "mode": 2,
+   "inputs": [
+    {
+     "name": "source",
+     "type": "*",
+     "link": 8
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PreviewAny",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Preview as Text - 3 · what Claude wrote"
+  },
+  {
+   "id": 15,
+   "type": "CLIPTextEncode",
+   "pos": [
+    2548,
+    0
+   ],
+   "size": [
+    440,
+    120
+   ],
+   "flags": {},
+   "order": 15,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "clip",
+     "type": "CLIP",
+     "link": 9
+    },
+    {
+     "name": "text",
+     "type": "STRING",
+     "widget": {
+      "name": "text"
+     },
+     "link": 10
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      11,
+      13
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CLIPTextEncode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    ""
+   ],
+   "title": "CLIP Text Encode (Prompt) - reads the as typed prompt"
+  },
+  {
+   "id": 16,
+   "type": "ConditioningZeroOut",
+   "pos": [
+    2548,
+    221
+   ],
+   "size": [
+    440,
+    60
+   ],
+   "flags": {},
+   "order": 16,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "conditioning",
+     "type": "CONDITIONING",
+     "link": 11
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      14
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ConditioningZeroOut",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Conditioning Zero Out - empty negative"
+  },
+  {
+   "id": 17,
+   "type": "KSampler",
+   "pos": [
+    3224,
+    0
+   ],
+   "size": [
+    440,
+    300
+   ],
+   "flags": {},
+   "order": 17,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 12
+    },
+    {
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 13
+    },
+    {
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 14
+    },
+    {
+     "name": "latent_image",
+     "type": "LATENT",
+     "link": 15
+    },
+    {
+     "name": "seed",
+     "type": "INT",
+     "widget": {
+      "name": "seed"
+     },
+     "link": 18
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      16
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "KSampler",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    42,
+    "fixed",
+    15,
+    1.0,
+    "er_sde",
+    "simple",
+    1.0
+   ],
+   "title": "KSampler - draws the as typed image"
+  },
+  {
+   "id": 18,
+   "type": "VAEDecode",
+   "pos": [
+    3224,
+    455
+   ],
+   "size": [
+    440,
+    60
+   ],
+   "flags": {},
+   "order": 18,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "samples",
+     "type": "LATENT",
+     "link": 16
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 17
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      19
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAEDecode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "VAE Decode - latent → pixels"
+  },
+  {
+   "id": 19,
+   "type": "SaveImage",
+   "pos": [
+    3900,
+    0
+   ],
+   "size": [
+    600,
+    620
+   ],
+   "flags": {},
+   "order": 19,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 19
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "tutorials/09_as_typed"
+   ],
+   "title": "Save Image - 1 · the as typed image"
+  },
+  {
+   "id": 20,
+   "type": "CLIPTextEncode",
+   "pos": [
+    2548,
+    910
+   ],
+   "size": [
+    440,
+    120
+   ],
+   "flags": {},
+   "order": 20,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "clip",
+     "type": "CLIP",
+     "link": 20
+    },
+    {
+     "name": "text",
+     "type": "STRING",
+     "widget": {
+      "name": "text"
+     },
+     "link": 21
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      22,
+      24
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CLIPTextEncode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    ""
+   ],
+   "title": "CLIP Text Encode (Prompt) - reads the Local prompt"
+  },
+  {
+   "id": 21,
+   "type": "ConditioningZeroOut",
+   "pos": [
+    2548,
+    1131
+   ],
+   "size": [
+    440,
+    60
+   ],
+   "flags": {},
+   "order": 21,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "conditioning",
+     "type": "CONDITIONING",
+     "link": 22
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      25
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ConditioningZeroOut",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Conditioning Zero Out - empty negative"
+  },
+  {
+   "id": 22,
+   "type": "KSampler",
+   "pos": [
+    3224,
+    910
+   ],
+   "size": [
+    440,
+    300
+   ],
+   "flags": {},
+   "order": 22,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 23
+    },
+    {
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 24
+    },
+    {
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 25
+    },
+    {
+     "name": "latent_image",
+     "type": "LATENT",
+     "link": 26
+    },
+    {
+     "name": "seed",
+     "type": "INT",
+     "widget": {
+      "name": "seed"
+     },
+     "link": 29
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      27
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "KSampler",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    42,
+    "fixed",
+    15,
+    1.0,
+    "er_sde",
+    "simple",
+    1.0
+   ],
+   "title": "KSampler - draws the Local image"
+  },
+  {
+   "id": 23,
+   "type": "VAEDecode",
+   "pos": [
+    3224,
+    1365
+   ],
+   "size": [
+    440,
+    60
+   ],
+   "flags": {},
+   "order": 23,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "samples",
+     "type": "LATENT",
+     "link": 27
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 28
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      30
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAEDecode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "VAE Decode - latent → pixels"
+  },
+  {
+   "id": 24,
+   "type": "SaveImage",
+   "pos": [
+    3900,
+    910
+   ],
+   "size": [
+    600,
+    620
+   ],
+   "flags": {},
+   "order": 24,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 30
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "tutorials/09_local"
+   ],
+   "title": "Save Image - 2 · the Local image"
+  },
+  {
+   "id": 25,
+   "type": "CLIPTextEncode",
+   "pos": [
+    2548,
+    1820
+   ],
+   "size": [
+    440,
+    120
+   ],
+   "flags": {},
+   "order": 25,
+   "mode": 2,
+   "inputs": [
+    {
+     "name": "clip",
+     "type": "CLIP",
+     "link": 31
+    },
+    {
+     "name": "text",
+     "type": "STRING",
+     "widget": {
+      "name": "text"
+     },
+     "link": 32
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      33,
+      35
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CLIPTextEncode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    ""
+   ],
+   "title": "CLIP Text Encode (Prompt) - reads the Claude prompt"
+  },
+  {
+   "id": 26,
+   "type": "ConditioningZeroOut",
+   "pos": [
+    2548,
+    2041
+   ],
+   "size": [
+    440,
+    60
+   ],
+   "flags": {},
+   "order": 26,
+   "mode": 2,
+   "inputs": [
+    {
+     "name": "conditioning",
+     "type": "CONDITIONING",
+     "link": 33
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      36
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ConditioningZeroOut",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Conditioning Zero Out - empty negative"
+  },
+  {
+   "id": 27,
+   "type": "KSampler",
+   "pos": [
+    3224,
+    1820
+   ],
+   "size": [
+    440,
+    300
+   ],
+   "flags": {},
+   "order": 27,
+   "mode": 2,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 34
+    },
+    {
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 35
+    },
+    {
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 36
+    },
+    {
+     "name": "latent_image",
+     "type": "LATENT",
+     "link": 37
+    },
+    {
+     "name": "seed",
+     "type": "INT",
+     "widget": {
+      "name": "seed"
+     },
+     "link": 40
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      38
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "KSampler",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    42,
+    "fixed",
+    15,
+    1.0,
+    "er_sde",
+    "simple",
+    1.0
+   ],
+   "title": "KSampler - draws the Claude image"
+  },
+  {
+   "id": 28,
+   "type": "VAEDecode",
+   "pos": [
+    3224,
+    2275
+   ],
+   "size": [
+    440,
+    60
+   ],
+   "flags": {},
+   "order": 28,
+   "mode": 2,
+   "inputs": [
+    {
+     "name": "samples",
+     "type": "LATENT",
+     "link": 38
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 39
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      41
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAEDecode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "VAE Decode - latent → pixels"
+  },
+  {
+   "id": 29,
+   "type": "SaveImage",
+   "pos": [
+    3900,
+    1820
+   ],
+   "size": [
+    600,
+    620
+   ],
+   "flags": {},
+   "order": 29,
+   "mode": 2,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 41
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "tutorials/09_claude"
+   ],
+   "title": "Save Image - 3 · the Claude image"
+  },
+  {
+   "id": 30,
+   "type": "MarkdownNote",
+   "pos": [
+    4836,
+    0
+   ],
+   "size": [
+    600,
+    400
+   ],
+   "flags": {},
+   "order": 30,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## Your turn\n\n1. Run, then read **2 · what the Local helper wrote**: light, camera, materials, positions you never typed.\n2. Try a vague idea (*sadness*, *the future of cities*) and a specific one. Where does the helper help most?\n3. Add one line to **HELPER INSTRUCTIONS**: *Always describe it as a black-and-white film photograph.* Run again.\n4. Signed in to comfy.org? Un-mute row 3 (Ctrl+M) and compare Claude with the local helper."
+   ],
+   "title": "Your turn",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 31,
+   "type": "MarkdownNote",
+   "pos": [
+    4836,
+    572
+   ],
+   "size": [
+    600,
+    360
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 31,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**1.** The helper's text only re-runs when the IDEA or the instructions change (its seed is fixed), so changing SEED re-draws the images without re-writing the prompts.\n\n**3.** The system prompt is the helper's job description: change it and every prompt it writes changes. That's how you make a house style.\n\n**4.** Claude follows long instructions very well and is great at text in images and unusual ideas; the local helper is free, private and tuned for FLUX 3."
+   ],
+   "title": "Solution (expand me)",
+   "color": "#233",
+   "bgcolor": "#355"
+  }
+ ],
+ "links": [
+  [
+   1,
+   2,
+   0,
+   10,
+   0,
+   "STRING"
+  ],
+  [
+   2,
+   5,
+   0,
+   11,
+   0,
+   "CLIP"
+  ],
+  [
+   3,
+   2,
+   0,
+   11,
+   5,
+   "STRING"
+  ],
+  [
+   4,
+   9,
+   0,
+   11,
+   4,
+   "STRING"
+  ],
+  [
+   5,
+   11,
+   0,
+   13,
+   0,
+   "STRING"
+  ],
+  [
+   6,
+   2,
+   0,
+   12,
+   1,
+   "STRING"
+  ],
+  [
+   7,
+   9,
+   0,
+   12,
+   2,
+   "STRING"
+  ],
+  [
+   8,
+   12,
+   0,
+   14,
+   0,
+   "STRING"
+  ],
+  [
+   9,
+   7,
+   0,
+   15,
+   0,
+   "CLIP"
+  ],
+  [
+   10,
+   2,
+   0,
+   15,
+   1,
+   "STRING"
+  ],
+  [
+   11,
+   15,
+   0,
+   16,
+   0,
+   "CONDITIONING"
+  ],
+  [
+   12,
+   6,
+   0,
+   17,
+   0,
+   "MODEL"
+  ],
+  [
+   13,
+   15,
+   0,
+   17,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   14,
+   16,
+   0,
+   17,
+   2,
+   "CONDITIONING"
+  ],
+  [
+   15,
+   4,
+   0,
+   17,
+   3,
+   "LATENT"
+  ],
+  [
+   16,
+   17,
+   0,
+   18,
+   0,
+   "LATENT"
+  ],
+  [
+   17,
+   8,
+   0,
+   18,
+   1,
+   "VAE"
+  ],
+  [
+   18,
+   3,
+   0,
+   17,
+   4,
+   "INT"
+  ],
+  [
+   19,
+   18,
+   0,
+   19,
+   0,
+   "IMAGE"
+  ],
+  [
+   20,
+   7,
+   0,
+   20,
+   0,
+   "CLIP"
+  ],
+  [
+   21,
+   11,
+   0,
+   20,
+   1,
+   "STRING"
+  ],
+  [
+   22,
+   20,
+   0,
+   21,
+   0,
+   "CONDITIONING"
+  ],
+  [
+   23,
+   6,
+   0,
+   22,
+   0,
+   "MODEL"
+  ],
+  [
+   24,
+   20,
+   0,
+   22,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   25,
+   21,
+   0,
+   22,
+   2,
+   "CONDITIONING"
+  ],
+  [
+   26,
+   4,
+   0,
+   22,
+   3,
+   "LATENT"
+  ],
+  [
+   27,
+   22,
+   0,
+   23,
+   0,
+   "LATENT"
+  ],
+  [
+   28,
+   8,
+   0,
+   23,
+   1,
+   "VAE"
+  ],
+  [
+   29,
+   3,
+   0,
+   22,
+   4,
+   "INT"
+  ],
+  [
+   30,
+   23,
+   0,
+   24,
+   0,
+   "IMAGE"
+  ],
+  [
+   31,
+   7,
+   0,
+   25,
+   0,
+   "CLIP"
+  ],
+  [
+   32,
+   12,
+   0,
+   25,
+   1,
+   "STRING"
+  ],
+  [
+   33,
+   25,
+   0,
+   26,
+   0,
+   "CONDITIONING"
+  ],
+  [
+   34,
+   6,
+   0,
+   27,
+   0,
+   "MODEL"
+  ],
+  [
+   35,
+   25,
+   0,
+   27,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   36,
+   26,
+   0,
+   27,
+   2,
+   "CONDITIONING"
+  ],
+  [
+   37,
+   4,
+   0,
+   27,
+   3,
+   "LATENT"
+  ],
+  [
+   38,
+   27,
+   0,
+   28,
+   0,
+   "LATENT"
+  ],
+  [
+   39,
+   8,
+   0,
+   28,
+   1,
+   "VAE"
+  ],
+  [
+   40,
+   3,
+   0,
+   27,
+   4,
+   "INT"
+  ],
+  [
+   41,
+   28,
+   0,
+   29,
+   0,
+   "IMAGE"
+  ]
+ ],
+ "groups": [
+  {
+   "id": 1,
+   "title": "CONTROL PANEL",
+   "bounding": [
+    -30,
+    -90,
+    520,
+    796
+   ],
+   "color": "#3f789e",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 2,
+   "title": "Models · loaded once, nothing to change",
+   "bounding": [
+    -30,
+    2770,
+    500,
+    776
+   ],
+   "color": "#444",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 3,
+   "title": "The helper's instructions (edit to change how it writes)",
+   "bounding": [
+    880,
+    2770,
+    820,
+    680
+   ],
+   "color": "#444",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 4,
+   "title": "① Three prompts from one idea",
+   "bounding": [
+    880,
+    -90,
+    1248,
+    2400
+   ],
+   "color": "#2e6b6b",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 5,
+   "title": "② Three images, same seed and canvas",
+   "bounding": [
+    2518,
+    -90,
+    2012,
+    2560
+   ],
+   "color": "#8A8",
+   "font_size": 28,
+   "flags": {}
+  }
+ ],
+ "config": {},
+ "extra": {
+  "ds": {
+   "scale": 0.55,
+   "offset": [
+    700,
+    120
+   ]
+  }
+ },
+ "version": 0.4
+}

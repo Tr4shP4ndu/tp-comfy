@@ -162,7 +162,7 @@ One picture of a character in, a **model sheet** out: front, right, back and lef
 A panel came out wrong? Run again with another SEED, or fix that view in **2-edit/angles** and swap it in.""",
     "subject_note": """**The character.** Full body, standing, facing roughly forward, evenly lit; a plain background works best.
 
-Make one in **1-create/krea2** (*full-body studio photo of …, plain grey background*), or use any photo or illustration.""",
+Make one in **1-create/film-still** or **1-create/anime** (*full-body studio photo of …, plain grey background*), or use any photo or illustration.""",
     "variants_title": "Expressions",
     "variants_note": """**Three expressions** for the close-up panels: a few words each. *smiling warmly*, *laughing*, *surprised, eyebrows raised*, *angry, frowning*, *tired*, *thinking, looking to the side*.
 
@@ -204,7 +204,7 @@ One picture of a place in, a **location sheet** out: the original view, the reve
 Unseen parts of the place (behind the camera) are invented, in the same style: check the reverse angle against your idea of the space.""",
     "subject_note": """**The place.** A wide establishing view, interior or exterior, without people if possible.
 
-Make one in **1-create/zimage** (*Wide shot of an empty …, no people*), or use a photo or concept art.""",
+Make one in **1-create/architecture** (*Wide shot of an empty …, no people*), or use a photo or concept art.""",
     "variants_title": "Moods",
     "variants_note": """**Three moods** for the bottom row, written as edits: *Make it night, lit only by the desk lamps*, *Golden hour sunlight through the windows*, *It's raining heavily outside, grey light*, *Covered in snow*, *Abandoned, dusty, cobwebs*.
 

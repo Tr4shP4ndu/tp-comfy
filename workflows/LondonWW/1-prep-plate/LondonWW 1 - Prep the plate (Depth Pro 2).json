@@ -1,15 +1,15 @@
 {
  "id": "a1b412ca-96d8-5eed-9edb-8d6e7d8f7791",
  "revision": 0,
- "last_node_id": 67,
- "last_link_id": 55,
+ "last_node_id": 83,
+ "last_link_id": 70,
  "nodes": [
   {
    "id": 1,
    "type": "MarkdownNote",
    "pos": [
-    -660,
-    -60
+    -858,
+    -78
    ],
    "size": [
     600,
@@ -22,7 +22,7 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "# LondonWW 1 · Prep the plate\n\nTurns a piece of footage (a London street, a drone shot) into what the next two steps need:\n\n- **plate.mp4**: the 4 seconds you picked, at **24 fps** and **1920 × 1080** (centre-cropped to 16:9).\n- **depth.mp4**: **Depth Pro 2** depth of every frame (white = near). This *is* the camera move for step 3: push-ins, orbits and parallax all show up in it.\n- **first.png** / **last.png**: the **first and last frame** of those 4 seconds. Step 2 restyles both as a matching pair, so the video can start and end on them.\n\n## How to use it\n1. **① Plate**: load the clip, set **START** (seconds into the clip) and **SECONDS** (4).\n2. **Run**. ~3 min for 4 s at 1920 × 1080 (RTX 3090, depth model H). Files in `output/londonww/plate/`.\n\nNo clip yet, only a screenshot? Turn **IS VIDEO** off and load it as **IMAGE**: you get the first frame and its depth, enough for step 2.\n\n## The three steps\n1. **1-prep-plate** (Depth Pro 2): 4 s of your footage at 24 fps, its depth video, first and last frame.\n2. **2-ww2-look** (Qwen Image 2.1 Edit): the first frame as wartime London, a few variations (optionally a last frame too).\n3. **3-plate-to-video** (LTX-2.5 + Union Control): the chosen look + the depth video → 4 s that move like the plate (the default and the most stable).\n   Or **3b-plate-to-video-h3** (MiniMax H3): the same with another model.\n   Or **3c-plate-to-video-matched-end**: step 3 run twice, so the last second is held on an end frame that matches your look.\n\nEach step loads one model family and saves to `output/londonww/`, so run them one after the other.\n\n**License:** Apple Depth Pro 2: Apple sample-code licence (code) and ML research licence (weights, research use). Footage from YouTube is for internal lookdev only.\n\n---\n**Your own version:** this file is rebuilt by `make build`, so use **Workflow → Save As** (e.g. into `my/`) before changing it."
+    "# LondonWW 1 · Prep the plate\n\nTurns a piece of footage (a London street, a drone shot) into what the next two steps need:\n\n- **plate.mp4**: the 4 seconds you picked, at **24 fps** and **1920 × 1080** (centre-cropped to 16:9).\n- **depth.mp4**: **Depth Pro 2** depth of every frame (white = near). This *is* the camera move for step 3: push-ins, orbits and parallax all show up in it.\n- **first.png** / **last.png**: the **first and last frame** of those 4 seconds. Step 2 restyles both as a matching pair, so the video can start and end on them.\n\n## How to use it\n1. **① Plate**: load the clip, set **START** (seconds into the clip) and **SECONDS** (4).\n2. **Run**. ~3 min for 4 s at 1920 × 1080 (RTX 3090, depth model H). Files in `output/londonww/SHOT/plate/`.\n\nNo clip yet, only a screenshot? Turn **IS VIDEO** off and load it as **IMAGE**: you get the first frame and its depth, enough for step 2.\n\n## The three steps\n1. **1-prep-plate** (Depth Pro 2): 4 s of your footage at 24 fps, its depth video, first and last frame.\n2. **2-ww2-look** (Qwen Image 2.1 Edit): the first frame as wartime London, a few variations (optionally a last frame too).\n3. **3-plate-to-video** (LTX-2.5 + Union Control): the chosen look + the depth video → 4 s that move like the plate (the default and the most stable).\n   Or **3b-plate-to-video-h3** (MiniMax H3): the same with another model.\n   Or **3c-plate-to-video-matched-end**: step 3 run twice, so the last second is held on an end frame that matches your look.\n\nOptional, with **NKD VFX Tools**: **2b-touch-up-look** (a poster or sign on a wall, a new light, before step 3) and **4-lens-finish** (focus and a real lens on the finished take).\n\nEach step loads one model family, so run them one after the other. Everything is filed by **SHOT** (the same name in every step): `output/londonww/SHOT/plate/`, `…/SHOT/looks/`, and one folder per take, `…/SHOT/LOOK/TAKE/`.\n\n**License:** Apple Depth Pro 2: Apple sample-code licence (code) and ML research licence (weights, research use). Footage from YouTube is for internal lookdev only.\n\n---\n**Your own version:** this file is rebuilt by `make build`, so use **Workflow → Save As** (e.g. into `my/`) before changing it."
    ],
    "title": "START HERE",
    "color": "#432",
@@ -46,7 +46,7 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "**VIDEO**: any clip (MP4, MOV). It is read at **24 fps** whatever its own rate (25, 30, 60 fps footage is resampled), so 4 seconds stays 4 seconds.\n\n**START**: where the 4 seconds begin, in seconds from the start of the clip. The frame at START is the **first frame**; the one SECONDS later is the **last frame**.\n\n**SECONDS**: how long (4). LTX in step 3 needs 8n + 1 frames: 4 s → 97 frames.\n\n**IS VIDEO** off: use **IMAGE** instead (a still, e.g. a screenshot).\n\nPick a stretch with **one steady move** (a drone drift, a slow push down the street) and no cuts."
+    "**VIDEO**: any clip (MP4, MOV). It is read at **24 fps** whatever its own rate (25, 30, 60 fps footage is resampled), so 4 seconds stays 4 seconds.\n\n**START**: where the 4 seconds begin, in seconds from the start of the clip. The frame at START is the **first frame**; the one SECONDS later is the **last frame**.\n\n**SECONDS**: how long (4). LTX in step 3 needs 8n + 1 frames: 4 s → 97 frames.\n\n**IS VIDEO** off: use **IMAGE** instead (a still, e.g. a screenshot).\n\nPick a stretch with **one steady move** (a drone drift, a slow push down the street) and no cuts.\n\n**SHOT**: a name for this plate (*Hampstead*): everything from it is saved in `output/londonww/SHOT/`, and steps 2 and 3 use the same name."
    ],
    "title": "Your plate",
    "color": "#432",
@@ -56,7 +56,7 @@
    "id": 3,
    "type": "VHS_LoadVideo",
    "pos": [
-    430,
+    559,
     0
    ],
    "size": [
@@ -85,7 +85,7 @@
      "widget": {
       "name": "skip_first_frames"
      },
-     "link": 6
+     "link": 7
     },
     {
      "name": "frame_load_cap",
@@ -93,7 +93,7 @@
      "widget": {
       "name": "frame_load_cap"
      },
-     "link": 7
+     "link": 8
     }
    ],
    "outputs": [
@@ -148,7 +148,7 @@
    "id": 4,
    "type": "LoadImage",
    "pos": [
-    950,
+    1235,
     0
    ],
    "size": [
@@ -189,8 +189,8 @@
    "id": 5,
    "type": "PrimitiveBoolean",
    "pos": [
-    950,
-    440
+    1235,
+    572
    ],
    "size": [
     440,
@@ -224,8 +224,8 @@
    "id": 6,
    "type": "PrimitiveFloat",
    "pos": [
-    950,
-    550
+    1235,
+    715
    ],
    "size": [
     440,
@@ -240,7 +240,7 @@
      "name": "FLOAT",
      "type": "FLOAT",
      "links": [
-      4
+      5
      ]
     }
    ],
@@ -259,8 +259,8 @@
    "id": 7,
    "type": "PrimitiveFloat",
    "pos": [
-    950,
-    670
+    1235,
+    871
    ],
    "size": [
     440,
@@ -275,7 +275,7 @@
      "name": "FLOAT",
      "type": "FLOAT",
      "links": [
-      5
+      6
      ]
     }
    ],
@@ -292,10 +292,45 @@
   },
   {
    "id": 8,
+   "type": "PrimitiveString",
+   "pos": [
+    1235,
+    1027
+   ],
+   "size": [
+    440,
+    70
+   ],
+   "flags": {},
+   "order": 8,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      4
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveString",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "street"
+   ],
+   "title": "SHOT (folder name)",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 9,
    "type": "SetNode",
    "pos": [
-    430,
-    690
+    559,
+    897
    ],
    "size": [
     220,
@@ -304,7 +339,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 8,
+   "order": 9,
    "mode": 0,
    "inputs": [
     {
@@ -333,11 +368,11 @@
    "bgcolor": "#557"
   },
   {
-   "id": 9,
+   "id": 10,
    "type": "SetNode",
    "pos": [
-    690,
-    690
+    897,
+    897
    ],
    "size": [
     220,
@@ -346,7 +381,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 9,
+   "order": 10,
    "mode": 0,
    "inputs": [
     {
@@ -375,11 +410,11 @@
    "bgcolor": "#557"
   },
   {
-   "id": 10,
+   "id": 11,
    "type": "SetNode",
    "pos": [
-    430,
-    740
+    559,
+    962
    ],
    "size": [
     220,
@@ -388,7 +423,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 10,
+   "order": 11,
    "mode": 0,
    "inputs": [
     {
@@ -417,10 +452,52 @@
    "bgcolor": "#744"
   },
   {
-   "id": 11,
+   "id": 12,
+   "type": "SetNode",
+   "pos": [
+    897,
+    962
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 12,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "link": 4
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "SHOT"
+   },
+   "widgets_values": [
+    "SHOT"
+   ],
+   "title": "Set_SHOT",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 13,
    "type": "ComfyMathExpression",
    "pos": [
-    1430,
+    1859,
     0
    ],
    "size": [
@@ -428,58 +505,7 @@
     110
    ],
    "flags": {},
-   "order": 11,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "values.a",
-     "type": "FLOAT,INT,BOOLEAN",
-     "shape": 7,
-     "label": "a",
-     "link": 4
-    }
-   ],
-   "outputs": [
-    {
-     "name": "FLOAT",
-     "type": "FLOAT",
-     "links": null
-    },
-    {
-     "name": "INT",
-     "type": "INT",
-     "links": [
-      6
-     ]
-    },
-    {
-     "name": "BOOL",
-     "type": "BOOLEAN",
-     "links": null
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "ComfyMathExpression",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    "round(a * 24)"
-   ],
-   "title": "START → frames to skip"
-  },
-  {
-   "id": 12,
-   "type": "ComfyMathExpression",
-   "pos": [
-    1430,
-    150
-   ],
-   "size": [
-    300,
-    110
-   ],
-   "flags": {},
-   "order": 12,
+   "order": 13,
    "mode": 0,
    "inputs": [
     {
@@ -514,23 +540,74 @@
     "cnr_id": "comfy-core"
    },
    "widgets_values": [
+    "round(a * 24)"
+   ],
+   "title": "START → frames to skip"
+  },
+  {
+   "id": 14,
+   "type": "ComfyMathExpression",
+   "pos": [
+    1859,
+    195
+   ],
+   "size": [
+    300,
+    110
+   ],
+   "flags": {},
+   "order": 14,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "FLOAT,INT,BOOLEAN",
+     "shape": 7,
+     "label": "a",
+     "link": 6
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": null
+    },
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      8
+     ]
+    },
+    {
+     "name": "BOOL",
+     "type": "BOOLEAN",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfyMathExpression",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
     "1 + floor(a * 24 / 8) * 8"
    ],
    "title": "SECONDS → 8n + 1 frames"
   },
   {
-   "id": 13,
+   "id": 15,
    "type": "MarkdownNote",
    "pos": [
     0,
-    900
+    1300
    ],
    "size": [
     400,
     380
    ],
    "flags": {},
-   "order": 13,
+   "order": 15,
    "mode": 0,
    "inputs": [],
    "outputs": [],
@@ -543,18 +620,18 @@
    "bgcolor": "#653"
   },
   {
-   "id": 14,
+   "id": 16,
    "type": "PrimitiveFloat",
    "pos": [
-    430,
-    900
+    559,
+    1300
    ],
    "size": [
     480,
     80
    ],
    "flags": {},
-   "order": 14,
+   "order": 16,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -562,7 +639,7 @@
      "name": "FLOAT",
      "type": "FLOAT",
      "links": [
-      8
+      9
      ]
     }
    ],
@@ -578,18 +655,18 @@
    "bgcolor": "#335533"
   },
   {
-   "id": 15,
+   "id": 17,
    "type": "DepthPro2Loader",
    "pos": [
-    430,
-    1020
+    559,
+    1456
    ],
    "size": [
     480,
     130
    ],
    "flags": {},
-   "order": 15,
+   "order": 17,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -597,7 +674,7 @@
      "name": "model",
      "type": "DEPTHPRO2_MODEL",
      "links": [
-      9
+      10
      ]
     }
    ],
@@ -615,11 +692,11 @@
    "bgcolor": "#335533"
   },
   {
-   "id": 16,
+   "id": 18,
    "type": "SetNode",
    "pos": [
-    430,
-    1190
+    559,
+    1677
    ],
    "size": [
     220,
@@ -628,13 +705,13 @@
    "flags": {
     "collapsed": true
    },
-   "order": 16,
+   "order": 18,
    "mode": 0,
    "inputs": [
     {
      "name": "FLOAT",
      "type": "FLOAT",
-     "link": 8
+     "link": 9
     }
    ],
    "outputs": [
@@ -657,11 +734,11 @@
    "bgcolor": "#353"
   },
   {
-   "id": 17,
+   "id": 19,
    "type": "SetNode",
    "pos": [
-    690,
-    1190
+    897,
+    1677
    ],
    "size": [
     220,
@@ -670,13 +747,13 @@
    "flags": {
     "collapsed": true
    },
-   "order": 17,
+   "order": 19,
    "mode": 0,
    "inputs": [
     {
      "name": "DEPTHPRO2_MODEL",
      "type": "DEPTHPRO2_MODEL",
-     "link": 9
+     "link": 10
     }
    ],
    "outputs": [
@@ -699,11 +776,11 @@
    "bgcolor": "#555"
   },
   {
-   "id": 18,
+   "id": 20,
    "type": "GetNode",
    "pos": [
     0,
-    1500
+    1950
    ],
    "size": [
     220,
@@ -712,44 +789,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 18,
-   "mode": 0,
-   "inputs": [],
-   "outputs": [
-    {
-     "name": "IMAGE",
-     "type": "IMAGE",
-     "links": [
-      10
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "GetNode",
-    "aux_id": "kijai/ComfyUI-KJNodes"
-   },
-   "widgets_values": [
-    "IMAGE"
-   ],
-   "title": "Get_IMAGE",
-   "color": "#335",
-   "bgcolor": "#557"
-  },
-  {
-   "id": 19,
-   "type": "GetNode",
-   "pos": [
-    0,
-    1550
-   ],
-   "size": [
-    220,
-    60
-   ],
-   "flags": {
-    "collapsed": true
-   },
-   "order": 19,
+   "order": 20,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -766,18 +806,18 @@
     "aux_id": "kijai/ComfyUI-KJNodes"
    },
    "widgets_values": [
-    "FRAMES_IN"
+    "IMAGE"
    ],
-   "title": "Get_FRAMES_IN",
+   "title": "Get_IMAGE",
    "color": "#335",
    "bgcolor": "#557"
   },
   {
-   "id": 20,
+   "id": 21,
    "type": "GetNode",
    "pos": [
     0,
-    1600
+    2015
    ],
    "size": [
     220,
@@ -786,7 +826,44 @@
    "flags": {
     "collapsed": true
    },
-   "order": 20,
+   "order": 21,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      12
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FRAMES_IN"
+   ],
+   "title": "Get_FRAMES_IN",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 22,
+   "type": "GetNode",
+   "pos": [
+    0,
+    2080
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 22,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -794,7 +871,7 @@
      "name": "BOOLEAN",
      "type": "BOOLEAN",
      "links": [
-      12
+      13
      ]
     }
    ],
@@ -810,11 +887,11 @@
    "bgcolor": "#744"
   },
   {
-   "id": 21,
+   "id": 23,
    "type": "GetNode",
    "pos": [
     0,
-    1650
+    2145
    ],
    "size": [
     220,
@@ -823,7 +900,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 21,
+   "order": 23,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -831,7 +908,7 @@
      "name": "DEPTHPRO2_MODEL",
      "type": "DEPTHPRO2_MODEL",
      "links": [
-      30
+      31
      ]
     }
    ],
@@ -847,11 +924,11 @@
    "bgcolor": "#555"
   },
   {
-   "id": 22,
+   "id": 24,
    "type": "GetNode",
    "pos": [
     0,
-    1700
+    2210
    ],
    "size": [
     220,
@@ -860,7 +937,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 22,
+   "order": 24,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -868,7 +945,7 @@
      "name": "FLOAT",
      "type": "FLOAT",
      "links": [
-      32
+      33
      ]
     }
    ],
@@ -884,30 +961,30 @@
    "bgcolor": "#353"
   },
   {
-   "id": 23,
+   "id": 25,
    "type": "ComfySwitchNode",
    "pos": [
-    260,
-    1500
+    338,
+    1950
    ],
    "size": [
     340,
     100
    ],
    "flags": {},
-   "order": 23,
+   "order": 25,
    "mode": 0,
    "inputs": [
     {
      "name": "on_false",
      "type": "*",
-     "link": 10,
+     "link": 11,
      "shape": 7
     },
     {
      "name": "on_true",
      "type": "*",
-     "link": 11,
+     "link": 12,
      "shape": 7
     },
     {
@@ -916,7 +993,7 @@
      "widget": {
       "name": "switch"
      },
-     "link": 12
+     "link": 13
     }
    ],
    "outputs": [
@@ -924,7 +1001,7 @@
      "name": "output",
      "type": "*",
      "links": [
-      13
+      14
      ]
     }
    ],
@@ -938,24 +1015,24 @@
    "title": "IS VIDEO? frames : image"
   },
   {
-   "id": 24,
+   "id": 26,
    "type": "ImageScale",
    "pos": [
-    260,
-    1640
+    338,
+    2132
    ],
    "size": [
     340,
     150
    ],
    "flags": {},
-   "order": 24,
+   "order": 26,
    "mode": 0,
    "inputs": [
     {
      "name": "image",
      "type": "IMAGE",
-     "link": 13
+     "link": 14
     }
    ],
    "outputs": [
@@ -963,7 +1040,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      14
+      15
      ]
     }
    ],
@@ -980,24 +1057,24 @@
    "title": "→ 1920 × 1080 (centre crop)"
   },
   {
-   "id": 25,
+   "id": 27,
    "type": "GetImageSizeAndCount",
    "pos": [
-    640,
-    1500
+    832,
+    1950
    ],
    "size": [
     300,
     120
    ],
    "flags": {},
-   "order": 25,
+   "order": 27,
    "mode": 0,
    "inputs": [
     {
      "name": "image",
      "type": "IMAGE",
-     "link": 14
+     "link": 15
     }
    ],
    "outputs": [
@@ -1005,9 +1082,9 @@
      "name": "image",
      "type": "IMAGE",
      "links": [
-      16,
-      22,
-      25
+      17,
+      23,
+      26
      ]
     },
     {
@@ -1024,9 +1101,9 @@
      "name": "count",
      "type": "INT",
      "links": [
-      15,
-      18,
-      20
+      16,
+      19,
+      21
      ]
     }
    ],
@@ -1038,18 +1115,18 @@
    "title": "How many frames"
   },
   {
-   "id": 26,
+   "id": 28,
    "type": "ComfyMathExpression",
    "pos": [
-    640,
-    1660
+    832,
+    2158
    ],
    "size": [
     300,
     110
    ],
    "flags": {},
-   "order": 26,
+   "order": 28,
    "mode": 0,
    "inputs": [
     {
@@ -1057,7 +1134,7 @@
      "type": "FLOAT,INT,BOOLEAN",
      "shape": 7,
      "label": "a",
-     "link": 15
+     "link": 16
     }
    ],
    "outputs": [
@@ -1070,9 +1147,9 @@
      "name": "INT",
      "type": "INT",
      "links": [
-      17,
-      19,
-      21
+      18,
+      20,
+      22
      ]
     },
     {
@@ -1091,24 +1168,24 @@
    "title": "→ nearest 8n + 1 (LTX)"
   },
   {
-   "id": 27,
+   "id": 29,
    "type": "ImageFromBatch",
    "pos": [
-    640,
-    1810
+    832,
+    2353
    ],
    "size": [
     300,
     100
    ],
    "flags": {},
-   "order": 27,
+   "order": 29,
    "mode": 0,
    "inputs": [
     {
      "name": "image",
      "type": "IMAGE",
-     "link": 16
+     "link": 17
     },
     {
      "name": "length",
@@ -1116,7 +1193,7 @@
      "widget": {
       "name": "length"
      },
-     "link": 17
+     "link": 18
     }
    ],
    "outputs": [
@@ -1124,7 +1201,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      27
+      28
      ]
     }
    ],
@@ -1139,18 +1216,18 @@
    "title": "Keep up to 8n + 1 frames"
   },
   {
-   "id": 28,
+   "id": 30,
    "type": "ComfyMathExpression",
    "pos": [
-    640,
-    1950
+    832,
+    2535
    ],
    "size": [
     300,
     110
    ],
    "flags": {},
-   "order": 28,
+   "order": 30,
    "mode": 0,
    "inputs": [
     {
@@ -1158,14 +1235,14 @@
      "type": "FLOAT,INT,BOOLEAN",
      "shape": 7,
      "label": "a",
-     "link": 18
+     "link": 19
     },
     {
      "name": "values.b",
      "type": "FLOAT,INT,BOOLEAN",
      "shape": 7,
      "label": "b",
-     "link": 19
+     "link": 20
     }
    ],
    "outputs": [
@@ -1178,7 +1255,7 @@
      "name": "INT",
      "type": "INT",
      "links": [
-      24
+      25
      ]
     },
     {
@@ -1197,18 +1274,18 @@
    "title": "Frames short (max 4)"
   },
   {
-   "id": 29,
+   "id": 31,
    "type": "ComfyMathExpression",
    "pos": [
-    640,
-    2100
+    832,
+    2730
    ],
    "size": [
     300,
     110
    ],
    "flags": {},
-   "order": 29,
+   "order": 31,
    "mode": 0,
    "inputs": [
     {
@@ -1216,14 +1293,14 @@
      "type": "FLOAT,INT,BOOLEAN",
      "shape": 7,
      "label": "a",
-     "link": 20
+     "link": 21
     },
     {
      "name": "values.b",
      "type": "FLOAT,INT,BOOLEAN",
      "shape": 7,
      "label": "b",
-     "link": 21
+     "link": 22
     }
    ],
    "outputs": [
@@ -1241,7 +1318,7 @@
      "name": "BOOL",
      "type": "BOOLEAN",
      "links": [
-      29
+      30
      ]
     }
    ],
@@ -1255,24 +1332,24 @@
    "title": "Short of it?"
   },
   {
-   "id": 30,
+   "id": 32,
    "type": "ImageFromBatch",
    "pos": [
-    980,
-    1500
+    1274,
+    1950
    ],
    "size": [
     300,
     100
    ],
    "flags": {},
-   "order": 30,
+   "order": 32,
    "mode": 0,
    "inputs": [
     {
      "name": "image",
      "type": "IMAGE",
-     "link": 22
+     "link": 23
     }
    ],
    "outputs": [
@@ -1280,7 +1357,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      23
+      24
      ]
     }
    ],
@@ -1295,24 +1372,24 @@
    "title": "Last frame"
   },
   {
-   "id": 31,
+   "id": 33,
    "type": "RepeatImageBatch",
    "pos": [
-    980,
-    1640
+    1274,
+    2132
    ],
    "size": [
     300,
     80
    ],
    "flags": {},
-   "order": 31,
+   "order": 33,
    "mode": 0,
    "inputs": [
     {
      "name": "image",
      "type": "IMAGE",
-     "link": 23
+     "link": 24
     },
     {
      "name": "amount",
@@ -1320,7 +1397,7 @@
      "widget": {
       "name": "amount"
      },
-     "link": 24
+     "link": 25
     }
    ],
    "outputs": [
@@ -1328,7 +1405,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      26
+      27
      ]
     }
    ],
@@ -1342,29 +1419,29 @@
    "title": "Hold it"
   },
   {
-   "id": 32,
+   "id": 34,
    "type": "ImageBatch",
    "pos": [
-    980,
-    1760
+    1274,
+    2288
    ],
    "size": [
     300,
     70
    ],
    "flags": {},
-   "order": 32,
+   "order": 34,
    "mode": 0,
    "inputs": [
     {
      "name": "image1",
      "type": "IMAGE",
-     "link": 25
+     "link": 26
     },
     {
      "name": "image2",
      "type": "IMAGE",
-     "link": 26
+     "link": 27
     }
    ],
    "outputs": [
@@ -1372,7 +1449,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      28
+      29
      ]
     }
    ],
@@ -1384,30 +1461,30 @@
    "title": "Frames + held last frame"
   },
   {
-   "id": 33,
+   "id": 35,
    "type": "ComfySwitchNode",
    "pos": [
-    980,
-    1870
+    1274,
+    2431
    ],
    "size": [
     300,
     100
    ],
    "flags": {},
-   "order": 33,
+   "order": 35,
    "mode": 0,
    "inputs": [
     {
      "name": "on_false",
      "type": "*",
-     "link": 27,
+     "link": 28,
      "shape": 7
     },
     {
      "name": "on_true",
      "type": "*",
-     "link": 28,
+     "link": 29,
      "shape": 7
     },
     {
@@ -1416,7 +1493,7 @@
      "widget": {
       "name": "switch"
      },
-     "link": 29
+     "link": 30
     }
    ],
    "outputs": [
@@ -1424,8 +1501,8 @@
      "name": "output",
      "type": "*",
      "links": [
-      31,
-      33
+      32,
+      34
      ]
     }
    ],
@@ -1439,29 +1516,29 @@
    "title": "Short? padded : cut"
   },
   {
-   "id": 34,
+   "id": 36,
    "type": "DepthPro2Video",
    "pos": [
-    260,
-    1830
+    338,
+    2379
    ],
    "size": [
     340,
     260
    ],
    "flags": {},
-   "order": 34,
+   "order": 36,
    "mode": 0,
    "inputs": [
     {
      "name": "model",
      "type": "DEPTHPRO2_MODEL",
-     "link": 30
+     "link": 31
     },
     {
      "name": "images",
      "type": "IMAGE",
-     "link": 31
+     "link": 32
     },
     {
      "name": "focal_length_mm",
@@ -1469,7 +1546,7 @@
      "widget": {
       "name": "focal_length_mm"
      },
-     "link": 32
+     "link": 33
     }
    ],
    "outputs": [
@@ -1477,21 +1554,21 @@
      "name": "depth_image",
      "type": "IMAGE",
      "links": [
-      34
+      35
      ]
     },
     {
      "name": "depth_meters",
      "type": "DEPTHPRO2_DEPTH",
      "links": [
-      35
+      36
      ]
     },
     {
      "name": "focal_length_px",
      "type": "FLOAT",
      "links": [
-      36
+      37
      ]
     },
     {
@@ -1515,11 +1592,11 @@
    "title": "Depth Pro 2 (frames together)"
   },
   {
-   "id": 35,
+   "id": 37,
    "type": "SetNode",
    "pos": [
-    260,
-    2130
+    338,
+    2769
    ],
    "size": [
     220,
@@ -1528,13 +1605,13 @@
    "flags": {
     "collapsed": true
    },
-   "order": 35,
+   "order": 37,
    "mode": 0,
    "inputs": [
     {
      "name": "*",
      "type": "*",
-     "link": 33
+     "link": 34
     }
    ],
    "outputs": [
@@ -1557,11 +1634,11 @@
    "bgcolor": "#555"
   },
   {
-   "id": 36,
+   "id": 38,
    "type": "SetNode",
    "pos": [
-    260,
-    2180
+    338,
+    2834
    ],
    "size": [
     220,
@@ -1570,13 +1647,13 @@
    "flags": {
     "collapsed": true
    },
-   "order": 36,
+   "order": 38,
    "mode": 0,
    "inputs": [
     {
      "name": "IMAGE",
      "type": "IMAGE",
-     "link": 34
+     "link": 35
     }
    ],
    "outputs": [
@@ -1599,11 +1676,11 @@
    "bgcolor": "#557"
   },
   {
-   "id": 37,
+   "id": 39,
    "type": "SetNode",
    "pos": [
-    260,
-    2230
+    338,
+    2899
    ],
    "size": [
     220,
@@ -1612,13 +1689,13 @@
    "flags": {
     "collapsed": true
    },
-   "order": 37,
+   "order": 39,
    "mode": 0,
    "inputs": [
     {
      "name": "DEPTHPRO2_DEPTH",
      "type": "DEPTHPRO2_DEPTH",
-     "link": 35
+     "link": 36
     }
    ],
    "outputs": [
@@ -1641,11 +1718,11 @@
    "bgcolor": "#555"
   },
   {
-   "id": 38,
+   "id": 40,
    "type": "SetNode",
    "pos": [
-    260,
-    2280
+    338,
+    2964
    ],
    "size": [
     220,
@@ -1654,13 +1731,13 @@
    "flags": {
     "collapsed": true
    },
-   "order": 38,
+   "order": 40,
    "mode": 0,
    "inputs": [
     {
      "name": "FLOAT",
      "type": "FLOAT",
-     "link": 36
+     "link": 37
     }
    ],
    "outputs": [
@@ -1683,11 +1760,11 @@
    "bgcolor": "#353"
   },
   {
-   "id": 39,
+   "id": 41,
    "type": "GetNode",
    "pos": [
-    1360,
-    1500
+    1768,
+    1950
    ],
    "size": [
     220,
@@ -1696,7 +1773,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 39,
+   "order": 41,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -1704,9 +1781,9 @@
      "name": "*",
      "type": "*",
      "links": [
-      37,
-      38,
-      42
+      44,
+      45,
+      49
      ]
     }
    ],
@@ -1722,11 +1799,11 @@
    "bgcolor": "#555"
   },
   {
-   "id": 40,
+   "id": 42,
    "type": "GetNode",
    "pos": [
-    1360,
-    1550
+    1768,
+    2015
    ],
    "size": [
     220,
@@ -1735,7 +1812,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 40,
+   "order": 42,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -1743,8 +1820,8 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      39,
-      43
+      46,
+      50
      ]
     }
    ],
@@ -1760,11 +1837,11 @@
    "bgcolor": "#557"
   },
   {
-   "id": 41,
+   "id": 43,
    "type": "GetNode",
    "pos": [
-    1360,
-    1600
+    1768,
+    2080
    ],
    "size": [
     220,
@@ -1773,7 +1850,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 41,
+   "order": 43,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -1781,7 +1858,7 @@
      "name": "DEPTHPRO2_DEPTH",
      "type": "DEPTHPRO2_DEPTH",
      "links": [
-      44
+      51
      ]
     }
    ],
@@ -1797,11 +1874,11 @@
    "bgcolor": "#555"
   },
   {
-   "id": 42,
+   "id": 44,
    "type": "GetNode",
    "pos": [
-    1360,
-    1650
+    1768,
+    2145
    ],
    "size": [
     220,
@@ -1810,7 +1887,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 42,
+   "order": 44,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -1818,7 +1895,7 @@
      "name": "FLOAT",
      "type": "FLOAT",
      "links": [
-      45
+      52
      ]
     }
    ],
@@ -1834,24 +1911,65 @@
    "bgcolor": "#353"
   },
   {
-   "id": 43,
+   "id": 45,
+   "type": "GetNode",
+   "pos": [
+    1768,
+    2210
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 45,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      38,
+      39,
+      40,
+      41,
+      42
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "SHOT"
+   ],
+   "title": "Get_SHOT",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 46,
    "type": "ImageFromBatch",
    "pos": [
-    1620,
-    1500
+    2106,
+    1950
    ],
    "size": [
     340,
     100
    ],
    "flags": {},
-   "order": 43,
+   "order": 46,
    "mode": 0,
    "inputs": [
     {
      "name": "image",
      "type": "IMAGE",
-     "link": 37
+     "link": 44
     }
    ],
    "outputs": [
@@ -1859,8 +1977,8 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      40,
-      46
+      47,
+      53
      ]
     }
    ],
@@ -1875,24 +1993,24 @@
    "title": "First frame"
   },
   {
-   "id": 44,
+   "id": 47,
    "type": "ImageFromBatch",
    "pos": [
-    1620,
-    1640
+    2106,
+    2132
    ],
    "size": [
     340,
     100
    ],
    "flags": {},
-   "order": 44,
+   "order": 47,
    "mode": 0,
    "inputs": [
     {
      "name": "image",
      "type": "IMAGE",
-     "link": 38
+     "link": 45
     }
    ],
    "outputs": [
@@ -1900,7 +2018,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      47
+      54
      ]
     }
    ],
@@ -1915,24 +2033,24 @@
    "title": "Last frame"
   },
   {
-   "id": 45,
+   "id": 48,
    "type": "ImageFromBatch",
    "pos": [
-    1620,
-    1780
+    2106,
+    2314
    ],
    "size": [
     340,
     100
    ],
    "flags": {},
-   "order": 45,
+   "order": 48,
    "mode": 0,
    "inputs": [
     {
      "name": "image",
      "type": "IMAGE",
-     "link": 39
+     "link": 46
     }
    ],
    "outputs": [
@@ -1940,7 +2058,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      41
+      48
      ]
     }
    ],
@@ -1955,29 +2073,29 @@
    "title": "First depth frame"
   },
   {
-   "id": 46,
+   "id": 49,
    "type": "ImageStitch",
    "pos": [
-    1620,
-    1920
+    2106,
+    2496
    ],
    "size": [
     340,
     170
    ],
    "flags": {},
-   "order": 46,
+   "order": 49,
    "mode": 0,
    "inputs": [
     {
      "name": "image1",
      "type": "IMAGE",
-     "link": 40
+     "link": 47
     },
     {
      "name": "image2",
      "type": "IMAGE",
-     "link": 41,
+     "link": 48,
      "shape": 7
     }
    ],
@@ -1986,7 +2104,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      48
+      55
      ]
     }
    ],
@@ -2003,24 +2121,24 @@
    "title": "First frame | its depth"
   },
   {
-   "id": 47,
+   "id": 50,
    "type": "CreateVideo",
    "pos": [
-    2000,
-    1500
+    2600,
+    1950
    ],
    "size": [
     340,
     100
    ],
    "flags": {},
-   "order": 47,
+   "order": 50,
    "mode": 0,
    "inputs": [
     {
      "name": "images",
      "type": "IMAGE",
-     "link": 42
+     "link": 49
     },
     {
      "name": "audio",
@@ -2034,7 +2152,7 @@
      "name": "VIDEO",
      "type": "VIDEO",
      "links": [
-      49
+      56
      ]
     }
    ],
@@ -2048,24 +2166,24 @@
    "title": "Plate → video (24 fps)"
   },
   {
-   "id": 48,
+   "id": 51,
    "type": "CreateVideo",
    "pos": [
-    2000,
-    1640
+    2600,
+    2132
    ],
    "size": [
     340,
     100
    ],
    "flags": {},
-   "order": 48,
+   "order": 51,
    "mode": 0,
    "inputs": [
     {
      "name": "images",
      "type": "IMAGE",
-     "link": 43
+     "link": 50
     },
     {
      "name": "audio",
@@ -2079,7 +2197,7 @@
      "name": "VIDEO",
      "type": "VIDEO",
      "links": [
-      50
+      57
      ]
     }
    ],
@@ -2093,24 +2211,32 @@
    "title": "Depth → video (24 fps)"
   },
   {
-   "id": 49,
+   "id": 52,
    "type": "DepthPro2SaveFloat",
    "pos": [
-    2000,
-    1780
+    2600,
+    2314
    ],
    "size": [
     340,
     170
    ],
    "flags": {},
-   "order": 49,
+   "order": 52,
    "mode": 2,
    "inputs": [
     {
      "name": "depth",
      "type": "DEPTHPRO2_DEPTH",
-     "link": 44
+     "link": 51
+    },
+    {
+     "name": "filename_prefix",
+     "type": "STRING",
+     "widget": {
+      "name": "filename_prefix"
+     },
+     "link": 43
     },
     {
      "name": "focal_length_px",
@@ -2118,7 +2244,7 @@
      "widget": {
       "name": "focal_length_px"
      },
-     "link": 45
+     "link": 52
     }
    ],
    "outputs": [],
@@ -2134,11 +2260,246 @@
    "title": "Z depth EXR, metres (muted: Ctrl+M to save)"
   },
   {
-   "id": 50,
+   "id": 53,
+   "type": "StringFormat",
+   "pos": [
+    2106,
+    2808
+   ],
+   "size": [
+    340,
+    130
+   ],
+   "flags": {},
+   "order": 53,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "*",
+     "shape": 7,
+     "label": "a",
+     "link": 38
+    },
+    {
+     "name": "values.b",
+     "type": "*",
+     "label": "b",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      58
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "StringFormat",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "londonww/{a}/plate/first"
+   ],
+   "title": "file name · first"
+  },
+  {
+   "id": 54,
+   "type": "StringFormat",
+   "pos": [
+    2600,
+    2808
+   ],
+   "size": [
+    340,
+    130
+   ],
+   "flags": {},
+   "order": 54,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "*",
+     "shape": 7,
+     "label": "a",
+     "link": 39
+    },
+    {
+     "name": "values.b",
+     "type": "*",
+     "label": "b",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      59
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "StringFormat",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "londonww/{a}/plate/last"
+   ],
+   "title": "file name · last"
+  },
+  {
+   "id": 55,
+   "type": "StringFormat",
+   "pos": [
+    2106,
+    3029
+   ],
+   "size": [
+    340,
+    130
+   ],
+   "flags": {},
+   "order": 55,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "*",
+     "shape": 7,
+     "label": "a",
+     "link": 40
+    },
+    {
+     "name": "values.b",
+     "type": "*",
+     "label": "b",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      60
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "StringFormat",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "londonww/{a}/plate/plate"
+   ],
+   "title": "file name · plate"
+  },
+  {
+   "id": 56,
+   "type": "StringFormat",
+   "pos": [
+    2600,
+    3029
+   ],
+   "size": [
+    340,
+    130
+   ],
+   "flags": {},
+   "order": 56,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "*",
+     "shape": 7,
+     "label": "a",
+     "link": 41
+    },
+    {
+     "name": "values.b",
+     "type": "*",
+     "label": "b",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      61
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "StringFormat",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "londonww/{a}/plate/depth"
+   ],
+   "title": "file name · depth"
+  },
+  {
+   "id": 57,
+   "type": "StringFormat",
+   "pos": [
+    2106,
+    3250
+   ],
+   "size": [
+    340,
+    130
+   ],
+   "flags": {},
+   "order": 57,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "*",
+     "shape": 7,
+     "label": "a",
+     "link": 42
+    },
+    {
+     "name": "values.b",
+     "type": "*",
+     "label": "b",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      43
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "StringFormat",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "londonww/{a}/plate/z/depth"
+   ],
+   "title": "file name · z/depth"
+  },
+  {
+   "id": 58,
    "type": "SetNode",
    "pos": [
-    2000,
-    1990
+    2600,
+    2587
    ],
    "size": [
     220,
@@ -2147,13 +2508,13 @@
    "flags": {
     "collapsed": true
    },
-   "order": 50,
+   "order": 58,
    "mode": 0,
    "inputs": [
     {
      "name": "IMAGE",
      "type": "IMAGE",
-     "link": 46
+     "link": 53
     }
    ],
    "outputs": [
@@ -2176,11 +2537,11 @@
    "bgcolor": "#557"
   },
   {
-   "id": 51,
+   "id": 59,
    "type": "SetNode",
    "pos": [
-    2260,
-    1990
+    2938,
+    2587
    ],
    "size": [
     220,
@@ -2189,13 +2550,13 @@
    "flags": {
     "collapsed": true
    },
-   "order": 51,
+   "order": 59,
    "mode": 0,
    "inputs": [
     {
      "name": "IMAGE",
      "type": "IMAGE",
-     "link": 47
+     "link": 54
     }
    ],
    "outputs": [
@@ -2218,11 +2579,11 @@
    "bgcolor": "#557"
   },
   {
-   "id": 52,
+   "id": 60,
    "type": "SetNode",
    "pos": [
-    2000,
-    2040
+    2600,
+    2652
    ],
    "size": [
     220,
@@ -2231,13 +2592,13 @@
    "flags": {
     "collapsed": true
    },
-   "order": 52,
+   "order": 60,
    "mode": 0,
    "inputs": [
     {
      "name": "IMAGE",
      "type": "IMAGE",
-     "link": 48
+     "link": 55
     }
    ],
    "outputs": [
@@ -2260,11 +2621,11 @@
    "bgcolor": "#557"
   },
   {
-   "id": 53,
+   "id": 61,
    "type": "SetNode",
    "pos": [
-    2260,
-    2040
+    2938,
+    2652
    ],
    "size": [
     220,
@@ -2273,13 +2634,13 @@
    "flags": {
     "collapsed": true
    },
-   "order": 53,
+   "order": 61,
    "mode": 0,
    "inputs": [
     {
      "name": "VIDEO",
      "type": "VIDEO",
-     "link": 49
+     "link": 56
     }
    ],
    "outputs": [
@@ -2302,11 +2663,11 @@
    "bgcolor": "#555"
   },
   {
-   "id": 54,
+   "id": 62,
    "type": "SetNode",
    "pos": [
-    2000,
-    2090
+    2600,
+    2717
    ],
    "size": [
     220,
@@ -2315,13 +2676,13 @@
    "flags": {
     "collapsed": true
    },
-   "order": 54,
+   "order": 62,
    "mode": 0,
    "inputs": [
     {
      "name": "VIDEO",
      "type": "VIDEO",
-     "link": 50
+     "link": 57
     }
    ],
    "outputs": [
@@ -2344,10 +2705,178 @@
    "bgcolor": "#555"
   },
   {
-   "id": 55,
+   "id": 63,
+   "type": "SetNode",
+   "pos": [
+    2600,
+    3250
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 63,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "link": 58
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "P_FIRST"
+   },
+   "widgets_values": [
+    "P_FIRST"
+   ],
+   "title": "Set_P_FIRST",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 64,
+   "type": "SetNode",
+   "pos": [
+    2600,
+    3315
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 64,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "link": 59
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "P_LAST"
+   },
+   "widgets_values": [
+    "P_LAST"
+   ],
+   "title": "Set_P_LAST",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 65,
+   "type": "SetNode",
+   "pos": [
+    2600,
+    3380
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 65,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "link": 60
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "P_PLATE"
+   },
+   "widgets_values": [
+    "P_PLATE"
+   ],
+   "title": "Set_P_PLATE",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 66,
+   "type": "SetNode",
+   "pos": [
+    2600,
+    3445
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 66,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "link": 61
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "P_DEPTH"
+   },
+   "widgets_values": [
+    "P_DEPTH"
+   ],
+   "title": "Set_P_DEPTH",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 67,
    "type": "GetNode",
    "pos": [
-    2700,
+    3510,
     0
    ],
    "size": [
@@ -2357,7 +2886,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 55,
+   "order": 67,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -2365,7 +2894,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      51
+      62
      ]
     }
    ],
@@ -2381,11 +2910,11 @@
    "bgcolor": "#557"
   },
   {
-   "id": 56,
+   "id": 68,
    "type": "GetNode",
    "pos": [
-    2700,
-    640
+    3510,
+    832
    ],
    "size": [
     220,
@@ -2394,7 +2923,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 56,
+   "order": 68,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -2402,7 +2931,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      52
+      63
      ]
     }
    ],
@@ -2418,11 +2947,11 @@
    "bgcolor": "#557"
   },
   {
-   "id": 57,
+   "id": 69,
    "type": "GetNode",
    "pos": [
-    2700,
-    690
+    3510,
+    897
    ],
    "size": [
     220,
@@ -2431,7 +2960,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 57,
+   "order": 69,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -2439,7 +2968,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      53
+      64
      ]
     }
    ],
@@ -2455,11 +2984,11 @@
    "bgcolor": "#557"
   },
   {
-   "id": 58,
+   "id": 70,
    "type": "GetNode",
    "pos": [
-    2700,
-    1080
+    3510,
+    962
    ],
    "size": [
     220,
@@ -2468,7 +2997,81 @@
    "flags": {
     "collapsed": true
    },
-   "order": 58,
+   "order": 70,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      67
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "P_FIRST"
+   ],
+   "title": "Get_P_FIRST",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 71,
+   "type": "GetNode",
+   "pos": [
+    3510,
+    1027
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 71,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      68
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "P_LAST"
+   ],
+   "title": "Get_P_LAST",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 72,
+   "type": "GetNode",
+   "pos": [
+    3510,
+    1404
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 72,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -2476,7 +3079,7 @@
      "name": "VIDEO",
      "type": "VIDEO",
      "links": [
-      54
+      65
      ]
     }
    ],
@@ -2492,11 +3095,11 @@
    "bgcolor": "#555"
   },
   {
-   "id": 59,
+   "id": 73,
    "type": "GetNode",
    "pos": [
-    2700,
-    1130
+    3510,
+    1469
    ],
    "size": [
     220,
@@ -2505,7 +3108,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 59,
+   "order": 73,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -2513,7 +3116,7 @@
      "name": "VIDEO",
      "type": "VIDEO",
      "links": [
-      55
+      66
      ]
     }
    ],
@@ -2529,10 +3132,84 @@
    "bgcolor": "#555"
   },
   {
-   "id": 60,
+   "id": 74,
+   "type": "GetNode",
+   "pos": [
+    3510,
+    1534
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 74,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      69
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "P_PLATE"
+   ],
+   "title": "Get_P_PLATE",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 75,
+   "type": "GetNode",
+   "pos": [
+    3510,
+    1599
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 75,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      70
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "P_DEPTH"
+   ],
+   "title": "Get_P_DEPTH",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 76,
    "type": "PreviewImage",
    "pos": [
-    2960,
+    3848,
     0
    ],
    "size": [
@@ -2540,13 +3217,13 @@
     560
    ],
    "flags": {},
-   "order": 60,
+   "order": 76,
    "mode": 0,
    "inputs": [
     {
      "name": "images",
      "type": "IMAGE",
-     "link": 51
+     "link": 62
     }
    ],
    "outputs": [
@@ -2564,24 +3241,32 @@
    "title": "FIRST FRAME | DEPTH (white = near)"
   },
   {
-   "id": 61,
+   "id": 77,
    "type": "SaveImage",
    "pos": [
-    2960,
-    640
+    3848,
+    832
    ],
    "size": [
     440,
     380
    ],
    "flags": {},
-   "order": 61,
+   "order": 77,
    "mode": 0,
    "inputs": [
     {
      "name": "images",
      "type": "IMAGE",
-     "link": 52
+     "link": 63
+    },
+    {
+     "name": "filename_prefix",
+     "type": "STRING",
+     "widget": {
+      "name": "filename_prefix"
+     },
+     "link": 67
     }
    ],
    "outputs": [
@@ -2601,24 +3286,32 @@
    "title": "FIRST FRAME → step 2 (first.png)"
   },
   {
-   "id": 62,
+   "id": 78,
    "type": "SaveImage",
    "pos": [
-    3420,
-    640
+    4446,
+    832
    ],
    "size": [
     440,
     380
    ],
    "flags": {},
-   "order": 62,
+   "order": 78,
    "mode": 0,
    "inputs": [
     {
      "name": "images",
      "type": "IMAGE",
-     "link": 53
+     "link": 64
+    },
+    {
+     "name": "filename_prefix",
+     "type": "STRING",
+     "widget": {
+      "name": "filename_prefix"
+     },
+     "link": 68
     }
    ],
    "outputs": [
@@ -2638,24 +3331,32 @@
    "title": "LAST FRAME → step 2 (last.png)"
   },
   {
-   "id": 63,
+   "id": 79,
    "type": "SaveVideo",
    "pos": [
-    2960,
-    1080
+    3848,
+    1404
    ],
    "size": [
     440,
     400
    ],
    "flags": {},
-   "order": 63,
+   "order": 79,
    "mode": 0,
    "inputs": [
     {
      "name": "video",
      "type": "VIDEO",
-     "link": 54
+     "link": 65
+    },
+    {
+     "name": "filename_prefix",
+     "type": "STRING",
+     "widget": {
+      "name": "filename_prefix"
+     },
+     "link": 69
     }
    ],
    "outputs": [
@@ -2677,24 +3378,32 @@
    "title": "plate.mp4 (to compare with step 3)"
   },
   {
-   "id": 64,
+   "id": 80,
    "type": "SaveVideo",
    "pos": [
-    3420,
-    1080
+    4446,
+    1404
    ],
    "size": [
     440,
     400
    ],
    "flags": {},
-   "order": 64,
+   "order": 80,
    "mode": 0,
    "inputs": [
     {
      "name": "video",
      "type": "VIDEO",
-     "link": 55
+     "link": 66
+    },
+    {
+     "name": "filename_prefix",
+     "type": "STRING",
+     "widget": {
+      "name": "filename_prefix"
+     },
+     "link": 70
     }
    ],
    "outputs": [
@@ -2716,18 +3425,18 @@
    "title": "depth.mp4 → step 3"
   },
   {
-   "id": 65,
+   "id": 81,
    "type": "MarkdownNote",
    "pos": [
-    -660,
-    1440
+    -858,
+    1872
    ],
    "size": [
     600,
     560
    ],
    "flags": {},
-   "order": 65,
+   "order": 81,
    "mode": 0,
    "inputs": [],
    "outputs": [],
@@ -2740,18 +3449,18 @@
    "bgcolor": "#653"
   },
   {
-   "id": 66,
+   "id": 82,
    "type": "MarkdownNote",
    "pos": [
-    -640,
-    2100
+    -832,
+    2730
    ],
    "size": [
     580,
     760
    ],
    "flags": {},
-   "order": 66,
+   "order": 82,
    "mode": 0,
    "inputs": [],
    "outputs": [],
@@ -2764,10 +3473,10 @@
    "bgcolor": "#653"
   },
   {
-   "id": 67,
+   "id": 83,
    "type": "MarkdownNote",
    "pos": [
-    3920,
+    5096,
     0
    ],
    "size": [
@@ -2775,13 +3484,13 @@
     560
    ],
    "flags": {},
-   "order": 67,
+   "order": 83,
    "mode": 0,
    "inputs": [],
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "## Next →\n\n- **Step 2**: *LondonWW/2-ww2-look*: `first_…png` as FIRST FRAME and `last_…png` as LAST FRAME.\n- **Step 3** needs `depth.mp4` from here: download it (right-click → Save) and load it as DEPTH VIDEO there.\n\nResults: `output/londonww/plate/`."
+    "## Next →\n\n- **Step 2**: *LondonWW/2-ww2-look*: `first_…png` as FIRST FRAME and `last_…png` as LAST FRAME.\n- **Step 3** needs `depth.mp4` from here: download it (right-click → Save) and load it as DEPTH VIDEO there.\n\nResults: `output/londonww/SHOT/plate/`."
    ],
    "title": "Next →",
    "color": "#432",
@@ -2793,441 +3502,561 @@
    1,
    3,
    0,
-   8,
-   0,
-   "IMAGE"
-  ],
-  [
-   2,
-   4,
-   0,
    9,
    0,
    "IMAGE"
   ],
   [
+   2,
+   4,
+   0,
+   10,
+   0,
+   "IMAGE"
+  ],
+  [
    3,
    5,
    0,
-   10,
+   11,
    0,
    "BOOLEAN"
   ],
   [
    4,
-   6,
+   8,
    0,
-   11,
+   12,
    0,
-   "FLOAT"
+   "STRING"
   ],
   [
    5,
-   7,
+   6,
    0,
-   12,
+   13,
    0,
    "FLOAT"
   ],
   [
    6,
-   11,
-   1,
-   3,
-   2,
-   "INT"
+   7,
+   0,
+   14,
+   0,
+   "FLOAT"
   ],
   [
    7,
-   12,
+   13,
    1,
    3,
-   3,
+   2,
    "INT"
   ],
   [
    8,
    14,
-   0,
+   1,
+   3,
+   3,
+   "INT"
+  ],
+  [
+   9,
    16,
+   0,
+   18,
    0,
    "FLOAT"
   ],
   [
-   9,
-   15,
-   0,
+   10,
    17,
+   0,
+   19,
    0,
    "DEPTHPRO2_MODEL"
   ],
   [
-   10,
-   18,
-   0,
-   23,
-   0,
-   "IMAGE"
-  ],
-  [
    11,
-   19,
+   20,
    0,
-   23,
-   1,
+   25,
+   0,
    "IMAGE"
   ],
   [
    12,
-   20,
+   21,
    0,
-   23,
-   2,
-   "BOOLEAN"
+   25,
+   1,
+   "IMAGE"
   ],
   [
    13,
-   23,
-   0,
-   24,
-   0,
-   "*"
-  ],
-  [
-   14,
-   24,
-   0,
-   25,
-   0,
-   "IMAGE"
-  ],
-  [
-   15,
-   25,
-   3,
-   26,
-   0,
-   "INT"
-  ],
-  [
-   16,
-   25,
-   0,
-   27,
-   0,
-   "IMAGE"
-  ],
-  [
-   17,
-   26,
-   1,
-   27,
-   1,
-   "INT"
-  ],
-  [
-   18,
-   25,
-   3,
-   28,
-   0,
-   "INT"
-  ],
-  [
-   19,
-   26,
-   1,
-   28,
-   1,
-   "INT"
-  ],
-  [
-   20,
-   25,
-   3,
-   29,
-   0,
-   "INT"
-  ],
-  [
-   21,
-   26,
-   1,
-   29,
-   1,
-   "INT"
-  ],
-  [
    22,
+   0,
    25,
-   0,
-   30,
-   0,
-   "IMAGE"
-  ],
-  [
-   23,
-   30,
-   0,
-   31,
-   0,
-   "IMAGE"
-  ],
-  [
-   24,
-   28,
-   1,
-   31,
-   1,
-   "INT"
-  ],
-  [
-   25,
-   25,
-   0,
-   32,
-   0,
-   "IMAGE"
-  ],
-  [
-   26,
-   31,
-   0,
-   32,
-   1,
-   "IMAGE"
-  ],
-  [
-   27,
-   27,
-   0,
-   33,
-   0,
-   "IMAGE"
-  ],
-  [
-   28,
-   32,
-   0,
-   33,
-   1,
-   "IMAGE"
-  ],
-  [
-   29,
-   29,
-   2,
-   33,
    2,
    "BOOLEAN"
   ],
   [
+   14,
+   25,
+   0,
+   26,
+   0,
+   "*"
+  ],
+  [
+   15,
+   26,
+   0,
+   27,
+   0,
+   "IMAGE"
+  ],
+  [
+   16,
+   27,
+   3,
+   28,
+   0,
+   "INT"
+  ],
+  [
+   17,
+   27,
+   0,
+   29,
+   0,
+   "IMAGE"
+  ],
+  [
+   18,
+   28,
+   1,
+   29,
+   1,
+   "INT"
+  ],
+  [
+   19,
+   27,
+   3,
    30,
+   0,
+   "INT"
+  ],
+  [
+   20,
+   28,
+   1,
+   30,
+   1,
+   "INT"
+  ],
+  [
    21,
+   27,
+   3,
+   31,
+   0,
+   "INT"
+  ],
+  [
+   22,
+   28,
+   1,
+   31,
+   1,
+   "INT"
+  ],
+  [
+   23,
+   27,
+   0,
+   32,
+   0,
+   "IMAGE"
+  ],
+  [
+   24,
+   32,
+   0,
+   33,
+   0,
+   "IMAGE"
+  ],
+  [
+   25,
+   30,
+   1,
+   33,
+   1,
+   "INT"
+  ],
+  [
+   26,
+   27,
    0,
    34,
+   0,
+   "IMAGE"
+  ],
+  [
+   27,
+   33,
+   0,
+   34,
+   1,
+   "IMAGE"
+  ],
+  [
+   28,
+   29,
+   0,
+   35,
+   0,
+   "IMAGE"
+  ],
+  [
+   29,
+   34,
+   0,
+   35,
+   1,
+   "IMAGE"
+  ],
+  [
+   30,
+   31,
+   2,
+   35,
+   2,
+   "BOOLEAN"
+  ],
+  [
+   31,
+   23,
+   0,
+   36,
    0,
    "DEPTHPRO2_MODEL"
   ],
   [
-   31,
-   33,
-   0,
-   34,
-   1,
-   "*"
-  ],
-  [
    32,
-   22,
+   35,
    0,
-   34,
+   36,
+   1,
+   "*"
+  ],
+  [
+   33,
+   24,
+   0,
+   36,
    2,
    "FLOAT"
   ],
   [
-   33,
-   33,
-   0,
+   34,
    35,
+   0,
+   37,
    0,
    "*"
   ],
   [
-   34,
-   34,
-   0,
+   35,
    36,
+   0,
+   38,
    0,
    "IMAGE"
   ],
   [
-   35,
-   34,
+   36,
+   36,
    1,
-   37,
+   39,
    0,
    "DEPTHPRO2_DEPTH"
   ],
   [
+   37,
    36,
-   34,
    2,
-   38,
+   40,
    0,
    "FLOAT"
   ],
   [
-   37,
-   39,
-   0,
-   43,
-   0,
-   "*"
-  ],
-  [
    38,
-   39,
-   0,
-   44,
-   0,
-   "*"
-  ],
-  [
-   39,
-   40,
-   0,
    45,
-   0,
-   "IMAGE"
-  ],
-  [
-   40,
-   43,
-   0,
-   46,
-   0,
-   "IMAGE"
-  ],
-  [
-   41,
-   45,
-   0,
-   46,
-   1,
-   "IMAGE"
-  ],
-  [
-   42,
-   39,
-   0,
-   47,
-   0,
-   "*"
-  ],
-  [
-   43,
-   40,
-   0,
-   48,
-   0,
-   "IMAGE"
-  ],
-  [
-   44,
-   41,
-   0,
-   49,
-   0,
-   "DEPTHPRO2_DEPTH"
-  ],
-  [
-   45,
-   42,
-   0,
-   49,
-   1,
-   "FLOAT"
-  ],
-  [
-   46,
-   43,
-   0,
-   50,
-   0,
-   "IMAGE"
-  ],
-  [
-   47,
-   44,
-   0,
-   51,
-   0,
-   "IMAGE"
-  ],
-  [
-   48,
-   46,
-   0,
-   52,
-   0,
-   "IMAGE"
-  ],
-  [
-   49,
-   47,
    0,
    53,
    0,
-   "VIDEO"
+   "STRING"
   ],
   [
-   50,
-   48,
+   39,
+   45,
    0,
    54,
    0,
-   "VIDEO"
+   "STRING"
+  ],
+  [
+   40,
+   45,
+   0,
+   55,
+   0,
+   "STRING"
+  ],
+  [
+   41,
+   45,
+   0,
+   56,
+   0,
+   "STRING"
+  ],
+  [
+   42,
+   45,
+   0,
+   57,
+   0,
+   "STRING"
+  ],
+  [
+   43,
+   57,
+   0,
+   52,
+   1,
+   "STRING"
+  ],
+  [
+   44,
+   41,
+   0,
+   46,
+   0,
+   "*"
+  ],
+  [
+   45,
+   41,
+   0,
+   47,
+   0,
+   "*"
+  ],
+  [
+   46,
+   42,
+   0,
+   48,
+   0,
+   "IMAGE"
+  ],
+  [
+   47,
+   46,
+   0,
+   49,
+   0,
+   "IMAGE"
+  ],
+  [
+   48,
+   48,
+   0,
+   49,
+   1,
+   "IMAGE"
+  ],
+  [
+   49,
+   41,
+   0,
+   50,
+   0,
+   "*"
+  ],
+  [
+   50,
+   42,
+   0,
+   51,
+   0,
+   "IMAGE"
   ],
   [
    51,
+   43,
+   0,
+   52,
+   0,
+   "DEPTHPRO2_DEPTH"
+  ],
+  [
+   52,
+   44,
+   0,
+   52,
+   2,
+   "FLOAT"
+  ],
+  [
+   53,
+   46,
+   0,
+   58,
+   0,
+   "IMAGE"
+  ],
+  [
+   54,
+   47,
+   0,
+   59,
+   0,
+   "IMAGE"
+  ],
+  [
    55,
+   49,
    0,
    60,
    0,
    "IMAGE"
   ],
   [
-   52,
    56,
+   50,
    0,
    61,
    0,
-   "IMAGE"
+   "VIDEO"
   ],
   [
-   53,
    57,
+   51,
    0,
    62,
    0,
-   "IMAGE"
+   "VIDEO"
   ],
   [
-   54,
    58,
+   53,
    0,
    63,
    0,
-   "VIDEO"
+   "STRING"
   ],
   [
-   55,
    59,
+   54,
    0,
    64,
    0,
+   "STRING"
+  ],
+  [
+   60,
+   55,
+   0,
+   65,
+   0,
+   "STRING"
+  ],
+  [
+   61,
+   56,
+   0,
+   66,
+   0,
+   "STRING"
+  ],
+  [
+   62,
+   67,
+   0,
+   76,
+   0,
+   "IMAGE"
+  ],
+  [
+   63,
+   68,
+   0,
+   77,
+   0,
+   "IMAGE"
+  ],
+  [
+   64,
+   69,
+   0,
+   78,
+   0,
+   "IMAGE"
+  ],
+  [
+   65,
+   72,
+   0,
+   79,
+   0,
    "VIDEO"
+  ],
+  [
+   66,
+   73,
+   0,
+   80,
+   0,
+   "VIDEO"
+  ],
+  [
+   67,
+   70,
+   0,
+   77,
+   1,
+   "STRING"
+  ],
+  [
+   68,
+   71,
+   0,
+   78,
+   1,
+   "STRING"
+  ],
+  [
+   69,
+   74,
+   0,
+   79,
+   1,
+   "STRING"
+  ],
+  [
+   70,
+   75,
+   0,
+   80,
+   1,
+   "STRING"
   ]
  ],
  "groups": [
@@ -3237,8 +4066,8 @@
    "bounding": [
     -30,
     -90,
-    1790,
-    890
+    2219,
+    1217
    ],
    "color": "#3f789e",
    "font_size": 28,
@@ -3249,9 +4078,9 @@
    "title": "② Lens",
    "bounding": [
     -30,
-    810,
-    970,
-    500
+    1210,
+    1177,
+    527
    ],
    "color": "#3f789e",
    "font_size": 28,
@@ -3262,9 +4091,9 @@
    "title": "Frames and depth · Depth Pro 2",
    "bounding": [
     -30,
-    1410,
-    1340,
-    930
+    1860,
+    1634,
+    1164
    ],
    "color": "#444",
    "font_size": 28,
@@ -3272,12 +4101,12 @@
   },
   {
    "id": 4,
-   "title": "Exports · first / last frame, videos, Z EXR",
+   "title": "Exports · first / last frame, videos, Z EXR, file names",
    "bounding": [
-    1330,
-    1410,
-    1180,
-    740
+    1738,
+    1860,
+    1450,
+    1645
    ],
    "color": "#444",
    "font_size": 28,
@@ -3285,12 +4114,12 @@
   },
   {
    "id": 5,
-   "title": "③ Results (saved to output/londonww/plate/)",
+   "title": "③ Results (saved to output/londonww/SHOT/plate/)",
    "bounding": [
-    2670,
+    3480,
     -90,
-    1220,
-    1600
+    1436,
+    1924
    ],
    "color": "#8A8",
    "font_size": 28,

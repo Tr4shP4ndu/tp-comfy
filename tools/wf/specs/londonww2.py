@@ -487,7 +487,7 @@ Pick a stretch with **one steady move** and no cuts. Key frames, plate and depth
 - **Switched-off outputs** get a tiny black stand-in and save to the temp folder only (the savers' *save_output* follows the choice), so `output/` only holds what you asked for.""",
            title="Under the hood")
     add_teaching_notes(g, {
-        "license": "Qwen Image 2.1: Apache 2.0. Apple Depth Pro 2: sample-code licence (code), ML research licence (weights). Footage from YouTube is for internal lookdev only.",
+        "license": "Qwen Image 2.1: Qwen Research License (research and non-commercial use). Apple Depth Pro 2: sample-code licence (code), ML research licence (weights). Footage from YouTube is for internal lookdev only.",
         "built_note": """## How this was built
 
 The first LondonWW's **1-prep-plate** (Depth Pro 2, VideoHelperSuite at 24 fps) and **2-ww2-look** (Qwen Image 2.1 Edit, LOOK library, variations, the end frame) in one graph, plus text-to-image from the same Qwen model (*9-shots* uses it with references; here with none).

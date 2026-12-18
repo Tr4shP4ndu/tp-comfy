@@ -8,12 +8,12 @@
    "id": 1,
    "type": "MarkdownNote",
    "pos": [
-    -660,
-    -60
+    -936,
+    -78
    ],
    "size": [
-    600,
-    1060
+    640,
+    1400
    ],
    "flags": {},
    "order": 1,
@@ -22,7 +22,7 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "# Lesson 4 · Controls\n\n**Goal:** build the kind of controls the library's workflows have: a dropdown, a toggle, a number, and text that is put together from pieces.\n\n## Primitive nodes\n*Primitive String / Int / Float / Boolean* hold one value. Connect one to a node's widget and the widget turns into an input: now one control can drive many nodes, and you can give it a clear title.\n\n## The pieces here\n- **SUBJECT** (*Custom Combo*): a dropdown you define yourself; edit its option fields to add choices.\n- **PROMPT TEMPLATE**: text with a **{a}** placeholder. *Format Text* replaces {a} with the chosen subject.\n- **FINAL QUALITY** (*Primitive Boolean*): a toggle. A **Switch** passes *on_true* or *on_false* on: here 8 steps or 4.\n- **SEED** (*Primitive Int*): its *control after generate* makes it randomize every run.\n- **Preview Any** shows the finished prompt text.\n\n## Switches are lazy\nA Switch only asks for the input it needs: whatever feeds the other side **doesn't run**. The library uses this for the upscaler: with UPSCALE off, the upscaler never runs."
+    "# Lesson 4 · The control panel\n\n**Goal:** build what every library workflow has on its left: a **CONTROL PANEL** where everything you change lives, so you never dig through the machinery. Two dropdowns speak **film grammar** (the SHOT and the LENS), a toggle, a number, and text put together from pieces.\n\n## Primitive nodes\n*Text / Int / Float / Boolean* (search *Primitive*) hold one value. Connect one to a node's widget and the widget becomes an input: one control can drive many nodes, and it gets a clear title.\n\n## The controls here\n- **SHOT** and **LENS** (*Custom Combo*): dropdowns you define yourself; type into the empty option field to add a choice.\n- **PROMPT TEMPLATE** (*Text (Multiline)*): text with **{a}** and **{b}** placeholders. *Format Text* puts the shot and the lens there.\n- **FINAL QUALITY** (*Boolean*): a toggle. An *If/Else Switch* passes *on_true* or *on_false* on: 15 steps or 6.\n- **SEED** (*Int*): *control after generate* = randomize gives a new image every run.\n\n## Switches are lazy\nA switch only asks for the input it needs: whatever feeds the other side **doesn't run**. The library uses this everywhere: the upscaler runs only with UPSCALE on, the prompt helper only when it's not Off.\n\n**Read it left → right:** control panel → ① the logic → ② make the image → ③ result. Models at the bottom."
    ],
    "title": "START HERE",
    "color": "#432",
@@ -30,14 +30,14 @@
   },
   {
    "id": 2,
-   "type": "UNETLoader",
+   "type": "CustomCombo",
    "pos": [
     0,
     0
    ],
    "size": [
-    400,
-    90
+    460,
+    210
    ],
    "flags": {},
    "order": 2,
@@ -45,162 +45,49 @@
    "inputs": [],
    "outputs": [
     {
-     "name": "MODEL",
-     "type": "MODEL",
+     "name": "STRING",
+     "type": "STRING",
      "links": [
-      1
+      2
      ]
+    },
+    {
+     "name": "INDEX",
+     "type": "INT",
+     "links": null
     }
    ],
    "properties": {
-    "Node name for S&R": "UNETLoader",
+    "Node name for S&R": "CustomCombo",
     "cnr_id": "comfy-core",
-    "models": [
-     {
-      "name": "z_image_turbo_int8_convrot.safetensors",
-      "url": "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/diffusion_models/z_image_turbo_int8_convrot.safetensors",
-      "directory": "diffusion_models"
-     }
-    ]
+    "tp_key": "SHOT"
    },
    "widgets_values": [
-    "z_image_turbo_int8_convrot.safetensors",
-    "default"
-   ]
+    "close-up",
+    2,
+    "wide establishing shot",
+    "medium shot",
+    "close-up",
+    "over-the-shoulder shot",
+    ""
+   ],
+   "title": "Custom Combo - SHOT: how close the camera is",
+   "color": "#223322",
+   "bgcolor": "#335533"
   },
   {
    "id": 3,
-   "type": "CLIPLoader",
+   "type": "CustomCombo",
    "pos": [
     0,
-    130
+    338
    ],
    "size": [
-    400,
-    110
+    460,
+    210
    ],
    "flags": {},
    "order": 3,
-   "mode": 0,
-   "inputs": [],
-   "outputs": [
-    {
-     "name": "CLIP",
-     "type": "CLIP",
-     "links": [
-      8
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "CLIPLoader",
-    "cnr_id": "comfy-core",
-    "models": [
-     {
-      "name": "qwen_3_4b_fp8_mixed.safetensors",
-      "url": "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/text_encoders/qwen_3_4b_fp8_mixed.safetensors",
-      "directory": "text_encoders"
-     }
-    ]
-   },
-   "widgets_values": [
-    "qwen_3_4b_fp8_mixed.safetensors",
-    "lumina2",
-    "default"
-   ]
-  },
-  {
-   "id": 4,
-   "type": "VAELoader",
-   "pos": [
-    0,
-    280
-   ],
-   "size": [
-    400,
-    60
-   ],
-   "flags": {},
-   "order": 4,
-   "mode": 0,
-   "inputs": [],
-   "outputs": [
-    {
-     "name": "VAE",
-     "type": "VAE",
-     "links": [
-      18
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "VAELoader",
-    "cnr_id": "comfy-core",
-    "models": [
-     {
-      "name": "ae.safetensors",
-      "url": "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/vae/ae.safetensors",
-      "directory": "vae"
-     }
-    ]
-   },
-   "widgets_values": [
-    "ae.safetensors"
-   ]
-  },
-  {
-   "id": 5,
-   "type": "ModelSamplingAuraFlow",
-   "pos": [
-    0,
-    380
-   ],
-   "size": [
-    400,
-    80
-   ],
-   "flags": {},
-   "order": 5,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "model",
-     "type": "MODEL",
-     "link": 1
-    }
-   ],
-   "outputs": [
-    {
-     "name": "MODEL",
-     "type": "MODEL",
-     "links": [
-      11
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "ModelSamplingAuraFlow",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    3.0,
-    "flow"
-   ],
-   "title": "Model sampling (shift 3)"
-  },
-  {
-   "id": 6,
-   "type": "CustomCombo",
-   "pos": [
-    480,
-    0
-   ],
-   "size": [
-    380,
-    200
-   ],
-   "flags": {},
-   "order": 6,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -219,34 +106,35 @@
    ],
    "properties": {
     "Node name for S&R": "CustomCombo",
-    "cnr_id": "comfy-core"
+    "cnr_id": "comfy-core",
+    "tp_key": "LENS"
    },
    "widgets_values": [
-    "vintage film camera",
+    "anamorphic 40mm lens, oval bokeh, horizontal lens flares",
     0,
-    "vintage film camera",
-    "bonsai tree",
-    "cup of espresso",
-    "glass chess piece",
+    "anamorphic 40mm lens, oval bokeh, horizontal lens flares",
+    "spherical 35mm lens, natural perspective",
+    "85mm portrait lens, creamy background blur",
+    "18mm wide-angle lens, deep focus",
     ""
    ],
-   "title": "SUBJECT",
+   "title": "Custom Combo - LENS: the look of the glass",
    "color": "#223322",
    "bgcolor": "#335533"
   },
   {
-   "id": 7,
+   "id": 4,
    "type": "PrimitiveStringMultiline",
    "pos": [
-    480,
-    240
+    0,
+    689
    ],
    "size": [
-    380,
-    180
+    460,
+    200
    ],
    "flags": {},
-   "order": 7,
+   "order": 4,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -254,34 +142,35 @@
      "name": "STRING",
      "type": "STRING",
      "links": [
-      2
+      1
      ]
     }
    ],
    "properties": {
     "Node name for S&R": "PrimitiveStringMultiline",
-    "cnr_id": "comfy-core"
+    "cnr_id": "comfy-core",
+    "tp_key": "PROMPT_TEMPLATE"
    },
    "widgets_values": [
-    "A {a} on a weathered wooden table by a window, soft morning light, shallow depth of field, product photo."
+    "Cinematic film still, {a}: an astronaut in a scuffed white suit stands in a flooded cathedral, shafts of light through broken stained glass. Shot on an {b}, Kodak Vision3 film."
    ],
-   "title": "PROMPT TEMPLATE",
+   "title": "Text (Multiline) - PROMPT TEMPLATE: {a} = SHOT, {b} = LENS",
    "color": "#223322",
    "bgcolor": "#335533"
   },
   {
-   "id": 8,
+   "id": 5,
    "type": "PrimitiveBoolean",
    "pos": [
-    480,
-    460
+    0,
+    1027
    ],
    "size": [
-    380,
+    460,
     70
    ],
    "flags": {},
-   "order": 8,
+   "order": 5,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -295,28 +184,29 @@
    ],
    "properties": {
     "Node name for S&R": "PrimitiveBoolean",
-    "cnr_id": "comfy-core"
+    "cnr_id": "comfy-core",
+    "tp_key": "FINAL_QUALITY"
    },
    "widgets_values": [
     false
    ],
-   "title": "FINAL QUALITY",
+   "title": "Boolean - FINAL QUALITY: off = quick draft",
    "color": "#223322",
    "bgcolor": "#335533"
   },
   {
-   "id": 9,
+   "id": 6,
    "type": "PrimitiveInt",
    "pos": [
-    480,
-    570
+    0,
+    1196
    ],
    "size": [
-    380,
-    90
+    460,
+    100
    ],
    "flags": {},
-   "order": 9,
+   "order": 6,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -324,35 +214,36 @@
      "name": "INT",
      "type": "INT",
      "links": [
-      15
+      17
      ]
     }
    ],
    "properties": {
     "Node name for S&R": "PrimitiveInt",
-    "cnr_id": "comfy-core"
+    "cnr_id": "comfy-core",
+    "tp_key": "SEED"
    },
    "widgets_values": [
     7,
     "randomize"
    ],
-   "title": "SEED",
+   "title": "Int - SEED: new image each run",
    "color": "#223322",
    "bgcolor": "#335533"
   },
   {
-   "id": 10,
+   "id": 7,
    "type": "StringFormat",
    "pos": [
-    940,
+    910,
     0
    ],
    "size": [
-    360,
+    440,
     150
    ],
    "flags": {},
-   "order": 10,
+   "order": 7,
    "mode": 0,
    "inputs": [
     {
@@ -360,12 +251,19 @@
      "type": "*",
      "shape": 7,
      "label": "a",
-     "link": 3
+     "link": 2
     },
     {
      "name": "values.b",
      "type": "*",
+     "shape": 7,
      "label": "b",
+     "link": 3
+    },
+    {
+     "name": "values.c",
+     "type": "*",
+     "label": "c",
      "link": null
     },
     {
@@ -374,7 +272,7 @@
      "widget": {
       "name": "f_string"
      },
-     "link": 2
+     "link": 1
     }
    ],
    "outputs": [
@@ -394,21 +292,21 @@
    "widgets_values": [
     "{a}"
    ],
-   "title": "Format Text: put SUBJECT into {a}"
+   "title": "Format Text - puts SHOT into {a}, LENS into {b}"
   },
   {
-   "id": 11,
+   "id": 8,
    "type": "PreviewAny",
    "pos": [
-    940,
-    190
+    910,
+    260
    ],
    "size": [
-    360,
-    160
+    440,
+    180
    ],
    "flags": {},
-   "order": 11,
+   "order": 8,
    "mode": 0,
    "inputs": [
     {
@@ -429,21 +327,21 @@
     "cnr_id": "comfy-core"
    },
    "widgets_values": [],
-   "title": "The finished prompt"
+   "title": "Preview as Text - the finished prompt"
   },
   {
-   "id": 12,
+   "id": 9,
    "type": "PrimitiveInt",
    "pos": [
-    940,
-    400
+    910,
+    572
    ],
    "size": [
-    360,
-    90
+    440,
+    100
    ],
    "flags": {},
-   "order": 12,
+   "order": 9,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -460,24 +358,24 @@
     "cnr_id": "comfy-core"
    },
    "widgets_values": [
-    4,
+    6,
     "fixed"
    ],
-   "title": "DRAFT STEPS"
+   "title": "Int - DRAFT STEPS"
   },
   {
-   "id": 13,
+   "id": 10,
    "type": "PrimitiveInt",
    "pos": [
-    940,
-    530
+    910,
+    780
    ],
    "size": [
-    360,
-    90
+    440,
+    100
    ],
    "flags": {},
-   "order": 13,
+   "order": 10,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -494,24 +392,24 @@
     "cnr_id": "comfy-core"
    },
    "widgets_values": [
-    8,
+    15,
     "fixed"
    ],
-   "title": "FINAL STEPS"
+   "title": "Int - FINAL STEPS"
   },
   {
-   "id": 14,
+   "id": 11,
    "type": "ComfySwitchNode",
    "pos": [
-    940,
-    660
+    910,
+    988
    ],
    "size": [
-    360,
+    440,
     100
    ],
    "flags": {},
-   "order": 14,
+   "order": 11,
    "mode": 0,
    "inputs": [
     {
@@ -540,7 +438,7 @@
      "name": "output",
      "type": "*",
      "links": [
-      16
+      18
      ]
     }
    ],
@@ -551,21 +449,21 @@
    "widgets_values": [
     false
    ],
-   "title": "Switch: FINAL QUALITY ? 8 : 4"
+   "title": "If/Else Switch - FINAL QUALITY ? 15 : 6 steps"
   },
   {
-   "id": 15,
+   "id": 12,
    "type": "CLIPTextEncode",
    "pos": [
-    1380,
+    1820,
     0
    ],
    "size": [
-    380,
+    440,
     120
    ],
    "flags": {},
-   "order": 15,
+   "order": 12,
    "mode": 0,
    "inputs": [
     {
@@ -599,21 +497,21 @@
    "widgets_values": [
     ""
    ],
-   "title": "Encode prompt"
+   "title": "CLIP Text Encode (Prompt) - reads the finished prompt"
   },
   {
-   "id": 16,
+   "id": 13,
    "type": "ConditioningZeroOut",
    "pos": [
-    1380,
-    170
+    1820,
+    221
    ],
    "size": [
-    380,
-    50
+    440,
+    60
    ],
    "flags": {},
-   "order": 16,
+   "order": 13,
    "mode": 0,
    "inputs": [
     {
@@ -635,21 +533,22 @@
     "Node name for S&R": "ConditioningZeroOut",
     "cnr_id": "comfy-core"
    },
-   "widgets_values": []
+   "widgets_values": [],
+   "title": "Conditioning Zero Out - empty negative (FLUX 3 runs at CFG 1)"
   },
   {
-   "id": 17,
-   "type": "EmptySD3LatentImage",
+   "id": 14,
+   "type": "EmptyFlux2LatentImage",
    "pos": [
-    1380,
-    270
+    1820,
+    364
    ],
    "size": [
-    380,
+    440,
     130
    ],
    "flags": {},
-   "order": 17,
+   "order": 14,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -662,28 +561,29 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "EmptySD3LatentImage",
+    "Node name for S&R": "EmptyFlux2LatentImage",
     "cnr_id": "comfy-core"
    },
    "widgets_values": [
-    1024,
-    1024,
+    1344,
+    768,
     1
-   ]
+   ],
+   "title": "Empty Flux 2 Latent - the canvas: 16:9"
   },
   {
-   "id": 18,
+   "id": 15,
    "type": "KSampler",
    "pos": [
-    1380,
-    450
+    1820,
+    598
    ],
    "size": [
-    380,
+    440,
     300
    ],
    "flags": {},
-   "order": 18,
+   "order": 15,
    "mode": 0,
    "inputs": [
     {
@@ -712,7 +612,7 @@
      "widget": {
       "name": "seed"
      },
-     "link": 15
+     "link": 17
     },
     {
      "name": "steps",
@@ -720,7 +620,7 @@
      "widget": {
       "name": "steps"
      },
-     "link": 16
+     "link": 18
     }
    ],
    "outputs": [
@@ -728,7 +628,7 @@
      "name": "LATENT",
      "type": "LATENT",
      "links": [
-      17
+      15
      ]
     }
    ],
@@ -739,37 +639,38 @@
    "widgets_values": [
     42,
     "randomize",
-    8,
+    15,
     1.0,
-    "res_multistep",
+    "er_sde",
     "simple",
     1.0
-   ]
+   ],
+   "title": "KSampler - draws it (steps from the switch)"
   },
   {
-   "id": 19,
+   "id": 16,
    "type": "VAEDecode",
    "pos": [
-    1380,
-    800
+    1820,
+    1053
    ],
    "size": [
-    380,
-    50
+    440,
+    60
    ],
    "flags": {},
-   "order": 19,
+   "order": 16,
    "mode": 0,
    "inputs": [
     {
      "name": "samples",
      "type": "LATENT",
-     "link": 17
+     "link": 15
     },
     {
      "name": "vae",
      "type": "VAE",
-     "link": 18
+     "link": 16
     }
    ],
    "outputs": [
@@ -785,21 +686,22 @@
     "Node name for S&R": "VAEDecode",
     "cnr_id": "comfy-core"
    },
-   "widgets_values": []
+   "widgets_values": [],
+   "title": "VAE Decode - latent → pixels"
   },
   {
-   "id": 20,
+   "id": 17,
    "type": "SaveImage",
    "pos": [
-    1840,
+    2730,
     0
    ],
    "size": [
-    600,
-    640
+    620,
+    660
    ],
    "flags": {},
-   "order": 20,
+   "order": 17,
    "mode": 0,
    "inputs": [
     {
@@ -821,18 +723,142 @@
    },
    "widgets_values": [
     "tutorials/04_controls"
-   ]
+   ],
+   "title": "Save Image - saves to output/tutorials/"
+  },
+  {
+   "id": 18,
+   "type": "UNETLoader",
+   "pos": [
+    0,
+    2080
+   ],
+   "size": [
+    440,
+    90
+   ],
+   "flags": {},
+   "order": 18,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      11
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "UNETLoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "flux3-image-klein-int8-convrot.safetensors",
+      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3-image-klein-int8-convrot.safetensors",
+      "directory": "diffusion_models"
+     }
+    ]
+   },
+   "widgets_values": [
+    "flux3-image-klein-int8-convrot.safetensors",
+    "default"
+   ],
+   "title": "Load Diffusion Model - loads FLUX 3 Klein (the model that draws)"
+  },
+  {
+   "id": 19,
+   "type": "CLIPLoader",
+   "pos": [
+    0,
+    2262
+   ],
+   "size": [
+    440,
+    110
+   ],
+   "flags": {},
+   "order": 19,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": [
+      8
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CLIPLoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "qwen3vl_4b_int8_convrot.safetensors",
+      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3vl_4b_int8_convrot.safetensors",
+      "directory": "text_encoders"
+     }
+    ]
+   },
+   "widgets_values": [
+    "qwen3vl_4b_int8_convrot.safetensors",
+    "flux3",
+    "default"
+   ],
+   "title": "Load CLIP - loads the text encoder (reads the prompt)"
+  },
+  {
+   "id": 20,
+   "type": "VAELoader",
+   "pos": [
+    0,
+    2470
+   ],
+   "size": [
+    440,
+    60
+   ],
+   "flags": {},
+   "order": 20,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": [
+      16
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAELoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "flux2-vae.safetensors",
+      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/vae/flux2-vae.safetensors",
+      "directory": "vae"
+     }
+    ]
+   },
+   "widgets_values": [
+    "flux2-vae.safetensors"
+   ],
+   "title": "Load VAE - loads the VAE (latent ↔ pixels)"
   },
   {
    "id": 21,
    "type": "MarkdownNote",
    "pos": [
-    1840,
-    720
+    3718,
+    0
    ],
    "size": [
     520,
-    380
+    400
    ],
    "flags": {},
    "order": 21,
@@ -841,7 +867,7 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "## Your turn\n\n1. Add a subject: type *paper origami crane* into SUBJECT's empty option field, pick it, Run.\n2. Run with FINAL QUALITY off, then on (SEED fixed): 4 vs 8 steps.\n3. Make a **SQUARE** toggle: two Primitive Ints (1024 and 1344), a Switch, into Empty latent's **width**."
+    "## Your turn\n\n1. Add a shot: type *low-angle shot* into SHOT's empty option field, pick it, Run. Then try every LENS with SEED fixed.\n2. Run with FINAL QUALITY off, then on (SEED fixed): 6 vs 15 steps.\n3. Make a **SQUARE** toggle in the control panel: two *Int* nodes (1024 and 1344), an *If/Else Switch*, into Empty Flux 2 Latent's **width**."
    ],
    "title": "Your turn",
    "color": "#432",
@@ -851,8 +877,8 @@
    "id": 22,
    "type": "MarkdownNote",
    "pos": [
-    1840,
-    1140
+    3718,
+    572
    ],
    "size": [
     520,
@@ -867,7 +893,7 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "**3.** Drag from the Switch output onto the *width* widget of Empty latent: the widget becomes an input. Do the same for height with another switch (1024 / 768) driven by the same toggle."
+    "**1.** This is how the library's **1-create/film-still** builds its prompt: SHOT, LENS and LOOK dropdowns, each a line in a library of words.\n\n**3.** Drag from the switch output onto the *width* widget of Empty Flux 2 Latent: the widget becomes an input. Do the same for height with another switch (1024 / 768) driven by the same toggle. Put the new toggle in the CONTROL PANEL group so it lives with the others."
    ],
    "title": "Solution (expand me)",
    "color": "#233",
@@ -877,153 +903,153 @@
  "links": [
   [
    1,
-   2,
+   4,
    0,
-   5,
-   0,
-   "MODEL"
+   7,
+   3,
+   "STRING"
   ],
   [
    2,
+   2,
+   0,
    7,
    0,
-   10,
-   2,
    "STRING"
   ],
   [
    3,
-   6,
+   3,
    0,
-   10,
-   0,
+   7,
+   1,
    "STRING"
   ],
   [
    4,
-   10,
+   7,
    0,
-   11,
+   8,
    0,
    "STRING"
   ],
   [
    5,
-   12,
+   9,
    0,
-   14,
+   11,
    0,
    "INT"
   ],
   [
    6,
-   13,
+   10,
    0,
-   14,
+   11,
    1,
    "INT"
   ],
   [
    7,
-   8,
+   5,
    0,
-   14,
+   11,
    2,
    "BOOLEAN"
   ],
   [
    8,
-   3,
+   19,
    0,
-   15,
+   12,
    0,
    "CLIP"
   ],
   [
    9,
-   10,
+   7,
    0,
-   15,
+   12,
    1,
    "STRING"
   ],
   [
    10,
-   15,
+   12,
    0,
-   16,
+   13,
    0,
    "CONDITIONING"
   ],
   [
    11,
-   5,
-   0,
    18,
+   0,
+   15,
    0,
    "MODEL"
   ],
   [
    12,
-   15,
+   12,
    0,
-   18,
+   15,
    1,
    "CONDITIONING"
   ],
   [
    13,
-   16,
+   13,
    0,
-   18,
+   15,
    2,
    "CONDITIONING"
   ],
   [
    14,
-   17,
+   14,
    0,
-   18,
+   15,
    3,
    "LATENT"
   ],
   [
    15,
-   9,
+   15,
    0,
-   18,
-   4,
-   "INT"
-  ],
-  [
    16,
-   14,
-   0,
-   18,
-   5,
-   "*"
-  ],
-  [
-   17,
-   18,
-   0,
-   19,
    0,
    "LATENT"
   ],
   [
-   18,
-   4,
+   16,
+   20,
    0,
-   19,
+   16,
    1,
    "VAE"
   ],
   [
-   19,
-   19,
+   17,
+   6,
    0,
-   20,
+   15,
+   4,
+   "INT"
+  ],
+  [
+   18,
+   11,
+   0,
+   15,
+   5,
+   "*"
+  ],
+  [
+   19,
+   16,
+   0,
+   17,
    0,
    "IMAGE"
   ]
@@ -1031,66 +1057,66 @@
  "groups": [
   {
    "id": 1,
-   "title": "Models",
+   "title": "CONTROL PANEL",
    "bounding": [
     -30,
     -90,
-    460,
-    580
+    520,
+    1416
    ],
-   "color": "#444",
+   "color": "#3f789e",
    "font_size": 28,
    "flags": {}
   },
   {
    "id": 2,
-   "title": "Controls",
+   "title": "① The logic",
    "bounding": [
-    450,
+    880,
     -90,
-    440,
-    780
+    500,
+    1208
    ],
-   "color": "#3f789e",
+   "color": "#2e6b6b",
    "font_size": 28,
    "flags": {}
   },
   {
    "id": 3,
-   "title": "Logic",
+   "title": "② Make the image",
    "bounding": [
-    910,
+    1790,
     -90,
-    420,
-    880
+    500,
+    1233
    ],
-   "color": "#3f789e",
+   "color": "#2e6b6b",
    "font_size": 28,
    "flags": {}
   },
   {
    "id": 4,
-   "title": "Generate",
+   "title": "③ Result",
    "bounding": [
-    1350,
+    2700,
     -90,
-    440,
-    970
+    680,
+    780
    ],
-   "color": "#3f789e",
+   "color": "#8A8",
    "font_size": 28,
    "flags": {}
   },
   {
    "id": 5,
-   "title": "Result",
+   "title": "Models · loaded once, nothing to change",
    "bounding": [
-    1810,
-    -90,
-    660,
-    760
+    -30,
+    1990,
+    500,
+    570
    ],
-   "color": "#8A8",
+   "color": "#444",
    "font_size": 28,
    "flags": {}
   }

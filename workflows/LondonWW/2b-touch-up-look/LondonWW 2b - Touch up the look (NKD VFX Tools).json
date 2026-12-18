@@ -1,0 +1,3417 @@
+{
+ "id": "1ea4519a-49f9-5826-ac2f-25bc766458cb",
+ "revision": 0,
+ "last_node_id": 71,
+ "last_link_id": 54,
+ "nodes": [
+  {
+   "id": 1,
+   "type": "MarkdownNote",
+   "pos": [
+    -858,
+    -78
+   ],
+   "size": [
+    600,
+    1500
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "# LondonWW 2b · Touch up the look\n\nBetween step 2 and step 3: fix or art-direct the **start look** with VFX tools before it is animated. Whatever you change here, step 3 carries through the whole shot, because the video starts on this picture.\n\n- **② Put something on a wall**: flatten a wall (or a sign, a shop front) seen at an angle, let Qwen Image 2.1 paint on it **head-on**, where it draws text and straight edges well, and put it back in the same perspective. Posters, period signs, a painted-out modern logo.\n- **③ Relight**: change the light **without moving anything**: a low late-afternoon sun, fire glow, a cooler overcast morning. It works from the picture's own 3D shape (MoGe 3 normals and depth), so nothing is redrawn and the layout still matches the plate's depth in step 3.\n\n## How to use it\n1. **① Start look**: the `s…_look_…png` you picked in step 2; SHOT and LOOK NAME name the file.\n2. **② The wall**: drag the 4 corners onto a flat surface, type what goes there (the words in quotes are spelled as written). Off to skip.\n3. **③ The light**: drag the lights on the sphere. Off to skip.\n4. **Run** (first run ~1 min: Qwen + MoGe; changing only the light takes seconds). Saved to `output/londonww/SHOT/looks/LOOK_touched_…png` → START LOOK in step 3.\n\n**NKD VFX Tools** nodes have their own editor on the node (the light sphere, the focus point, the four corners, the lens). Run once so they get the picture, set them by eye, run again: the heavy parts (MoGe, Qwen, the video decode) are cached, so the second run only redoes what changed.\n\n## The three steps\n1. **1-prep-plate** (Depth Pro 2): 4 s of your footage at 24 fps, its depth video, first and last frame.\n2. **2-ww2-look** (Qwen Image 2.1 Edit): the first frame as wartime London, a few variations (optionally a last frame too).\n3. **3-plate-to-video** (LTX-2.5 + Union Control): the chosen look + the depth video → 4 s that move like the plate (the default and the most stable).\n   Or **3b-plate-to-video-h3** (MiniMax H3): the same with another model.\n   Or **3c-plate-to-video-matched-end**: step 3 run twice, so the last second is held on an end frame that matches your look.\n\nOptional, with **NKD VFX Tools**: **2b-touch-up-look** (a poster or sign on a wall, a new light, before step 3) and **4-lens-finish** (focus and a real lens on the finished take).\n\nEach step loads one model family, so run them one after the other. Everything is filed by **SHOT** (the same name in every step): `output/londonww/SHOT/plate/`, `…/SHOT/looks/`, and one folder per take, `…/SHOT/LOOK/TAKE/`.\n\n**License:** NKD VFX Tools (Nekodificador): GPL-3.0, installed as a node pack, not copied into this repo. Qwen Image 2.1: Apache 2.0. MoGe 3: MIT.\n\n---\n**Your own version:** this file is rebuilt by `make build`, so use **Workflow → Save As** (e.g. into `my/`) before changing it."
+   ],
+   "title": "START HERE",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 2,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    0
+   ],
+   "size": [
+    400,
+    480
+   ],
+   "flags": {},
+   "order": 2,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**START LOOK**: the variation you picked in step 2 (`output/londonww/SHOT/looks/s…_look_…png`).\n\n**SHOT** / **LOOK NAME**: the result is saved as `output/londonww/SHOT/looks/LOOK_touched_…png` (e.g. *Hampstead / M5*), next to the looks. Use the same names in step 3."
+   ],
+   "title": "Start look",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 3,
+   "type": "LoadImage",
+   "pos": [
+    559,
+    0
+   ],
+   "size": [
+    520,
+    380
+   ],
+   "flags": {},
+   "order": 3,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      1
+     ]
+    },
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LoadImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "londonww_look.jpg",
+    "image"
+   ],
+   "title": "START LOOK",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 4,
+   "type": "PrimitiveString",
+   "pos": [
+    559,
+    546
+   ],
+   "size": [
+    250,
+    70
+   ],
+   "flags": {},
+   "order": 4,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      2
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveString",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "street"
+   ],
+   "title": "SHOT (folder)",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 5,
+   "type": "PrimitiveString",
+   "pos": [
+    910,
+    546
+   ],
+   "size": [
+    250,
+    70
+   ],
+   "flags": {},
+   "order": 5,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      3
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveString",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "look1"
+   ],
+   "title": "LOOK NAME (file name)",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 6,
+   "type": "SetNode",
+   "pos": [
+    559,
+    689
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 6,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 1
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "LOOK"
+   },
+   "widgets_values": [
+    "LOOK"
+   ],
+   "title": "Set_LOOK",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 7,
+   "type": "SetNode",
+   "pos": [
+    897,
+    689
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 7,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "link": 2
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "SHOT"
+   },
+   "widgets_values": [
+    "SHOT"
+   ],
+   "title": "Set_SHOT",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 8,
+   "type": "SetNode",
+   "pos": [
+    559,
+    754
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 8,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "link": 3
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "LOOK_NAME"
+   },
+   "widgets_values": [
+    "LOOK_NAME"
+   ],
+   "title": "Set_LOOK_NAME",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 9,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    936
+   ],
+   "size": [
+    400,
+    760
+   ],
+   "flags": {},
+   "order": 9,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**PUT SOMETHING ON A WALL** (on): **Perspective Unwarp** flattens the area inside the four corners as if you stood in front of it; **Qwen Image 2.1 Edit** paints on that flat picture; **Perspective Rewarp** puts it back at the same angle, feathered and colour-matched.\n\nWhy: asked to draw a poster *in perspective*, a model bends the text and the edges. Flat, it draws them cleanly, and the warp back is exact.\n\n**THE WALL**: after the first run the look shows on the node: drag the **4 corners** onto a flat surface (a wall, a shop sign, a door, a road sign). The default is the brick wall on the left of the Hampstead shot.\n\n**WHAT TO PUT THERE**: an edit instruction for the flat picture. Put the words in quotes: Qwen spells them as written. Ideas: *a 1940s \"DIG FOR VICTORY\" poster*, *paint over the shop sign with \"J. SMITH & SONS, IRONMONGERS\" in gold letters*, *board up this window with planks*, *a white \"S\" air-raid shelter sign*."
+   ],
+   "title": "Put something on a wall",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 10,
+   "type": "PrimitiveBoolean",
+   "pos": [
+    559,
+    936
+   ],
+   "size": [
+    520,
+    70
+   ],
+   "flags": {},
+   "order": 10,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": [
+      5
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveBoolean",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    true
+   ],
+   "title": "PUT SOMETHING ON A WALL",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 11,
+   "type": "GetNode",
+   "pos": [
+    559,
+    1118
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 11,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      4
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "LOOK"
+   ],
+   "title": "Get_LOOK",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 12,
+   "type": "NKDPerspectiveUnwarp",
+   "pos": [
+    559,
+    1183
+   ],
+   "size": [
+    520,
+    560
+   ],
+   "flags": {},
+   "order": 12,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 4
+    }
+   ],
+   "outputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "links": [
+      6
+     ]
+    },
+    {
+     "name": "warp_data",
+     "type": "NKD_WARPDATA",
+     "links": [
+      7
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "NKDPerspectiveUnwarp",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "{\"corners\": [[0.005, 0.525], [0.15, 0.535], [0.15, 0.68], [0.005, 0.69]]}",
+    "Auto",
+    1.0,
+    1.0,
+    "Longest Side",
+    1024,
+    1.0,
+    35.0
+   ],
+   "title": "THE WALL · drag the 4 corners onto it",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 13,
+   "type": "PrimitiveStringMultiline",
+   "pos": [
+    559,
+    1963
+   ],
+   "size": [
+    520,
+    220
+   ],
+   "flags": {},
+   "order": 13,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      8
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveStringMultiline",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "Paste a large weathered paper poster flat on this brick wall: a 1940s British wartime public notice with the words \"AIR RAID SHELTER\" in bold black letters and \"IN THESE PREMISES\" in red below, slightly torn at the corners, dusty. Keep the bricks around it, the light, the colours and the photo exactly the same. Photorealistic."
+   ],
+   "title": "WHAT TO PUT THERE",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 14,
+   "type": "SetNode",
+   "pos": [
+    559,
+    2301
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 14,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "link": 5
+    }
+   ],
+   "outputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "DO_WALL"
+   },
+   "widgets_values": [
+    "DO_WALL"
+   ],
+   "title": "Set_DO_WALL",
+   "color": "#533",
+   "bgcolor": "#744"
+  },
+  {
+   "id": 15,
+   "type": "SetNode",
+   "pos": [
+    897,
+    2301
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 15,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 6
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "FLAT"
+   },
+   "widgets_values": [
+    "FLAT"
+   ],
+   "title": "Set_FLAT",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 16,
+   "type": "SetNode",
+   "pos": [
+    559,
+    2366
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 16,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "NKD_WARPDATA",
+     "type": "NKD_WARPDATA",
+     "link": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "NKD_WARPDATA",
+     "type": "NKD_WARPDATA",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "WARP"
+   },
+   "widgets_values": [
+    "WARP"
+   ],
+   "title": "Set_WARP",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 17,
+   "type": "SetNode",
+   "pos": [
+    897,
+    2366
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 17,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "link": 8
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "WALL_EDIT"
+   },
+   "widgets_values": [
+    "WALL_EDIT"
+   ],
+   "title": "Set_WALL_EDIT",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 18,
+   "type": "GetNode",
+   "pos": [
+    0,
+    4290
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 18,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      11
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FLAT"
+   ],
+   "title": "Get_FLAT",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 19,
+   "type": "GetNode",
+   "pos": [
+    0,
+    4355
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 19,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      12
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "WALL_EDIT"
+   ],
+   "title": "Get_WALL_EDIT",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 20,
+   "type": "GetNode",
+   "pos": [
+    0,
+    4420
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 20,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "NKD_WARPDATA",
+     "type": "NKD_WARPDATA",
+     "links": [
+      20
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "WARP"
+   ],
+   "title": "Get_WARP",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 21,
+   "type": "GetNode",
+   "pos": [
+    0,
+    4485
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 21,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      21
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "LOOK"
+   ],
+   "title": "Get_LOOK",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 22,
+   "type": "GetNode",
+   "pos": [
+    0,
+    4550
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 22,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": [
+      23
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "DO_WALL"
+   ],
+   "title": "Get_DO_WALL",
+   "color": "#533",
+   "bgcolor": "#744"
+  },
+  {
+   "id": 23,
+   "type": "UNETLoader",
+   "pos": [
+    338,
+    4290
+   ],
+   "size": [
+    420,
+    90
+   ],
+   "flags": {},
+   "order": 23,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      13
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "UNETLoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "qwen_image_2.1_int8_convrot.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/diffusion_models/qwen_image_2.1_int8_convrot.safetensors",
+      "directory": "diffusion_models"
+     }
+    ]
+   },
+   "widgets_values": [
+    "qwen_image_2.1_int8_convrot.safetensors",
+    "default"
+   ]
+  },
+  {
+   "id": 24,
+   "type": "CLIPLoader",
+   "pos": [
+    338,
+    4459
+   ],
+   "size": [
+    420,
+    110
+   ],
+   "flags": {},
+   "order": 24,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": [
+      9
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CLIPLoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "qwen3vl_8b_int8_convrot.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/text_encoders/qwen3vl_8b_int8_convrot.safetensors",
+      "directory": "text_encoders"
+     }
+    ]
+   },
+   "widgets_values": [
+    "qwen3vl_8b_int8_convrot.safetensors",
+    "qwen_image",
+    "default"
+   ]
+  },
+  {
+   "id": 25,
+   "type": "VAELoader",
+   "pos": [
+    338,
+    4654
+   ],
+   "size": [
+    420,
+    60
+   ],
+   "flags": {},
+   "order": 25,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": [
+      10,
+      18
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAELoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "qwen_image_2.1_vae_bf16.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/vae/qwen_image_2.1_vae_bf16.safetensors",
+      "directory": "vae"
+     }
+    ]
+   },
+   "widgets_values": [
+    "qwen_image_2.1_vae_bf16.safetensors"
+   ]
+  },
+  {
+   "id": 26,
+   "type": "TextEncodeQwenImage21",
+   "pos": [
+    936,
+    4290
+   ],
+   "size": [
+    400,
+    200
+   ],
+   "flags": {},
+   "order": 26,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "clip",
+     "type": "CLIP",
+     "link": 9
+    },
+    {
+     "name": "images.image_1",
+     "type": "IMAGE",
+     "shape": 7,
+     "label": "image_1",
+     "link": 11
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "shape": 7,
+     "link": 10
+    },
+    {
+     "name": "prompt",
+     "type": "STRING",
+     "widget": {
+      "name": "prompt"
+     },
+     "link": 12
+    }
+   ],
+   "outputs": [
+    {
+     "name": "positive",
+     "type": "CONDITIONING",
+     "links": [
+      14
+     ]
+    },
+    {
+     "name": "negative",
+     "type": "CONDITIONING",
+     "links": [
+      15
+     ]
+    },
+    {
+     "name": "latent",
+     "type": "LATENT",
+     "links": [
+      16
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "TextEncodeQwenImage21",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "",
+    "",
+    1024
+   ],
+   "title": "Encode: flat wall + instruction"
+  },
+  {
+   "id": 27,
+   "type": "KSampler",
+   "pos": [
+    936,
+    4602
+   ],
+   "size": [
+    400,
+    300
+   ],
+   "flags": {},
+   "order": 27,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 13
+    },
+    {
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 14
+    },
+    {
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 15
+    },
+    {
+     "name": "latent_image",
+     "type": "LATENT",
+     "link": 16
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      17
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "KSampler",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    1940,
+    "fixed",
+    25,
+    1.0,
+    "euler",
+    "simple",
+    1.0
+   ],
+   "title": "Qwen Image 2.1 Edit (25 steps)"
+  },
+  {
+   "id": 28,
+   "type": "VAEDecode",
+   "pos": [
+    936,
+    5044
+   ],
+   "size": [
+    400,
+    50
+   ],
+   "flags": {},
+   "order": 28,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "samples",
+     "type": "LATENT",
+     "link": 17
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 18
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      19,
+      25
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAEDecode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": []
+  },
+  {
+   "id": 29,
+   "type": "NKDPerspectiveRewarp",
+   "pos": [
+    1508,
+    4290
+   ],
+   "size": [
+    340,
+    280
+   ],
+   "flags": {},
+   "order": 29,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 19
+    },
+    {
+     "name": "warp_data",
+     "type": "NKD_WARPDATA",
+     "link": 20
+    }
+   ],
+   "outputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "links": [
+      22
+     ]
+    },
+    {
+     "name": "mask",
+     "type": "MASK",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "NKDPerspectiveRewarp",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    8,
+    0.0,
+    0.5,
+    true,
+    false
+   ],
+   "title": "Warp it back onto the look"
+  },
+  {
+   "id": 30,
+   "type": "ComfySwitchNode",
+   "pos": [
+    1508,
+    4706
+   ],
+   "size": [
+    340,
+    100
+   ],
+   "flags": {},
+   "order": 30,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "on_false",
+     "type": "*",
+     "link": 21,
+     "shape": 7
+    },
+    {
+     "name": "on_true",
+     "type": "*",
+     "link": 22,
+     "shape": 7
+    },
+    {
+     "name": "switch",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "switch"
+     },
+     "link": 23
+    }
+   ],
+   "outputs": [
+    {
+     "name": "output",
+     "type": "*",
+     "links": [
+      24
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfySwitchNode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    true
+   ],
+   "title": "WALL? with it : as is"
+  },
+  {
+   "id": 31,
+   "type": "SetNode",
+   "pos": [
+    1508,
+    4888
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 31,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "*",
+     "type": "*",
+     "link": 24
+    }
+   ],
+   "outputs": [
+    {
+     "name": "*",
+     "type": "*",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "LOOK_P"
+   },
+   "widgets_values": [
+    "LOOK_P"
+   ],
+   "title": "Set_LOOK_P",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 32,
+   "type": "SetNode",
+   "pos": [
+    1508,
+    4953
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 32,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 25
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "WALL_PAINTED"
+   },
+   "widgets_values": [
+    "WALL_PAINTED"
+   ],
+   "title": "Set_WALL_PAINTED",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 33,
+   "type": "GetNode",
+   "pos": [
+    2210,
+    4290
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 33,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "*",
+     "type": "*",
+     "links": [
+      27,
+      31
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "LOOK_P"
+   ],
+   "title": "Get_LOOK_P",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 34,
+   "type": "LoadMoGeModel",
+   "pos": [
+    2548,
+    4290
+   ],
+   "size": [
+    340,
+    60
+   ],
+   "flags": {},
+   "order": 34,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "MOGE_MODEL",
+     "type": "MOGE_MODEL",
+     "links": [
+      26
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LoadMoGeModel",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "moge_3_vitg_fp16.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/MoGe/resolve/main/geometry_estimation/moge_3_vitg_fp16.safetensors",
+      "directory": "geometry_estimation"
+     }
+    ]
+   },
+   "widgets_values": [
+    "moge_3_vitg_fp16.safetensors"
+   ]
+  },
+  {
+   "id": 35,
+   "type": "MoGeInference",
+   "pos": [
+    2548,
+    4420
+   ],
+   "size": [
+    340,
+    230
+   ],
+   "flags": {},
+   "order": 35,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "moge_model",
+     "type": "MOGE_MODEL",
+     "link": 26
+    },
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 27
+    }
+   ],
+   "outputs": [
+    {
+     "name": "moge_geometry",
+     "type": "MOGE_GEOMETRY",
+     "links": [
+      28,
+      29,
+      32
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "MoGeInference",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    9,
+    0.0,
+    4,
+    true,
+    true,
+    3
+   ],
+   "title": "MoGe 3 (the picture in 3D)"
+  },
+  {
+   "id": 36,
+   "type": "MoGeRender",
+   "pos": [
+    2548,
+    4771
+   ],
+   "size": [
+    340,
+    60
+   ],
+   "flags": {},
+   "order": 36,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "moge_geometry",
+     "type": "MOGE_GEOMETRY",
+     "link": 28
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      30
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "MoGeRender",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "normal_opengl"
+   ],
+   "title": "Normals (OpenGL)"
+  },
+  {
+   "id": 37,
+   "type": "MoGeRender",
+   "pos": [
+    2548,
+    4901
+   ],
+   "size": [
+    340,
+    60
+   ],
+   "flags": {},
+   "order": 37,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "moge_geometry",
+     "type": "MOGE_GEOMETRY",
+     "link": 29
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      36
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "MoGeRender",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "depth"
+   ],
+   "title": "Depth (white = near)"
+  },
+  {
+   "id": 38,
+   "type": "MoGeRender",
+   "pos": [
+    2548,
+    5031
+   ],
+   "size": [
+    340,
+    60
+   ],
+   "flags": {},
+   "order": 38,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "moge_geometry",
+     "type": "MOGE_GEOMETRY",
+     "link": 32
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      33
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "MoGeRender",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "mask"
+   ],
+   "title": "Mask (surfaces, not sky)"
+  },
+  {
+   "id": 39,
+   "type": "ImageToMask",
+   "pos": [
+    2548,
+    5161
+   ],
+   "size": [
+    340,
+    80
+   ],
+   "flags": {},
+   "order": 39,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 33
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": [
+      34
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageToMask",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "red"
+   ],
+   "title": "→ mask"
+  },
+  {
+   "id": 40,
+   "type": "NKDNormalDetail",
+   "pos": [
+    3042,
+    4290
+   ],
+   "size": [
+    340,
+    330
+   ],
+   "flags": {},
+   "order": 40,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "normals",
+     "type": "IMAGE",
+     "link": 30
+    },
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 31
+    },
+    {
+     "name": "mask",
+     "type": "MASK",
+     "link": 34,
+     "shape": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "normals",
+     "type": "IMAGE",
+     "links": [
+      35
+     ]
+    },
+    {
+     "name": "detail",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "NKDNormalDetail",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "image",
+    1.0,
+    "Reoriented",
+    2,
+    4.0,
+    8,
+    2.0,
+    0,
+    false
+   ],
+   "title": "Normal Detail (brick and rubble back in)"
+  },
+  {
+   "id": 41,
+   "type": "SetNode",
+   "pos": [
+    3042,
+    4771
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 41,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 35
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "NORMALS"
+   },
+   "widgets_values": [
+    "NORMALS"
+   ],
+   "title": "Set_NORMALS",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 42,
+   "type": "SetNode",
+   "pos": [
+    3042,
+    4836
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 42,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 36
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "DEPTH"
+   },
+   "widgets_values": [
+    "DEPTH"
+   ],
+   "title": "Set_DEPTH",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 43,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    2548
+   ],
+   "size": [
+    400,
+    780
+   ],
+   "flags": {},
+   "order": 43,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**RELIGHT** (on): **NKD Relight** lights the look again from its own 3D shape (MoGe 3 normals and depth, made under the hood): each light shades the surfaces that face it, with soft screen-space shadows. Nothing is redrawn, so every brick, car and bike stays where it is, and the look still matches the plate's depth in step 3.\n\n**THE LIGHT**: after the first run the look appears on the node. Drag the light around the sphere (direction), set its colour and strength, add lights. The default is a **low warm sun from the left** with a cool blue fill: a late-afternoon version of the same street.\n\nIdeas: **fire glow** (an orange point light low in the street, dim blue ambient), **overcast morning** (light from straight above, grey-white, no shadows), **searchlight** (a narrow cold light from above).\n\nThe original light is still in the photo underneath, so big changes (noon → night) look painted; within a few hours of the original they look real. In step 3 describe the same light in the prompt."
+   ],
+   "title": "Relight",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 44,
+   "type": "PrimitiveBoolean",
+   "pos": [
+    559,
+    2548
+   ],
+   "size": [
+    520,
+    70
+   ],
+   "flags": {},
+   "order": 44,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": [
+      40
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveBoolean",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    true
+   ],
+   "title": "RELIGHT",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 45,
+   "type": "GetNode",
+   "pos": [
+    559,
+    2730
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 45,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "*",
+     "type": "*",
+     "links": [
+      37
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "LOOK_P"
+   ],
+   "title": "Get_LOOK_P",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 46,
+   "type": "GetNode",
+   "pos": [
+    559,
+    2795
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 46,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      38
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "NORMALS"
+   ],
+   "title": "Get_NORMALS",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 47,
+   "type": "GetNode",
+   "pos": [
+    559,
+    2860
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 47,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      39
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "DEPTH"
+   ],
+   "title": "Get_DEPTH",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 48,
+   "type": "RelightingNode",
+   "pos": [
+    559,
+    2925
+   ],
+   "size": [
+    520,
+    640
+   ],
+   "flags": {},
+   "order": 48,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "rgb",
+     "type": "IMAGE",
+     "link": 37
+    },
+    {
+     "name": "normals",
+     "type": "IMAGE",
+     "link": 38
+    },
+    {
+     "name": "depth",
+     "type": "IMAGE",
+     "link": 39
+    },
+    {
+     "name": "albedo",
+     "type": "IMAGE",
+     "link": null,
+     "shape": 7
+    },
+    {
+     "name": "roughness",
+     "type": "IMAGE",
+     "link": null,
+     "shape": 7
+    },
+    {
+     "name": "silhouette",
+     "type": "MASK",
+     "link": null,
+     "shape": 7
+    },
+    {
+     "name": "gobo",
+     "type": "MASK",
+     "link": null,
+     "shape": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "relit_image",
+     "type": "IMAGE",
+     "links": [
+      41
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "RelightingNode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "{\"lights\": [{\"type\": \"directional\", \"azimuth\": -70, \"elevation\": 18, \"color\": \"#ffb36b\", \"intensity\": 1.4, \"castShadow\": true}], \"ambientIntensity\": 0.5, \"ambientColor\": \"#8fa6d8\", \"shadowsEnabled\": true, \"shadowStrength\": 0.55, \"shadowSoftness\": 0.35, \"shadowRange\": 0.15}"
+   ],
+   "title": "THE LIGHT · drag the lights on the sphere",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 49,
+   "type": "SetNode",
+   "pos": [
+    559,
+    3809
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 49,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "link": 40
+    }
+   ],
+   "outputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "DO_RELIGHT"
+   },
+   "widgets_values": [
+    "DO_RELIGHT"
+   ],
+   "title": "Set_DO_RELIGHT",
+   "color": "#533",
+   "bgcolor": "#744"
+  },
+  {
+   "id": 50,
+   "type": "SetNode",
+   "pos": [
+    897,
+    3809
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 50,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 41
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "RELIT"
+   },
+   "widgets_values": [
+    "RELIT"
+   ],
+   "title": "Set_RELIT",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 51,
+   "type": "GetNode",
+   "pos": [
+    3640,
+    4290
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 51,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      45
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "RELIT"
+   ],
+   "title": "Get_RELIT",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 52,
+   "type": "GetNode",
+   "pos": [
+    3640,
+    4355
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 52,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "*",
+     "type": "*",
+     "links": [
+      44
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "LOOK_P"
+   ],
+   "title": "Get_LOOK_P",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 53,
+   "type": "GetNode",
+   "pos": [
+    3640,
+    4420
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 53,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": [
+      46
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "DO_RELIGHT"
+   ],
+   "title": "Get_DO_RELIGHT",
+   "color": "#533",
+   "bgcolor": "#744"
+  },
+  {
+   "id": 54,
+   "type": "GetNode",
+   "pos": [
+    3640,
+    4485
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 54,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      42
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "SHOT"
+   ],
+   "title": "Get_SHOT",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 55,
+   "type": "GetNode",
+   "pos": [
+    3640,
+    4550
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 55,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      43
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "LOOK_NAME"
+   ],
+   "title": "Get_LOOK_NAME",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 56,
+   "type": "ComfySwitchNode",
+   "pos": [
+    3978,
+    4290
+   ],
+   "size": [
+    340,
+    100
+   ],
+   "flags": {},
+   "order": 56,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "on_false",
+     "type": "*",
+     "link": 44,
+     "shape": 7
+    },
+    {
+     "name": "on_true",
+     "type": "*",
+     "link": 45,
+     "shape": 7
+    },
+    {
+     "name": "switch",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "switch"
+     },
+     "link": 46
+    }
+   ],
+   "outputs": [
+    {
+     "name": "output",
+     "type": "*",
+     "links": [
+      47
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfySwitchNode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    true
+   ],
+   "title": "RELIGHT? relit : as is"
+  },
+  {
+   "id": 57,
+   "type": "StringFormat",
+   "pos": [
+    3978,
+    4472
+   ],
+   "size": [
+    340,
+    130
+   ],
+   "flags": {},
+   "order": 57,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "*",
+     "shape": 7,
+     "label": "a",
+     "link": 42
+    },
+    {
+     "name": "values.b",
+     "type": "*",
+     "shape": 7,
+     "label": "b",
+     "link": 43
+    },
+    {
+     "name": "values.c",
+     "type": "*",
+     "label": "c",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      48
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "StringFormat",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "londonww/{a}/looks/{b}_touched"
+   ],
+   "title": "file name"
+  },
+  {
+   "id": 58,
+   "type": "SetNode",
+   "pos": [
+    3978,
+    4706
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 58,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "*",
+     "type": "*",
+     "link": 47
+    }
+   ],
+   "outputs": [
+    {
+     "name": "*",
+     "type": "*",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "FINAL"
+   },
+   "widgets_values": [
+    "FINAL"
+   ],
+   "title": "Set_FINAL",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 59,
+   "type": "SetNode",
+   "pos": [
+    3978,
+    4771
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 59,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "link": 48
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "P_TOUCHED"
+   },
+   "widgets_values": [
+    "P_TOUCHED"
+   ],
+   "title": "Set_P_TOUCHED",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 60,
+   "type": "GetNode",
+   "pos": [
+    1430,
+    0
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 60,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "*",
+     "type": "*",
+     "links": [
+      49
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FINAL"
+   ],
+   "title": "Get_FINAL",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 61,
+   "type": "GetNode",
+   "pos": [
+    1430,
+    65
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 61,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      50
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "P_TOUCHED"
+   ],
+   "title": "Get_P_TOUCHED",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 62,
+   "type": "GetNode",
+   "pos": [
+    1430,
+    1378
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 62,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      51
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "LOOK"
+   ],
+   "title": "Get_LOOK",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 63,
+   "type": "GetNode",
+   "pos": [
+    1430,
+    1508
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 63,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      54
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "WALL_PAINTED"
+   ],
+   "title": "Get_WALL_PAINTED",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 64,
+   "type": "GetNode",
+   "pos": [
+    1430,
+    1443
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 64,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "*",
+     "type": "*",
+     "links": [
+      52
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FINAL"
+   ],
+   "title": "Get_FINAL",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 65,
+   "type": "SaveImage",
+   "pos": [
+    1768,
+    0
+   ],
+   "size": [
+    1000,
+    600
+   ],
+   "flags": {},
+   "order": 65,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 49
+    },
+    {
+     "name": "filename_prefix",
+     "type": "STRING",
+     "widget": {
+      "name": "filename_prefix"
+     },
+     "link": 50
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "londonww/looks/touched"
+   ],
+   "title": "THE TOUCHED-UP LOOK → START LOOK in step 3 (…_touched)"
+  },
+  {
+   "id": 66,
+   "type": "ImageStitch",
+   "pos": [
+    1768,
+    1378
+   ],
+   "size": [
+    300,
+    170
+   ],
+   "flags": {},
+   "order": 66,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image1",
+     "type": "IMAGE",
+     "link": 51
+    },
+    {
+     "name": "image2",
+     "type": "IMAGE",
+     "link": 52,
+     "shape": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      53
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageStitch",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "right",
+    true,
+    8,
+    "black"
+   ],
+   "title": "Before | after"
+  },
+  {
+   "id": 67,
+   "type": "PreviewImage",
+   "pos": [
+    1768,
+    858
+   ],
+   "size": [
+    1000,
+    340
+   ],
+   "flags": {},
+   "order": 67,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 53
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PreviewImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "BEFORE | AFTER"
+  },
+  {
+   "id": 68,
+   "type": "PreviewImage",
+   "pos": [
+    2210,
+    1378
+   ],
+   "size": [
+    660,
+    400
+   ],
+   "flags": {},
+   "order": 68,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 54
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PreviewImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "What Qwen painted on the flattened wall"
+  },
+  {
+   "id": 69,
+   "type": "MarkdownNote",
+   "pos": [
+    -858,
+    4212
+   ],
+   "size": [
+    600,
+    560
+   ],
+   "flags": {},
+   "order": 69,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## Under the hood\n\n- **On the wall**: Perspective Unwarp's flat picture goes through **Qwen Image 2.1 Edit** (25 steps, cfg 1, the same model as step 2) with WHAT TO PUT THERE; **Perspective Rewarp** maps it back with the stored corners, feathered (8 px), colours half matched to the surroundings, seams cleaned. A switch skips all of it when the wall is off (Qwen isn't loaded).\n- **Geometry**: **MoGe 3** estimates the touched look in 3D: normals (which way each surface faces, OpenGL convention) and depth (white = near). **Normal Detail** adds the fine relief (bricks, rubble) from the photo back into MoGe's smooth normals, so the light catches it; MoGe's mask keeps it out of the sky (clouds would turn into relief).\n- **Relight**: Lambert diffuse + soft speculars per light, ambient fill, shadows traced in screen space along the depth. Off, the switch passes the look through and MoGe doesn't run."
+   ],
+   "title": "Under the hood",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 70,
+   "type": "MarkdownNote",
+   "pos": [
+    -832,
+    5070
+   ],
+   "size": [
+    580,
+    760
+   ],
+   "flags": {},
+   "order": 70,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## How this was built\n\nNew for LondonWW, around the **NKD VFX Tools** pack: its Perspective Unwarp / Rewarp pair, Relight and Normal Detail, with Qwen Image 2.1 Edit (from step 2) as the painter and MoGe 3 (from **3-passes**) for the normals and depth.\n\nTested on the Hampstead M5 look: the poster lands on the brick wall in perspective with the wall's grain and blur; the late-afternoon light warms the faces turned to the left and deepens the sky, with every car and bike in place.\n\n**Try this**: the wall off and only RELIGHT with two lights (warm key + cold rim); a shop sign repainted with a period name; the relit look through step 3 next to the original (same SEED)."
+   ],
+   "title": "How this was built",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 71,
+   "type": "MarkdownNote",
+   "pos": [
+    3146,
+    0
+   ],
+   "size": [
+    520,
+    560
+   ],
+   "flags": {},
+   "order": 71,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## Next →\n\n- **Step 3** (or 3b / 3c): `LOOK_touched_…png` as START LOOK. Describe the new light in its PROMPT (*low late-afternoon sun*).\n- **After step 3**: **LondonWW/4-lens-finish** adds depth of field and a real lens to the shot.\n\nResults: `output/londonww/SHOT/looks/`."
+   ],
+   "title": "Next →",
+   "color": "#432",
+   "bgcolor": "#653"
+  }
+ ],
+ "links": [
+  [
+   1,
+   3,
+   0,
+   6,
+   0,
+   "IMAGE"
+  ],
+  [
+   2,
+   4,
+   0,
+   7,
+   0,
+   "STRING"
+  ],
+  [
+   3,
+   5,
+   0,
+   8,
+   0,
+   "STRING"
+  ],
+  [
+   4,
+   11,
+   0,
+   12,
+   0,
+   "IMAGE"
+  ],
+  [
+   5,
+   10,
+   0,
+   14,
+   0,
+   "BOOLEAN"
+  ],
+  [
+   6,
+   12,
+   0,
+   15,
+   0,
+   "IMAGE"
+  ],
+  [
+   7,
+   12,
+   1,
+   16,
+   0,
+   "NKD_WARPDATA"
+  ],
+  [
+   8,
+   13,
+   0,
+   17,
+   0,
+   "STRING"
+  ],
+  [
+   9,
+   24,
+   0,
+   26,
+   0,
+   "CLIP"
+  ],
+  [
+   10,
+   25,
+   0,
+   26,
+   2,
+   "VAE"
+  ],
+  [
+   11,
+   18,
+   0,
+   26,
+   1,
+   "IMAGE"
+  ],
+  [
+   12,
+   19,
+   0,
+   26,
+   3,
+   "STRING"
+  ],
+  [
+   13,
+   23,
+   0,
+   27,
+   0,
+   "MODEL"
+  ],
+  [
+   14,
+   26,
+   0,
+   27,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   15,
+   26,
+   1,
+   27,
+   2,
+   "CONDITIONING"
+  ],
+  [
+   16,
+   26,
+   2,
+   27,
+   3,
+   "LATENT"
+  ],
+  [
+   17,
+   27,
+   0,
+   28,
+   0,
+   "LATENT"
+  ],
+  [
+   18,
+   25,
+   0,
+   28,
+   1,
+   "VAE"
+  ],
+  [
+   19,
+   28,
+   0,
+   29,
+   0,
+   "IMAGE"
+  ],
+  [
+   20,
+   20,
+   0,
+   29,
+   1,
+   "NKD_WARPDATA"
+  ],
+  [
+   21,
+   21,
+   0,
+   30,
+   0,
+   "IMAGE"
+  ],
+  [
+   22,
+   29,
+   0,
+   30,
+   1,
+   "IMAGE"
+  ],
+  [
+   23,
+   22,
+   0,
+   30,
+   2,
+   "BOOLEAN"
+  ],
+  [
+   24,
+   30,
+   0,
+   31,
+   0,
+   "*"
+  ],
+  [
+   25,
+   28,
+   0,
+   32,
+   0,
+   "IMAGE"
+  ],
+  [
+   26,
+   34,
+   0,
+   35,
+   0,
+   "MOGE_MODEL"
+  ],
+  [
+   27,
+   33,
+   0,
+   35,
+   1,
+   "*"
+  ],
+  [
+   28,
+   35,
+   0,
+   36,
+   0,
+   "MOGE_GEOMETRY"
+  ],
+  [
+   29,
+   35,
+   0,
+   37,
+   0,
+   "MOGE_GEOMETRY"
+  ],
+  [
+   30,
+   36,
+   0,
+   40,
+   0,
+   "IMAGE"
+  ],
+  [
+   31,
+   33,
+   0,
+   40,
+   1,
+   "*"
+  ],
+  [
+   32,
+   35,
+   0,
+   38,
+   0,
+   "MOGE_GEOMETRY"
+  ],
+  [
+   33,
+   38,
+   0,
+   39,
+   0,
+   "IMAGE"
+  ],
+  [
+   34,
+   39,
+   0,
+   40,
+   2,
+   "MASK"
+  ],
+  [
+   35,
+   40,
+   0,
+   41,
+   0,
+   "IMAGE"
+  ],
+  [
+   36,
+   37,
+   0,
+   42,
+   0,
+   "IMAGE"
+  ],
+  [
+   37,
+   45,
+   0,
+   48,
+   0,
+   "*"
+  ],
+  [
+   38,
+   46,
+   0,
+   48,
+   1,
+   "IMAGE"
+  ],
+  [
+   39,
+   47,
+   0,
+   48,
+   2,
+   "IMAGE"
+  ],
+  [
+   40,
+   44,
+   0,
+   49,
+   0,
+   "BOOLEAN"
+  ],
+  [
+   41,
+   48,
+   0,
+   50,
+   0,
+   "IMAGE"
+  ],
+  [
+   42,
+   54,
+   0,
+   57,
+   0,
+   "STRING"
+  ],
+  [
+   43,
+   55,
+   0,
+   57,
+   1,
+   "STRING"
+  ],
+  [
+   44,
+   52,
+   0,
+   56,
+   0,
+   "*"
+  ],
+  [
+   45,
+   51,
+   0,
+   56,
+   1,
+   "IMAGE"
+  ],
+  [
+   46,
+   53,
+   0,
+   56,
+   2,
+   "BOOLEAN"
+  ],
+  [
+   47,
+   56,
+   0,
+   58,
+   0,
+   "*"
+  ],
+  [
+   48,
+   57,
+   0,
+   59,
+   0,
+   "STRING"
+  ],
+  [
+   49,
+   60,
+   0,
+   65,
+   0,
+   "*"
+  ],
+  [
+   50,
+   61,
+   0,
+   65,
+   1,
+   "STRING"
+  ],
+  [
+   51,
+   62,
+   0,
+   66,
+   0,
+   "IMAGE"
+  ],
+  [
+   52,
+   64,
+   0,
+   66,
+   1,
+   "*"
+  ],
+  [
+   53,
+   66,
+   0,
+   67,
+   0,
+   "IMAGE"
+  ],
+  [
+   54,
+   63,
+   0,
+   68,
+   0,
+   "IMAGE"
+  ]
+ ],
+ "groups": [
+  {
+   "id": 1,
+   "title": "① Start look",
+   "bounding": [
+    -30,
+    -90,
+    1220,
+    904
+   ],
+   "color": "#3f789e",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 2,
+   "title": "② Put something on a wall (flatten → paint → warp back)",
+   "bounding": [
+    -30,
+    846,
+    1177,
+    1580
+   ],
+   "color": "#3f789e",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 3,
+   "title": "On the wall · Qwen Image 2.1 Edit paints the flattened wall, Perspective Rewarp puts it back",
+   "bounding": [
+    -30,
+    4200,
+    1908,
+    924
+   ],
+   "color": "#444",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 4,
+   "title": "Geometry · MoGe 3 normals and depth, NKD Normal Detail",
+   "bounding": [
+    2180,
+    4200,
+    1232,
+    1071
+   ],
+   "color": "#444",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 5,
+   "title": "③ Relight (same picture, new light)",
+   "bounding": [
+    -30,
+    2458,
+    1177,
+    1411
+   ],
+   "color": "#3f789e",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 6,
+   "title": "The result and its file name",
+   "bounding": [
+    3610,
+    4200,
+    738,
+    631
+   ],
+   "color": "#444",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 7,
+   "title": "④ Result (saved to output/londonww/SHOT/looks/)",
+   "bounding": [
+    1400,
+    -90,
+    1500,
+    1898
+   ],
+   "color": "#8A8",
+   "font_size": 28,
+   "flags": {}
+  }
+ ],
+ "config": {},
+ "extra": {
+  "ds": {
+   "scale": 0.55,
+   "offset": [
+    700,
+    120
+   ]
+  }
+ },
+ "version": 0.4
+}

@@ -115,7 +115,7 @@ It's only a reference: the character's pose and framing come from your prompt.""
 - **25 steps** at CFG 1 (the model is distilled for it); the 2.1 cache skips repeated work between steps.
 - A strip of the references next to the shot is shown below the result, to compare likeness.""", title="Under the hood")
     add_teaching_notes(g, {
-        "license": "Apache 2.0 (Qwen Image 2.1).",
+        "license": "Qwen Research License (Qwen Image 2.1: research and non-commercial use).",
         "built_note": """## How this was built
 
 The **2-edit/edit** workflow with its reference route always on: the same Qwen Image 2.1 encoder takes up to 16 images, here the place first (so it sets the frame) and the character sheet second.
