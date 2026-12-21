@@ -1,39 +1,47 @@
-# LipSync: an actor in a clip says a new line, voice cloned from the clip (LTX-2.5 int8 + the Dub-It IC-LoRA, Gemma 4 12B). ~40 GB (shared with 4-video).
-# Gated: accept both licenses on Hugging Face and put HF_TOKEN in .env. LTX-2.x Community License.
+# LipSync: an actor in a clip says a new line, voice cloned from the clip (LTX-2.5 int8 + the Dub-It IC-LoRA, Gemma 4 12B),
+# the line written by the prompt helper. ~47 GB (LTX shared with 4-video).
+# Gated: accept the licenses on Hugging Face and put HF_TOKEN in .env. LTX-2.x Community License.
+# The RECORDING node needs a valid file even in text mode (no_audio.wav is silence).
 
 gated:
   - https://huggingface.co/Lightricks/LTX-2.5
   - https://huggingface.co/Lightricks/LTX-2.3-22b-IC-LoRA-DubIt
+  - https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy
 
 nodes:
-  - https://github.com/Lightricks/ComfyUI-LTXVideo
   - https://github.com/kijai/ComfyUI-KJNodes
+  - https://github.com/Lightricks/ComfyUI-LTXVideo
 
 models:
   diffusion_models:
     - url: https://huggingface.co/Lightricks/LTX-2.5/resolve/main/diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors
-      name: ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors
+      name: ltx/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors
   loras:
     - url: https://huggingface.co/Lightricks/LTX-2.3-22b-IC-LoRA-DubIt/resolve/main/ltx-2.3-22b-ic-lora-dubit-0.9.safetensors
-      name: ltx-2.3-22b-ic-lora-dubit-0.9.safetensors
+      name: ltx/ltx-2.3-22b-ic-lora-dubit-0.9.safetensors
   text_encoders:
+    # The Qwen prompt helper (PROMPT HELPER = Qwen): Qwen 3.5 9B, bf16
+    - url: https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_bf16.safetensors
+      name: qwen3.5/qwen3.5_9b_bf16.safetensors
     - url: https://huggingface.co/Lightricks/LTX-2.5/resolve/main/text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors
-      name: gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors
+      name: ltx/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors
+    - url: https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3.5_9b_flux3_prompt_upsampler_bf16.safetensors
+      name: flux/qwen3.5_9b_flux3_prompt_upsampler_bf16.safetensors
   vae:
     - url: https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-video-vae-bf16.safetensors
-      name: ltx-2.5-video-vae-bf16.safetensors
+      name: ltx/ltx-2.5-video-vae-bf16.safetensors
     - url: https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-audio-vae-bf16.safetensors
-      name: ltx-2.5-audio-vae-bf16.safetensors
+      name: ltx/ltx-2.5-audio-vae-bf16.safetensors
   latent_upscale_models:
     - url: https://huggingface.co/Lightricks/LTX-2.5/resolve/main/latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors
-      name: ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors
+      name: ltx/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors
   detection:
     # Face tracking for CROP TO FACE (5 MB)
     - url: https://huggingface.co/Comfy-Org/mediapipe/resolve/main/detection/mediapipe_face_fp32.safetensors
       name: mediapipe_face_fp32.safetensors
 
-# Copied into data/input. The RECORDING node needs a valid file even in text mode (no_audio.wav is silence).
+# The sample files, copied into data/input
 inputs:
-  - assets/lipsync_actor.mp4
+  - assets/lipsync_ada.mp4
+  - assets/lipsync_ada_voice.wav
   - assets/no_audio.wav
-  - assets/lipsync_voiceover.wav

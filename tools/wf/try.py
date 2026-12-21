@@ -6,7 +6,8 @@
 """Run a built workflow on the server with its defaults (`make try W=1-create/zimage`).
 
 Overrides by node title: SET='UPSCALE=true; LOOK=Neon Noir; SEED=7'. Booleans, numbers and dropdown choices are
-converted. Images the run saves are downloaded to OUT (default ~/Downloads/comfy-try).
+converted. An image or video control takes a file name in ComfyUI's input folder (START_FRAME=shot.png); KEY.field=value
+sets one input of any node (IMAGE_SIZE.aspect_ratio=16:9 (Widescreen)). Images the run saves are downloaded to OUT (default ~/Downloads/comfy-try).
 """
 import json
 import os
@@ -44,6 +45,10 @@ def apply(prompt: dict, overrides: str, strict: bool = True):
 
     for item in filter(None, (s.strip() for s in overrides.split(";"))):
         title, _, value = item.partition("=")
+        field = None
+        if "." in title and not title.strip()[-1].isdigit():      # KEY.field=value sets one input of that node
+            title, _, field = title.rpartition(".")
+            field = field.strip()
         # a control's key (PROMPT HELPER / PROMPT_HELPER), else a node's full title
         node = (next((n for n in prompt.values() if norm(n["_meta"].get("key", "")) == norm(title)), None)
                 or next((n for n in prompt.values() if n["_meta"]["title"].lower() == title.strip().lower()), None))
@@ -53,7 +58,15 @@ def apply(prompt: dict, overrides: str, strict: bool = True):
             print(f"  · (no '{title.strip()}' here, skipped)")
             continue
         inputs = node["inputs"]
-        if node["class_type"] == "CustomCombo":
+        if field:
+            if field not in inputs:
+                sys.exit(f"  ✗ '{title.strip()}' has no input '{field}': {', '.join(k for k in inputs if not isinstance(inputs[k], list))}")
+            inputs[field] = convert(value)
+        elif node["class_type"] in ("LoadImage", "LoadImageMask"):
+            inputs["image"] = value.strip()
+        elif node["class_type"] == "LoadVideo":
+            inputs["file"] = value.strip()
+        elif node["class_type"] == "CustomCombo":
             options = [inputs[k] for k in sorted((k for k in inputs if k.startswith("option")), key=lambda k: int(k[6:])) if inputs[k]]
             if value.strip() not in options:
                 sys.exit(f"  ✗ {title.strip()} must be one of: {', '.join(options)}")

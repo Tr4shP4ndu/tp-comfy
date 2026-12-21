@@ -7,10 +7,11 @@
 - 2-edit/add-fx · Add an effect by edit (Qwen Image 2.1 Turbo): fire, smoke, rain… added into a picture, lit by the scene.
 """
 import json
+from functools import partial
 
-from blocks import (FLUX3_STEPS, FLUX3_SAMPLER, G_FLOW, MATH1, combo, defaults, flow_note, flux3_loaders, house_workflow, lookup,
+from blocks import (FLUX3_STEPS, ltx_i2v_step, ltx_loaders, FLUX3_SAMPLER, G_FLOW, MATH1, combo, defaults, flow_note, flux3_loaders, house_workflow, lookup,
                     luma_key, math_sockets, qwen21_loaders, str_sockets)
-from wf import G_HOOD, G_RESULT, WORKFLOWS, hf
+from wf import G_HOOD, G_RESULT, WORKFLOWS
 
 DIR = WORKFLOWS / "6-mattes/elements"
 LTX = "Lightricks/LTX-2.5"
@@ -230,120 +231,7 @@ def black_still_step(g, x, y, num):
     return members
 
 
-def ltx_loaders(g, x, y):
-    unet = g.node("UNETLoader", (x, y), (440, 90), [("unet_name", "ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors"), ("weight_dtype", "default")],
-                  what="loads LTX-2.5, the video model", models=hf(LTX, "diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors", "diffusion_models"))
-    clip = g.node("CLIPLoader", (x, y + 140), (440, 110), [("clip_name", "gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors"), ("type", "ltxv"), ("device", "default")],
-                  what="loads its text model (Gemma 4 12B)", models=hf(LTX, "text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors", "text_encoders"))
-    vvae = g.node("VAELoader", (x, y + 300), (440, 60), [("vae_name", "ltx-2.5-video-vae-bf16.safetensors")], what="the video VAE",
-                  models=hf(LTX, "vae/ltx-2.5-video-vae-bf16.safetensors", "vae"))
-    avae = g.node("VAELoader", (x, y + 410), (440, 60), [("vae_name", "ltx-2.5-audio-vae-bf16.safetensors")], what="the audio VAE",
-                  models=hf(LTX, "vae/ltx-2.5-audio-vae-bf16.safetensors", "vae"))
-    up = g.node("LatentUpscaleModelLoader", (x, y + 520), (440, 60), [("model_name", "ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors")],
-                what="the 2× latent upscaler", models=hf(LTX, "latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors", "latent_upscale_models"))
-    return [unet, clip, vvae, avae, up, g.set_("LTX_MODEL", unet, 0, (x + 470, y + 10)), g.set_("LTX_CLIP", clip, 0, (x + 470, y + 150)),
-            g.set_("LTX_VVAE", vvae, 0, (x + 470, y + 310)), g.set_("LTX_AVAE", avae, 0, (x + 470, y + 420)), g.set_("LTX_UPSCALER", up, 0, (x + 470, y + 530))]
-
-
-def ltx_animate_step(g, x, y, num):
-    """STILL + MOTION_PROMPT → CLIP (video with sound) and FRAMES. LTX-2.5's two-pass image-to-video, as in 4-video."""
-    y0 = y + 270
-    gets = {n: g.get(n, (x, y0 + i * 50)) for i, n in enumerate(("STILL", "MOTION_PROMPT", "DURATION", "SIZE", "SEED", "LTX_MODEL", "LTX_CLIP",
-                                                                  "LTX_VVAE", "LTX_AVAE", "LTX_UPSCALER"))}
-    c1, c2, c3, c4, c5 = (x + 270 + 400 * i for i in range(5))
-    scale = g.node("ImageScaleToTotalPixels", (c1, y0), (360, 160), [("upscale_method", "lanczos"), ("megapixels", 0.9), ("resolution_steps", 64)], what="first frame → SIZE")
-    pre = g.node("LTXVPreprocess", (c1, y0 + 200), (360, 80), [("img_compression", 18)], what="light compression, like video")
-    isize = g.node("GetImageSize", (c1, y0 + 320), (360, 100), [], what="its size")
-    half_w = g.node("ComfyMathExpression", (c1, y0 + 460), (360, 110), [("expression", "a / 2")], what="half width", sockets=MATH1)
-    half_h = g.node("ComfyMathExpression", (c1, y0 + 610), (360, 110), [("expression", "a / 2")], what="half height", sockets=MATH1)
-    length = g.node("ComfyMathExpression", (c1, y0 + 760), (360, 110), [("expression", "a * 24 + 1")], what="frames = seconds × 24 + 1", sockets=MATH1)
-    g.link(gets["STILL"], 0, scale, "image")
-    g.link(gets["SIZE"], 0, scale, "megapixels", "FLOAT")
-    g.link(scale, 0, pre, "image")
-    g.link(scale, 0, isize, "image")
-    g.link(isize, 0, half_w, "values.a")
-    g.link(isize, 1, half_h, "values.a")
-    g.link(gets["DURATION"], 0, length, "values.a")
-
-    pos = g.node("CLIPTextEncode", (c2, y0), (360, 120), [("text", "")], what="reads the motion prompt")
-    neg = g.node("CLIPTextEncode", (c2, y0 + 160), (360, 120), [("text", "camera movement, background, scenery, objects, text, cartoon")], what="what to avoid")
-    cond = g.node("LTXVConditioning", (c2, y0 + 320), (360, 100), [("frame_rate", 24.0)], what="24 fps")
-    empty = g.node("EmptyLTXVLatentVideo", (c2, y0 + 460), (360, 150), [("width", 768), ("height", 512), ("length", 97), ("batch_size", 1)], what="empty video, half size")
-    i2v1 = g.node("LTXVImgToVideoInplace", (c2, y0 + 650), (360, 130), [("strength", 0.8), ("bypass", False)], what="the first frame in (0.8)")
-    aud = g.node("LTXVEmptyLatentAudio", (c2, y0 + 820), (360, 130), [("frames_number", 97), ("batch_size", 1)], what="empty sound track")
-    fps = g.node("PrimitiveFloat", (c1, y0 + 910), (360, 80), [("value", 24.0)], what="24 fps")
-    g.link(gets["LTX_CLIP"], 0, pos, "clip")
-    g.link(gets["MOTION_PROMPT"], 0, pos, "text", "STRING")
-    g.link(gets["LTX_CLIP"], 0, neg, "clip")
-    g.link(pos, 0, cond, "positive")
-    g.link(neg, 0, cond, "negative")
-    g.link(half_w, 1, empty, "width", "INT")
-    g.link(half_h, 1, empty, "height", "INT")
-    g.link(length, 1, empty, "length", "INT")
-    g.link(gets["LTX_VVAE"], 0, i2v1, "vae")
-    g.link(pre, 0, i2v1, "image")
-    g.link(empty, 0, i2v1, "latent")
-    g.link(gets["LTX_AVAE"], 0, aud, "audio_vae")
-    g.link(length, 1, aud, "frames_number", "INT")
-    g.link(fps, 0, aud, "frame_rate")
-
-    cat1 = g.node("LTXVConcatAVLatent", (c3, y0), (360, 70), [], what="video + sound together")
-    guide1 = g.node("LTXVDualCFGGuider", (c3, y0 + 110), (360, 130), [("video_cfg", 1.0), ("audio_cfg", 1.0)], what="follows the prompt")
-    noise1 = g.node("RandomNoise", (c3, y0 + 280), (360, 90), [("noise_seed", 7), ("control_after_generate", "fixed")], what="starting noise (SEED)")
-    samp1 = g.node("KSamplerSelect", (c3, y0 + 410), (360, 60), [("sampler_name", "euler_ancestral")], what="euler ancestral")
-    sig1 = g.node("ManualSigmas", (c3, y0 + 510), (360, 100), [("sigmas", "1.0, 0.99375, 0.9875, 0.98125, 0.975, 0.909375, 0.725, 0.421875, 0.0")], what="pass 1: 8 steps")
-    sca1 = g.node("SamplerCustomAdvanced", (c3, y0 + 650), (360, 140), [], what="pass 1, half size")
-    sep1 = g.node("LTXVSeparateAVLatent", (c3, y0 + 830), (360, 70), [], what="video and sound apart")
-    g.link(i2v1, 0, cat1, "video_latent")
-    g.link(aud, 0, cat1, "audio_latent")
-    g.link(gets["LTX_MODEL"], 0, guide1, "model")
-    g.link(cond, 0, guide1, "positive")
-    g.link(cond, 1, guide1, "negative")
-    g.link(gets["SEED"], 0, noise1, "noise_seed", "INT")
-    for a, b in ((noise1, "noise"), (guide1, "guider"), (samp1, "sampler"), (sig1, "sigmas"), (cat1, "latent_image")):
-        g.link(a, 0, sca1, b)
-    g.link(sca1, 0, sep1, "av_latent")
-
-    ups = g.node("LTXVLatentUpsampler", (c4, y0), (360, 100), [], what="2× bigger, in latent space")
-    i2v2 = g.node("LTXVImgToVideoInplace", (c4, y0 + 140), (360, 130), [("strength", 1.0), ("bypass", False)], what="the first frame again")
-    cat2 = g.node("LTXVConcatAVLatent", (c4, y0 + 310), (360, 70), [], what="video + sound together")
-    guide2 = g.node("LTXVDualCFGGuider", (c4, y0 + 420), (360, 130), [("video_cfg", 1.0), ("audio_cfg", 1.0)], what="follows the prompt")
-    noise2 = g.node("RandomNoise", (c4, y0 + 590), (360, 90), [("noise_seed", 42), ("control_after_generate", "fixed")], what="refine noise")
-    samp2 = g.node("KSamplerSelect", (c4, y0 + 720), (360, 60), [("sampler_name", "euler_ancestral")], what="euler ancestral")
-    sig2 = g.node("ManualSigmas", (c4, y0 + 820), (360, 100), [("sigmas", "0.85, 0.7250, 0.4219, 0.0")], what="pass 2: 3 refine steps")
-    g.link(sep1, 0, ups, "samples")
-    g.link(gets["LTX_UPSCALER"], 0, ups, "upscale_model")
-    g.link(gets["LTX_VVAE"], 0, ups, "vae")
-    g.link(gets["LTX_VVAE"], 0, i2v2, "vae")
-    g.link(pre, 0, i2v2, "image")
-    g.link(ups, 0, i2v2, "latent")
-    g.link(i2v2, 0, cat2, "video_latent")
-    g.link(sep1, 1, cat2, "audio_latent")
-    g.link(gets["LTX_MODEL"], 0, guide2, "model")
-    g.link(cond, 0, guide2, "positive")
-    g.link(cond, 1, guide2, "negative")
-
-    sca2 = g.node("SamplerCustomAdvanced", (c5, y0), (360, 140), [], what="pass 2, full size")
-    sep2 = g.node("LTXVSeparateAVLatent", (c5, y0 + 180), (360, 70), [], what="video and sound apart")
-    vdec = g.node("VAEDecodeTiled", (c5, y0 + 290), (360, 150), [("tile_size", 512), ("overlap", 64), ("temporal_size", 64), ("temporal_overlap", 16)],
-                  what="the frames (tiled)")
-    adec = g.node("LTXVAudioVAEDecode", (c5, y0 + 480), (360, 70), [], what="the sound")
-    video = g.node("CreateVideo", (c5, y0 + 590), (360, 130), defaults("CreateVideo", fps=24.0), what="frames + sound, 24 fps")
-    for a, b in ((noise2, "noise"), (guide2, "guider"), (samp2, "sampler"), (sig2, "sigmas"), (cat2, "latent_image")):
-        g.link(a, 0, sca2, b)
-    g.link(sca2, 0, sep2, "av_latent")
-    g.link(sep2, 0, vdec, "samples")
-    g.link(gets["LTX_VVAE"], 0, vdec, "vae")
-    g.link(sep2, 1, adec, "samples")
-    g.link(gets["LTX_AVAE"], 0, adec, "audio_vae")
-    g.link(vdec, 0, video, "images")
-    g.link(adec, 0, video, "audio")
-    note = flow_note(g, x, y, c5 + 360 - x, """**LTX-2.5** turns the still into a clip **with sound**, in two passes (as in **4-video/image-to-video**): 8 steps at half size, a 2× upscale *in latent space*, then 3 refine steps at full size. The first frame is placed in both passes so the look stays FLUX 3's. **DURATION** seconds × 24 fps.""")
-    members = [note, *gets.values(), scale, pre, isize, half_w, half_h, length, fps, pos, neg, cond, empty, i2v1, aud, cat1, guide1, noise1, samp1, sig1,
-               sca1, sep1, ups, i2v2, cat2, guide2, noise2, samp2, sig2, sca2, sep2, vdec, adec, video,
-               g.set_("CLIP", video, 0, (c5, y0 + 760)), g.set_("FRAMES", vdec, 0, (c5, y0 + 810))]
-    g.group(f"{num} Make it move (LTX-2.5)", members, G_FLOW)
-    return members
+MOVING_NOTE = """**LTX-2.5** turns the still into a clip **with sound**, in two passes (as in **4-video**): 8 steps at half size, a 2× upscale *in latent space*, then 3 refine steps at full size. The first frame is placed in both passes so the look stays FLUX 3's. **DURATION** seconds × 24 fps."""
 
 
 def key_step(g, x, y, num):
@@ -362,16 +250,19 @@ def key_step(g, x, y, num):
 
 
 def moving_result_step(g, x, y, num):
-    gc, gk = g.get("CLIP", (x, y)), g.get("KEYED", (x, y + 700))
-    save = g.node("SaveVideo", (x + 270, y), (900, 640), [("filename_prefix", "elements/moving"), ("format", "auto"), ("format.codec", "auto")],
+    gf, ga, gk = g.get("FRAMES", (x, y)), g.get("AUDIO", (x, y + 50)), g.get("KEYED", (x, y + 700))
+    make = g.node("CreateVideo", (x + 270, y), (360, 130), defaults("CreateVideo", fps=24.0), what="frames + sound, 24 fps")
+    g.link(gf, 0, make, "images")
+    g.link(ga, 0, make, "audio")
+    save = g.node("SaveVideo", (x + 670, y), (900, 640), [("filename_prefix", "elements/moving"), ("format", "auto"), ("format.codec", "auto")],
                   what="the element on black, with sound (screen it over your plate)")
-    seq = g.node("SaveImageAdvanced", (x + 270, y + 700), (900, 640),
+    seq = g.node("SaveImageAdvanced", (x + 670, y + 700), (900, 640),
                  [("filename_prefix", "elements/moving_alpha/frame"), ("format", "png"), ("format.bit_depth", "8-bit"), ("format.input_color_space", "sRGB")],
                  what="a PNG sequence with alpha")
-    g.link(gc, 0, save, "video")
+    g.link(make, 0, save, "video")
     g.link(gk, 0, seq, "images")
-    g.group(f"{num} Result", [gc, gk, save, seq], G_RESULT)
-    return [gc, gk, save, seq]
+    g.group(f"{num} Result", [gf, ga, gk, make, save, seq], G_RESULT)
+    return [gf, ga, gk, make, save, seq]
 
 
 def elements_moving():
@@ -392,7 +283,7 @@ def elements_moving():
         return library_hood(g, 0, y, loaders)
 
     return house_workflow(
-        rows, hood, [moving_prompt_step, black_still_step, ltx_animate_step, key_step, moving_result_step],
+        rows, hood, [moving_prompt_step, black_still_step, partial(ltx_i2v_step, strength=0.8, negative="camera movement, background, scenery, objects, text, cartoon", note=MOVING_NOTE), key_step, moving_result_step],
         """# Elements · moving on black · FLUX 3 + LTX-2.5
 
 **Stock-style VFX element clips**: fire, smoke, explosions, sparks, embers, dust, splashes, steam, magic, lightning, muzzle flashes, **on pure black, with sound**, the way real elements are shot. Screen or add them over any plate in Nuke, After Effects, Resolve or Premiere, or use **Comp an element onto your shot** in this folder.

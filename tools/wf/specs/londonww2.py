@@ -248,11 +248,11 @@ Pick a stretch with **one steady move** and no cuts. Key frames, plate and depth
 
     # ---- Qwen Image 2.1, shared by generate, change and end frame
     x = 1000
-    unet = g.node("UNETLoader", (x, HY), (420, 90), [("unet_name", "qwen_image_2.1_int8_convrot.safetensors"), ("weight_dtype", "default")],
-                  models=hf(Q, "diffusion_models/qwen_image_2.1_int8_convrot.safetensors", "diffusion_models"))
+    unet = g.node("UNETLoader", (x, HY), (420, 90), [("unet_name", "qwen_image_2.1_bf16.safetensors"), ("weight_dtype", "default")],
+                  models=hf(Q, "diffusion_models/qwen_image_2.1_bf16.safetensors", "diffusion_models"))
     cache = g.node("QwenImage21Cache", (x, HY + 130), (420, 100), [("device", "auto"), ("dtype", "default")], title="Qwen 2.1 cache (speed-up)")
-    clip = g.node("CLIPLoader", (x, HY + 270), (420, 110), [("clip_name", "qwen3vl_8b_int8_convrot.safetensors"), ("type", "qwen_image"), ("device", "default")],
-                  models=hf(Q, "text_encoders/qwen3vl_8b_int8_convrot.safetensors", "text_encoders"))
+    clip = g.node("CLIPLoader", (x, HY + 270), (420, 110), [("clip_name", "qwen3vl_8b_bf16.safetensors"), ("type", "qwen_image"), ("device", "default")],
+                  models=hf(Q, "text_encoders/qwen3vl_8b_bf16.safetensors", "text_encoders"))
     vae = g.node("VAELoader", (x, HY + 420), (420, 60), [("vae_name", "qwen_image_2.1_vae_bf16.safetensors")], models=hf(Q, "vae/qwen_image_2.1_vae_bf16.safetensors", "vae"))
     g.link(unet, 0, cache, "model")
     sets = [g.set_("Q_MODEL", cache, 0, (x, HY + 520)), g.set_("Q_CLIP", clip, 0, (x + 240, HY + 520)), g.set_("Q_VAE", vae, 0, (x, HY + 570))]

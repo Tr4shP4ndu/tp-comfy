@@ -9,49 +9,12 @@
 from functools import partial
 
 from blocks import (FLUX3_STEPS, G_FLOW, MATH1, anima_loaders, combo, flow_note, flux3_generate_step, flux3_loaders, image_workflow,
-                    qwen21_loaders)
+                    qwen21_loaders, FILM_LOOKS, LENSES, SHOTS)
 from wf import WORKFLOWS, hf
 
 FLUX3_LICENSE = "FLUX.3 [klein] license (Black Forest Labs; check the model card before commercial use)"
 FINISH_LICENSES = ("Depth Pro 2 (Apple sample-code and research licences), Realistic Bokeh and ER VFX Nodepack (MIT), "
                    "Apache 2.0 (SeedVR2)")
-
-SHOTS = [
-    ("Wide establishing", "Wide establishing shot: the subject small in a large environment, deep staging with foreground, midground and background."),
-    ("Medium", "Medium shot from the waist up at eye level, the subject framed with breathing room."),
-    ("Close-up", "Close-up on the face, the eyes in sharp focus, the background falling away."),
-    ("Extreme close-up", "Extreme close-up: a single detail fills the frame."),
-    ("Over the shoulder", "Over-the-shoulder shot, the dark out-of-focus shoulder of another person in the foreground."),
-    ("Low angle", "Low-angle shot looking up at the subject: powerful, imposing."),
-    ("High angle", "High-angle shot looking down on the subject: small, vulnerable."),
-    ("Top-down", "Overhead shot looking straight down on the scene."),
-    ("Aerial", "Aerial drone shot high above the scene."),
-    ("Insert", "Insert shot of an object: tight, graphic, the hands that hold it."),
-    ("None", ""),
-]
-LENSES = [
-    ("Anamorphic 40mm", "Shot on a 40mm anamorphic lens: widescreen 2.39:1 frame, tall oval bokeh, gentle barrel distortion, horizontal streak flares from the lights."),
-    ("Spherical 35mm", "Shot on a 35mm spherical cine prime at T2: natural perspective, round bokeh."),
-    ("Portrait 85mm", "Shot on an 85mm lens at T1.5: compressed background, very shallow depth of field, creamy bokeh."),
-    ("Wide 18mm", "Shot on an 18mm wide-angle lens: deep focus, dramatic perspective, strong leading lines."),
-    ("Telephoto 200mm", "Shot on a 200mm telephoto lens: compressed perspective, the background stacked close behind the subject."),
-    ("Vintage 1970s", "Shot on a vintage 1970s cine lens: soft contrast, warm veiling flare, swirling bokeh."),
-    ("None", ""),
-]
-FILM_LOOKS = [
-    ("Kodak 500T night", "Night exterior shot on Kodak Vision3 500T: tungsten practicals glowing warm against cool cyan shadows, wet reflective streets, haze catching the light, rich blacks."),
-    ("Kodak 250D day", "Daylight shot on Kodak Vision3 250D: natural sun, soft contrast, true skin tones, gentle warm highlights."),
-    ("Teal and orange", "Big-budget blockbuster grade: warm orange skin and practical lights against teal shadows, high dynamic range, volumetric light through haze."),
-    ("Bleach bypass", "Bleach-bypass look: desaturated colours, silvery highlights, deep hard contrast, gritty texture."),
-    ("Neon noir", "Neon noir: rain-soaked night, magenta and cyan neon signs mirrored in wet asphalt, volumetric fog, hard rim light, inky blacks."),
-    ("Golden hour epic", "Golden hour: low sun backlighting, long shadows, glowing dust in the air, amber light against a soft blue sky, grand sense of scale."),
-    ("Moody thriller", "Psychological thriller look: desaturated green-yellow palette, low-key light, cold fluorescent practicals, precise symmetrical composition."),
-    ("Sci-fi epic", "Science-fiction epic: colossal brutalist architecture, tiny human figures for scale, hazy dusty air, sand and concrete tones with one warm accent light."),
-    ("Dark fantasy", "Dark fantasy: moonlight and candlelight, drifting mist, ornate weathered textures, crimson and cold blue palette, god rays."),
-    ("70s film", "1970s film look: warm faded colours, soft highlights, natural window light, a candid moment."),
-    ("Black and white noir", "Black-and-white film noir: high-contrast monochrome, venetian-blind shadows, hard key light, smoky haze, deep blacks."),
-    ("None", ""),
-]
 
 FILM_STILL = {
     "file": WORKFLOWS / "1-create/film-still/Film still (FLUX 3 Klein).json",
@@ -64,7 +27,7 @@ FILM_STILL = {
     "generate": flux3_generate_step,
     "pickers": [("SHOT", SHOTS, 1), ("LENS", LENSES, 0), ("LOOK", FILM_LOOKS, 0)],
     "finish": dict(finish="Anamorphic 35mm", defocus=2, crop=1, focus=(0.5, 0.4), flare_at=(0.2, 0.4)),
-    "prompt": "a detective in a soaked trench coat lights a cigarette under a flickering streetlamp in a narrow Lisbon alley, rain",
+    "prompt": "a lone cartographer in an ochre coat reads a map by lantern light in a narrow stepped alley of a canyon city, rain, night",
     "license": f"{FLUX3_LICENSE}; {FINISH_LICENSES}.",
     "start_note": f"""# Film still · FLUX 3 Klein
 
@@ -85,7 +48,7 @@ A frame from a film that was never shot: for pitch decks, mood boards, storyboar
 
 Leave the camera to the pickers: **SHOT** (framing), **LENS**, **LOOK** (film stock and grade).
 
-- Text in the frame: put it in quotes, a sign that reads **"HOTEL"**.
+- Text in the frame: put it in quotes, a sign that reads **"LAST CROSSING"**.
 - FLUX 3 has no negative prompt: describe what you want instead.""",
     "picker_note": """Each picker adds a sentence of film language to your PROMPT:
 
@@ -178,7 +141,7 @@ Same building, different light: set **SEED** to **fixed** and change only **LIGH
 The pickers add the photographer's choices: **SUBJECT** (type of shot), **LIGHT**, **LOOK**.
 
 - Name materials: *board-formed concrete, oak slats, travertine, weathering steel*.
-- Real places work: *a café on a Lisbon side street*.""",
+- Places can be real or invented: *a tea shop in a city carved into a canyon wall*.""",
     "picker_note": """Each picker adds a sentence to your PROMPT:
 
 - **SUBJECT**: exterior (straight verticals), interior, landscape, cityscape, matte painting, aerial establishing, concept environment.
@@ -436,7 +399,7 @@ Anime and illustration: film stills, key visuals, character art, background art,
 2. **FINISH PANEL**: Anime glow by default (soft bloom, no grain).
 3. **① Prompt** → **② Draw it** → **③ Upscale** → **④ Defocus** (off) → **⑤ Film look** → **⑥ Result** (`output/anime/`).
 
-The **PROMPT HELPER** is Off by default (Anima likes short, tag-like prompts); Local or Claude write one from an idea with anime-specific **HELPER INSTRUCTIONS**.""",
+The **PROMPT HELPER** is Off by default (Anima likes short, tag-like prompts); Local or Qwen write one from an idea with anime-specific **HELPER INSTRUCTIONS**.""",
     "prompt_note": """Describe the **scene**: who (hair, eyes, clothes), doing what, where, the time of day. Short phrases separated by commas work well:
 
 *a girl with silver hair and a red scarf, running along a beach at sunset, waves, seagulls*
@@ -557,7 +520,7 @@ MING = {
     "prompt": "A minimalist poster for a jazz night, portrait layout, deep navy background with fine paper grain. "
               "Top: the headline \"BLUE HOUR SESSIONS\" in large cream condensed serif capitals, letter-spaced. "
               "Middle: a flat vector illustration of a saxophone player in silhouette, drawn with thick coral and mustard strokes, a big pale yellow moon behind him. "
-              "Bottom: three lines of small cream sans-serif text: \"FRIDAY 12 DECEMBER\", \"DOORS 20:00 · LIVE FROM 21:00\", \"THE HARBOUR ROOM, LISBON\". "
+              "Bottom: three lines of small cream sans-serif text: \"FRIDAY 12 DECEMBER\", \"DOORS 20:00 · LIVE FROM 21:00\", \"THE HARBOUR ROOM\". "
               "Clean grid, generous margins, mid-century print style, crisp legible type, no gradients.",
     "license": "MIT (Ming-Image), FLUX.3 [klein] license (the Local prompt helper), Apache 2.0 (SeedVR2).",
     "start_note": """# Design Image · Ming-Image 0.2 Design
@@ -568,7 +531,7 @@ For photos use **film-still**, **architecture** or **product**; for illustration
 
 ## Read it left to right
 1. **CONTROL PANEL** (blue): the only nodes you change (green).
-2. **① Improve the prompt**: Off by default (the example is already a full brief). **Local** or **Claude** turn a rough idea into a brief, keeping every quoted text.
+2. **① Improve the prompt**: Off by default (the example is already a full brief). **Local** or **Qwen** turn a rough idea into a brief, keeping every quoted text.
 3. **② Make the design**: Ming draws it in 12 steps.
 4. **③ Upscale**: only with **UPSCALE** on.
 5. **④ Result**: saved to `output/ming-image/`.
@@ -580,7 +543,7 @@ The first run of a session takes longer: the 19.5 GB text model loads, then move
 - **Each section**: where it is (*top, left column, footer*), what's in it, colours.
 - **Every text** in quotes, exactly as it should appear: **"SUMMER SALE -40%"**.
 
-Only an idea? Set the **PROMPT HELPER** to **Local** or **Claude**.
+Only an idea? Set the **PROMPT HELPER** to **Local** or **Qwen**.
 
 **Transparent background** (logos, stickers): start with `RGBA, 4-channel, transparent background`.""",
     "size_note": """**aspect_ratio** is the shape: square for social, portrait for posters, widescreen for banners and web pages.
@@ -592,7 +555,7 @@ Started from ComfyUI's template **Ming Image 0.1 Design: Text to Image**, upgrad
 
 - **Models**: *Load Diffusion Model* → *Model Attention Backend* (comfy kitchen int8 attention), *Load CLIP* (Ling mini 2.0), *Load VAE*.
 - **② Make the design**: custom sampling: Random Noise, Basic Guider, KSamplerSelect (euler), BasicScheduler (12 steps) → SamplerCustomAdvanced.
-- **① Improve the prompt**: FLUX 3's prompt upsampler (or Claude) instead of the template's 16 GB enhancer: it keeps quoted text word for word.
+- **① Improve the prompt**: FLUX 3's prompt upsampler (or Qwen 3.5 9B) instead of the template's 16 GB enhancer: it keeps quoted text word for word.
 
 **Try this**: steps 12 → 20 in *BasicScheduler*; aspect 9:16 for a phone poster.""",
     "next_note": """## Next →

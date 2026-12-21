@@ -1,0 +1,1385 @@
+{
+ "id": "5259ff2b-7899-50be-8130-85ebab004f7e",
+ "revision": 0,
+ "last_node_id": 26,
+ "last_link_id": 34,
+ "nodes": [
+  {
+   "id": 1,
+   "type": "MarkdownNote",
+   "pos": [
+    -936,
+    -78
+   ],
+   "size": [
+    640,
+    1700
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "# Lesson 13 · Samplers and schedulers\n\n**Goal:** know what the **sampler_name** and **scheduler** boxes of a KSampler do, and when to touch them.\n\nOne prompt and one **SEED** go into **four KSamplers** that differ only in sampler and scheduler. Run it and compare the four results.\n\n## The two boxes\n- **sampler_name**: *how* each step removes noise: the maths of one step.\n  - **euler**: the simplest, predictable, what most distilled models are trained and tested with.\n  - **er_sde**, **dpmpp_2m_sde**: add a little fresh noise each step (*SDE*): more texture and fine detail, a bit less predictable.\n  - **dpmpp_2m**, **res_multistep**: smarter steps (they look at the previous step): cleaner results in fewer steps on undistilled models.\n  - names with **ancestral** add noise every step: the image keeps changing with the step count; avoid them when you want to compare.\n- **scheduler**: *how fast* the noise level drops from the first step to the last.\n  - **simple**, **normal**: even steps. Right for flow models (FLUX, Qwen, LTX, Krea, Wan).\n  - **karras**, **exponential**: more steps at the low-noise end (fine detail): made for older models (SD 1.5, SDXL).\n  - **beta**: more steps at both ends: composition and detail.\n  - Some models bring their own scheduler node (Ideogram 4, LTX, Flux 2 Scheduler): then the KSampler's box is ignored (SamplerCustomAdvanced + Sigmas).\n\n## The rule of thumb\n1. Start from the **model card or ComfyUI's template**: the authors picked the sampler, scheduler, steps and CFG they trained for. Every workflow here says which in its **How this was built** note.\n2. Change **one thing at a time**, with the **seed fixed**, and compare side by side, like here.\n3. Distilled / turbo models (FLUX 3 Klein, Krea 2 Turbo, LTX distilled) are trained for one recipe: other samplers rarely help."
+   ],
+   "title": "START HERE",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 2,
+   "type": "CLIPTextEncode",
+   "pos": [
+    0,
+    0
+   ],
+   "size": [
+    440,
+    220
+   ],
+   "flags": {},
+   "order": 2,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "clip",
+     "type": "CLIP",
+     "link": 9
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      10,
+      12,
+      18,
+      24,
+      30
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CLIPTextEncode",
+    "cnr_id": "comfy-core",
+    "tp_key": "PROMPT"
+   },
+   "widgets_values": [
+    "Cinematic film still: a lone traveller in a dark red cloak climbs an endless stairway cut into a sheer cliff, a monastery with hundreds of candlelit windows above, a sea of clouds below at dawn, cold blue shadows, the first gold sun on the summit, 35mm lens, haze, fine film grain."
+   ],
+   "title": "CLIP Text Encode (Prompt) - PROMPT: the same for all four",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 3,
+   "type": "PrimitiveInt",
+   "pos": [
+    0,
+    351
+   ],
+   "size": [
+    440,
+    100
+   ],
+   "flags": {},
+   "order": 3,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      1,
+      3,
+      5,
+      7
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveInt",
+    "cnr_id": "comfy-core",
+    "tp_key": "SEED"
+   },
+   "widgets_values": [
+    7,
+    "fixed"
+   ],
+   "title": "Int - SEED: the same for all four",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 4,
+   "type": "ConditioningZeroOut",
+   "pos": [
+    0,
+    546
+   ],
+   "size": [
+    440,
+    60
+   ],
+   "flags": {},
+   "order": 4,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "conditioning",
+     "type": "CONDITIONING",
+     "link": 10
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      13,
+      19,
+      25,
+      31
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ConditioningZeroOut",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Conditioning Zero Out - empty negative (FLUX 3 runs at CFG 1)"
+  },
+  {
+   "id": 5,
+   "type": "EmptyFlux2LatentImage",
+   "pos": [
+    0,
+    689
+   ],
+   "size": [
+    440,
+    130
+   ],
+   "flags": {},
+   "order": 5,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      14,
+      20,
+      26,
+      32
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "EmptyFlux2LatentImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    1344,
+    768,
+    1
+   ],
+   "title": "Empty Flux 2 Latent - the canvas: 16:9"
+  },
+  {
+   "id": 6,
+   "type": "KSampler",
+   "pos": [
+    910,
+    0
+   ],
+   "size": [
+    460,
+    300
+   ],
+   "flags": {},
+   "order": 6,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 11
+    },
+    {
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 12
+    },
+    {
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 13
+    },
+    {
+     "name": "latent_image",
+     "type": "LATENT",
+     "link": 14
+    },
+    {
+     "name": "seed",
+     "type": "INT",
+     "widget": {
+      "name": "seed"
+     },
+     "link": 1
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      15
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "KSampler",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    7,
+    "fixed",
+    15,
+    1.0,
+    "er_sde",
+    "simple",
+    1.0
+   ],
+   "title": "KSampler - the template: er_sde · simple · 15"
+  },
+  {
+   "id": 7,
+   "type": "VAEDecode",
+   "pos": [
+    910,
+    455
+   ],
+   "size": [
+    460,
+    60
+   ],
+   "flags": {},
+   "order": 7,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "samples",
+     "type": "LATENT",
+     "link": 15
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 16
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      2
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAEDecode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "VAE Decode - latent → pixels"
+  },
+  {
+   "id": 8,
+   "type": "SaveImage",
+   "pos": [
+    910,
+    598
+   ],
+   "size": [
+    460,
+    420
+   ],
+   "flags": {},
+   "order": 8,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 2
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "tutorials/13_er_sde_simple"
+   ],
+   "title": "Save Image - the template: er_sde · simple · 15"
+  },
+  {
+   "id": 9,
+   "type": "KSampler",
+   "pos": [
+    1638,
+    0
+   ],
+   "size": [
+    460,
+    300
+   ],
+   "flags": {},
+   "order": 9,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 17
+    },
+    {
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 18
+    },
+    {
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 19
+    },
+    {
+     "name": "latent_image",
+     "type": "LATENT",
+     "link": 20
+    },
+    {
+     "name": "seed",
+     "type": "INT",
+     "widget": {
+      "name": "seed"
+     },
+     "link": 3
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      21
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "KSampler",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    7,
+    "fixed",
+    16,
+    1.0,
+    "euler",
+    "simple",
+    1.0
+   ],
+   "title": "KSampler - euler · simple · 16"
+  },
+  {
+   "id": 10,
+   "type": "VAEDecode",
+   "pos": [
+    1638,
+    455
+   ],
+   "size": [
+    460,
+    60
+   ],
+   "flags": {},
+   "order": 10,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "samples",
+     "type": "LATENT",
+     "link": 21
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 22
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      4
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAEDecode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "VAE Decode - latent → pixels"
+  },
+  {
+   "id": 11,
+   "type": "SaveImage",
+   "pos": [
+    1638,
+    598
+   ],
+   "size": [
+    460,
+    420
+   ],
+   "flags": {},
+   "order": 11,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 4
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "tutorials/13_euler_simple"
+   ],
+   "title": "Save Image - euler · simple · 16"
+  },
+  {
+   "id": 12,
+   "type": "KSampler",
+   "pos": [
+    2366,
+    0
+   ],
+   "size": [
+    460,
+    300
+   ],
+   "flags": {},
+   "order": 12,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 23
+    },
+    {
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 24
+    },
+    {
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 25
+    },
+    {
+     "name": "latent_image",
+     "type": "LATENT",
+     "link": 26
+    },
+    {
+     "name": "seed",
+     "type": "INT",
+     "widget": {
+      "name": "seed"
+     },
+     "link": 5
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      27
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "KSampler",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    7,
+    "fixed",
+    16,
+    1.0,
+    "dpmpp_2m",
+    "karras",
+    1.0
+   ],
+   "title": "KSampler - dpmpp_2m · karras · 16"
+  },
+  {
+   "id": 13,
+   "type": "VAEDecode",
+   "pos": [
+    2366,
+    455
+   ],
+   "size": [
+    460,
+    60
+   ],
+   "flags": {},
+   "order": 13,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "samples",
+     "type": "LATENT",
+     "link": 27
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 28
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      6
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAEDecode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "VAE Decode - latent → pixels"
+  },
+  {
+   "id": 14,
+   "type": "SaveImage",
+   "pos": [
+    2366,
+    598
+   ],
+   "size": [
+    460,
+    420
+   ],
+   "flags": {},
+   "order": 14,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 6
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "tutorials/13_dpmpp_2m_karras"
+   ],
+   "title": "Save Image - dpmpp_2m · karras · 16"
+  },
+  {
+   "id": 15,
+   "type": "KSampler",
+   "pos": [
+    3094,
+    0
+   ],
+   "size": [
+    460,
+    300
+   ],
+   "flags": {},
+   "order": 15,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 29
+    },
+    {
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 30
+    },
+    {
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 31
+    },
+    {
+     "name": "latent_image",
+     "type": "LATENT",
+     "link": 32
+    },
+    {
+     "name": "seed",
+     "type": "INT",
+     "widget": {
+      "name": "seed"
+     },
+     "link": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      33
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "KSampler",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    7,
+    "fixed",
+    16,
+    1.0,
+    "res_multistep",
+    "beta",
+    1.0
+   ],
+   "title": "KSampler - res_multistep · beta · 16"
+  },
+  {
+   "id": 16,
+   "type": "VAEDecode",
+   "pos": [
+    3094,
+    455
+   ],
+   "size": [
+    460,
+    60
+   ],
+   "flags": {},
+   "order": 16,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "samples",
+     "type": "LATENT",
+     "link": 33
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 34
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      8
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAEDecode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "VAE Decode - latent → pixels"
+  },
+  {
+   "id": 17,
+   "type": "SaveImage",
+   "pos": [
+    3094,
+    598
+   ],
+   "size": [
+    460,
+    420
+   ],
+   "flags": {},
+   "order": 17,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 8
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "tutorials/13_res_multistep_beta"
+   ],
+   "title": "Save Image - res_multistep · beta · 16"
+  },
+  {
+   "id": 18,
+   "type": "UNETLoader",
+   "pos": [
+    0,
+    2470
+   ],
+   "size": [
+    440,
+    90
+   ],
+   "flags": {},
+   "order": 18,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      11,
+      17,
+      23,
+      29
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "UNETLoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "flux/flux3-image-klein-bf16.safetensors",
+      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3-image-klein-bf16.safetensors",
+      "directory": "diffusion_models"
+     }
+    ]
+   },
+   "widgets_values": [
+    "flux/flux3-image-klein-bf16.safetensors",
+    "default"
+   ],
+   "title": "Load Diffusion Model - loads FLUX 3 Klein (the model that draws)"
+  },
+  {
+   "id": 19,
+   "type": "CLIPLoader",
+   "pos": [
+    0,
+    2652
+   ],
+   "size": [
+    440,
+    110
+   ],
+   "flags": {},
+   "order": 19,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": [
+      9
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CLIPLoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "qwen3-vl/qwen3vl_4b_bf16.safetensors",
+      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3vl_4b_bf16.safetensors",
+      "directory": "text_encoders"
+     }
+    ]
+   },
+   "widgets_values": [
+    "qwen3-vl/qwen3vl_4b_bf16.safetensors",
+    "flux3",
+    "default"
+   ],
+   "title": "Load CLIP - loads the text encoder (reads the prompt)"
+  },
+  {
+   "id": 20,
+   "type": "VAELoader",
+   "pos": [
+    0,
+    2860
+   ],
+   "size": [
+    440,
+    60
+   ],
+   "flags": {},
+   "order": 20,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": [
+      16,
+      22,
+      28,
+      34
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAELoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "flux/flux2-vae.safetensors",
+      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/vae/flux2-vae.safetensors",
+      "directory": "vae"
+     }
+    ]
+   },
+   "widgets_values": [
+    "flux/flux2-vae.safetensors"
+   ],
+   "title": "Load VAE - loads the VAE (latent ↔ pixels)"
+  },
+  {
+   "id": 21,
+   "type": "MarkdownNote",
+   "pos": [
+    910,
+    2470
+   ],
+   "size": [
+    900,
+    400
+   ],
+   "flags": {},
+   "order": 21,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## Your turn\n\n1. Change **SEED**: is the same sampler still your favourite? One seed can fool you.\n2. On the 4th KSampler set **sampler_name** to **euler_ancestral**, then change its steps from 16 to 20: the picture changes, not only its finish.\n3. Set the 1st KSampler's steps to **8**: how few steps does this distilled model really need?"
+   ],
+   "title": "Your turn",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 22,
+   "type": "MarkdownNote",
+   "pos": [
+    910,
+    3042
+   ],
+   "size": [
+    900,
+    360
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 22,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**1.** Judge a sampler on three or four seeds. Our run (seed 7): the template's **er_sde**, **euler** and **res_multistep · beta** all came out clean, with the traveller and the monastery moved a little; **dpmpp_2m · karras** came out hazy and muddy, the figure lost: karras spends its steps where older models need them, not flow models. The seed and the prompt make the picture; a sampler that suits the model changes its finish, one that doesn't can spoil it.\n\n**2.** Ancestral samplers inject new noise every step, so a different step count is a different picture.\n\n**3.** Distilled models hold up at 8 steps for drafts; the workflows use the template's count for finals."
+   ],
+   "title": "Solution (expand me)",
+   "color": "#233",
+   "bgcolor": "#355"
+  },
+  {
+   "id": 23,
+   "type": "MarkdownNote",
+   "pos": [
+    3900,
+    0
+   ],
+   "size": [
+    480,
+    300
+   ],
+   "flags": {},
+   "order": 23,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## Next →\n\n- Next lesson: **0-tutorials/14 Precision, file names and folders**.\n- Every node here is explained in the library's **Nodes in this step** notes, and in `docs/NODES.md`."
+   ],
+   "title": "Next →",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 24,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    869
+   ],
+   "size": [
+    560,
+    354
+   ],
+   "flags": {},
+   "order": 24,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **CLIP Text Encode (Prompt)**: Turns a prompt into conditioning: the numbers that steer the drawing. *Change:* The text, when it isn't fed from the control panel.\n- **Conditioning Zero Out**: An empty, neutral prompt. Distilled models run at CFG 1 and don't need a real negative.\n- **Empty Flux 2 Latent**: The blank canvas for FLUX-family models (FLUX 3, Krea 2, MOSS, Ideogram), at the chosen size. *Change:* Size: more pixels = more detail and time; the models are trained around 1–4 megapixels. *Here:* width 1344 · height 768.\n- *Wiring* (Int): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 04 shows how switches work."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 25,
+   "type": "MarkdownNote",
+   "pos": [
+    910,
+    1068
+   ],
+   "size": [
+    1000,
+    249
+   ],
+   "flags": {},
+   "order": 25,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **KSampler** ×4: Draws: starts from noise and removes it in *steps*, steered by the prompt. The heart of every image model. *Change:* *steps*: more = finer detail, slower (distilled models are tuned for few). *cfg*: how strictly to follow the prompt (distilled models want 1). *seed*: another variation. *denoise* below 1 keeps part of an input image. *Here:* steps 15 · cfg 1 · sampler name er_sde · scheduler simple · denoise 1.\n- **VAE Decode** ×4: Turns the finished latent back into pixels.\n- **Save Image** ×4: Saves the picture to ComfyUI's output folder, with the whole workflow inside the PNG (drag it back in to reload). *Change:* *filename_prefix*: the subfolder/name. *Here:* filename prefix tutorials/13_er_sde_simple."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 26,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    2970
+   ],
+   "size": [
+    560,
+    417
+   ],
+   "flags": {},
+   "order": 26,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "These load the model files once. Folders follow the model family (`flux/…`, `ltx/…`), like `data/models/diffusion_models/flux/` on disk.\n\n- **Load Diffusion Model**: Loads the diffusion model: the network that actually draws, by removing noise step by step. *Change:* Only to try another model or precision. *weight_dtype* default keeps the file's own precision (bf16 = full quality). *Here:* unet name flux/flux3-image-klein-bf16.\n- **Load CLIP**: Loads the text encoder: the language model that turns your words into numbers the diffusion model understands. *type* must match the model family. *Change:* Nothing, unless you change the model: each model needs its own encoder and *type*. *Here:* clip name qwen3-vl/qwen3vl_4b_bf16 · type flux3.\n- **Load VAE**: Loads the VAE, the translator between pixels and the model's compressed *latent* space (about 8 to 16 times smaller per side). *Change:* Nothing: each model family has one VAE that matches it. *Here:* vae name flux/flux2-vae."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  }
+ ],
+ "links": [
+  [
+   1,
+   3,
+   0,
+   6,
+   4,
+   "INT"
+  ],
+  [
+   2,
+   7,
+   0,
+   8,
+   0,
+   "IMAGE"
+  ],
+  [
+   3,
+   3,
+   0,
+   9,
+   4,
+   "INT"
+  ],
+  [
+   4,
+   10,
+   0,
+   11,
+   0,
+   "IMAGE"
+  ],
+  [
+   5,
+   3,
+   0,
+   12,
+   4,
+   "INT"
+  ],
+  [
+   6,
+   13,
+   0,
+   14,
+   0,
+   "IMAGE"
+  ],
+  [
+   7,
+   3,
+   0,
+   15,
+   4,
+   "INT"
+  ],
+  [
+   8,
+   16,
+   0,
+   17,
+   0,
+   "IMAGE"
+  ],
+  [
+   9,
+   19,
+   0,
+   2,
+   0,
+   "CLIP"
+  ],
+  [
+   10,
+   2,
+   0,
+   4,
+   0,
+   "CONDITIONING"
+  ],
+  [
+   11,
+   18,
+   0,
+   6,
+   0,
+   "MODEL"
+  ],
+  [
+   12,
+   2,
+   0,
+   6,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   13,
+   4,
+   0,
+   6,
+   2,
+   "CONDITIONING"
+  ],
+  [
+   14,
+   5,
+   0,
+   6,
+   3,
+   "LATENT"
+  ],
+  [
+   15,
+   6,
+   0,
+   7,
+   0,
+   "LATENT"
+  ],
+  [
+   16,
+   20,
+   0,
+   7,
+   1,
+   "VAE"
+  ],
+  [
+   17,
+   18,
+   0,
+   9,
+   0,
+   "MODEL"
+  ],
+  [
+   18,
+   2,
+   0,
+   9,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   19,
+   4,
+   0,
+   9,
+   2,
+   "CONDITIONING"
+  ],
+  [
+   20,
+   5,
+   0,
+   9,
+   3,
+   "LATENT"
+  ],
+  [
+   21,
+   9,
+   0,
+   10,
+   0,
+   "LATENT"
+  ],
+  [
+   22,
+   20,
+   0,
+   10,
+   1,
+   "VAE"
+  ],
+  [
+   23,
+   18,
+   0,
+   12,
+   0,
+   "MODEL"
+  ],
+  [
+   24,
+   2,
+   0,
+   12,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   25,
+   4,
+   0,
+   12,
+   2,
+   "CONDITIONING"
+  ],
+  [
+   26,
+   5,
+   0,
+   12,
+   3,
+   "LATENT"
+  ],
+  [
+   27,
+   12,
+   0,
+   13,
+   0,
+   "LATENT"
+  ],
+  [
+   28,
+   20,
+   0,
+   13,
+   1,
+   "VAE"
+  ],
+  [
+   29,
+   18,
+   0,
+   15,
+   0,
+   "MODEL"
+  ],
+  [
+   30,
+   2,
+   0,
+   15,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   31,
+   4,
+   0,
+   15,
+   2,
+   "CONDITIONING"
+  ],
+  [
+   32,
+   5,
+   0,
+   15,
+   3,
+   "LATENT"
+  ],
+  [
+   33,
+   15,
+   0,
+   16,
+   0,
+   "LATENT"
+  ],
+  [
+   34,
+   20,
+   0,
+   16,
+   1,
+   "VAE"
+  ]
+ ],
+ "groups": [
+  {
+   "id": 1,
+   "title": "① Prompt, canvas and seed (shared)",
+   "bounding": [
+    -30,
+    -90,
+    620,
+    1343
+   ],
+   "color": "#3f789e",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 2,
+   "title": "② Four samplers and schedulers, same seed (left → right)",
+   "bounding": [
+    880,
+    -90,
+    2704,
+    1437
+   ],
+   "color": "#8A8",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 3,
+   "title": "Models · loaded once, nothing to change",
+   "bounding": [
+    -30,
+    2380,
+    620,
+    1037
+   ],
+   "color": "#444",
+   "font_size": 28,
+   "flags": {}
+  }
+ ],
+ "config": {},
+ "extra": {
+  "ds": {
+   "scale": 0.55,
+   "offset": [
+    700,
+    120
+   ]
+  }
+ },
+ "version": 0.4
+}

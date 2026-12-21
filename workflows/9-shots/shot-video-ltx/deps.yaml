@@ -1,30 +1,47 @@
-# Shot from sheets, video: LTX-2.5 (int8) + the Ingredients IC-LoRA (reference sheet) + Gemma 4 12B text model. ~40 GB (shares LTX-2.5 with 4-video).
-# Gated: accept both licenses on Hugging Face and put HF_TOKEN in .env. LTX-2.x Community License.
+# Shot from sheets, video: LTX-2.5 (int8) + the Ingredients IC-LoRA (reference sheet) + Gemma 4 12B, the prompt helper
+# and the lens and film finish. ~47 GB (shares LTX-2.5 with 4-video).
+# Gated: accept the licenses on Hugging Face and put HF_TOKEN in .env. LTX-2.x Community License.
 
 gated:
   - https://huggingface.co/Lightricks/LTX-2.5
   - https://huggingface.co/Lightricks/LTX-2.3-22b-IC-LoRA-Ingredients
+  - https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy
 
 nodes:
-  - https://github.com/Lightricks/ComfyUI-LTXVideo
   - https://github.com/kijai/ComfyUI-KJNodes
+  # Depth Pro 2 (downloads its weights on first use)
+  - https://github.com/StanShumsky/ComfyUI-DepthPro2
+  # ER VFX Nodepack: lens effects, glow, flares, film grain (MIT)
+  - https://github.com/esperandoelrender/ComfyUI-ER-VFX-Nodepack
+  - https://github.com/Lightricks/ComfyUI-LTXVideo
+  # Realistic Bokeh: the defocus (MIT)
+  - https://github.com/marcsole96/ComfyUI-RealisticBokeh
 
 models:
   diffusion_models:
     - url: https://huggingface.co/Lightricks/LTX-2.5/resolve/main/diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors
-      name: ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors
+      name: ltx/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors
   loras:
     - url: https://huggingface.co/Lightricks/LTX-2.3-22b-IC-LoRA-Ingredients/resolve/main/ltx-2.3-22b-ic-lora-ingredients-0.9.safetensors
-      name: ltx-2.3-22b-ic-lora-ingredients-0.9.safetensors
+      name: ltx/ltx-2.3-22b-ic-lora-ingredients-0.9.safetensors
   text_encoders:
+    # The Qwen prompt helper (PROMPT HELPER = Qwen): Qwen 3.5 9B, bf16
+    - url: https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_bf16.safetensors
+      name: qwen3.5/qwen3.5_9b_bf16.safetensors
     - url: https://huggingface.co/Lightricks/LTX-2.5/resolve/main/text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors
-      name: gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors
+      name: ltx/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors
+    - url: https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3.5_9b_flux3_prompt_upsampler_bf16.safetensors
+      name: flux/qwen3.5_9b_flux3_prompt_upsampler_bf16.safetensors
   vae:
     - url: https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-video-vae-bf16.safetensors
-      name: ltx-2.5-video-vae-bf16.safetensors
+      name: ltx/ltx-2.5-video-vae-bf16.safetensors
     - url: https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-audio-vae-bf16.safetensors
-      name: ltx-2.5-audio-vae-bf16.safetensors
+      name: ltx/ltx-2.5-audio-vae-bf16.safetensors
+  background_removal:
+    - url: https://huggingface.co/Comfy-Org/BiRefNet-v2/resolve/main/background_removal/birefnet_v2_dis5k_bf16.safetensors
+      name: birefnet_v2_dis5k_bf16.safetensors
 
+# The sample files, copied into data/input
 inputs:
-  - assets/shots_character_sheet.jpg
-  - assets/shots_place.jpg
+  - assets/shots_ada_sheet.jpg
+  - assets/shots_waystation.jpg

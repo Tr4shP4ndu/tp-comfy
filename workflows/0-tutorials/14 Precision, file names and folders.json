@@ -1,0 +1,1189 @@
+{
+ "id": "4d24891d-79ce-5efe-93e6-e1921a8e48d0",
+ "revision": 0,
+ "last_node_id": 25,
+ "last_link_id": 23,
+ "nodes": [
+  {
+   "id": 1,
+   "type": "MarkdownNote",
+   "pos": [
+    -936,
+    -78
+   ],
+   "size": [
+    640,
+    2300
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "# Lesson 14 · Precision, file names and folders\n\n**Goal:** read a model's file name, know what precision means for quality, speed and memory, and find any file in `models/`.\n\nThe **same FLUX 3 Klein file** is loaded twice: as it is (**bf16**) and squeezed to **fp8** while loading (*weight_dtype* on the loader). Same prompt, same seed. Compare the pictures and the **difference** image: black = identical.\n\n## Precision: how many bits per number\n| Name | Bits | Size of a 9B model | Quality |\n|---|---|---|---|\n| **fp32** | 32 | 36 GB | the training copy, never needed to run |\n| **bf16 / fp16** | 16 | 18 GB | **full quality**: what this library uses whenever it fits in 24 GB |\n| **fp8** (e4m3fn, *scaled*) | 8 | 9 GB | close **when the file is made properly** (*scaled*); a plain cast, like this lesson's, changes the picture |\n| **int8** (*convrot*) | 8 | 9 GB | very close: ComfyUI's own compressed builds (our Qwen test: 2/255 difference) |\n| **nvfp4 / mxfp4**, **GGUF Q4** | 4 | 5 GB | visibly softer; for small GPUs |\n\nFewer bits = smaller file, less memory, often faster, and less faithful. **How** the bits are cut matters as much as how many: an *fp8_scaled* or *int8 convrot* file is made with a scale per layer and stays close to the original; casting a bf16 file down while loading (*weight_dtype* here) just rounds every number, and on our run it gave **a different man**, a shifted frame and waxy skin, same seed (2026-12-21, mean difference 23/255). And it never goes up: an fp8 file loaded as bf16 is still fp8 quality.\n\n## Reading a file name\n`qwen_image_2.1_turbo_lora_avg_rank_178_bf16.safetensors`\n- **qwen_image_2.1**: the model and version · **turbo**: a fast, few-step version · **lora**: an add-on, not a model by itself · **rank 178**: its size · **bf16**: precision · **.safetensors**: the safe file format (**.ckpt / .pt** can run code: avoid unknown ones).\n\nOther words you'll see: **dev** (open weights of a commercial model), **distilled** (trained to need few steps, CFG 1), **base / raw** (for training), **comfy** (repacked for ComfyUI), **e4m3fn / e5m2** (two kinds of fp8), **fp8_scaled** (fp8 with per-layer scales, better than plain fp8).\n\n## Folders: where ComfyUI looks\n| Folder | Loader | What |\n|---|---|---|\n| `diffusion_models/` | Load Diffusion Model | the model that draws |\n| `text_encoders/` | Load CLIP | reads the prompt |\n| `vae/` | Load VAE | latent ↔ pixels |\n| `loras/` | Load LoRA | add-ons |\n| `checkpoints/` | Load Checkpoint | all three in one file (older models) |\n\nInside each, this library keeps **one folder per family**: `diffusion_models/flux/`, `text_encoders/qwen-image/`, `loras/ltx/`. The loaders show them as `flux/flux3-image-klein-bf16.safetensors`. `make organize` puts loose files in their family folder; `tools/wf/families.py` holds the rules."
+   ],
+   "title": "START HERE",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 2,
+   "type": "CLIPTextEncode",
+   "pos": [
+    0,
+    0
+   ],
+   "size": [
+    440,
+    220
+   ],
+   "flags": {},
+   "order": 2,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "clip",
+     "type": "CLIP",
+     "link": 10
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      11,
+      13,
+      19
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CLIPTextEncode",
+    "cnr_id": "comfy-core",
+    "tp_key": "PROMPT"
+   },
+   "widgets_values": [
+    "Close-up portrait of an old clockmaker at his bench at night, a brass loupe in one eye, a single green-shaded lamp, hundreds of clocks on the wall behind, every wrinkle and engraved dial sharp, 85mm lens, fine film grain."
+   ],
+   "title": "CLIP Text Encode (Prompt) - PROMPT: the same for both",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 3,
+   "type": "PrimitiveInt",
+   "pos": [
+    0,
+    351
+   ],
+   "size": [
+    440,
+    100
+   ],
+   "flags": {},
+   "order": 3,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      1,
+      3
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveInt",
+    "cnr_id": "comfy-core",
+    "tp_key": "SEED"
+   },
+   "widgets_values": [
+    3,
+    "fixed"
+   ],
+   "title": "Int - SEED: the same for both",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 4,
+   "type": "ConditioningZeroOut",
+   "pos": [
+    0,
+    546
+   ],
+   "size": [
+    440,
+    60
+   ],
+   "flags": {},
+   "order": 4,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "conditioning",
+     "type": "CONDITIONING",
+     "link": 11
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      14,
+      20
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ConditioningZeroOut",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Conditioning Zero Out - empty negative (FLUX 3 runs at CFG 1)"
+  },
+  {
+   "id": 5,
+   "type": "EmptyFlux2LatentImage",
+   "pos": [
+    0,
+    689
+   ],
+   "size": [
+    440,
+    130
+   ],
+   "flags": {},
+   "order": 5,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      15,
+      21
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "EmptyFlux2LatentImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    1024,
+    1024,
+    1
+   ],
+   "title": "Empty Flux 2 Latent - the canvas: square"
+  },
+  {
+   "id": 6,
+   "type": "KSampler",
+   "pos": [
+    910,
+    0
+   ],
+   "size": [
+    460,
+    300
+   ],
+   "flags": {},
+   "order": 6,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 12
+    },
+    {
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 13
+    },
+    {
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 14
+    },
+    {
+     "name": "latent_image",
+     "type": "LATENT",
+     "link": 15
+    },
+    {
+     "name": "seed",
+     "type": "INT",
+     "widget": {
+      "name": "seed"
+     },
+     "link": 1
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      16
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "KSampler",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    3,
+    "fixed",
+    15,
+    1.0,
+    "er_sde",
+    "simple",
+    1.0
+   ],
+   "title": "KSampler - bf16: the file as it is"
+  },
+  {
+   "id": 7,
+   "type": "VAEDecode",
+   "pos": [
+    910,
+    455
+   ],
+   "size": [
+    460,
+    60
+   ],
+   "flags": {},
+   "order": 7,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "samples",
+     "type": "LATENT",
+     "link": 16
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 17
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      2,
+      5
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAEDecode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "VAE Decode - latent → pixels"
+  },
+  {
+   "id": 8,
+   "type": "SaveImage",
+   "pos": [
+    910,
+    598
+   ],
+   "size": [
+    460,
+    500
+   ],
+   "flags": {},
+   "order": 8,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 2
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "tutorials/14_bf16"
+   ],
+   "title": "Save Image - bf16: the file as it is"
+  },
+  {
+   "id": 9,
+   "type": "KSampler",
+   "pos": [
+    1638,
+    0
+   ],
+   "size": [
+    460,
+    300
+   ],
+   "flags": {},
+   "order": 9,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 18
+    },
+    {
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 19
+    },
+    {
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 20
+    },
+    {
+     "name": "latent_image",
+     "type": "LATENT",
+     "link": 21
+    },
+    {
+     "name": "seed",
+     "type": "INT",
+     "widget": {
+      "name": "seed"
+     },
+     "link": 3
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      22
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "KSampler",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    3,
+    "fixed",
+    15,
+    1.0,
+    "er_sde",
+    "simple",
+    1.0
+   ],
+   "title": "KSampler - fp8: squeezed while loading"
+  },
+  {
+   "id": 10,
+   "type": "VAEDecode",
+   "pos": [
+    1638,
+    455
+   ],
+   "size": [
+    460,
+    60
+   ],
+   "flags": {},
+   "order": 10,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "samples",
+     "type": "LATENT",
+     "link": 22
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 23
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      4,
+      6
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAEDecode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "VAE Decode - latent → pixels"
+  },
+  {
+   "id": 11,
+   "type": "SaveImage",
+   "pos": [
+    1638,
+    598
+   ],
+   "size": [
+    460,
+    500
+   ],
+   "flags": {},
+   "order": 11,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 4
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "tutorials/14_fp8"
+   ],
+   "title": "Save Image - fp8: squeezed while loading"
+  },
+  {
+   "id": 12,
+   "type": "ImageBlend",
+   "pos": [
+    2366,
+    0
+   ],
+   "size": [
+    460,
+    130
+   ],
+   "flags": {},
+   "order": 12,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image1",
+     "type": "IMAGE",
+     "link": 5
+    },
+    {
+     "name": "image2",
+     "type": "IMAGE",
+     "link": 6
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      7,
+      8
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageBlend",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    1.0,
+    "difference"
+   ],
+   "title": "Blend Images - the difference: black = identical"
+  },
+  {
+   "id": 13,
+   "type": "ImageBlend",
+   "pos": [
+    2366,
+    234
+   ],
+   "size": [
+    460,
+    130
+   ],
+   "flags": {},
+   "order": 13,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image1",
+     "type": "IMAGE",
+     "link": 7
+    },
+    {
+     "name": "image2",
+     "type": "IMAGE",
+     "link": 8
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      9
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageBlend",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    1.0,
+    "screen"
+   ],
+   "title": "Blend Images - brightened, so small changes show"
+  },
+  {
+   "id": 14,
+   "type": "PreviewImage",
+   "pos": [
+    2366,
+    468
+   ],
+   "size": [
+    460,
+    500
+   ],
+   "flags": {},
+   "order": 14,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 9
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PreviewImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Preview Image - where they differ"
+  },
+  {
+   "id": 15,
+   "type": "UNETLoader",
+   "pos": [
+    0,
+    3250
+   ],
+   "size": [
+    440,
+    90
+   ],
+   "flags": {},
+   "order": 15,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      12
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "UNETLoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "flux/flux3-image-klein-bf16.safetensors",
+      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3-image-klein-bf16.safetensors",
+      "directory": "diffusion_models"
+     }
+    ]
+   },
+   "widgets_values": [
+    "flux/flux3-image-klein-bf16.safetensors",
+    "default"
+   ],
+   "title": "Load Diffusion Model - loads FLUX 3 Klein (the model that draws)"
+  },
+  {
+   "id": 16,
+   "type": "CLIPLoader",
+   "pos": [
+    0,
+    3432
+   ],
+   "size": [
+    440,
+    110
+   ],
+   "flags": {},
+   "order": 16,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": [
+      10
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CLIPLoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "qwen3-vl/qwen3vl_4b_bf16.safetensors",
+      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3vl_4b_bf16.safetensors",
+      "directory": "text_encoders"
+     }
+    ]
+   },
+   "widgets_values": [
+    "qwen3-vl/qwen3vl_4b_bf16.safetensors",
+    "flux3",
+    "default"
+   ],
+   "title": "Load CLIP - loads the text encoder (reads the prompt)"
+  },
+  {
+   "id": 17,
+   "type": "VAELoader",
+   "pos": [
+    0,
+    3640
+   ],
+   "size": [
+    440,
+    60
+   ],
+   "flags": {},
+   "order": 17,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": [
+      17,
+      23
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAELoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "flux/flux2-vae.safetensors",
+      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/vae/flux2-vae.safetensors",
+      "directory": "vae"
+     }
+    ]
+   },
+   "widgets_values": [
+    "flux/flux2-vae.safetensors"
+   ],
+   "title": "Load VAE - loads the VAE (latent ↔ pixels)"
+  },
+  {
+   "id": 18,
+   "type": "UNETLoader",
+   "pos": [
+    676,
+    3250
+   ],
+   "size": [
+    440,
+    90
+   ],
+   "flags": {},
+   "order": 18,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      18
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "UNETLoader",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "flux/flux3-image-klein-bf16.safetensors",
+    "fp8_e4m3fn"
+   ],
+   "title": "Load Diffusion Model - the same file, cast to fp8 while loading"
+  },
+  {
+   "id": 19,
+   "type": "MarkdownNote",
+   "pos": [
+    2470,
+    3250
+   ],
+   "size": [
+    520,
+    400
+   ],
+   "flags": {},
+   "order": 19,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## Your turn\n\n1. Look at the two pictures at 100 %: can you tell which is fp8? Then look at the difference.\n2. Set the fp8 loader's *weight_dtype* to **fp8_e5m2** (fewer bits for detail, more for range): worse or better?\n3. Open the folder `models/diffusion_models/` on disk and find the file the loaders use."
+   ],
+   "title": "Your turn",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 20,
+   "type": "MarkdownNote",
+   "pos": [
+    2470,
+    3822
+   ],
+   "size": [
+    520,
+    360
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 20,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**1.** On our run the plain fp8 cast changed more than details: another face, the loupe moved, the skin smoothed. That's why the library uses bf16 files, and when a smaller file is needed, one made properly (*fp8_scaled*, *int8 convrot*), never a cast at load.\n\n**2.** e4m3fn keeps more precision per number and usually looks closer; e5m2 suits training more than inference.\n\n**3.** `models/diffusion_models/flux/flux3-image-klein-bf16.safetensors`: the family folder shows in the loader as `flux/…`."
+   ],
+   "title": "Solution (expand me)",
+   "color": "#233",
+   "bgcolor": "#355"
+  },
+  {
+   "id": 21,
+   "type": "MarkdownNote",
+   "pos": [
+    3354,
+    0
+   ],
+   "size": [
+    480,
+    300
+   ],
+   "flags": {},
+   "order": 21,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## Next →\n\n- Next lesson: **0-tutorials/15 Build a workflow in the house style**.\n- Every node here is explained in the library's **Nodes in this step** notes, and in `docs/NODES.md`."
+   ],
+   "title": "Next →",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 22,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    869
+   ],
+   "size": [
+    560,
+    354
+   ],
+   "flags": {},
+   "order": 22,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **CLIP Text Encode (Prompt)**: Turns a prompt into conditioning: the numbers that steer the drawing. *Change:* The text, when it isn't fed from the control panel.\n- **Conditioning Zero Out**: An empty, neutral prompt. Distilled models run at CFG 1 and don't need a real negative.\n- **Empty Flux 2 Latent**: The blank canvas for FLUX-family models (FLUX 3, Krea 2, MOSS, Ideogram), at the chosen size. *Change:* Size: more pixels = more detail and time; the models are trained around 1–4 megapixels. *Here:* width 1024 · height 1024.\n- *Wiring* (Int): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 04 shows how switches work."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 23,
+   "type": "MarkdownNote",
+   "pos": [
+    910,
+    1148
+   ],
+   "size": [
+    1000,
+    249
+   ],
+   "flags": {},
+   "order": 23,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **KSampler** ×2: Draws: starts from noise and removes it in *steps*, steered by the prompt. The heart of every image model. *Change:* *steps*: more = finer detail, slower (distilled models are tuned for few). *cfg*: how strictly to follow the prompt (distilled models want 1). *seed*: another variation. *denoise* below 1 keeps part of an input image. *Here:* steps 15 · cfg 1 · sampler name er_sde · scheduler simple · denoise 1.\n- **VAE Decode** ×2: Turns the finished latent back into pixels.\n- **Save Image** ×2: Saves the picture to ComfyUI's output folder, with the whole workflow inside the PNG (drag it back in to reload). *Change:* *filename_prefix*: the subfolder/name. *Here:* filename prefix tutorials/14_bf16."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 24,
+   "type": "MarkdownNote",
+   "pos": [
+    2366,
+    1018
+   ],
+   "size": [
+    560,
+    207
+   ],
+   "flags": {},
+   "order": 24,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Blend Images** ×2: Mixes two pictures (opacity and blend mode). *Change:* *blend_factor*, *blend_mode*. *Here:* blend factor 1 · blend mode difference.\n- **Preview Image**: Shows the picture without saving it."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 25,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    3750
+   ],
+   "size": [
+    1000,
+    291
+   ],
+   "flags": {},
+   "order": 25,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "These load the model files once. Folders follow the model family (`flux/…`, `ltx/…`), like `data/models/diffusion_models/flux/` on disk.\n\n- **Load Diffusion Model** ×2: Loads the diffusion model: the network that actually draws, by removing noise step by step. *Change:* Only to try another model or precision. *weight_dtype* default keeps the file's own precision (bf16 = full quality). *Here:* unet name flux/flux3-image-klein-bf16.\n- **Load CLIP**: Loads the text encoder: the language model that turns your words into numbers the diffusion model understands. *type* must match the model family. *Change:* Nothing, unless you change the model: each model needs its own encoder and *type*. *Here:* clip name qwen3-vl/qwen3vl_4b_bf16 · type flux3.\n- **Load VAE**: Loads the VAE, the translator between pixels and the model's compressed *latent* space (about 8 to 16 times smaller per side). *Change:* Nothing: each model family has one VAE that matches it. *Here:* vae name flux/flux2-vae."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  }
+ ],
+ "links": [
+  [
+   1,
+   3,
+   0,
+   6,
+   4,
+   "INT"
+  ],
+  [
+   2,
+   7,
+   0,
+   8,
+   0,
+   "IMAGE"
+  ],
+  [
+   3,
+   3,
+   0,
+   9,
+   4,
+   "INT"
+  ],
+  [
+   4,
+   10,
+   0,
+   11,
+   0,
+   "IMAGE"
+  ],
+  [
+   5,
+   7,
+   0,
+   12,
+   0,
+   "IMAGE"
+  ],
+  [
+   6,
+   10,
+   0,
+   12,
+   1,
+   "IMAGE"
+  ],
+  [
+   7,
+   12,
+   0,
+   13,
+   0,
+   "IMAGE"
+  ],
+  [
+   8,
+   12,
+   0,
+   13,
+   1,
+   "IMAGE"
+  ],
+  [
+   9,
+   13,
+   0,
+   14,
+   0,
+   "IMAGE"
+  ],
+  [
+   10,
+   16,
+   0,
+   2,
+   0,
+   "CLIP"
+  ],
+  [
+   11,
+   2,
+   0,
+   4,
+   0,
+   "CONDITIONING"
+  ],
+  [
+   12,
+   15,
+   0,
+   6,
+   0,
+   "MODEL"
+  ],
+  [
+   13,
+   2,
+   0,
+   6,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   14,
+   4,
+   0,
+   6,
+   2,
+   "CONDITIONING"
+  ],
+  [
+   15,
+   5,
+   0,
+   6,
+   3,
+   "LATENT"
+  ],
+  [
+   16,
+   6,
+   0,
+   7,
+   0,
+   "LATENT"
+  ],
+  [
+   17,
+   17,
+   0,
+   7,
+   1,
+   "VAE"
+  ],
+  [
+   18,
+   18,
+   0,
+   9,
+   0,
+   "MODEL"
+  ],
+  [
+   19,
+   2,
+   0,
+   9,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   20,
+   4,
+   0,
+   9,
+   2,
+   "CONDITIONING"
+  ],
+  [
+   21,
+   5,
+   0,
+   9,
+   3,
+   "LATENT"
+  ],
+  [
+   22,
+   9,
+   0,
+   10,
+   0,
+   "LATENT"
+  ],
+  [
+   23,
+   17,
+   0,
+   10,
+   1,
+   "VAE"
+  ]
+ ],
+ "groups": [
+  {
+   "id": 1,
+   "title": "① Prompt, canvas and seed (shared)",
+   "bounding": [
+    -30,
+    -90,
+    620,
+    1343
+   ],
+   "color": "#3f789e",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 2,
+   "title": "② The same model at two precisions",
+   "bounding": [
+    880,
+    -90,
+    1248,
+    1517
+   ],
+   "color": "#2e6b6b",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 3,
+   "title": "③ What changed",
+   "bounding": [
+    2336,
+    -90,
+    620,
+    1345
+   ],
+   "color": "#8A8",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 4,
+   "title": "Models · one file, loaded twice",
+   "bounding": [
+    -30,
+    3160,
+    1176,
+    911
+   ],
+   "color": "#444",
+   "font_size": 28,
+   "flags": {}
+  }
+ ],
+ "config": {},
+ "extra": {
+  "ds": {
+   "scale": 0.55,
+   "offset": [
+    700,
+    120
+   ]
+  }
+ },
+ "version": 0.4
+}

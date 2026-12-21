@@ -7,16 +7,20 @@ nodes:
 
 models:
   diffusion_models:
-    # Qwen Image 2.1 Turbo: 8 steps
-    - url: https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/diffusion_models/qwen_image_2.1_turbo_int8_convrot.safetensors
-      name: qwen_image_2.1_turbo_int8_convrot.safetensors
+    # Qwen Image 2.1 (bf16), made Turbo by the LoRA below
+    - url: https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/diffusion_models/qwen_image_2.1_bf16.safetensors
+      name: qwen-image/qwen_image_2.1_bf16.safetensors
   text_encoders:
-    - url: https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/text_encoders/qwen3vl_8b_int8_convrot.safetensors
-      name: qwen3vl_8b_int8_convrot.safetensors
+    - url: https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/text_encoders/qwen3vl_8b_bf16.safetensors
+      name: qwen3-vl/qwen3vl_8b_bf16.safetensors
   vae:
     # Four channels: red, green, blue and alpha
     - url: https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/vae/qwen_image_2.1_vae_bf16.safetensors
-      name: qwen_image_2.1_vae_bf16.safetensors
+      name: qwen-image/qwen_image_2.1_vae_bf16.safetensors
+  loras:
+    # Turbo: Qwen Image 2.1 + the official Turbo LoRA, 8 steps (one model file instead of a second 14 GB Turbo model)
+    - url: https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/loras/qwen_image_2.1_turbo_lora_avg_rank_178_bf16.safetensors
+      name: qwen-image/qwen_image_2.1_turbo_lora_avg_rank_178_bf16.safetensors
 
 # The sample files, copied into data/input
 inputs:

@@ -1,371 +1,356 @@
-"""2-edit: change an existing image (Qwen Image 2.1 Edit) and see it from new angles (Qwen Image Edit 2511 + Multiple-Angles LoRA)."""
-from wf import G_HOOD, G_RESULT, G_STEP, USER, WORKFLOWS, Graph, add_teaching_notes, hf
+"""2-edit, in the house layout: change an existing image (Qwen Image 2.1) and see it from new angles (Qwen Image Edit 2511 +
+Multiple-Angles LoRA: tested against Qwen Image 2.1 on 2026-12-18, only 2511 + the LoRA turns the camera to an exact angle)."""
+from blocks import (G_FLOW, combo, flow_note, helper_row, helper_text, house_workflow, library_text, models_hood, prompt_step,
+                    qwen21_loaders, shot_hood)
+from wf import G_RESULT, WORKFLOWS, hf
 
-CX, SX = 430, 830
+# ============================================================================
+# Edit (Qwen Image 2.1)
+# ============================================================================
+
+CHANGES = [
+    ("Your own instruction only", ""),
+    ("Night", "Make it night: a dark sky, the street lights, windows and practical lamps switched on and glowing, wet reflections, realistic night lighting."),
+    ("Blue hour", "Relight it for blue hour just after sunset: a deep blue sky, the first lights on in the windows, cool ambient light with warm practicals."),
+    ("Golden hour", "Relight it for golden hour: a low warm sun from the side, long soft shadows, warm highlights on every surface."),
+    ("Overcast", "Relight it under a heavy overcast sky: soft flat light, muted colours, no hard shadows."),
+    ("Rain", "Make it rain: falling rain, wet shiny surfaces, puddles with reflections, a grey sky."),
+    ("Fog", "Fill the scene with thick atmospheric fog: the background fading into haze, the lights blooming softly."),
+    ("Winter", "Change the season to winter: fresh snow on the ground and ledges, cold blue light, breath fog."),
+    ("Period fix", "Remove every modern object (cars, signs, antennas, cables, plastic) and replace it with a period-correct equivalent."),
+    ("Remove people", "Remove all the people, filling in the background naturally where they were."),
+    ("Clean plate", "Remove the main subject completely and fill in the background behind it naturally: a clean plate."),
+    ("Black and white noir", "Turn it into a black-and-white film noir frame: high-contrast monochrome, hard key light, deep blacks."),
+    ("Concept art painting", "Turn it into a painterly concept-art illustration for a film, loose confident brush strokes, keeping the composition and the light."),
+    ("Anime background", "Turn it into hand-painted anime background art, clean shapes and soft gradients, keeping the composition."),
+]
+PICKERS = [("CHANGE", CHANGES, 0)]
 
 
-def edit_workflow():
-    g = Graph()
-    g.note((-660, -60), (600, 1250), """# Edit · Qwen Image 2.1
+def edit_instruction_step(g, x, y, num):
+    return prompt_step(g, x, y, pickers=["CHANGE"], title=f"{num} Write the instruction", image="IMAGE", canvas=False, prompt="INSTRUCTION",
+                       out="FINAL_INSTRUCTION", what_for="the edit",
+                       stack=("IMAGE", "REFERENCE"), stack_when="USE_REFERENCE")
 
-Change an existing image with a sentence: **replace**, **add**, **remove**, **restyle**, **relight**, change clothes, add text, put someone or something from another picture into it. Everything you don't mention stays as it was.
 
-**Qwen Image 2.1 Edit** won our side-by-side test for keeping the rest of the picture intact. About **20 seconds** per edit at the default work size.
-
-## How to use it
-1. **① Image**: the picture to change (a library result: swap in *Load Image (from Outputs)*).
-2. **② Instruction**: what to change, as one or two clear sentences.
-3. **③ Options**, all optional:
-   - **USE REFERENCE IMAGE**: also give it a second picture ("put the fox from the second image on the counter").
-   - **ONLY CHANGE PAINTED AREA**: paint a mask on the image (right-click → Open in MaskEditor) and only that area is replaced, the rest stays pixel-identical.
-4. **Run**. Result and before/after on the right, saved to `output/edit/`.
-
-## Edit again
-Happy with it? Load the result (*Load Image (from Outputs)* → `edit/`) and give the next instruction. Small steps beat one long instruction.""", title="START HERE")
-
-    # ① Image
-    n1 = g.note((0, 0), (400, 420), """**The image to change.** Any photo, render or library result.
-
-- **choose file to upload**, or drag an image onto the node.
-- For **ONLY CHANGE PAINTED AREA**: right-click this node → **Open in MaskEditor**, paint over the area, **Save**. The painted mask travels with the image.""", title="Your image")
-    load = g.node("LoadImage", (CX, 0), (520, 440), [("image", "edit_cafe.jpg"), ("upload", "image")], title="IMAGE", style=USER)
-    s_img = g.set_("IMAGE", load, 0, (CX, 470))
-    s_mask = g.set_("MASK", load, 1, (CX + 260, 470))
-    g.group("① Image", [n1, load, s_img, s_mask], G_STEP)
-
-    # ② Instruction
-    y = 620
-    n2 = g.note((0, y), (400, 420), """**Write it like an instruction to a retoucher.**
-
-- Say **what** and **where**: *Replace the chalkboard sign with a potted cactus.*
-- Text goes in quotes: *Add a pink neon sign on the back wall that reads "OPEN LATE".*
-- End with *Keep everything else the same.* It helps.
-- References: *the fox from the second image*, *the jacket from image 2*.
-- Other ideas: *make it night*, *change the season to winter*, *remove the people in the background*, *turn it into a watercolor*, *make him smile*.""",
-               title="How to write the instruction")
-    instr = g.node("PrimitiveStringMultiline", (CX, y), (520, 260),
-                   [("value", "Replace the chalkboard sign with a small potted cactus in a terracotta pot. Keep everything else the same.")],
-                   title="INSTRUCTION", style=USER)
-    s_instr = g.set_("INSTRUCTION", instr, 0, (CX, y + 290))
-    g.group("② Instruction", [n2, instr, s_instr], G_STEP)
-
-    # ③ Options
-    y = 1200
-    n3 = g.note((0, y), (400, 560), """**USE REFERENCE IMAGE**: on = the model also sees **REFERENCE IMAGE** (refer to it as *the second image*). Use it to bring in a person, product, outfit or style.
-
-**ONLY CHANGE PAINTED AREA**: on = the edit is pasted back only where you painted (with a soft edge), so the rest is untouched. Paint the mask first.
-
-**SEED**: randomize = a new variation each run; fixed = repeat.
-
-**WORK SIZE**: the size the model works at (long side about this many pixels). **1024** is fast (~20 s); **0** keeps your image's own size: sharper on big images, but much slower (2.5 MP ≈ 2.5 min).""",
-               title="Options")
-    use_ref = g.node("PrimitiveBoolean", (CX, y), (400, 70), [("value", False)], title="USE REFERENCE IMAGE", style=USER)
-    ref = g.node("LoadImage", (CX, y + 110), (400, 380), [("image", "edit_reference_fox.jpg"), ("upload", "image")], title="REFERENCE IMAGE", style=USER)
-    masked = g.node("PrimitiveBoolean", (CX + 440, y), (380, 70), [("value", False)], title="ONLY CHANGE PAINTED AREA", style=USER)
-    seed = g.node("PrimitiveInt", (CX + 440, y + 110), (380, 90), [("value", 7), ("control_after_generate", "randomize")], title="SEED", style=USER)
-    size = g.node("PrimitiveInt", (CX + 440, y + 240), (380, 90), [("value", 1024), ("control_after_generate", "fixed")], title="WORK SIZE", style=USER)
-    s_use = g.set_("USE_REFERENCE", use_ref, 0, (CX + 440, y + 380))
-    s_ref = g.set_("REFERENCE", ref, 0, (CX + 440, y + 430))
-    s_masked = g.set_("ONLY_MASKED", masked, 0, (CX + 440, y + 480))
-    s_seed = g.set_("SEED", seed, 0, (CX + 680, y + 380))
-    s_size = g.set_("WORK_SIZE", size, 0, (CX + 680, y + 430))
-    g.group("③ Options", [n3, use_ref, ref, masked, seed, size, s_use, s_ref, s_masked, s_seed, s_size], G_STEP)
-
-    # ---- under the hood: model
-    HY = 1980
-    unet = g.node("UNETLoader", (0, HY), (420, 90), [("unet_name", "qwen_image_2.1_int8_convrot.safetensors"), ("weight_dtype", "default")],
-                  models=hf("Comfy-Org/Qwen-Image-2.1", "diffusion_models/qwen_image_2.1_int8_convrot.safetensors", "diffusion_models"))
-    cache = g.node("QwenImage21Cache", (0, HY + 130), (420, 100), [("device", "auto"), ("dtype", "default")], title="Qwen 2.1 cache (speed-up)")
-    clip = g.node("CLIPLoader", (0, HY + 270), (420, 110), [("clip_name", "qwen3vl_8b_int8_convrot.safetensors"), ("type", "qwen_image"), ("device", "default")],
-                  models=hf("Comfy-Org/Qwen-Image-2.1", "text_encoders/qwen3vl_8b_int8_convrot.safetensors", "text_encoders"))
-    vae = g.node("VAELoader", (0, HY + 420), (420, 60), [("vae_name", "qwen_image_2.1_vae_bf16.safetensors")],
-                 models=hf("Comfy-Org/Qwen-Image-2.1", "vae/qwen_image_2.1_vae_bf16.safetensors", "vae"))
-    g.link(unet, 0, cache, "model")
-
-    x = 470
-    gi, gr, gt, gw, gu, gs = (g.get(n, (x, HY + i * 50)) for i, n in
-                              enumerate(("IMAGE", "REFERENCE", "INSTRUCTION", "WORK_SIZE", "USE_REFERENCE", "SEED")))
-    x = 730
-    enc_sockets = [{"name": "clip", "type": "CLIP"}, {"name": "images.image_1", "type": "IMAGE", "shape": 7, "label": "image_1"},
-                   {"name": "images.image_2", "type": "IMAGE", "shape": 7, "label": "image_2"}, {"name": "vae", "type": "VAE", "shape": 7}]
-    enc1 = g.node("TextEncodeQwenImage21", (x, HY), (400, 200), [("prompt", ""), ("negative_prompt", ""), ("resolution", 1024)],
-                  title="Encode: image + instruction", sockets=enc_sockets[:2] + enc_sockets[3:])
-    enc2 = g.node("TextEncodeQwenImage21", (x, HY + 240), (400, 200), [("prompt", ""), ("negative_prompt", ""), ("resolution", 1024)],
-                  title="Encode: image + reference + instruction", sockets=enc_sockets)
+def edit_model_step(g, x, y, num):
+    y0 = y + 270
+    gets = {n: g.get(n, (x, y0 + i * 50)) for i, n in
+            enumerate(("IMAGE", "REFERENCE", "FINAL_INSTRUCTION", "WORK_SIZE", "USE_REFERENCE", "SEED", "QWEN_MODEL", "QWEN_CLIP", "QWEN_VAE"))}
+    bx, cx, dx = x + 270, x + 710, x + 1110
+    socks = [{"name": "clip", "type": "CLIP"}, {"name": "images.image_1", "type": "IMAGE", "shape": 7, "label": "image_1"},
+             {"name": "images.image_2", "type": "IMAGE", "shape": 7, "label": "image_2"}, {"name": "vae", "type": "VAE", "shape": 7}]
+    enc1 = g.node("TextEncodeQwenImage21", (bx, y0), (400, 220), [("prompt", ""), ("negative_prompt", ""), ("resolution", 1024)],
+                  what="your image + the instruction", sockets=socks[:2] + socks[3:])
+    enc2 = g.node("TextEncodeQwenImage21", (bx, y0 + 260), (400, 220), [("prompt", ""), ("negative_prompt", ""), ("resolution", 1024)],
+                  what="your image + the reference + the instruction", sockets=socks)
     for enc in (enc1, enc2):
-        g.link(clip, 0, enc, "clip")
-        g.link(gi, 0, enc, "images.image_1")
-        g.link(vae, 0, enc, "vae")
-        g.link(gt, 0, enc, "prompt", "STRING")
-        g.link(gw, 0, enc, "resolution", "INT")
-    g.link(gr, 0, enc2, "images.image_2")
-    sw = [g.node("ComfySwitchNode", (x + 440, HY + i * 130), (320, 100), [("switch", False)], title=f"USE REFERENCE? · {part}")
+        g.link(gets["QWEN_CLIP"], 0, enc, "clip")
+        g.link(gets["IMAGE"], 0, enc, "images.image_1")
+        g.link(gets["QWEN_VAE"], 0, enc, "vae")
+        g.link(gets["FINAL_INSTRUCTION"], 0, enc, "prompt", "STRING")
+        g.link(gets["WORK_SIZE"], 0, enc, "resolution", "INT")
+    g.link(gets["REFERENCE"], 0, enc2, "images.image_2")
+    sw = [g.node("ComfySwitchNode", (cx, y0 + i * 140), (360, 100), [("switch", False)], what=f"USE REFERENCE IMAGE on = with it ({part})")
           for i, part in enumerate(("positive", "negative", "latent"))]
     for i, s in enumerate(sw):
         g.link(enc1, i, s, "on_false")
         g.link(enc2, i, s, "on_true")
-        g.link(gu, 0, s, "switch", "BOOLEAN")
-    ks = g.node("KSampler", (x + 800, HY), (360, 300),
-                [("seed", 7), ("control_after_generate", "fixed"), ("steps", 25), ("cfg", 1.0), ("sampler_name", "euler"),
-                 ("scheduler", "simple"), ("denoise", 1.0)], title="Sample · 25 steps")
-    dec = g.node("VAEDecode", (x + 800, HY + 340), (360, 50), [])
-    g.link(cache, 0, ks, "model")
-    g.link(sw[0], 0, ks, "positive")
-    g.link(sw[1], 0, ks, "negative")
-    g.link(sw[2], 0, ks, "latent_image")
-    g.link(gs, 0, ks, "seed", "INT")
+        g.link(gets["USE_REFERENCE"], 0, s, "switch", "BOOLEAN")
+    ks = g.node("KSampler", (dx, y0), (380, 300), [("seed", 7), ("control_after_generate", "fixed"), ("steps", 25), ("cfg", 1.0),
+                                                     ("sampler_name", "euler"), ("scheduler", "simple"), ("denoise", 1.0)], what="redraws it with the change (25 steps)")
+    dec = g.node("VAEDecode", (dx, y0 + 340), (380, 60), [], what="latent → pixels")
+    g.link(gets["QWEN_MODEL"], 0, ks, "model")
+    for i, part in enumerate(("positive", "negative", "latent_image")):
+        g.link(sw[i], 0, ks, part)
+    g.link(gets["SEED"], 0, ks, "seed", "INT")
     g.link(ks, 0, dec, "samples")
-    g.link(vae, 0, dec, "vae")
-    s_edit = g.set_("EDITED", dec, 0, (x + 800, HY + 430))
-    g.group("Model · Qwen Image 2.1 Edit (25 steps)", [unet, cache, clip, vae, gi, gr, gt, gw, gu, gs, enc1, enc2] + sw + [ks, dec, s_edit], G_HOOD)
+    g.link(gets["QWEN_VAE"], 0, dec, "vae")
+    note = flow_note(g, x, y, dx + 380 - x, """**Qwen Image 2.1** reads your image *and* the instruction together (its text model, Qwen3-VL, can see pictures), then redraws the image with the change in 25 steps. Two encoders: one with your image only, one also with the **REFERENCE IMAGE**; the three switches pick one (USE REFERENCE IMAGE) and the other never runs. **WORK SIZE** is the long side the model works at.""")
+    members = [note, *gets.values(), enc1, enc2, *sw, ks, dec, g.set_("EDITED", dec, 0, (dx, y0 + 440))]
+    g.group(f"{num} Make the change (Qwen Image 2.1)", members, G_FLOW)
+    return members
 
-    # ---- under the hood: paste back only the painted area
-    mx = 2280
-    ge, gi2, gm, go = (g.get(n, (mx, HY + i * 50)) for i, n in enumerate(("EDITED", "IMAGE", "MASK", "ONLY_MASKED")))
-    fit = g.node("ResizeImageMaskNode", (mx + 260, HY), (340, 130), [("resize_type", "match size"), ("resize_type.crop", "disabled"), ("scale_method", "lanczos")],
-                 title="Edited → original size",
-                 sockets=[{"name": "input", "type": "*"}, {"name": "resize_type.match", "type": "IMAGE,MASK"}])
-    grow = g.node("GrowMaskWithBlur", (mx + 260, HY + 170), (340, 300), [("expand", 8), ("incremental_expandrate", 0.0), ("tapered_corners", True), ("flip_input", False), ("blur_radius", 8.0), ("lerp_alpha", 1.0), ("decay_factor", 1.0), ("fill_holes", False)], title="Grow + soften the mask")
-    comp = g.node("ImageCompositeMasked", (mx + 640, HY), (340, 160), [("x", 0), ("y", 0), ("resize_source", False)], title="Paste the edit inside the mask")
-    pick = g.node("ComfySwitchNode", (mx + 640, HY + 200), (340, 100), [("switch", False)], title="ONLY CHANGE PAINTED AREA? pasted : full edit")
-    g.link(ge, 0, fit, "input")
-    g.link(gi2, 0, fit, "resize_type.match")
-    g.link(gm, 0, grow, "mask")
-    g.link(gi2, 0, comp, "destination")
+
+def edit_keep_step(g, x, y, num):
+    y0 = y + 270
+    gets = {n: g.get(n, (x, y0 + i * 50)) for i, n in enumerate(("EDITED", "IMAGE", "MASK", "ONLY_MASKED"))}
+    bx, cx = x + 270, x + 670
+    fit = g.node("ResizeImageMaskNode", (bx, y0), (370, 150), [("resize_type", "match size"), ("resize_type.crop", "disabled"), ("scale_method", "lanczos")],
+                 what="the edit back to your image's size", sockets=[{"name": "input", "type": "*"}, {"name": "resize_type.match", "type": "IMAGE,MASK"}])
+    grow = g.node("GrowMaskWithBlur", (bx, y0 + 190), (370, 300),
+                  [("expand", 8), ("incremental_expandrate", 0.0), ("tapered_corners", True), ("flip_input", False), ("blur_radius", 8.0),
+                   ("lerp_alpha", 1.0), ("decay_factor", 1.0), ("fill_holes", False)], what="grows and softens your painting")
+    comp = g.node("ImageCompositeMasked", (cx, y0), (370, 170), [("x", 0), ("y", 0), ("resize_source", False)], what="the edit only inside the painting")
+    pick = g.node("ComfySwitchNode", (cx, y0 + 210), (370, 100), [("switch", False)], what="ONLY CHANGE PAINTED AREA on = pasted")
+    g.link(gets["EDITED"], 0, fit, "input")
+    g.link(gets["IMAGE"], 0, fit, "resize_type.match")
+    g.link(gets["MASK"], 0, grow, "mask")
+    g.link(gets["IMAGE"], 0, comp, "destination")
     g.link(fit, 0, comp, "source")
     g.link(grow, 0, comp, "mask")
-    g.link(ge, 0, pick, "on_false")
+    g.link(gets["EDITED"], 0, pick, "on_false")
     g.link(comp, 0, pick, "on_true")
-    g.link(go, 0, pick, "switch", "BOOLEAN")
-    s_final = g.set_("FINAL_IMAGE", pick, 0, (mx + 640, HY + 340))
-    g.group("Only the painted area (when switched on)", [ge, gi2, gm, go, fit, grow, comp, pick, s_final], G_HOOD)
+    g.link(gets["ONLY_MASKED"], 0, pick, "switch", "BOOLEAN")
+    note = flow_note(g, x, y, cx + 370 - x, """Only with **ONLY CHANGE PAINTED AREA** on: the edit is resized to your image and pasted through your painted mask, grown and softened (Lesson 6's technique), so nothing outside it moves. Off: the full edit.""")
+    members = [note, *gets.values(), fit, grow, comp, pick, g.set_("FINAL_IMAGE", pick, 0, (cx, y0 + 350))]
+    g.group(f"{num} Keep the rest (ONLY CHANGE PAINTED AREA on)", members, G_FLOW)
+    return members
 
-    # Result
-    RX = 1460
-    gf = g.get("FINAL_IMAGE", (RX, 0))
-    gb = g.get("IMAGE", (RX, 1140))
-    gf2 = g.get("FINAL_IMAGE", (RX, 1190))
-    save = g.node("SaveImage", (RX + 260, 0), (900, 1080), [("filename_prefix", "edit/edit")], title="RESULT (saved to output/edit/)")
-    cmp_ = g.node("ImageCompare", (RX + 260, 1140), (900, 700), [], title="Before / after (drag the slider)")
-    g.link(gf, 0, save, "images")
-    g.link(gb, 0, cmp_, "image_a")
-    g.link(gf2, 0, cmp_, "image_b")
-    g.group("④ Result", [gf, gb, gf2, save, cmp_], G_RESULT)
 
-    g.note((-660, HY - 60), (600, 600), """## Under the hood
+def before_after_result(prefix, what):
+    def step(g, x, y, num):
+        gets = [g.get("FINAL_IMAGE", (x, 0)), g.get("IMAGE", (x, 1140)), g.get("FINAL_IMAGE", (x, 1190))]
+        save = g.node("SaveImage", (x + 270, 0), (900, 1080), [("filename_prefix", prefix)], what=what)
+        cmp_ = g.node("ImageCompare", (x + 270, 1140), (900, 700), [], what="before / after (drag)")
+        g.link(gets[0], 0, save, "images")
+        g.link(gets[1], 0, cmp_, "image_a")
+        g.link(gets[2], 0, cmp_, "image_b")
+        g.group(f"{num} Result", gets + [save, cmp_], G_RESULT)
+        return gets + [save, cmp_]
+    return step
 
-- **Model group**: the Qwen Image 2.1 edit model reads your image *and* your instruction together, then redraws the image with the change.
-- Two **encoders**: one sees only your image, one also sees the reference. Three **switches** pick which one the sampler uses (USE REFERENCE IMAGE); the other encoder never runs.
-- **Only the painted area**: the edit is resized back to your image's size and pasted through your mask, grown and softened by Grow Mask With Blur (the technique from Tutorial 06). With the toggle off, the full edit goes to the result.
 
-Nothing to change here for normal use.""", title="Under the hood")
-    add_teaching_notes(g, {
-        "license": "Qwen Research License (Qwen Image 2.1): research and non-commercial use.",
-        "built_note": """## How this was built
+def edit_workflow():
+    rows = [
+        ("Your image", """**IMAGE**: the picture to change: a still from **1-create**, a frame from your film, a render, a photo.
 
-Started from ComfyUI's template **Qwen Image 2.1: Image Edit**, unpacked:
+**To change one area**: right-click the image → **Open in MaskEditor**, paint over it, **Save**, and switch **ONLY CHANGE PAINTED AREA** on. The example already has the modern SUV painted.""", 560,
+         [("IMAGE", "LoadImage", 460, [("image", "edit_street.png"), ("upload", "image")], "the picture to change (paint here, optional)",
+           [("IMAGE", 0), ("MASK", 1)])]),
+        ("The change", """**INSTRUCTION**: what to change, like a note to a retoucher: **what** and **where**. With the **PROMPT HELPER** on, a short note is enough (*swap the SUV for a camel cart*): the helper looks at your image and writes the precise instruction.
 
-- **UNETLoader → QwenImage21Cache**: the 2.1 model with its speed-up cache.
-- **CLIPLoader** (Qwen3-VL 8B): a vision-language model: it *reads your image* as well as the instruction.
-- **TextEncodeQwenImage21**: makes the conditioning **and** the starting latent from your image(s); *resolution* = WORK SIZE.
-- **KSampler**: 25 steps, cfg 1, euler.
+**CHANGE**: a ready-made edit added to it (night, blue hour, golden hour, rain, fog, winter, period fix, remove people, clean plate, noir, concept art), or *Your own instruction only*.
 
-Left out from the template: its prompt enhancer (a 9B model that rewrites your instruction).
-Added: the reference toggle (two encoders + switches) and the paint-to-limit paste-back.
+Small steps beat one long instruction: edit, load the result, edit again.""", 640,
+         [("INSTRUCTION", "PrimitiveStringMultiline", 200,
+           [("value", "replace the modern silver SUV on the right with a wooden cart loaded with rolled rugs and water jars, a camel harnessed to it")], "your own words", None),
+          ("CHANGE", "CustomCombo", 110, combo([n for n, _ in CHANGES]), "a ready-made edit", None)]),
+        helper_row("Type a short note (*make it night*, *remove the car*) and it **looks at your image** and writes the exact instruction the edit model follows: what, where, how it is lit, and what must stay the same."),
+        ("Options", """**USE REFERENCE IMAGE**: on = the model also sees **REFERENCE IMAGE**; call it *the second image* (*replace the SUV with the vehicle from the second image*). For a product, a prop, an outfit, a face or a style. On, the model tends to bring the reference in even if you don't mention it: keep it off unless you need it.
 
-Compared with **Qwen Image Edit 2511** (used in *angles*): 2511 is faster (4 steps with the Lightning LoRA) and has more community LoRAs; 2.1 keeps the untouched parts more faithfully.
+**ONLY CHANGE PAINTED AREA**: on = the edit is pasted back only where you painted: the rest stays pixel-identical.
 
-**Try this**: steps 25 → 12 (faster, a bit rougher); WORK SIZE 0 on a big photo; an instruction with two changes vs two runs with one change each.""",
-        "next_note": """## Next →
+**SEED**: randomize = a new variation each run.
+
+**WORK SIZE**: the long side the model works at. **1024** is quick (~20 s); **0** keeps your image's size (sharper on big images, much slower).""", 900,
+         [("USE_REFERENCE_IMAGE", "PrimitiveBoolean", 70, [("value", False)], "on = also see the reference", [("USE_REFERENCE", 0)]),
+          ("REFERENCE_IMAGE", "LoadImage", 380, [("image", "edit_reference_rover.jpg"), ("upload", "image")], "a second picture", [("REFERENCE", 0)]),
+          ("ONLY_CHANGE_PAINTED_AREA", "PrimitiveBoolean", 70, [("value", False)], "on = keep the rest pixel-identical", [("ONLY_MASKED", 0)]),
+          ("SEED", "PrimitiveInt", 100, [("value", 7), ("control_after_generate", "randomize")], "same number = same result", None),
+          ("WORK_SIZE", "PrimitiveInt", 100, [("value", 1024), ("control_after_generate", "fixed")], "long side in pixels, 0 = your image's", None)])]
+    return house_workflow(
+        rows,
+        shot_hood(lambda g, x, y: qwen21_loaders(g, x, y, why="the edit model", full=True), helper=helper_text("edit_helper"), finish=False,
+                  texts=[("PROMPT_LIBRARY", library_text(PICKERS), "PROMPT LIBRARY: one line per ready-made edit, CHANGE · Name:: the words")]),
+        [edit_instruction_step, edit_model_step, edit_keep_step, before_after_result("edit/edit", "saved to output/edit/")],
+        """# Edit · Qwen Image 2.1
+
+Change an existing image with a sentence: **replace**, **add**, **remove**, **restyle**, **relight**, change the season or the time of day, fix a period detail, make a clean plate, bring in a product or prop from another picture. Everything you don't mention stays as it was.
+
+The example is a **continuity fix** from our sample film *The Cartographer*: a desert market street with one modern SUV that doesn't belong in that world, painted in the mask; the edit swaps it for a cart. The **REFERENCE IMAGE** is the film's sand rover, for *replace the SUV with the vehicle from the second image*.
+
+**Qwen Image 2.1** won our side-by-side test for keeping the rest of the picture intact. About **20 seconds** per edit.
+
+**If the result comes back unchanged and over-sharpened**, that seed missed the edit: change **SEED** and run again. We saw it on a dark night shot (seed 7 missed, seed 11 made the change); spelling the change out as a pose or an object helps too.
+
+## Read it left to right
+1. **CONTROL PANEL**: your IMAGE, the INSTRUCTION (a short note is enough), a ready-made CHANGE, the PROMPT HELPER, options.
+2. **① Write the instruction** (the helper looks at your image) → **② Make the change** → **③ Keep the rest** (only with a painted area) → **④ Result** (`output/edit/`), with before/after.
+
+## Edit again
+Load the result (*Load Image (from Outputs)* → `edit/`) and give the next instruction.""",
+        next_note="""## Next →
 
 - **Same subject from other angles**: **2-edit/angles**.
-- **VFX passes** of the edited image: **3-passes/passes**.
-- **Keep editing**: Load Image (from Outputs) → `edit/…`, new instruction.
+- **Fire, smoke, rain, lit by the scene**: **2-edit/add-fx**.
+- **The lens and film look**: **7-finish/lens-film-finish (image)**.
+- **VFX passes** of the edited image: **3-passes/passes**.""",
+        built="""## How this was built
 
-Results: `output/edit/`.""",
-    }, hood_y=HY, right_x=RX + 1200)
-    return g
+ComfyUI's template **Qwen Image 2.1: Image Edit**, unpacked: the 2.1 model with its speed-up cache, Qwen3-VL 8B as the text model (it reads your image too), *Text Encode Qwen Image 2.1* making the conditioning **and** the starting latent from your image(s), 25 steps at CFG 1.
+
+The template's prompt enhancer is replaced by the library's helper (Local or Qwen) with edit-specific instructions that look at your image. Added: CHANGE presets, the reference toggle (two encoders + switches) and the paint-to-limit paste-back.
+
+**Try this**: USE REFERENCE IMAGE on with *replace the SUV with the vehicle from the second image*; CHANGE *Night* with an empty INSTRUCTION; KSampler steps 25 → 12 (faster, a bit rougher); WORK SIZE 0 on a big photo.""",
+        license_="Qwen Research License (Qwen Image 2.1): research and non-commercial use.")
+
+
+# ============================================================================
+# Angles (Qwen Edit 2511 + Multiple-Angles LoRA)
+# ============================================================================
+
+VIEWS = [("front", 0), ("right", 90), ("back", 180), ("left", 270)]
+
+
+def angles_loaders(g, x, y):
+    unet = g.node("UNETLoader", (x, y), (440, 90), [("unet_name", "qwen_image_edit_2511_int8_convrot.safetensors"), ("weight_dtype", "default")],
+                  what="loads Qwen Image Edit 2511",
+                  models=hf("Comfy-Org/Qwen-Image-Edit_ComfyUI", "split_files/diffusion_models/qwen_image_edit_2511_int8_convrot.safetensors", "diffusion_models"))
+    angles = g.node("LoraLoaderModelOnly", (x, y + 140), (440, 110), [("lora_name", "qwen-image-edit-2511-multiple-angles-lora.safetensors"), ("strength_model", 1.0)],
+                    what="adds the Multiple Angles LoRA (camera moves)",
+                    models=[{"name": "qwen-image-edit-2511-multiple-angles-lora.safetensors", "directory": "loras",
+                             "url": "https://huggingface.co/fal/Qwen-Image-Edit-2511-Multiple-Angles-LoRA/resolve/main/qwen-image-edit-2511-multiple-angles-lora.safetensors"}])
+    shift = g.node("ModelSamplingAuraFlow", (x, y + 300), (440, 80), [("shift", 3.1), ("sampling", "flow")], what="the noise schedule (shift 3.1)")
+    norm = g.node("CFGNorm", (x, y + 420), (440, 80), [("strength", 1.0), ("pre_cfg", False)], what="keeps the colours steady")
+    light = g.node("LoraLoaderModelOnly", (x, y + 540), (440, 110), [("lora_name", "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors"), ("strength_model", 1.0)],
+                   what="adds the Lightning LoRA (4 steps instead of 40)",
+                   models=[{"name": "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors", "directory": "loras",
+                            "url": "https://huggingface.co/lightx2v/Qwen-Image-Edit-2511-Lightning/resolve/main/Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors"}])
+    clip = g.node("CLIPLoader", (x, y + 700), (440, 110), [("clip_name", "qwen_2.5_vl_7b_fp8_scaled.safetensors"), ("type", "qwen_image"), ("device", "default")],
+                  what="loads the text model (Qwen 2.5 VL 7B)",
+                  models=hf("Comfy-Org/HunyuanVideo_1.5_repackaged", "split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors", "text_encoders"))
+    vae = g.node("VAELoader", (x, y + 860), (440, 60), [("vae_name", "qwen_image_vae.safetensors")], what="loads the VAE (latent ↔ pixels)",
+                 models=hf("Comfy-Org/Qwen-Image_ComfyUI", "split_files/vae/qwen_image_vae.safetensors", "vae"))
+    for a, b in ((unet, angles), (angles, shift), (shift, norm), (norm, light)):
+        g.link(a, 0, b, "model")
+    return [unet, angles, shift, norm, light, clip, vae, g.set_("ANGLES_MODEL", light, 0, (x + 470, y + 550)),
+            g.set_("CLIP", clip, 0, (x + 470, y + 710)), g.set_("VAE", vae, 0, (x + 470, y + 870))]
+
+
+def edit_plus(g, pos, what):
+    return g.node("TextEncodeQwenImageEditPlus", pos, (360, 170), [("prompt", "")], what=what,
+                  sockets=[{"name": "clip", "type": "CLIP"}, {"name": "vae", "type": "VAE", "shape": 7}, {"name": "image1", "type": "IMAGE", "shape": 7}])
+
+
+def angles_prepare_step(g, x, y, num):
+    y0 = y + 270
+    gets = {n: g.get(n, (x, y0 + i * 50)) for i, n in enumerate(("IMAGE", "CLIP", "VAE"))}
+    bx = x + 270
+    scale = g.node("FluxKontextImageScale", (bx, y0), (360, 60), [], what="to a size the model likes")
+    venc = g.node("VAEEncode", (bx, y0 + 100), (360, 60), [], what="pixels → latent (the starting point)")
+    neg = edit_plus(g, (bx, y0 + 200), "the negative prompt (empty)")
+    neg_m = g.node("FluxKontextMultiReferenceLatentMethod", (bx, y0 + 410), (360, 80), [("reference_latents_method", "index_timestep_zero")],
+                   what="how to treat the reference")
+    g.link(gets["IMAGE"], 0, scale, "image")
+    g.link(scale, 0, venc, "pixels")
+    g.link(gets["VAE"], 0, venc, "vae")
+    g.link(gets["CLIP"], 0, neg, "clip")
+    g.link(gets["VAE"], 0, neg, "vae")
+    g.link(scale, 0, neg, "image1")
+    g.link(neg, 0, neg_m, "conditioning")
+    note = flow_note(g, x, y, 630, "Your subject is resized to a size Qwen Edit was trained on and encoded as the **starting latent**; the empty negative prompt sees it too.")
+    members = [note, *gets.values(), scale, venc, neg, neg_m, g.set_("SCALED", scale, 0, (bx, y0 + 530)), g.set_("START_LATENT", venc, 0, (bx, y0 + 580)),
+               g.set_("NEGATIVE", neg_m, 0, (bx, y0 + 630))]
+    g.group(f"{num} Prepare the subject", members, G_FLOW)
+    return members
+
+
+def angles_views_step(g, x, y, num):
+    y0 = y + 270
+    gets = {n: g.get(n, (x, y0 + i * 50)) for i, n in
+            enumerate(("CAMERA_PROMPT", "EXTRA", "SEED", "SCALED", "START_LATENT", "NEGATIVE", "ANGLES_MODEL", "CLIP", "VAE"))}
+    members, decoded = [], {}
+    for i, (name, deg) in enumerate([("your camera", None)] + VIEWS):
+        cx = x + 270 + i * 400
+        col = []
+        if deg is None:
+            src, slot = gets["CAMERA_PROMPT"], 0
+        else:
+            cam = g.node("CameraAngle", (cx, y0), (360, 160), [("horizontal_angle", deg), ("vertical_angle", 0), ("zoom", 5.0), ("view", "")],
+                         what=f"the {name} view ({deg}°)")
+            src, slot = cam, 1
+            col.append(cam)
+        join = g.node("StringConcatenate", (cx, y0 + 200), (360, 150), [("string_a", ""), ("string_b", ""), ("delimiter", ". ")],
+                      what=f"{name}: the angle + EXTRA")
+        pos = edit_plus(g, (cx, y0 + 390), f"{name}: encode with the subject")
+        pos_m = g.node("FluxKontextMultiReferenceLatentMethod", (cx, y0 + 600), (360, 80), [("reference_latents_method", "index_timestep_zero")],
+                       what="how to treat the reference")
+        ks = g.node("KSampler", (cx, y0 + 720), (360, 300), [("seed", 7), ("control_after_generate", "fixed"), ("steps", 4), ("cfg", 1.0),
+                                                              ("sampler_name", "euler"), ("scheduler", "simple"), ("denoise", 1.0)], what=f"{name}: 4 steps")
+        dec = g.node("VAEDecode", (cx, y0 + 1060), (360, 60), [], what="latent → pixels")
+        g.link(src, slot, join, "string_a", "STRING")
+        g.link(gets["EXTRA"], 0, join, "string_b", "STRING")
+        g.link(gets["CLIP"], 0, pos, "clip")
+        g.link(gets["VAE"], 0, pos, "vae")
+        g.link(gets["SCALED"], 0, pos, "image1")
+        g.link(join, 0, pos, "prompt", "STRING")
+        g.link(pos, 0, pos_m, "conditioning")
+        g.link(gets["ANGLES_MODEL"], 0, ks, "model")
+        g.link(pos_m, 0, ks, "positive")
+        g.link(gets["NEGATIVE"], 0, ks, "negative")
+        g.link(gets["START_LATENT"], 0, ks, "latent_image")
+        g.link(gets["SEED"], 0, ks, "seed", "INT")
+        g.link(ks, 0, dec, "samples")
+        g.link(gets["VAE"], 0, dec, "vae")
+        decoded[name] = dec
+        members += col + [join, pos, pos_m, ks, dec]
+    sx = x + 270 + 5 * 400
+    stitches = [g.node("ImageStitch", (sx, y0 + i * 200), (340, 160), [("direction", "right"), ("match_image_size", True), ("spacing_width", 16),
+                                                                       ("spacing_color", "white")], what=w)
+                for i, w in enumerate(("front | right", "+ back", "+ left: the sheet"))]
+    gt = g.get("TURNAROUND", (sx, y0 + 620))
+    pick = g.node("ComfySwitchNode", (sx, y0 + 680), (340, 100), [("switch", False)], what="TURNAROUND SHEET on = the sheet")
+    g.link(decoded["front"], 0, stitches[0], "image1")
+    g.link(decoded["right"], 0, stitches[0], "image2")
+    g.link(stitches[0], 0, stitches[1], "image1")
+    g.link(decoded["back"], 0, stitches[1], "image2")
+    g.link(stitches[1], 0, stitches[2], "image1")
+    g.link(decoded["left"], 0, stitches[2], "image2")
+    g.link(decoded["your camera"], 0, pick, "on_false")
+    g.link(stitches[2], 0, pick, "on_true")
+    g.link(gt, 0, pick, "switch", "BOOLEAN")
+    note = flow_note(g, x, y, sx + 340 - x, """Five columns: **your CAMERA ANGLE**, and **front / right / back / left** for the sheet. Each turns its angle into words the angles LoRA understands (*right side view, eye level, medium shot*), adds **EXTRA INSTRUCTION**, encodes it with your subject and draws it in 4 steps. The switch on the right only asks for what it needs: with TURNAROUND SHEET off, **only your angle runs**; on, the four views are stitched into a sheet.""")
+    members = [note, *gets.values(), *members, *stitches, gt, pick, g.set_("FINAL_IMAGE", pick, 0, (sx, y0 + 820))]
+    g.group(f"{num} Draw the view(s) (4 steps each)", members, G_FLOW)
+    return members
+
+
+def angles_result_step(g, x, y, num):
+    gf = g.get("FINAL_IMAGE", (x, 0))
+    save = g.node("SaveImage", (x + 270, 0), (1000, 1100), [("filename_prefix", "angles/view")], what="saved to output/angles/")
+    g.link(gf, 0, save, "images")
+    g.group(f"{num} Result", [gf, save], G_RESULT)
+    return [gf, save]
 
 
 def angles_workflow():
-    g = Graph()
-    g.note((-660, -60), (600, 1150), """# Angles · Qwen Image Edit 2511 + Multiple Angles
+    rows = [
+        ("Your subject", """**SUBJECT**: one clear subject (a person, product, building, room), well lit, ideally on a plain background. Full body for characters.
 
-See the same subject (a person, product, building, room) from a **new camera angle**: from the side, from behind, from above, closer or wider. The identity, clothes and details are kept.
+A result from **1-create** (Load Image (from Outputs)) or any photo.""", 480,
+         [("SUBJECT", "LoadImage", 420, [("image", "angles_ada.jpg"), ("upload", "image")], "the subject", [("IMAGE", 0)])]),
+        ("The camera", """**CAMERA ANGLE**: drag the camera in the 3D preview, or type:
+- **horizontal**: 0 front, 90 right side, 180 back, 270 left side
+- **vertical**: negative = from below, positive = from above
+- **zoom**: 0 wide … 10 close-up
 
-## How to use it
-1. **① Subject**: a clear picture of the subject. A plain background works best for characters and products.
-2. **② Camera**: drag the camera in **CAMERA ANGLE**'s 3D preview, or type the angles:
-   - **horizontal**: 0 front, 90 right side, 180 back, 270 left side
-   - **vertical**: negative = from below, positive = from above
-   - **zoom**: 0 wide … 10 close-up
-3. **TURNAROUND SHEET** on: instead of one view, it renders **front, right, back, left** and lays them out as a sheet (for character and product sheets, see 5-sheets).
-4. **Run**. Saved to `output/angles/`.
+**EXTRA INSTRUCTION** (optional): anything else, *keep the satchel visible*, *she holds the compass in one hand*.
 
-About **10 seconds** per view (4-step Lightning LoRA).""", title="START HERE")
+**TURNAROUND SHEET**: on = front, right, back and left side by side (about 26 s), for **5-sheets**.
 
-    n1 = g.note((0, 0), (400, 380), """**The subject.** One clear subject, well lit, ideally on a plain background. Full body for characters.
+**SEED**: a view drifts (a side view half turned to the back)? Run again with another seed.""", 860,
+         [("CAMERA_ANGLE", "CameraAngle", 420, [("horizontal_angle", 90), ("vertical_angle", 0), ("zoom", 5.0), ("view", "")], "where the camera is",
+           [("CAMERA_PROMPT", 1)]),
+          ("EXTRA_INSTRUCTION", "PrimitiveStringMultiline", 130, [("value", "")], "anything else (optional)", [("EXTRA", 0)]),
+          ("TURNAROUND_SHEET", "PrimitiveBoolean", 70, [("value", False)], "on = four views as a sheet", [("TURNAROUND", 0)]),
+          ("SEED", "PrimitiveInt", 100, [("value", 7), ("control_after_generate", "randomize")], "same number = same view", None)])]
+    return house_workflow(
+        rows, models_hood(angles_loaders), [angles_prepare_step, angles_views_step, angles_result_step],
+        """# Angles · Qwen Image Edit 2511 + Multiple Angles
 
-Use a result from **1-create** (Load Image (from Outputs)) or any photo.""", title="Your subject")
-    load = g.node("LoadImage", (CX, 0), (520, 400), [("image", "angles_character.jpg"), ("upload", "image")], title="SUBJECT", style=USER)
-    s_img = g.set_("IMAGE", load, 0, (CX, 430))
-    g.group("① Subject", [n1, load, s_img], G_STEP)
+See the same subject (a person, product, building, room) from a **new camera angle**: from the side, from behind, from above, closer or wider. Identity, clothes and details are kept. Or a **turnaround sheet**: front, right, back, left.
 
-    y = 580
-    n2 = g.note((0, y), (400, 500), """**CAMERA ANGLE** writes the shot as words the angles LoRA understands (e.g. *right side view, slightly from above, medium shot*). Drag in the 3D preview or type numbers.
+**Why this model:** we tested Qwen Image 2.1 on the same job. It manages a close-up, but its *side view* barely turns and *from above* doesn't move the camera; Qwen Edit 2511 with the **Multiple Angles LoRA** turns to the exact angle you set.
 
-**EXTRA INSTRUCTION** (optional): anything else, e.g. *keep the backpack visible*.
+## Read it left to right
+1. **CONTROL PANEL**: your SUBJECT and the CAMERA.
+2. **① Prepare the subject** → **② Draw the view(s)** → **③ Result** (`output/angles/`).
 
-**TURNAROUND SHEET**: on = four views (0°, 90°, 180°, 270°) at the same height and zoom, side by side. About 26 s.
-
-Views aren't always perfect (a side view can drift towards a back view): run again with another **SEED**, or fix one view on its own and swap it in.""", title="Camera")
-    cam = g.node("CameraAngle", (CX, y), (520, 420), [("horizontal_angle", 90), ("vertical_angle", 0), ("zoom", 5.0), ("view", "")],
-                 title="CAMERA ANGLE", style=USER)
-    extra = g.node("PrimitiveStringMultiline", (CX, y + 460), (520, 120), [("value", "")], title="EXTRA INSTRUCTION (optional)", style=USER)
-    sheet = g.node("PrimitiveBoolean", (CX, y + 620), (520, 70), [("value", False)], title="TURNAROUND SHEET", style=USER)
-    seed = g.node("PrimitiveInt", (CX, y + 730), (520, 90), [("value", 7), ("control_after_generate", "randomize")], title="SEED", style=USER)
-    s_cam = g.set_("CAMERA_PROMPT", cam, 1, (CX, y + 860))
-    s_extra = g.set_("EXTRA", extra, 0, (CX + 260, y + 860))
-    s_sheet = g.set_("TURNAROUND", sheet, 0, (CX, y + 910))
-    s_seed = g.set_("SEED", seed, 0, (CX + 260, y + 910))
-    g.group("② Camera", [n2, cam, extra, sheet, seed, s_cam, s_extra, s_sheet, s_seed], G_STEP)
-
-    # ---- model: Qwen Edit 2511 + Lightning + angles LoRA
-    HY = 1700
-    unet = g.node("UNETLoader", (0, HY), (420, 90), [("unet_name", "qwen_image_edit_2511_int8_convrot.safetensors"), ("weight_dtype", "default")],
-                  models=hf("Comfy-Org/Qwen-Image-Edit_ComfyUI", "split_files/diffusion_models/qwen_image_edit_2511_int8_convrot.safetensors", "diffusion_models"))
-    angles_lora = g.node("LoraLoaderModelOnly", (0, HY + 130), (420, 90),
-                         [("lora_name", "qwen-image-edit-2511-multiple-angles-lora.safetensors"), ("strength_model", 1.0)], title="Multiple Angles LoRA",
-                         models=[{"name": "qwen-image-edit-2511-multiple-angles-lora.safetensors", "directory": "loras",
-                                  "url": "https://huggingface.co/fal/Qwen-Image-Edit-2511-Multiple-Angles-LoRA/resolve/main/qwen-image-edit-2511-multiple-angles-lora.safetensors"}])
-    shift = g.node("ModelSamplingAuraFlow", (0, HY + 260), (420, 80), [("shift", 3.1), ("sampling", "flow")])
-    norm = g.node("CFGNorm", (0, HY + 380), (420, 80), [("strength", 1.0), ("pre_cfg", False)])
-    light = g.node("LoraLoaderModelOnly", (0, HY + 500), (420, 90),
-                   [("lora_name", "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors"), ("strength_model", 1.0)], title="Lightning LoRA (4 steps)",
-                   models=[{"name": "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors", "directory": "loras",
-                            "url": "https://huggingface.co/lightx2v/Qwen-Image-Edit-2511-Lightning/resolve/main/Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors"}])
-    clip = g.node("CLIPLoader", (0, HY + 630), (420, 110), [("clip_name", "qwen_2.5_vl_7b_fp8_scaled.safetensors"), ("type", "qwen_image"), ("device", "default")],
-                  models=hf("Comfy-Org/HunyuanVideo_1.5_repackaged", "split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors", "text_encoders"))
-    vae = g.node("VAELoader", (0, HY + 780), (420, 60), [("vae_name", "qwen_image_vae.safetensors")],
-                 models=hf("Comfy-Org/Qwen-Image_ComfyUI", "split_files/vae/qwen_image_vae.safetensors", "vae"))
-    for a, b in ((unet, angles_lora), (angles_lora, shift), (shift, norm), (norm, light)):
-        g.link(a, 0, b, "model")
-
-    x = 470
-    gi, gc, ge, gs = (g.get(n, (x, HY + i * 50)) for i, n in enumerate(("IMAGE", "CAMERA_PROMPT", "EXTRA", "SEED")))
-    scale = g.node("FluxKontextImageScale", (x, HY + 230), (360, 50), [], title="Scale to a size the model likes")
-    venc = g.node("VAEEncode", (x, HY + 320), (360, 50), [])
-    g.link(gi, 0, scale, "image")
-    g.link(scale, 0, venc, "pixels")
-    g.link(vae, 0, venc, "vae")
-    neg = g.node("TextEncodeQwenImageEditPlus", (x, HY + 420), (360, 160), [("prompt", "")], title="Negative (empty)",
-                 sockets=[{"name": "clip", "type": "CLIP"}, {"name": "vae", "type": "VAE", "shape": 7}, {"name": "image1", "type": "IMAGE", "shape": 7}])
-    neg_m = g.node("FluxKontextMultiReferenceLatentMethod", (x, HY + 620), (360, 80), [("reference_latents_method", "index_timestep_zero")])
-    g.link(clip, 0, neg, "clip")
-    g.link(vae, 0, neg, "vae")
-    g.link(scale, 0, neg, "image1")
-    g.link(neg, 0, neg_m, "conditioning")
-
-    # one view per angle: the camera's own angle, plus four fixed ones for the sheet
-    views = [("camera", None)] + [(name, deg) for name, deg in (("front", 0), ("right", 90), ("back", 180), ("left", 270))]
-    decoded = {}
-    vx = 880
-    for i, (name, deg) in enumerate(views):
-        cx = vx + i * 400
-        nodes = []
-        if deg is None:
-            prompt_src = gc
-        else:
-            cam_fixed = g.node("CameraAngle", (cx, HY), (360, 150), [("horizontal_angle", deg), ("vertical_angle", 0), ("zoom", 5.0), ("view", "")],
-                               title=f"{name} ({deg}°)")
-            prompt_src = cam_fixed
-            nodes.append(cam_fixed)
-        join = g.node("StringConcatenate", (cx, HY + 190), (360, 140), [("string_a", ""), ("string_b", ""), ("delimiter", ". ")],
-                      title=f"{name}: angle + extra instruction")
-        pos = g.node("TextEncodeQwenImageEditPlus", (cx, HY + 370), (360, 160), [("prompt", "")], title=f"{name}: encode",
-                     sockets=[{"name": "clip", "type": "CLIP"}, {"name": "vae", "type": "VAE", "shape": 7}, {"name": "image1", "type": "IMAGE", "shape": 7}])
-        pos_m = g.node("FluxKontextMultiReferenceLatentMethod", (cx, HY + 570), (360, 80), [("reference_latents_method", "index_timestep_zero")])
-        ks = g.node("KSampler", (cx, HY + 690), (360, 300),
-                    [("seed", 7), ("control_after_generate", "fixed"), ("steps", 4), ("cfg", 1.0), ("sampler_name", "euler"),
-                     ("scheduler", "simple"), ("denoise", 1.0)], title=f"{name}: 4 steps")
-        dec = g.node("VAEDecode", (cx, HY + 1030), (360, 50), [])
-        g.link(prompt_src, 1 if deg is not None else 0, join, "string_a", "STRING")
-        g.link(ge, 0, join, "string_b", "STRING")
-        g.link(clip, 0, pos, "clip")
-        g.link(vae, 0, pos, "vae")
-        g.link(scale, 0, pos, "image1")
-        g.link(join, 0, pos, "prompt", "STRING")
-        g.link(pos, 0, pos_m, "conditioning")
-        g.link(light, 0, ks, "model")
-        g.link(pos_m, 0, ks, "positive")
-        g.link(neg_m, 0, ks, "negative")
-        g.link(venc, 0, ks, "latent_image")
-        g.link(gs, 0, ks, "seed", "INT")
-        g.link(ks, 0, dec, "samples")
-        g.link(vae, 0, dec, "vae")
-        decoded[name] = dec
-        nodes += [join, pos, pos_m, ks, dec]
-        if i == 0:
-            first_view_nodes = nodes
-        else:
-            first_view_nodes += nodes
-    sx = vx + 5 * 400
-    row1 = g.node("ImageStitch", (sx, HY), (340, 160), [("direction", "right"), ("match_image_size", True), ("spacing_width", 16), ("spacing_color", "white")],
-                  title="front | right")
-    row2 = g.node("ImageStitch", (sx, HY + 200), (340, 160), [("direction", "right"), ("match_image_size", True), ("spacing_width", 16), ("spacing_color", "white")],
-                  title="+ back")
-    row3 = g.node("ImageStitch", (sx, HY + 400), (340, 160), [("direction", "right"), ("match_image_size", True), ("spacing_width", 16), ("spacing_color", "white")],
-                  title="+ left: the sheet")
-    gt = g.get("TURNAROUND", (sx, HY + 600))
-    pick = g.node("ComfySwitchNode", (sx, HY + 650), (340, 100), [("switch", False)], title="TURNAROUND? sheet : one view")
-    g.link(decoded["front"], 0, row1, "image1")
-    g.link(decoded["right"], 0, row1, "image2")
-    g.link(row1, 0, row2, "image1")
-    g.link(decoded["back"], 0, row2, "image2")
-    g.link(row2, 0, row3, "image1")
-    g.link(decoded["left"], 0, row3, "image2")
-    g.link(decoded["camera"], 0, pick, "on_false")
-    g.link(row3, 0, pick, "on_true")
-    g.link(gt, 0, pick, "switch", "BOOLEAN")
-    s_final = g.set_("FINAL_IMAGE", pick, 0, (sx, HY + 790))
-    g.group("Model · Qwen Edit 2511 + Angles + Lightning (4 steps per view)",
-            [unet, angles_lora, shift, norm, light, clip, vae, gi, gc, ge, gs, scale, venc, neg, neg_m] + first_view_nodes
-            + [row1, row2, row3, gt, pick, s_final], G_HOOD)
-
-    RX = 1460
-    gf = g.get("FINAL_IMAGE", (RX, 0))
-    save = g.node("SaveImage", (RX + 260, 0), (1000, 1100), [("filename_prefix", "angles/view")], title="RESULT (saved to output/angles/)")
-    g.link(gf, 0, save, "images")
-    g.group("③ Result", [gf, save], G_RESULT)
-
-    g.note((-660, HY - 60), (600, 560), """## Under the hood
-
-- **Models**: Qwen Image Edit 2511, then two LoRAs: **Multiple Angles** (teaches it camera moves) and **Lightning** (4 steps instead of 40).
-- **CameraAngle** turns the angle numbers into a shot description; it's joined with your extra instruction and encoded together with the subject image.
-- Five sampler columns: your camera angle, and front / right / back / left for the sheet. The switch at the end only asks for what it needs, so with TURNAROUND off **only your angle runs**.""", title="Under the hood")
-    add_teaching_notes(g, {
-        "license": "Apache 2.0 (Qwen Image Edit 2511, its Lightning and Multiple-Angles LoRAs).",
-        "built_note": """## How this was built
-
-Started from ComfyUI's template **Generate Multiple Angles with 3D Camera Node** (Qwen Edit 2511 + Multiple Angles LoRA), unpacked:
-
-- **UNETLoader → Multiple Angles LoRA → ModelSamplingAuraFlow (3.1) → CFGNorm → Lightning LoRA**: a chain of model patches. LoRAs are small add-ons that teach a model something new.
-- **FluxKontextImageScale**: resizes the subject to a size the model was trained on.
-- **TextEncodeQwenImageEditPlus**: encodes the instruction *with* the image (image1); **FluxKontextMultiReferenceLatentMethod** tells the model how to treat that reference.
-- **KSampler**: 4 steps, cfg 1 (thanks to Lightning).
-
-Added: the turnaround (four fixed CameraAngle nodes, ImageStitch into a sheet) and the lazy switch.
-
-**Try this**: vertical 45 (from above); zoom 9 (close-up); horizontal 135 (back three-quarter); EXTRA *she is smiling*.""",
-        "next_note": """## Next →
+About **10 seconds** per view (4-step Lightning LoRA).""",
+        next_note="""## Next →
 
 - **Character and environment sheets**: **5-sheets** builds on the turnaround.
 - **Change something in a view**: **2-edit/edit**.
-- **Make a view move**: **4-video**.
+- **Make a view move**: **4-video**.""",
+        built="""## How this was built
 
-Results: `output/angles/`.""",
-    }, hood_y=HY, right_x=RX + 1300)
-    return g
+ComfyUI's template **Generate Multiple Angles with 3D Camera Node** (Qwen Edit 2511 + Multiple Angles LoRA), unpacked: a chain of model patches (the angles LoRA, *ModelSamplingAuraFlow* 3.1, *CFGNorm*, the 4-step **Lightning** LoRA), *Flux Kontext Image Scale*, *Text Encode Qwen Image Edit Plus* with the subject as image1, 4 steps at CFG 1.
+
+Added: the turnaround (four fixed *Camera Angle* nodes stitched into a sheet) behind a lazy switch.
+
+**Try this**: vertical 45 (from above); zoom 9 (close-up); horizontal 135 (back three-quarter); EXTRA *she looks over her shoulder*.""",
+        license_="Apache 2.0 (Qwen Image Edit 2511, its Lightning and Multiple-Angles LoRAs).")
 
 
 def build():

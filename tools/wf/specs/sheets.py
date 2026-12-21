@@ -1,234 +1,203 @@
-"""5-sheets: character and environment sheets, every panel a camera angle and/or an instruction on Qwen Edit 2511."""
-from wf import G_HOOD, G_RESULT, G_STEP, USER, WORKFLOWS, Graph, add_teaching_notes, hf
+"""5-sheets, in the house layout: character and environment sheets, every panel a camera angle and/or an instruction on
+Qwen Edit 2511 + the Multiple Angles LoRA (the 2-edit/angles machinery, once per panel)."""
+from blocks import G_FLOW, flow_note, house_workflow, models_hood
+from specs.edit import angles_loaders, angles_prepare_step, edit_plus
+from wf import G_RESULT, WORKFLOWS
 
-CX = 430
-EDIT_SOCKETS = [{"name": "clip", "type": "CLIP"}, {"name": "vae", "type": "VAE", "shape": 7}, {"name": "image1", "type": "IMAGE", "shape": 7}]
+COL = 400
 
 
-def qwen_angles_models(g, x, y):
-    unet = g.node("UNETLoader", (x, y), (420, 90), [("unet_name", "qwen_image_edit_2511_int8_convrot.safetensors"), ("weight_dtype", "default")],
-                  models=hf("Comfy-Org/Qwen-Image-Edit_ComfyUI", "split_files/diffusion_models/qwen_image_edit_2511_int8_convrot.safetensors", "diffusion_models"))
-    angles = g.node("LoraLoaderModelOnly", (x, y + 130), (420, 90), [("lora_name", "qwen-image-edit-2511-multiple-angles-lora.safetensors"), ("strength_model", 1.0)],
-                    title="Multiple Angles LoRA", models=[{"name": "qwen-image-edit-2511-multiple-angles-lora.safetensors", "directory": "loras",
-                                                          "url": "https://huggingface.co/fal/Qwen-Image-Edit-2511-Multiple-Angles-LoRA/resolve/main/qwen-image-edit-2511-multiple-angles-lora.safetensors"}])
-    shift = g.node("ModelSamplingAuraFlow", (x, y + 260), (420, 80), [("shift", 3.1), ("sampling", "flow")])
-    norm = g.node("CFGNorm", (x, y + 380), (420, 80), [("strength", 1.0), ("pre_cfg", False)])
-    light = g.node("LoraLoaderModelOnly", (x, y + 500), (420, 90), [("lora_name", "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors"), ("strength_model", 1.0)],
-                   title="Lightning LoRA (4 steps)", models=[{"name": "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors", "directory": "loras",
-                                                              "url": "https://huggingface.co/lightx2v/Qwen-Image-Edit-2511-Lightning/resolve/main/Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors"}])
-    clip = g.node("CLIPLoader", (x, y + 630), (420, 110), [("clip_name", "qwen_2.5_vl_7b_fp8_scaled.safetensors"), ("type", "qwen_image"), ("device", "default")],
-                  models=hf("Comfy-Org/HunyuanVideo_1.5_repackaged", "split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors", "text_encoders"))
-    vae = g.node("VAELoader", (x, y + 780), (420, 60), [("vae_name", "qwen_image_vae.safetensors")],
-                 models=hf("Comfy-Org/Qwen-Image_ComfyUI", "split_files/vae/qwen_image_vae.safetensors", "vae"))
-    for a, b in ((unet, angles), (angles, shift), (shift, norm), (norm, light)):
-        g.link(a, 0, b, "model")
-    return [unet, angles, shift, norm, light, clip, vae], light, clip, vae
+def panels_step(spec):
+    """One column per panel: camera (+ its instruction) → encode with the subject → 4 steps → decode → label."""
+    def step(g, x, y, num):
+        y0 = y + 270
+        nv = len(spec["variants"])
+        gets = {n: g.get(n, (x, y0 + i * 50)) for i, n in
+                enumerate(["SCALED", "START_LATENT", "NEGATIVE", "SEED", "ANGLES_MODEL", "CLIP", "VAE"] + [f"VARIANT_{i + 1}" for i in range(nv)])}
+        members = list(gets.values())
+        for i, panel in enumerate(spec["panels"]):
+            cx = x + 270 + i * COL
+            lab_ = panel["label"]
+            cam = g.node("CameraAngle", (cx, y0), (360, 160), [("horizontal_angle", panel["h"]), ("vertical_angle", panel.get("v", 0)),
+                                                               ("zoom", panel.get("zoom", 5.0)), ("view", "")], what=f"{lab_}: the camera")
+            join = g.node("StringConcatenate", (cx, y0 + 200), (360, 150), [("string_a", ""), ("string_b", panel.get("text", "")), ("delimiter", ". ")],
+                          what=f"{lab_}: camera + instruction")
+            pos = edit_plus(g, (cx, y0 + 390), f"{lab_}: encode with the subject")
+            pos_m = g.node("FluxKontextMultiReferenceLatentMethod", (cx, y0 + 600), (360, 80), [("reference_latents_method", "index_timestep_zero")],
+                           what="how to treat the reference")
+            ks = g.node("KSampler", (cx, y0 + 720), (360, 300), [("seed", 7), ("control_after_generate", "fixed"), ("steps", 4), ("cfg", 1.0),
+                                                                 ("sampler_name", "euler"), ("scheduler", "simple"), ("denoise", 1.0)],
+                        what=f"{lab_}: 4 steps")
+            dec = g.node("VAEDecode", (cx, y0 + 1060), (360, 60), [], what="latent → pixels")
+            lab = g.node("AddLabel", (cx, y0 + 1160), (360, 300), [("text_x", 16), ("text_y", 10), ("height", 56), ("font_size", 36), ("font_color", "white"),
+                                                                   ("label_color", "#111111"), ("font", "TTNorms-Black.otf"), ("text", lab_),
+                                                                   ("direction", "down")], what=f"{lab_}: the caption")
+            g.link(cam, 1, join, "string_a", "STRING")
+            if "variant" in panel:
+                g.link(gets[f"VARIANT_{panel['variant'] + 1}"], 0, join, "string_b", "STRING")
+            g.link(gets["CLIP"], 0, pos, "clip")
+            g.link(gets["VAE"], 0, pos, "vae")
+            g.link(gets["SCALED"], 0, pos, "image1")
+            g.link(join, 0, pos, "prompt", "STRING")
+            g.link(pos, 0, pos_m, "conditioning")
+            g.link(gets["ANGLES_MODEL"], 0, ks, "model")
+            g.link(pos_m, 0, ks, "positive")
+            g.link(gets["NEGATIVE"], 0, ks, "negative")
+            g.link(gets["START_LATENT"], 0, ks, "latent_image")
+            g.link(gets["SEED"], 0, ks, "seed", "INT")
+            g.link(ks, 0, dec, "samples")
+            g.link(gets["VAE"], 0, dec, "vae")
+            g.link(dec, 0, lab, "image")
+            members += [cam, join, pos, pos_m, ks, dec, lab, g.set_(f"PANEL_{i + 1}", lab, 0, (cx, y0 + 1500))]
+        note = flow_note(g, x, y, 270 + len(spec["panels"]) * COL - 40, f"""One column per panel ({len(spec['panels'])} panels): *Camera Angle* gives the view in words (horizontal, vertical, zoom), joined with the panel's instruction (an expression, a mood); *Text Encode Qwen Image Edit Plus* reads it with your subject; **4 steps** with the Lightning LoRA; *Add Label* writes the caption. All panels share one **SEED**, so the light and the style stay consistent.""")
+        members.insert(0, note)
+        g.group(f"{num} Draw the panels", members, G_FLOW)
+        return members
+    return step
+
+
+def layout_step(spec):
+    def step(g, x, y, num):
+        y0 = y + 270
+        n = len(spec["panels"])
+        gets = [g.get(f"PANEL_{i + 1}", (x, y0 + i * 50)) for i in range(n)] + [g.get("NAME", (x, y0 + n * 50))]
+        bx = x + 270
+        members = list(gets)
+        rows = []
+        for r in range(0, n, 4):
+            prev = gets[r]
+            for k, nxt in enumerate(gets[r + 1:min(r + 4, n)]):
+                st = g.node("ImageStitch", (bx + (r // 4) * 380, y0 + k * 200), (340, 170),
+                            [("direction", "right"), ("match_image_size", True), ("spacing_width", 12), ("spacing_color", "white")],
+                            what=f"row {r // 4 + 1}: panel {r + k + 2} on the right")
+                g.link(prev, 0, st, "image1")
+                g.link(nxt, 0, st, "image2")
+                members.append(st)
+                prev = st
+            rows.append(prev)
+        cx = bx + len(rows) * 380
+        sheet = rows[0]
+        for k, row in enumerate(rows[1:]):
+            st = g.node("ImageStitch", (cx, y0 + k * 200), (340, 170), [("direction", "down"), ("match_image_size", True), ("spacing_width", 12),
+                                                                        ("spacing_color", "white")], what="stacks the rows")
+            g.link(sheet, 0, st, "image1")
+            g.link(row, 0, st, "image2")
+            members.append(st)
+            sheet = st
+        title = g.node("AddLabel", (cx, y0 + 240), (340, 300), [("text_x", 24), ("text_y", 18), ("height", 110), ("font_size", 72), ("font_color", "white"),
+                                                                 ("label_color", "#111111"), ("font", "TTNorms-Black.otf"), ("text", spec["name"]),
+                                                                 ("direction", "up")], what="the NAME on top")
+        g.link(sheet, 0, title, "image")
+        g.link(gets[-1], 0, title, "text", "STRING")
+        note = flow_note(g, x, y, cx + 340 - x, "*Stitch Images* puts four panels in a row and stacks the rows; *Add Label* writes the **NAME** across the top.")
+        members = [note] + members + [title, g.set_("SHEET", title, 0, (cx, y0 + 580))]
+        g.group(f"{num} Lay out the sheet", members, G_FLOW)
+        return members
+    return step
+
+
+def sheet_result(prefix):
+    def step(g, x, y, num):
+        gs = g.get("SHEET", (x, 0))
+        save = g.node("SaveImage", (x + 270, 0), (1300, 1000), [("filename_prefix", prefix)], what="saved to output/sheets/")
+        g.link(gs, 0, save, "images")
+        g.group(f"{num} Result", [gs, save], G_RESULT)
+        return [gs, save]
+    return step
 
 
 def sheet_workflow(spec):
-    g = Graph()
-    g.note((-660, -60), (600, 1150), spec["start_note"], title="START HERE")
-
-    n1 = g.note((0, 0), (400, 420), spec["subject_note"], title="Your subject")
-    load = g.node("LoadImage", (CX, 0), (560, 420), [("image", spec["asset"]), ("upload", "image")], title=spec["subject_title"], style=USER)
-    name = g.node("PrimitiveStringMultiline", (CX, 460), (560, 90), [("value", spec["name"])], title="NAME (sheet title)", style=USER)
-    s_img = g.set_("SUBJECT", load, 0, (CX, 590))
-    s_name = g.set_("NAME", name, 0, (CX + 280, 590))
-    g.group("① Subject", [n1, load, name, s_img, s_name], G_STEP)
-
-    y = 760
-    n2 = g.note((0, y), (400, 440), spec["variants_note"], title=spec["variants_title"])
-    variants, vsets = [], []
-    for i, (title, default) in enumerate(spec["variants"]):
-        v = g.node("PrimitiveStringMultiline", (CX, y + i * 130), (560, 100), [("value", default)], title=title, style=USER)
-        variants.append(v)
-        vsets.append(g.set_(f"VARIANT_{i + 1}", v, 0, (CX + 600, y + i * 130 + 30)))
-    seed = g.node("PrimitiveInt", (CX, y + 400), (560, 90), [("value", 7), ("control_after_generate", "randomize")], title="SEED", style=USER)
-    vsets.append(g.set_("SEED", seed, 0, (CX + 600, y + 430)))
-    g.group(f"② {spec['variants_title']}", [n2] + variants + [seed] + vsets, G_STEP)
-
-    HY = y + 680
-    models, model, clip, vae = qwen_angles_models(g, 0, HY)
-    x = 470
-    gi = g.get("SUBJECT", (x, HY))
-    gs = g.get("SEED", (x, HY + 50))
-    gvars = [g.get(f"VARIANT_{i + 1}", (x, HY + 100 + i * 50)) for i in range(len(spec["variants"]))]
-    scale = g.node("FluxKontextImageScale", (x, HY + 300), (360, 50), [])
-    venc = g.node("VAEEncode", (x, HY + 390), (360, 50), [])
-    neg = g.node("TextEncodeQwenImageEditPlus", (x, HY + 480), (360, 160), [("prompt", "")], title="Negative (empty)", sockets=EDIT_SOCKETS)
-    neg_m = g.node("FluxKontextMultiReferenceLatentMethod", (x, HY + 680), (360, 80), [("reference_latents_method", "index_timestep_zero")])
-    g.link(gi, 0, scale, "image")
-    g.link(scale, 0, venc, "pixels")
-    g.link(vae, 0, venc, "vae")
-    g.link(clip, 0, neg, "clip")
-    g.link(vae, 0, neg, "vae")
-    g.link(scale, 0, neg, "image1")
-    g.link(neg, 0, neg_m, "conditioning")
-    hood = models + [gi, gs] + gvars + [scale, venc, neg, neg_m]
-
-    labelled = []
-    for i, panel in enumerate(spec["panels"]):
-        cx = 880 + i * 400
-        cam = g.node("CameraAngle", (cx, HY), (360, 150), [("horizontal_angle", panel["h"]), ("vertical_angle", panel.get("v", 0)),
-                                                          ("zoom", panel.get("zoom", 5.0)), ("view", "")], title=f"{panel['label']}: camera")
-        join = g.node("StringConcatenate", (cx, HY + 190), (360, 140), [("string_a", ""), ("string_b", panel.get("text", "")), ("delimiter", ". ")],
-                      title=f"{panel['label']}: camera + instruction")
-        pos = g.node("TextEncodeQwenImageEditPlus", (cx, HY + 370), (360, 160), [("prompt", "")], title=f"{panel['label']}: encode", sockets=EDIT_SOCKETS)
-        pos_m = g.node("FluxKontextMultiReferenceLatentMethod", (cx, HY + 570), (360, 80), [("reference_latents_method", "index_timestep_zero")])
-        ks = g.node("KSampler", (cx, HY + 690), (360, 300), [("seed", 7), ("control_after_generate", "fixed"), ("steps", 4), ("cfg", 1.0),
-                                                            ("sampler_name", "euler"), ("scheduler", "simple"), ("denoise", 1.0)], title=f"{panel['label']}: 4 steps")
-        dec = g.node("VAEDecode", (cx, HY + 1030), (360, 50), [])
-        lab = g.node("AddLabel", (cx, HY + 1120), (360, 300), [("text_x", 16), ("text_y", 10), ("height", 56), ("font_size", 36), ("font_color", "white"),
-                                                               ("label_color", "#111111"), ("font", "TTNorms-Black.otf"), ("text", panel["label"]), ("direction", "down")],
-                      title=f"{panel['label']}: label")
-        g.link(cam, 1, join, "string_a", "STRING")
-        if "variant" in panel:
-            g.link(gvars[panel["variant"]], 0, join, "string_b", "STRING")
-        g.link(clip, 0, pos, "clip")
-        g.link(vae, 0, pos, "vae")
-        g.link(scale, 0, pos, "image1")
-        g.link(join, 0, pos, "prompt", "STRING")
-        g.link(pos, 0, pos_m, "conditioning")
-        g.link(model, 0, ks, "model")
-        g.link(pos_m, 0, ks, "positive")
-        g.link(neg_m, 0, ks, "negative")
-        g.link(venc, 0, ks, "latent_image")
-        g.link(gs, 0, ks, "seed", "INT")
-        g.link(ks, 0, dec, "samples")
-        g.link(vae, 0, dec, "vae")
-        g.link(dec, 0, lab, "image")
-        labelled.append(lab)
-        hood += [cam, join, pos, pos_m, ks, dec, lab]
-
-    # layout: rows of four, then the title on top
-    sx = 880 + len(spec["panels"]) * 400
-    rows = []
-    for r in range(0, len(labelled), 4):
-        prev = labelled[r]
-        for k, nxt in enumerate(labelled[r + 1:r + 4]):
-            st = g.node("ImageStitch", (sx, HY + (r // 4) * 640 + k * 190), (340, 160),
-                        [("direction", "right"), ("match_image_size", True), ("spacing_width", 12), ("spacing_color", "white")], title=f"row {r // 4 + 1}")
-            g.link(prev, 0, st, "image1")
-            g.link(nxt, 0, st, "image2")
-            hood.append(st)
-            prev = st
-        rows.append(prev)
-    sheet = rows[0]
-    for k, row in enumerate(rows[1:]):
-        st = g.node("ImageStitch", (sx + 380, HY + k * 190), (340, 160), [("direction", "down"), ("match_image_size", True), ("spacing_width", 12),
-                                                                         ("spacing_color", "white")], title="stack the rows")
-        g.link(sheet, 0, st, "image1")
-        g.link(row, 0, st, "image2")
-        hood.append(st)
-        sheet = st
-    gn = g.get("NAME", (sx + 380, HY + 220))
-    title = g.node("AddLabel", (sx + 380, HY + 270), (340, 300), [("text_x", 24), ("text_y", 18), ("height", 110), ("font_size", 72), ("font_color", "white"),
-                                                                  ("label_color", "#111111"), ("font", "TTNorms-Black.otf"), ("text", spec["name"]), ("direction", "up")],
-                   title="Title")
-    g.link(sheet, 0, title, "image")
-    g.link(gn, 0, title, "text", "STRING")
-    s_sheet = g.set_("SHEET", title, 0, (sx + 380, HY + 610))
-    hood += [gn, title, s_sheet]
-    g.group(f"Model · Qwen Edit 2511 + Angles + Lightning · {len(spec['panels'])} panels × 4 steps", hood, G_HOOD)
-
-    RX = 1700
-    gsh = g.get("SHEET", (RX, 0))
-    save = g.node("SaveImage", (RX + 260, 0), (1100, 1200), [("filename_prefix", spec["prefix"])], title="SHEET (saved)")
-    g.link(gsh, 0, save, "images")
-    g.group("③ Sheet", [gsh, save], G_RESULT)
-
-    g.note((-660, HY - 60), (600, 520), """## Under the hood
-
-The **2-edit/angles** machinery, run once per panel. Each panel column: **CameraAngle** (its view) → joined with its instruction → encoded together with your subject image → 4 sampling steps → decoded → **Add Label** (KJNodes) writes the caption underneath.
-
-**Stitch Images** puts four panels in a row, stacks the rows, and **Add Label** adds the title on top.
-
-All panels share one SEED, so lighting and style stay consistent across the sheet.""", title="Under the hood")
-    add_teaching_notes(g, spec["teach"], hood_y=HY, right_x=RX + 1400)
-    return g
+    rows = [("Your subject", spec["subject_note"], 640,
+             [(spec["subject_key"], "LoadImage", 440, [("image", spec["asset"]), ("upload", "image")], spec["subject_what"], [("IMAGE", 0)]),
+              ("NAME", "PrimitiveStringMultiline", 90, [("value", spec["name"])], "the title on the sheet", None)]),
+            (spec["variants_title"], spec["variants_note"], 620,
+             [(f"{spec['variant_key']}_{i + 1}", "PrimitiveStringMultiline", 110, [("value", d)], what, [(f"VARIANT_{i + 1}", 0)])
+              for i, (d, what) in enumerate(spec["variants"])]
+             + [("SEED", "PrimitiveInt", 100, [("value", 7), ("control_after_generate", "randomize")], "one seed for the whole sheet", None)])]
+    return house_workflow(rows, models_hood(angles_loaders), [angles_prepare_step, panels_step(spec), layout_step(spec), sheet_result(spec["prefix"])],
+                          spec["start_note"], next_note=spec["next_note"], built=spec["built_note"],
+                          license_="Apache 2.0 (Qwen Image Edit 2511, its Lightning and Multiple-Angles LoRAs).")
 
 
 CHARACTER = {
-    "asset": "sheet_character.jpg", "name": "MAYA", "prefix": "sheets/character", "subject_title": "CHARACTER",
-    "start_note": """# Character sheet
+    "asset": "sheet_ada.jpg", "name": "ADA REYNE", "prefix": "sheets/character", "subject_key": "CHARACTER",
+    "subject_what": "one picture of the character, full body",
+    "start_note": """# Character sheet · Qwen Edit 2511 + Multiple Angles
 
-One picture of a character in, a **model sheet** out: front, right, back and left views, a close-up, and three expressions, labelled, with the character's name on top. The reference that keeps a character consistent across images and video.
+One picture of a character in, a **model sheet** out: front, right, back and left views, a close-up and three expressions, labelled, with the name on top. The reference that keeps a character the same across stills, shots and video: costume continuity, casting decks, previs.
 
-## How to use it
-1. **① Subject**: one clear picture of the character, full body, plain background if possible. Type the **NAME**.
-2. **② Expressions**: three expressions for the close-ups.
-3. **Run** (about a minute: 8 panels × 4 steps). Saved to `output/sheets/`.
+The example is **Ada Reyne**, the cartographer of our sample film *The Cartographer*, made in **1-create/models** (FLUX 3 Klein); her sheet feeds **9-shots**.
 
-A panel came out wrong? Run again with another SEED, or fix that view in **2-edit/angles** and swap it in.""",
-    "subject_note": """**The character.** Full body, standing, facing roughly forward, evenly lit; a plain background works best.
+## Read it left to right
+1. **CONTROL PANEL**: the CHARACTER picture and NAME, three EXPRESSIONS, SEED.
+2. **① Prepare the subject** → **② Draw the panels** (8 panels × 4 steps, about 80 s) → **③ Lay out the sheet** → **④ Result** (`output/sheets/`).
 
-Make one in **1-create/film-still** or **1-create/anime** (*full-body studio photo of …, plain grey background*), or use any photo or illustration.""",
+A panel came out wrong? Run again with another SEED, or fix that view in **2-edit/angles**.""",
+    "subject_note": """**CHARACTER**: full body, standing, facing roughly forward, evenly lit; a plain background works best. Make one in **1-create/film-still** (*full-body studio photograph of …, plain light grey backdrop*), **1-create/anime**, or use a photo.
+
+**NAME**: the title across the top of the sheet.""",
     "variants_title": "Expressions",
-    "variants_note": """**Three expressions** for the close-up panels: a few words each. *smiling warmly*, *laughing*, *surprised, eyebrows raised*, *angry, frowning*, *tired*, *thinking, looking to the side*.
+    "variant_key": "EXPRESSION",
+    "variants_note": """**Three expressions** for the close-up panels, a few words each: *suspicious, eyes narrowed*, *a faint tired half-smile*, *shocked, eyes wide*, *grieving, eyes wet*, *laughing*, *thinking, looking away*.
 
 **SEED**: one seed for the whole sheet; change it for a new take of every panel.""",
-    "variants": [("EXPRESSION 1", "She is smiling warmly"), ("EXPRESSION 2", "She looks surprised, eyebrows raised, mouth slightly open"),
-                 ("EXPRESSION 3", "She looks serious and focused")],
+    "variants": [("She looks suspicious, eyes narrowed", "close-up expression 1"), ("She gives a faint, tired half-smile", "close-up expression 2"),
+                 ("She looks shocked, eyes wide", "close-up expression 3")],
     "panels": [{"label": "FRONT", "h": 0}, {"label": "RIGHT", "h": 90}, {"label": "BACK", "h": 180}, {"label": "LEFT", "h": 270},
                {"label": "CLOSE-UP", "h": 0, "zoom": 9.0, "text": "Head and shoulders, neutral expression"},
                {"label": "EXPRESSION 1", "h": 0, "zoom": 9.0, "variant": 0}, {"label": "EXPRESSION 2", "h": 0, "zoom": 9.0, "variant": 1},
                {"label": "EXPRESSION 3", "h": 0, "zoom": 9.0, "variant": 2}],
-    "teach": {
-        "license": "Apache 2.0 (Qwen Image Edit 2511 and its LoRAs).",
-        "built_note": """## How this was built
+    "built_note": """## How this was built
 
-The machinery of **2-edit/angles**, generalised: a list of panels, each a camera (CameraAngle: horizontal, vertical, zoom) plus an optional instruction. Close-ups are **zoom 9**; expressions are a close-up plus *She is …*.
+The machinery of **2-edit/angles**, generalised: a list of panels, each a camera (*Camera Angle*: horizontal, vertical, zoom) plus an optional instruction. Close-ups are **zoom 9**; expressions are a close-up plus *She …*. **Add Label** and **Stitch Images** do the layout, so the whole sheet comes out of one run.
 
-**Add Label** and **Stitch Images** do the layout, so the whole sheet comes out of one run.
+**Try this**: change an expression; an anime character from **1-create/anime** as the subject; zoom 7 for half-body expression panels.""",
+    "next_note": """## Next →
 
-**Try this**: change an expression; NAME to your character's; a cartoon or 3D character as the subject; zoom 7 for half-body expression panels.""",
-        "next_note": """## Next →
-
-- **Bring the character into new scenes**: **2-edit/edit** with *USE REFERENCE IMAGE* (the sheet or one panel as the reference), or **9-shots**.
+- **Put her in a new scene**: **9-shots** (the sheet + a place), or **2-edit/edit** with *USE REFERENCE IMAGE*.
 - **Animate a panel**: **4-video**.
-- **An environment for them**: **5-sheets/environment-sheet**.""",
-    },
+- **A location for her**: **5-sheets/environment-sheet**.""",
 }
 
 ENVIRONMENT = {
-    "asset": "sheet_library.jpg", "name": "THE OLD LIBRARY", "prefix": "sheets/environment", "subject_title": "ENVIRONMENT",
-    "start_note": """# Environment sheet
+    "asset": "sheet_waystation.jpg", "name": "THE WAYSTATION · HALL", "prefix": "sheets/environment", "subject_key": "ENVIRONMENT",
+    "subject_what": "one wide picture of the place",
+    "start_note": """# Environment sheet · Qwen Edit 2511 + Multiple Angles
 
-One picture of a place in, a **location sheet** out: the original view, the reverse angle, both sides, a top-down view, and three moods (night, golden hour, rain), labelled. For planning shots and keeping a location consistent.
+One picture of a place in, a **location sheet** out: the original view, the reverse angle, both sides, a top-down view and three moods, labelled. For location scouting, set design, shot planning and keeping a location consistent.
 
-## How to use it
-1. **① Subject**: one wide picture of the place, ideally without people. Type the **NAME**.
-2. **② Moods**: three lighting or weather variations.
-3. **Run** (about a minute). Saved to `output/sheets/`.
+The example is the **Waystation**, the great sandstone hall at the foot of the monolith in our sample film *The Cartographer*, made in **1-create/models** (FLUX 3 Klein).
 
-Unseen parts of the place (behind the camera) are invented, in the same style: check the reverse angle against your idea of the space.""",
-    "subject_note": """**The place.** A wide establishing view, interior or exterior, without people if possible.
+## Read it left to right
+1. **CONTROL PANEL**: the ENVIRONMENT picture and NAME, three MOODS, SEED.
+2. **① Prepare the subject** → **② Draw the panels** (about 70 s) → **③ Lay out the sheet** → **④ Result** (`output/sheets/`).
 
-Make one in **1-create/architecture** (*Wide shot of an empty …, no people*), or use a photo or concept art.""",
+Unseen parts of the place (behind the camera) are invented in the same style: check the reverse angle against your idea of the space.""",
+    "subject_note": """**ENVIRONMENT**: a wide establishing view, interior or exterior, without people if possible. Make one in **1-create/architecture** (*SUBJECT Interior*, *…, empty of people*), or use a photo or concept art.
+
+**NAME**: the title across the top of the sheet.""",
     "variants_title": "Moods",
-    "variants_note": """**Three moods** for the bottom row, written as edits: *Make it night, lit only by the desk lamps*, *Golden hour sunlight through the windows*, *It's raining heavily outside, grey light*, *Covered in snow*, *Abandoned, dusty, cobwebs*.
+    "variant_key": "MOOD",
+    "variants_note": """**Three moods** for the bottom row, written as edits: *Late at night, only the lamps lit*, *Early morning daylight*, *A power cut, lit by candles*, *Half buried in sand*, *Abandoned for centuries*, *Thick fog outside the windows*.
 
 **SEED**: one for the whole sheet.""",
-    "variants": [("MOOD 1", "Make it night, lit only by the warm desk lamps and moonlight through the windows"),
-                 ("MOOD 2", "Golden hour: low warm sunlight streaming through the windows"),
-                 ("MOOD 3", "It is raining heavily outside: rain streaks run down the window glass, cool grey daylight, the room itself stays dry")],
+    "variants": [("Late at night: only the brass lamps on the counter are lit, the sandstorm glows blue in the tall windows", "mood 1, written as an edit"),
+                 ("Early morning: the storm has passed, soft pale daylight through the tall windows, long shadows on the stone floor", "mood 2"),
+                 ("The lamps have gone out: the hall lit only by candles on the counter and flashes of lightning in the storm outside", "mood 3")],
     "panels": [{"label": "ESTABLISHING", "h": 0, "zoom": 3.0, "text": "Keep the same view"}, {"label": "REVERSE", "h": 180, "zoom": 3.0},
                {"label": "LEFT", "h": 270, "zoom": 3.0}, {"label": "RIGHT", "h": 90, "zoom": 3.0},
                {"label": "TOP-DOWN", "h": 0, "v": 60, "zoom": 2.0}, {"label": "MOOD 1", "h": 0, "zoom": 3.0, "variant": 0},
                {"label": "MOOD 2", "h": 0, "zoom": 3.0, "variant": 1}, {"label": "MOOD 3", "h": 0, "zoom": 3.0, "variant": 2}],
-    "teach": {
-        "license": "Apache 2.0 (Qwen Image Edit 2511 and its LoRAs).",
-        "built_note": """## How this was built
+    "built_note": """## How this was built
 
 The same panel machinery as the character sheet, with scene cameras: **zoom 3** (wide), **horizontal 180** for the reverse angle, **vertical 60** for top-down. The mood panels are the original view plus an edit instruction.
 
-**Try this**: add a panel idea of your own by changing a MOOD to *as a miniature model on a table*; vertical 30 for a high angle; your own concept art as the subject.""",
-        "next_note": """## Next →
+**Try this**: a MOOD of *as a miniature set on a model-maker's table*; vertical 30 for a high angle; your own concept art as the subject.""",
+    "next_note": """## Next →
 
-- **Put a character in it**: **2-edit/edit** with a reference image, or **9-shots**.
-- **Animate a view**: **4-video** (a slow push-in on the establishing shot).
+- **Put a character in it**: **9-shots** (a panel as the PLACE: the REVERSE panel gives the reverse shot).
+- **Animate a view**: **4-video** (a slow push-in on the establishing view).
 - **Passes of a view** for VFX set-up: **3-passes/passes**.""",
-    },
 }
 
 

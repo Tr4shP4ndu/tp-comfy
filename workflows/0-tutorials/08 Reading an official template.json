@@ -1,7 +1,7 @@
 {
  "id": "4dd4a40c-f563-50b9-9278-abddb8db8130",
  "revision": 0,
- "last_node_id": 3,
+ "last_node_id": 4,
  "last_link_id": 0,
  "nodes": [
   {
@@ -46,7 +46,7 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "## Example: the FLUX 3 Klein template → *1-create/film-still · Film still (FLUX 3 Klein)*\n\n**The template** (*FLUX.3 [klein] distilled: Text to Image*) is one subgraph node. Inside: Load Diffusion Model, Load CLIP (Qwen3-VL 4B), Load VAE, CLIP Text Encode, Empty Flux 2 Latent, KSampler (15 steps), VAE Decode, and a **prompt upsampler**: a second Load CLIP (Qwen 3.5 9B) + *Generate Text* with a long system prompt that rewrites short prompts into full captions, behind an *If/Else Switch*.\n\n**What the library version added**\n\n| Added | Why |\n|---|---|\n| CONTROL PANEL: PROMPT, PROMPT HELPER, SHOT, LENS, LOOK, IMAGE SIZE, SEED, UPSCALE | the things you change, in one place |\n| PROMPT HELPER as Off / **Local** / **Claude** | the template's upsampler, plus Claude through the API nodes |\n| SHOT, LENS, LOOK + a library of words | film grammar without rewriting the prompt |\n| Resolution Selector (aspect + megapixels) | sizes the model likes, without maths (21:9 by default) |\n| UPSCALE → SeedVR2 7B, lazy switch | bigger final images; off = never runs |\n| FINISH PANEL → Depth Pro 2, Realistic Bokeh, ER VFX | anamorphic defocus, halation, flares, grain, cinema crop (Lesson 10) |\n| ① ② ③ ④ left → right, models at the bottom, Set/Get links | readable at a glance |\n\n**Same model, same sampler settings**: nothing about how the image is made changed, only how you control and read it."
+    "## Example: the FLUX 3 Klein template → *1-create/film-still · Film still (FLUX 3 Klein)*\n\n**The template** (*FLUX.3 [klein] distilled: Text to Image*) is one subgraph node. Inside: Load Diffusion Model, Load CLIP (Qwen3-VL 4B), Load VAE, CLIP Text Encode, Empty Flux 2 Latent, KSampler (15 steps), VAE Decode, and a **prompt upsampler**: a second Load CLIP (Qwen 3.5 9B) + *Generate Text* with a long system prompt that rewrites short prompts into full captions, behind an *If/Else Switch*.\n\n**What the library version added**\n\n| Added | Why |\n|---|---|\n| CONTROL PANEL: PROMPT, PROMPT HELPER, SHOT, LENS, LOOK, IMAGE SIZE, SEED, UPSCALE | the things you change, in one place |\n| PROMPT HELPER as Off / **Local** / **Qwen** | the template's upsampler, plus a general Qwen 3.5 9B writer |\n| SHOT, LENS, LOOK + a library of words | film grammar without rewriting the prompt |\n| Resolution Selector (aspect + megapixels) | sizes the model likes, without maths (21:9 by default) |\n| UPSCALE → SeedVR2 7B, lazy switch | bigger final images; off = never runs |\n| FINISH PANEL → Depth Pro 2, Realistic Bokeh, ER VFX | anamorphic defocus, halation, flares, grain, cinema crop (Lesson 10) |\n| ① ② ③ ④ left → right, models at the bottom, Set/Get links | readable at a glance |\n\n**Same model, same sampler settings**: nothing about how the image is made changed, only how you control and read it."
    ],
    "title": "Worked example",
    "color": "#432",
@@ -73,6 +73,30 @@
     "## Your turn\n\n1. Open **Browse Templates → Image Tools → Depth Estimation: Depth Anything 3**.\n2. Unpack its subgraph. Find: the model loader, the depth node, the output.\n3. Which widget would you make a green control? (Hint: the input image.)\n4. Save it as your own (**Workflow → Save As** → `my/depth`), lay it out left → right, add a group and a note.\n\nWhen you're done, compare with this library's **3-passes/passes**, which started from that same template.\n\n## Where to go next\n- **Lesson 9**: let a language model write your prompts. **10–12**: the film look, VFX elements, the right model.\n- **1-create**: film stills, architecture and environments, products (FLUX 3 Klein), anime (Anima), design and exact text (Ming).\n- **2-edit**: change, add or replace things in an image.\n- **3-passes**: depth, normals, lines, pose and masks for VFX."
    ],
    "title": "Your turn",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 4,
+   "type": "MarkdownNote",
+   "pos": [
+    2028,
+    0
+   ],
+   "size": [
+    480,
+    300
+   ],
+   "flags": {},
+   "order": 4,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## Next →\n\n- Next lesson: **0-tutorials/09 Better prompts with a helper**.\n- Every node here is explained in the library's **Nodes in this step** notes, and in `docs/NODES.md`."
+   ],
+   "title": "Next →",
    "color": "#432",
    "bgcolor": "#653"
   }

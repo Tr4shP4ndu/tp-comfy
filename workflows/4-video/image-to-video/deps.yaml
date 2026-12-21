@@ -1,40 +1,57 @@
-# Image to video with sound: MiniMax H3 (int8 text model for the 3090) and LTX-2.5. ~100 GB together.
-# LTX-2.5 is gated: accept its license on Hugging Face and put HF_TOKEN in .env.
+# Image to video with sound: MiniMax H3 (int8 text model for the 3090) and LTX-2.5, the prompt helper (sees the start frame)
+# and the lens and film finish. ~100 GB together. LTX-2.5 is gated: accept its license on Hugging Face and put HF_TOKEN in .env.
+# FLUX 3 Klein's prompt upsampler (PROMPT HELPER = Local) is gated: accept its license on Hugging Face and put HF_TOKEN in .env.
 
 gated:
   - https://huggingface.co/Lightricks/LTX-2.5
+  - https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy
 
 nodes:
   - https://github.com/kijai/ComfyUI-KJNodes
+  # Depth Pro 2 (downloads its weights on first use)
+  - https://github.com/StanShumsky/ComfyUI-DepthPro2
+  # ER VFX Nodepack: lens effects, glow, flares, film grain (MIT)
+  - https://github.com/esperandoelrender/ComfyUI-ER-VFX-Nodepack
+  # Realistic Bokeh: the defocus (MIT)
+  - https://github.com/marcsole96/ComfyUI-RealisticBokeh
 
 models:
   diffusion_models:
-    - url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors
-      name: minimax_h3_fl2va_pruned_int8_convrot.safetensors
     - url: https://huggingface.co/Lightricks/LTX-2.5/resolve/main/diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors
-      name: ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors
+      name: ltx/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors
+    - url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors
+      name: minimax-h3/minimax_h3_fl2va_pruned_int8_convrot.safetensors
   loras:
     - url: https://huggingface.co/lightx2v/Minimax-h3-Turbo/resolve/main/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors
-      name: minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors
+      name: minimax-h3/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors
   text_encoders:
+    # The Qwen prompt helper (PROMPT HELPER = Qwen): Qwen 3.5 9B, bf16
+    - url: https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_bf16.safetensors
+      name: qwen3.5/qwen3.5_9b_bf16.safetensors
+    - url: https://huggingface.co/Lightricks/LTX-2.5/resolve/main/text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors
+      name: ltx/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors
+    - url: https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3.5_9b_flux3_prompt_upsampler_bf16.safetensors
+      name: flux/qwen3.5_9b_flux3_prompt_upsampler_bf16.safetensors
     # int8, not the templates' NVFP4 file (that format is for RTX 50-series cards)
     - url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors
-      name: qwen3vl_32b_minimax_h3_int8_convrot.safetensors
-    - url: https://huggingface.co/Lightricks/LTX-2.5/resolve/main/text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors
-      name: gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors
+      name: minimax-h3/qwen3vl_32b_minimax_h3_int8_convrot.safetensors
   vae:
-    - url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors
-      name: minimax_h3_video_vae_int8_convrot.safetensors
-    - url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors
-      name: minimax_h3_audio_vae_fp32.safetensors
     - url: https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-video-vae-bf16.safetensors
-      name: ltx-2.5-video-vae-bf16.safetensors
+      name: ltx/ltx-2.5-video-vae-bf16.safetensors
     - url: https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-audio-vae-bf16.safetensors
-      name: ltx-2.5-audio-vae-bf16.safetensors
+      name: ltx/ltx-2.5-audio-vae-bf16.safetensors
+    - url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors
+      name: minimax-h3/minimax_h3_video_vae_int8_convrot.safetensors
+    - url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors
+      name: minimax-h3/minimax_h3_audio_vae_fp32.safetensors
   latent_upscale_models:
     - url: https://huggingface.co/Lightricks/LTX-2.5/resolve/main/latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors
-      name: ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors
+      name: ltx/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors
+  background_removal:
+    - url: https://huggingface.co/Comfy-Org/BiRefNet-v2/resolve/main/background_removal/birefnet_v2_dis5k_bf16.safetensors
+      name: birefnet_v2_dis5k_bf16.safetensors
 
+# The sample files, copied into data/input
 inputs:
-  - assets/video_start.jpg
-  - assets/video_last.jpg
+  - assets/video_alley.jpg
+  - assets/video_alley_last.jpg

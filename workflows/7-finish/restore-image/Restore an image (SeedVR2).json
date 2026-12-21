@@ -1,0 +1,1713 @@
+{
+ "id": "3748fe57-9742-5112-a157-319612206ef1",
+ "revision": 0,
+ "last_node_id": 38,
+ "last_link_id": 27,
+ "nodes": [
+  {
+   "id": 1,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    0
+   ],
+   "size": [
+    400,
+    560
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**IMAGE**: any picture: a result from **1-create**, **2-edit**, **9-shots**, a frame of a clip, an old photo. The example is Ada in the lantern alley, from our sample film *The Cartographer*: its hair edges came out gritty, a typical AI artefact."
+   ],
+   "title": "Your image",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 2,
+   "type": "LoadImage",
+   "pos": [
+    559,
+    0
+   ],
+   "size": [
+    500,
+    460
+   ],
+   "flags": {},
+   "order": 2,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      1
+     ]
+    },
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LoadImage",
+    "cnr_id": "comfy-core",
+    "tp_key": "IMAGE"
+   },
+   "widgets_values": [
+    "finish_image.jpg",
+    "image"
+   ],
+   "title": "Load Image - IMAGE: the picture to restore",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 3,
+   "type": "SetNode",
+   "pos": [
+    1248,
+    13
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 3,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 1
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "IMAGE"
+   },
+   "widgets_values": [
+    "IMAGE"
+   ],
+   "title": "Set_IMAGE",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 4,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    832
+   ],
+   "size": [
+    400,
+    420
+   ],
+   "flags": {},
+   "order": 4,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**SIZE**: **1** = clean it up at the same size (the AI grit, halos and mush go, the picture stays); **2** = twice the width and height with new detail; 1.5 to 4 all work.\n\n**RESTORE**: off = the image passes through untouched (to compare, or to skip it in a chain)."
+   ],
+   "title": "Settings",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 5,
+   "type": "PrimitiveFloat",
+   "pos": [
+    559,
+    832
+   ],
+   "size": [
+    500,
+    90
+   ],
+   "flags": {},
+   "order": 5,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
+      2
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveFloat",
+    "cnr_id": "comfy-core",
+    "tp_key": "SIZE"
+   },
+   "widgets_values": [
+    1.0
+   ],
+   "title": "Float - SIZE: 1 = same size, 2 = twice",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 6,
+   "type": "SetNode",
+   "pos": [
+    1248,
+    845
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 6,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "link": 2
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "UPSCALE_BY"
+   },
+   "widgets_values": [
+    "UPSCALE_BY"
+   ],
+   "title": "Set_UPSCALE_BY",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 7,
+   "type": "PrimitiveBoolean",
+   "pos": [
+    559,
+    1027
+   ],
+   "size": [
+    500,
+    70
+   ],
+   "flags": {},
+   "order": 7,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": [
+      3
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveBoolean",
+    "cnr_id": "comfy-core",
+    "tp_key": "RESTORE"
+   },
+   "widgets_values": [
+    true
+   ],
+   "title": "Boolean - RESTORE: on = restore",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 8,
+   "type": "SetNode",
+   "pos": [
+    1248,
+    1040
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 8,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "link": 3
+    }
+   ],
+   "outputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "UPSCALE"
+   },
+   "widgets_values": [
+    "UPSCALE"
+   ],
+   "title": "Set_UPSCALE",
+   "color": "#533",
+   "bgcolor": "#744"
+  },
+  {
+   "id": 9,
+   "type": "UNETLoader",
+   "pos": [
+    0,
+    2808
+   ],
+   "size": [
+    440,
+    90
+   ],
+   "flags": {},
+   "order": 9,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      4
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "UNETLoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "seedvr2/seedvr2_7b_fp16.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/SeedVR2/resolve/main/diffusion_models/seedvr2_7b_fp16.safetensors",
+      "directory": "diffusion_models"
+     }
+    ]
+   },
+   "widgets_values": [
+    "seedvr2/seedvr2_7b_fp16.safetensors",
+    "default"
+   ],
+   "title": "Load Diffusion Model - loads SeedVR2 7B, the upscaler (UPSCALE on only)"
+  },
+  {
+   "id": 10,
+   "type": "VAELoader",
+   "pos": [
+    0,
+    2990
+   ],
+   "size": [
+    440,
+    60
+   ],
+   "flags": {},
+   "order": 10,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": [
+      5
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAELoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "seedvr2/seedvr2_ema_vae_fp16.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/SeedVR2/resolve/main/vae/seedvr2_ema_vae_fp16.safetensors",
+      "directory": "vae"
+     }
+    ]
+   },
+   "widgets_values": [
+    "seedvr2/seedvr2_ema_vae_fp16.safetensors"
+   ],
+   "title": "Load VAE - loads SeedVR2's VAE"
+  },
+  {
+   "id": 11,
+   "type": "SetNode",
+   "pos": [
+    611,
+    2821
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 11,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "link": 4
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "SEEDVR2_MODEL"
+   },
+   "widgets_values": [
+    "SEEDVR2_MODEL"
+   ],
+   "title": "Set_SEEDVR2_MODEL",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 12,
+   "type": "SetNode",
+   "pos": [
+    611,
+    3003
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 12,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "link": 5
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "SEEDVR2_VAE"
+   },
+   "widgets_values": [
+    "SEEDVR2_VAE"
+   ],
+   "title": "Set_SEEDVR2_VAE",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 13,
+   "type": "MarkdownNote",
+   "pos": [
+    1872,
+    0
+   ],
+   "size": [
+    1480,
+    220
+   ],
+   "flags": {},
+   "order": 13,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**SeedVR2 7B** is a diffusion *restoration* model: it looks at your picture and redraws it in **one step**, keeping what's there (faces, composition, colours) and repairing what isn't right: gritty or over-sharpened edges, smeared skin, soft hair and fabric, small text. At SIZE 1 it only cleans; above 1 it also adds the detail a bigger picture needs.\n\n*Resize* → *Pre-Process* → *VAE Encode (Tiled)* → *Apply SeedVR2 Conditioning* → *KSampler* (1 step) → *VAE Decode (Tiled)* → *Post-Process* (**lab** colour matching keeps the original colours)."
+   ],
+   "title": "What happens here",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 14,
+   "type": "GetNode",
+   "pos": [
+    1872,
+    351
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 14,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      6,
+      21
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "IMAGE"
+   ],
+   "title": "Get_IMAGE",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 15,
+   "type": "GetNode",
+   "pos": [
+    1872,
+    416
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 15,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
+      7
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "UPSCALE_BY"
+   ],
+   "title": "Get_UPSCALE_BY",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 16,
+   "type": "GetNode",
+   "pos": [
+    1872,
+    481
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 16,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": [
+      23
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "UPSCALE"
+   ],
+   "title": "Get_UPSCALE",
+   "color": "#533",
+   "bgcolor": "#744"
+  },
+  {
+   "id": 17,
+   "type": "GetNode",
+   "pos": [
+    1872,
+    546
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 17,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      11,
+      13
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "SEEDVR2_MODEL"
+   ],
+   "title": "Get_SEEDVR2_MODEL",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 18,
+   "type": "GetNode",
+   "pos": [
+    1872,
+    611
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 18,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": [
+      10,
+      18
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "SEEDVR2_VAE"
+   ],
+   "title": "Get_SEEDVR2_VAE",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 19,
+   "type": "ResizeImageMaskNode",
+   "pos": [
+    2223,
+    351
+   ],
+   "size": [
+    380,
+    130
+   ],
+   "flags": {},
+   "order": 19,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "input",
+     "type": "*",
+     "link": 6
+    },
+    {
+     "name": "resize_type.multiplier",
+     "type": "FLOAT",
+     "widget": {
+      "name": "resize_type.multiplier"
+     },
+     "link": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "resized",
+     "type": "*",
+     "links": [
+      8,
+      20
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ResizeImageMaskNode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "scale by multiplier",
+    2.0,
+    "lanczos"
+   ],
+   "title": "Resize Image/Mask - enlarges by UPSCALE BY"
+  },
+  {
+   "id": 20,
+   "type": "SeedVR2Preprocess",
+   "pos": [
+    2223,
+    572
+   ],
+   "size": [
+    380,
+    60
+   ],
+   "flags": {},
+   "order": 20,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "resized_images",
+     "type": "IMAGE",
+     "link": 8
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": [
+      9
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SeedVR2Preprocess",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": []
+  },
+  {
+   "id": 21,
+   "type": "VAEEncodeTiled",
+   "pos": [
+    2223,
+    702
+   ],
+   "size": [
+    380,
+    150
+   ],
+   "flags": {},
+   "order": 21,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "pixels",
+     "type": "IMAGE",
+     "link": 9
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 10
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      12,
+      16
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAEEncodeTiled",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    512,
+    128,
+    4096,
+    8
+   ],
+   "title": "VAE Encode (Tiled) - pixels → latent, in tiles"
+  },
+  {
+   "id": 22,
+   "type": "SeedVR2Conditioning",
+   "pos": [
+    2223,
+    949
+   ],
+   "size": [
+    380,
+    70
+   ],
+   "flags": {},
+   "order": 22,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 11
+    },
+    {
+     "name": "vae_conditioning",
+     "type": "LATENT",
+     "link": 12
+    }
+   ],
+   "outputs": [
+    {
+     "name": "positive",
+     "type": "CONDITIONING",
+     "links": [
+      14
+     ]
+    },
+    {
+     "name": "negative",
+     "type": "CONDITIONING",
+     "links": [
+      15
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SeedVR2Conditioning",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": []
+  },
+  {
+   "id": 23,
+   "type": "KSampler",
+   "pos": [
+    2769,
+    351
+   ],
+   "size": [
+    380,
+    300
+   ],
+   "flags": {},
+   "order": 23,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 13
+    },
+    {
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 14
+    },
+    {
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 15
+    },
+    {
+     "name": "latent_image",
+     "type": "LATENT",
+     "link": 16
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      17
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "KSampler",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    42,
+    "fixed",
+    1,
+    1.0,
+    "euler",
+    "simple",
+    1.0
+   ],
+   "title": "KSampler - SeedVR2 redraws the detail in 1 step"
+  },
+  {
+   "id": 24,
+   "type": "VAEDecodeTiled",
+   "pos": [
+    2769,
+    793
+   ],
+   "size": [
+    380,
+    150
+   ],
+   "flags": {},
+   "order": 24,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "samples",
+     "type": "LATENT",
+     "link": 17
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 18
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      19
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAEDecodeTiled",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    512,
+    128,
+    4096,
+    8
+   ],
+   "title": "VAE Decode (Tiled) - latent → pixels, in tiles"
+  },
+  {
+   "id": 25,
+   "type": "SeedVR2PostProcessing",
+   "pos": [
+    2769,
+    1040
+   ],
+   "size": [
+    380,
+    90
+   ],
+   "flags": {},
+   "order": 25,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 19
+    },
+    {
+     "name": "original_resized_images",
+     "type": "IMAGE",
+     "link": 20
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": [
+      22
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SeedVR2PostProcessing",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "lab"
+   ],
+   "title": "Post-Process SeedVR2 Output - matches the original colours"
+  },
+  {
+   "id": 26,
+   "type": "ComfySwitchNode",
+   "pos": [
+    3315,
+    351
+   ],
+   "size": [
+    340,
+    100
+   ],
+   "flags": {},
+   "order": 26,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "on_false",
+     "type": "*",
+     "link": 21,
+     "shape": 7
+    },
+    {
+     "name": "on_true",
+     "type": "*",
+     "link": 22,
+     "shape": 7
+    },
+    {
+     "name": "switch",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "switch"
+     },
+     "link": 23
+    }
+   ],
+   "outputs": [
+    {
+     "name": "output",
+     "type": "*",
+     "links": [
+      24
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfySwitchNode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    false
+   ],
+   "title": "If/Else Switch - UPSCALE on = upscaled, off = as made"
+  },
+  {
+   "id": 27,
+   "type": "SetNode",
+   "pos": [
+    3315,
+    533
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 27,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "*",
+     "type": "*",
+     "link": 24
+    }
+   ],
+   "outputs": [
+    {
+     "name": "*",
+     "type": "*",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "FINAL_IMAGE"
+   },
+   "widgets_values": [
+    "FINAL_IMAGE"
+   ],
+   "title": "Set_FINAL_IMAGE",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 28,
+   "type": "GetNode",
+   "pos": [
+    4134,
+    0
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 28,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "*",
+     "type": "*",
+     "links": [
+      25
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FINAL_IMAGE"
+   ],
+   "title": "Get_FINAL_IMAGE",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 29,
+   "type": "GetNode",
+   "pos": [
+    4134,
+    1482
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 29,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      26
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "IMAGE"
+   ],
+   "title": "Get_IMAGE",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 30,
+   "type": "GetNode",
+   "pos": [
+    4134,
+    1547
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 30,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "*",
+     "type": "*",
+     "links": [
+      27
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FINAL_IMAGE"
+   ],
+   "title": "Get_FINAL_IMAGE",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 31,
+   "type": "SaveImage",
+   "pos": [
+    4485,
+    0
+   ],
+   "size": [
+    900,
+    1080
+   ],
+   "flags": {},
+   "order": 31,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 25
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "finish/restored"
+   ],
+   "title": "Save Image - saved to output/finish/"
+  },
+  {
+   "id": 32,
+   "type": "ImageCompare",
+   "pos": [
+    4485,
+    1482
+   ],
+   "size": [
+    900,
+    700
+   ],
+   "flags": {},
+   "order": 32,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image_a",
+     "type": "IMAGE",
+     "link": 26,
+     "shape": 7
+    },
+    {
+     "name": "image_b",
+     "type": "IMAGE",
+     "link": 27,
+     "shape": 7
+    }
+   ],
+   "outputs": [],
+   "properties": {
+    "Node name for S&R": "ImageCompare",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Compare Images - before / after (drag)"
+  },
+  {
+   "id": 33,
+   "type": "MarkdownNote",
+   "pos": [
+    5993,
+    0
+   ],
+   "size": [
+    560,
+    640
+   ],
+   "flags": {},
+   "order": 33,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## Next →\n\n- **The lens and film look**: **7-finish/lens-film-finish (image)**.\n- **HDR / ACES for grading**: **7-finish/hdr-aces**.\n- **A cut-out**: **6-mattes/elements**."
+   ],
+   "title": "Next →",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 34,
+   "type": "MarkdownNote",
+   "pos": [
+    1235,
+    2808
+   ],
+   "size": [
+    640,
+    800
+   ],
+   "flags": {},
+   "order": 34,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## How this was built\n\nThe SeedVR2 chain of ComfyUI's template **Image Upscale: SeedVR2**, on the **7B model at full precision** (fp16), the same block (`upscale_step`) as the UPSCALE switch in every 1-create workflow, here on its own so any image can go through it.\n\n**The test** (2026-12-21, RTX 3090): on our gritty alley still and the hall still, SeedVR2 at 1× removed the over-sharpened halos around the hair and kept the face exactly; at 2× it added hair, skin and fabric detail a lanczos resize can't, still the same face. 6–8 s each.\n\n**Try this**: SIZE 1 vs 2 on the same picture and compare the faces at 100 %; RESTORE off to see the original in the slider; an old phone photo at SIZE 2."
+   ],
+   "title": "How this was built",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 35,
+   "type": "MarkdownNote",
+   "pos": [
+    -936,
+    -78
+   ],
+   "size": [
+    640,
+    1500
+   ],
+   "flags": {},
+   "order": 35,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "# Restore an image · SeedVR2\n\nMake a picture **cleaner, or bigger and sharper, without changing it**. SeedVR2 7B repairs the typical faults of AI images and adds real detail, but keeps the faces, the composition and the colours: it restores, it doesn't reimagine.\n\n## Read it left to right\n1. **CONTROL PANEL**: IMAGE, SIZE (1 = clean up only), RESTORE.\n2. **① Restore detail → ② Result** (`output/finish/`), with a before / after slider.\n\nAbout **7 seconds** per image once the model is loaded (RTX 3090; the first run loads 17 GB).\n\n## When to use what\n- **AI grit, halos, mushy skin, same size wanted**: SIZE 1.\n- **Bigger for delivery or print**: SIZE 2 (or 4 for print; above 2, do it in two passes of 2).\n- **Video**: **7-finish/upscale-video**, the same model on every frame, consistent in time.\n- Every image workflow in **1-create** has this built in (**UPSCALE**).\n\n**License:** Apache 2.0 (SeedVR2).\n\n---\n**Your own version:** this file is rebuilt by `make build`, so use **Workflow → Save As** (e.g. into `my/`) before changing it."
+   ],
+   "title": "START HERE",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 36,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    3100
+   ],
+   "size": [
+    831,
+    249
+   ],
+   "flags": {},
+   "order": 36,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "These load the model files once. Folders follow the model family (`flux/…`, `ltx/…`), like `data/models/diffusion_models/flux/` on disk.\n\n- **Load Diffusion Model**: Loads the diffusion model: the network that actually draws, by removing noise step by step. *Change:* Only to try another model or precision. *weight_dtype* default keeps the file's own precision (bf16 = full quality). *Here:* unet name seedvr2/seedvr2_7b_fp16.\n- **Load VAE**: Loads the VAE, the translator between pixels and the model's compressed *latent* space (about 8 to 16 times smaller per side). *Change:* Nothing: each model family has one VAE that matches it. *Here:* vae name seedvr2/seedvr2_ema_vae_fp16."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 37,
+   "type": "MarkdownNote",
+   "pos": [
+    1872,
+    1180
+   ],
+   "size": [
+    1000,
+    396
+   ],
+   "flags": {},
+   "order": 37,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Resize Image/Mask**: Resizes a picture or mask (by size, factor or megapixels).\n- **Pre-Process SeedVR2 Input**: Prepares the picture for SeedVR2 (pads it to sizes it likes).\n- **VAE Encode (Tiled)**: Turns a big picture or video into latent space in tiles, to fit in memory. *Here:* tile size 512.\n- **Apply SeedVR2 Conditioning**: SeedVR2 restores and enlarges by redrawing from the low-res picture: this feeds it that picture.\n- **KSampler**: Draws: starts from noise and removes it in *steps*, steered by the prompt. The heart of every image model. *Change:* *steps*: more = finer detail, slower (distilled models are tuned for few). *cfg*: how strictly to follow the prompt (distilled models want 1). *seed*: another variation. *denoise* below 1 keeps part of an input image. *Here:* steps 1 · cfg 1 · sampler name euler · scheduler simple · denoise 1.\n- **VAE Decode (Tiled)**: Turns the latent into pixels in tiles, so big images and videos fit in memory. *Change:* Smaller tiles if you run out of memory. *Here:* tile size 512.\n- **Post-Process SeedVR2 Output**: Crops SeedVR2's result back and matches the colour to the original. *Change:* *color_correction*: keep the original's colours.\n- *Wiring* (If/Else Switch): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 04 shows how switches work."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 38,
+   "type": "MarkdownNote",
+   "pos": [
+    4134,
+    2232
+   ],
+   "size": [
+    1000,
+    165
+   ],
+   "flags": {},
+   "order": 38,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Save Image**: Saves the picture to ComfyUI's output folder, with the whole workflow inside the PNG (drag it back in to reload). *Change:* *filename_prefix*: the subfolder/name. *Here:* filename prefix finish/restored.\n- **Compare Images**: Before / after: drag across the node to compare two pictures."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  }
+ ],
+ "links": [
+  [
+   1,
+   2,
+   0,
+   3,
+   0,
+   "IMAGE"
+  ],
+  [
+   2,
+   5,
+   0,
+   6,
+   0,
+   "FLOAT"
+  ],
+  [
+   3,
+   7,
+   0,
+   8,
+   0,
+   "BOOLEAN"
+  ],
+  [
+   4,
+   9,
+   0,
+   11,
+   0,
+   "MODEL"
+  ],
+  [
+   5,
+   10,
+   0,
+   12,
+   0,
+   "VAE"
+  ],
+  [
+   6,
+   14,
+   0,
+   19,
+   0,
+   "IMAGE"
+  ],
+  [
+   7,
+   15,
+   0,
+   19,
+   1,
+   "FLOAT"
+  ],
+  [
+   8,
+   19,
+   0,
+   20,
+   0,
+   "*"
+  ],
+  [
+   9,
+   20,
+   0,
+   21,
+   0,
+   "IMAGE"
+  ],
+  [
+   10,
+   18,
+   0,
+   21,
+   1,
+   "VAE"
+  ],
+  [
+   11,
+   17,
+   0,
+   22,
+   0,
+   "MODEL"
+  ],
+  [
+   12,
+   21,
+   0,
+   22,
+   1,
+   "LATENT"
+  ],
+  [
+   13,
+   17,
+   0,
+   23,
+   0,
+   "MODEL"
+  ],
+  [
+   14,
+   22,
+   0,
+   23,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   15,
+   22,
+   1,
+   23,
+   2,
+   "CONDITIONING"
+  ],
+  [
+   16,
+   21,
+   0,
+   23,
+   3,
+   "LATENT"
+  ],
+  [
+   17,
+   23,
+   0,
+   24,
+   0,
+   "LATENT"
+  ],
+  [
+   18,
+   18,
+   0,
+   24,
+   1,
+   "VAE"
+  ],
+  [
+   19,
+   24,
+   0,
+   25,
+   0,
+   "IMAGE"
+  ],
+  [
+   20,
+   19,
+   0,
+   25,
+   1,
+   "*"
+  ],
+  [
+   21,
+   14,
+   0,
+   26,
+   0,
+   "IMAGE"
+  ],
+  [
+   22,
+   25,
+   0,
+   26,
+   1,
+   "IMAGE"
+  ],
+  [
+   23,
+   16,
+   0,
+   26,
+   2,
+   "BOOLEAN"
+  ],
+  [
+   24,
+   26,
+   0,
+   27,
+   0,
+   "*"
+  ],
+  [
+   25,
+   28,
+   0,
+   31,
+   0,
+   "*"
+  ],
+  [
+   26,
+   29,
+   0,
+   32,
+   0,
+   "IMAGE"
+  ],
+  [
+   27,
+   30,
+   0,
+   32,
+   1,
+   "*"
+  ]
+ ],
+ "groups": [
+  {
+   "id": 1,
+   "title": "CONTROL PANEL · everything you change is here",
+   "bounding": [
+    -30,
+    -90,
+    1528,
+    1372
+   ],
+   "color": "#3f789e",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 2,
+   "title": "Models · loaded once, nothing to change",
+   "bounding": [
+    -30,
+    2718,
+    891,
+    661
+   ],
+   "color": "#444",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 3,
+   "title": "① Restore detail (SeedVR2 7B)",
+   "bounding": [
+    1842,
+    -90,
+    1843,
+    1696
+   ],
+   "color": "#2e6b6b",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 4,
+   "title": "② Result",
+   "bounding": [
+    4104,
+    -90,
+    1311,
+    2517
+   ],
+   "color": "#8A8",
+   "font_size": 28,
+   "flags": {}
+  }
+ ],
+ "config": {},
+ "extra": {
+  "ds": {
+   "scale": 0.55,
+   "offset": [
+    700,
+    120
+   ]
+  }
+ },
+ "version": 0.4
+}

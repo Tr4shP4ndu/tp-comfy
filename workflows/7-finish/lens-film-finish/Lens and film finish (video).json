@@ -1,7 +1,7 @@
 {
  "id": "115f7d75-e4c5-5444-a2f4-5d1e493f371e",
  "revision": 0,
- "last_node_id": 118,
+ "last_node_id": 123,
  "last_link_id": 115,
  "nodes": [
   {
@@ -1268,16 +1268,16 @@
     "cnr_id": "comfy-core",
     "models": [
      {
-      "name": "birefnet.safetensors",
-      "url": "https://huggingface.co/Comfy-Org/BiRefNet/resolve/main/background_removal/birefnet.safetensors",
+      "name": "birefnet_v2_dis5k_bf16.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/BiRefNet-v2/resolve/main/background_removal/birefnet_v2_dis5k_bf16.safetensors",
       "directory": "background_removal"
      }
     ]
    },
    "widgets_values": [
-    "birefnet.safetensors"
+    "birefnet_v2_dis5k_bf16.safetensors"
    ],
-   "title": "Load Background Removal Model - loads BiRefNet, finds the main subject (FOCUS Main subject)"
+   "title": "Load Background Removal Model - loads BiRefNet v2, finds the main subject (FOCUS Main subject)"
   },
   {
    "id": 34,
@@ -3768,6 +3768,11 @@
      "links": [
       86
      ]
+    },
+    {
+     "name": "matches",
+     "type": "STRING",
+     "links": null
     }
    ],
    "properties": {
@@ -3871,6 +3876,11 @@
      "links": [
       88
      ]
+    },
+    {
+     "name": "matches",
+     "type": "STRING",
+     "links": null
     }
    ],
    "properties": {
@@ -3974,6 +3984,11 @@
      "links": [
       84
      ]
+    },
+    {
+     "name": "matches",
+     "type": "STRING",
+     "links": null
     }
    ],
    "properties": {
@@ -4077,6 +4092,11 @@
      "links": [
       95
      ]
+    },
+    {
+     "name": "matches",
+     "type": "STRING",
+     "links": null
     }
    ],
    "properties": {
@@ -4740,7 +4760,7 @@
     "0, 0, 0",
     "center",
     2,
-    "cpu"
+    "gpu"
    ],
    "title": "Resize Image v2 - trims top and bottom to the cinema shape (no scaling)"
   },
@@ -5269,9 +5289,129 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "# Lens and film finish · video\n\nGive any clip a **real lens and film character**: depth-based **defocus** (round or anamorphic oval bokeh), **halation**, **glow**, **lens flares**, **film grain** and a **cinema crop**. For AI renders that look too clean, for matching shots to a film look, for a quick grade.\n\n## Read it left to right\n1. **CONTROL PANEL**: your clip.\n2. **FINISH PANEL**: FINISH (the preset), DEFOCUS and FOCUS, FLARES, CINEMA CROP.\n3. **① Frames** → **② Defocus** → **③ Film look** → **④ Result** (with the original sound), saved to `output/finish/`.\n\nEvery step shows its result on the node, so you see what each part adds.\n\n**License:** Depth Pro 2 (Apple sample-code and research licences), BiRefNet (MIT), Realistic Bokeh and ER VFX Nodepack (MIT).\n\n---\n**Your own version:** this file is rebuilt by `make build`, so use **Workflow → Save As** (e.g. into `my/`) before changing it."
+    "# Lens and film finish · video\n\nGive any clip a **real lens and film character**: depth-based **defocus** (round or anamorphic oval bokeh), **halation**, **glow**, **lens flares**, **film grain** and a **cinema crop**. For AI renders that look too clean, for matching shots to a film look, for a quick grade.\n\n## Read it left to right\n1. **CONTROL PANEL**: your clip.\n2. **FINISH PANEL**: FINISH (the preset), DEFOCUS and FOCUS, FLARES, CINEMA CROP.\n3. **① Frames** → **② Defocus** → **③ Film look** → **④ Result** (with the original sound), saved to `output/finish/`.\n\nEvery step shows its result on the node, so you see what each part adds.\n\n**License:** Depth Pro 2 (Apple sample-code and research licences), BiRefNet v2 (Meta DINOv3 licence), Realistic Bokeh and ER VFX Nodepack (MIT).\n\n---\n**Your own version:** this file is rebuilt by `make build`, so use **Workflow → Save As** (e.g. into `my/`) before changing it."
    ],
    "title": "START HERE",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 119,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    3399
+   ],
+   "size": [
+    831,
+    186
+   ],
+   "flags": {},
+   "order": 119,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "These load the model files once. Folders follow the model family (`flux/…`, `ltx/…`), like `data/models/diffusion_models/flux/` on disk.\n\n- **DepthPro2 Loader**: Loads Depth Pro 2, Apple's metric depth model: how many metres away each pixel is. *Change:* *model*: h is the best; l and s are smaller. *Here:* model depthpro2-h.\n- **Load Background Removal Model**: Loads BiRefNet, which finds the main subject and makes its matte."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 120,
+   "type": "MarkdownNote",
+   "pos": [
+    3562,
+    986
+   ],
+   "size": [
+    711,
+    165
+   ],
+   "flags": {},
+   "order": 120,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Trim Video**: Trims a video to a start time and duration. *Change:* Start and duration.\n- **Get Video Components**: Splits a video into frames, sound and frame rate."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 121,
+   "type": "MarkdownNote",
+   "pos": [
+    4719,
+    2324
+   ],
+   "size": [
+    1000,
+    375
+   ],
+   "flags": {},
+   "order": 121,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **DepthPro2 Video Depth**: Depth for every frame of a video, kept steady from frame to frame.\n- **Remove Background**: Makes a matte of the main subject (white) against the rest (black). *Change:* *resolution*: higher = finer edges, slower.\n- **Create Solid Mask** ×2: A mask of one value (all white or all black).\n- **Combine Masks**: Combines two masks (add, subtract, multiply…). *Here:* operation add.\n- **Convert Mask to Image**: Shows a mask as a grey picture.\n- **Repeat Image Batch**: Copies a picture into a batch.\n- **Convert Image to Mask**: Takes one channel of a picture as a mask. *Here:* channel red.\n- **Realistic Bokeh / Depth of Field (advanced)** ×2: Lens blur driven by depth: things in front of and behind the focus plane blur like a real lens, with round or oval (anamorphic) bokeh. *Change:* *f_stop*: lower = shallower focus, bigger bokeh. The focus point comes from the control panel.\n- *Wiring* (Math Expression ×6, Get Image Size, If/Else Switch ×3): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 04 shows how switches work."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 122,
+   "type": "MarkdownNote",
+   "pos": [
+    8112,
+    2209
+   ],
+   "size": [
+    1000,
+    270
+   ],
+   "flags": {},
+   "order": 122,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **ER Lens Effects**: Lens character: distortion, chromatic aberration, vignette, sharpening. *Change:* Values come from the FINISH preset; edit the preset library to change them.\n- **ER Glow**: Glow and halation: bright parts bleed light, warm in film. *Change:* From the FINISH preset.\n- **ER Lens Flare**: A lens flare at a point in the frame. *Change:* From the FINISH preset; FLARE X / Y place it.\n- **ER Regrain**: Film grain that follows the picture's brightness, like real stock. *Change:* From the FINISH preset.\n- **Resize Image v2**: Resizes with crop or pad options, to a multiple of 8/16/32 the models need.\n- *Wiring* (Format Text ×5, Extract Text ×4, If/Else Switch ×2, Math Expression ×2, Get Image Size): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 04 shows how switches work."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 123,
+   "type": "MarkdownNote",
+   "pos": [
+    10868,
+    1610
+   ],
+   "size": [
+    1000,
+    186
+   ],
+   "flags": {},
+   "order": 123,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Create Video**: Puts frames (and sound) together into a video at a frame rate. *Change:* *fps*.\n- **Get Image from Batch** ×2: Takes one or more pictures (frames) out of a batch. *Here:* batch index 0 · length 1.\n- **Save Video**: Saves the video to the output folder. *Change:* *format* / *codec*. *Here:* filename prefix finish/lens.\n- **Compare Images**: Before / after: drag across the node to compare two pictures."
+   ],
+   "title": "Nodes in this step",
    "color": "#432",
    "bgcolor": "#653"
   }
@@ -6232,7 +6372,7 @@
     -30,
     2965,
     891,
-    414
+    650
    ],
    "color": "#444",
    "font_size": 28,
@@ -6258,7 +6398,7 @@
     3532,
     -90,
     771,
-    1086
+    1271
    ],
    "color": "#2e6b6b",
    "font_size": 28,
@@ -6271,7 +6411,7 @@
     4689,
     -90,
     3007,
-    2394
+    2819
    ],
    "color": "#2e6b6b",
    "font_size": 28,
@@ -6284,7 +6424,7 @@
     8082,
     -90,
     2364,
-    2279
+    2599
    ],
    "color": "#2e6b6b",
    "font_size": 28,
@@ -6297,7 +6437,7 @@
     10838,
     -90,
     1831,
-    1680
+    1916
    ],
    "color": "#8A8",
    "font_size": 28,

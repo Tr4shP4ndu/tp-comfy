@@ -14,6 +14,8 @@ import sys
 import uuid
 from pathlib import Path
 
+from families import LOADERS, MODEL_FILE, place
+
 OBJECT_INFO: dict = {}  # node definitions from the server's /object_info, set by build.py before building
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOWS = ROOT / "workflows"
@@ -41,6 +43,11 @@ class Graph:
         mode 2 = muted (shown, not run: left out of the API prompt).
         what: titles the node `<ComfyUI's name> - <what>`. key: the control's name for `make try SET='KEY=value'`."""
         info = OBJECT_INFO.get(type_)
+        # model files live in family subfolders (families.py): the loader widget and the download entry say where
+        if type_ in LOADERS:
+            widgets = [(k, place(v, LOADERS[type_]) if isinstance(v, str) and MODEL_FILE.search(v) else v) for k, v in widgets]
+        if models:
+            models = [dict(m, name=place(m["name"], m["directory"])) for m in models]
         nid = self.next_id
         self.next_id += 1
         if what:
@@ -240,7 +247,10 @@ def validate(w: dict, strict: bool = True) -> list[str]:
         for i in n["inputs"]:
             if i.get("link") is None and i.get("shape") != 7 and not i["name"].startswith("values."):
                 problems.append(f"{n['type']} #{n['id']}: input {i['name']} not connected")
-    sets = {n["widgets_values"][0] for n in w["nodes"] if n["type"] == "SetNode"}
+    set_names = [n["widgets_values"][0] for n in w["nodes"] if n["type"] == "SetNode"]
+    sets = set(set_names)
+    for name in sorted({x for x in set_names if set_names.count(x) > 1}):
+        problems.append(f"Set_{name} is set more than once (each Get would pick a different one)")
     for n in w["nodes"]:
         if n["type"] == "GetNode" and n["widgets_values"][0] not in sets:
             problems.append(f"Get_{n['widgets_values'][0]} has no Set")

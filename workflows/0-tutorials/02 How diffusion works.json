@@ -1,7 +1,7 @@
 {
  "id": "69f692b3-73da-5ed9-9c5c-f22558f6f997",
  "revision": 0,
- "last_node_id": 22,
+ "last_node_id": 26,
  "last_link_id": 34,
  "nodes": [
   {
@@ -804,14 +804,14 @@
     "cnr_id": "comfy-core",
     "models": [
      {
-      "name": "flux3-image-klein-int8-convrot.safetensors",
-      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3-image-klein-int8-convrot.safetensors",
+      "name": "flux/flux3-image-klein-bf16.safetensors",
+      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3-image-klein-bf16.safetensors",
       "directory": "diffusion_models"
      }
     ]
    },
    "widgets_values": [
-    "flux3-image-klein-int8-convrot.safetensors",
+    "flux/flux3-image-klein-bf16.safetensors",
     "default"
    ],
    "title": "Load Diffusion Model - loads FLUX 3 Klein (the model that draws)"
@@ -845,14 +845,14 @@
     "cnr_id": "comfy-core",
     "models": [
      {
-      "name": "qwen3vl_4b_int8_convrot.safetensors",
-      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3vl_4b_int8_convrot.safetensors",
+      "name": "qwen3-vl/qwen3vl_4b_bf16.safetensors",
+      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3vl_4b_bf16.safetensors",
       "directory": "text_encoders"
      }
     ]
    },
    "widgets_values": [
-    "qwen3vl_4b_int8_convrot.safetensors",
+    "qwen3-vl/qwen3vl_4b_bf16.safetensors",
     "flux3",
     "default"
    ],
@@ -890,14 +890,14 @@
     "cnr_id": "comfy-core",
     "models": [
      {
-      "name": "flux2-vae.safetensors",
+      "name": "flux/flux2-vae.safetensors",
       "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/vae/flux2-vae.safetensors",
       "directory": "vae"
      }
     ]
    },
    "widgets_values": [
-    "flux2-vae.safetensors"
+    "flux/flux2-vae.safetensors"
    ],
    "title": "Load VAE - loads the VAE (latent ↔ pixels)"
   },
@@ -950,6 +950,102 @@
    "title": "Solution (expand me)",
    "color": "#233",
    "bgcolor": "#355"
+  },
+  {
+   "id": 23,
+   "type": "MarkdownNote",
+   "pos": [
+    3900,
+    0
+   ],
+   "size": [
+    480,
+    300
+   ],
+   "flags": {},
+   "order": 23,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## Next →\n\n- Next lesson: **0-tutorials/03 Keep it tidy**.\n- Every node here is explained in the library's **Nodes in this step** notes, and in `docs/NODES.md`."
+   ],
+   "title": "Next →",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 24,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    869
+   ],
+   "size": [
+    560,
+    354
+   ],
+   "flags": {},
+   "order": 24,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **CLIP Text Encode (Prompt)**: Turns a prompt into conditioning: the numbers that steer the drawing. *Change:* The text, when it isn't fed from the control panel.\n- **Conditioning Zero Out**: An empty, neutral prompt. Distilled models run at CFG 1 and don't need a real negative.\n- **Empty Flux 2 Latent**: The blank canvas for FLUX-family models (FLUX 3, Krea 2, MOSS, Ideogram), at the chosen size. *Change:* Size: more pixels = more detail and time; the models are trained around 1–4 megapixels. *Here:* width 1024 · height 576.\n- *Wiring* (Int): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 04 shows how switches work."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 25,
+   "type": "MarkdownNote",
+   "pos": [
+    910,
+    1128
+   ],
+   "size": [
+    1000,
+    228
+   ],
+   "flags": {},
+   "order": 25,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **KSampler** ×4: Draws: starts from noise and removes it in *steps*, steered by the prompt. The heart of every image model. *Change:* *steps*: more = finer detail, slower (distilled models are tuned for few). *cfg*: how strictly to follow the prompt (distilled models want 1). *seed*: another variation. *denoise* below 1 keeps part of an input image. *Here:* steps 1 · cfg 1 · sampler name er_sde · scheduler simple · denoise 1.\n- **VAE Decode** ×4: Turns the finished latent back into pixels.\n- **Preview Image** ×4: Shows the picture without saving it."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 26,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    2580
+   ],
+   "size": [
+    560,
+    417
+   ],
+   "flags": {},
+   "order": 26,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "These load the model files once. Folders follow the model family (`flux/…`, `ltx/…`), like `data/models/diffusion_models/flux/` on disk.\n\n- **Load Diffusion Model**: Loads the diffusion model: the network that actually draws, by removing noise step by step. *Change:* Only to try another model or precision. *weight_dtype* default keeps the file's own precision (bf16 = full quality). *Here:* unet name flux/flux3-image-klein-bf16.\n- **Load CLIP**: Loads the text encoder: the language model that turns your words into numbers the diffusion model understands. *type* must match the model family. *Change:* Nothing, unless you change the model: each model needs its own encoder and *type*. *Here:* clip name qwen3-vl/qwen3vl_4b_bf16 · type flux3.\n- **Load VAE**: Loads the VAE, the translator between pixels and the model's compressed *latent* space (about 8 to 16 times smaller per side). *Change:* Nothing: each model family has one VAE that matches it. *Here:* vae name flux/flux2-vae."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
   }
  ],
  "links": [
@@ -1233,8 +1329,8 @@
    "bounding": [
     -30,
     -90,
-    500,
-    939
+    620,
+    1343
    ],
    "color": "#3f789e",
    "font_size": 28,
@@ -1247,7 +1343,7 @@
     880,
     -90,
     2704,
-    1198
+    1476
    ],
    "color": "#8A8",
    "font_size": 28,
@@ -1259,8 +1355,8 @@
    "bounding": [
     -30,
     1990,
-    500,
-    570
+    620,
+    1037
    ],
    "color": "#444",
    "font_size": 28,

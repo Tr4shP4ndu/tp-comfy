@@ -16,23 +16,26 @@ nodes:
 
 models:
   diffusion_models:
-    - url: https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3-image-klein-int8-convrot.safetensors
-      name: flux3-image-klein-int8-convrot.safetensors
+    - url: https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3-image-klein-bf16.safetensors
+      name: flux/flux3-image-klein-bf16.safetensors
     # SeedVR2 7B: UPSCALE on
-    - url: https://huggingface.co/Comfy-Org/SeedVR2/resolve/main/diffusion_models/seedvr2_7b_int8_convrot.safetensors
-      name: seedvr2_7b_int8_convrot.safetensors
+    - url: https://huggingface.co/Comfy-Org/SeedVR2/resolve/main/diffusion_models/seedvr2_7b_fp16.safetensors
+      name: seedvr2/seedvr2_7b_fp16.safetensors
   text_encoders:
-    - url: https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3vl_4b_int8_convrot.safetensors
-      name: qwen3vl_4b_int8_convrot.safetensors
+    # The Qwen prompt helper (PROMPT HELPER = Qwen): Qwen 3.5 9B, bf16
+    - url: https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_bf16.safetensors
+      name: qwen3.5/qwen3.5_9b_bf16.safetensors
+    - url: https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3vl_4b_bf16.safetensors
+      name: qwen3-vl/qwen3vl_4b_bf16.safetensors
     # The prompt helper (PROMPT HELPER = Local)
-    - url: https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3.5_9b_flux3_prompt_upsampler_w4a8.safetensors
-      name: qwen3.5_9b_flux3_prompt_upsampler_w4a8.safetensors
+    - url: https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3.5_9b_flux3_prompt_upsampler_bf16.safetensors
+      name: flux/qwen3.5_9b_flux3_prompt_upsampler_bf16.safetensors
   vae:
     - url: https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/vae/flux2-vae.safetensors
-      name: flux2-vae.safetensors
+      name: flux/flux2-vae.safetensors
     - url: https://huggingface.co/Comfy-Org/SeedVR2/resolve/main/vae/seedvr2_ema_vae_fp16.safetensors
-      name: seedvr2_ema_vae_fp16.safetensors
+      name: seedvr2/seedvr2_ema_vae_fp16.safetensors
   background_removal:
-    # BiRefNet: finds the main subject (FOCUS Main subject)
-    - url: https://huggingface.co/Comfy-Org/BiRefNet/resolve/main/background_removal/birefnet.safetensors
-      name: birefnet.safetensors
+    # BiRefNet v2: finds the main subject (FOCUS Main subject)
+    - url: https://huggingface.co/Comfy-Org/BiRefNet-v2/resolve/main/background_removal/birefnet_v2_dis5k_bf16.safetensors
+      name: birefnet_v2_dis5k_bf16.safetensors

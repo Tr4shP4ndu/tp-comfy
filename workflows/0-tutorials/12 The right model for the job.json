@@ -1,7 +1,7 @@
 {
  "id": "b7948d9e-b141-5708-85bf-b55e76f66343",
  "revision": 0,
- "last_node_id": 32,
+ "last_node_id": 37,
  "last_link_id": 31,
  "nodes": [
   {
@@ -22,7 +22,7 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "# Lesson 12 · The right model for the job\n\n**Goal:** see that models have strengths. One **IDEA** goes to two models side by side:\n\n- **FLUX 3 Klein** (Black Forest Labs): **photographic** images, film stills, architecture, products. Prompts in full sentences.\n- **Anima** (CircleStone Labs): **anime and illustration**, trained on art. Prompts in **tags** and short phrases (*masterpiece, anime screencap, 1girl, red umbrella*), here with its official **turbo LoRA** (8 steps).\n\nEach has its own text encoder, its own VAE and its own way of prompting, so each row has its own loaders, prompt template and sampler settings.\n\n## The rest of the library's models\n| Job | Model | Where |\n|---|---|---|\n| Photo, film still, architecture, product | FLUX 3 Klein | 1-create |\n| Anime, illustration | Anima v1 | 1-create/anime |\n| Design, posters, exact text, logos | Ming-Image 0.2 | 1-create/ming |\n| Edits, transparent PNGs | Qwen Image 2.1 | 2-edit, 6-mattes/elements |\n| Video with sound | LTX-2.5 | 4-video |"
+    "# Lesson 12 · The right model for the job\n\n**Goal:** see that models have strengths. One **IDEA** goes to two models side by side:\n\n- **FLUX 3 Klein** (Black Forest Labs): **photographic** images, film stills, architecture, products. Prompts in full sentences.\n- **Anima** (CircleStone Labs): **anime and illustration**, trained on art. Prompts in **tags** and short phrases (*masterpiece, anime screencap, 1girl, red umbrella*), here with its official **turbo LoRA** (8 steps).\n\nEach has its own text encoder, its own VAE and its own way of prompting, so each row has its own loaders, prompt template and sampler settings.\n\n## The rest of the library's models\n| Job | Model | Where |\n|---|---|---|\n| Photo, film still, architecture, product | FLUX 3 Klein | 1-create |\n| Anime, illustration | Anima v1 | 1-create/anime |\n| Design, posters, exact text, logos | Ming-Image 0.2, Ideogram 4.6 | 1-create/ming, 1-create/models |\n| Edits, transparent PNGs | Qwen Image 2.1 | 2-edit, 6-mattes/elements |\n| Video with sound | LTX-2.5 | 4-video |\n\n**1-create/models** has one cinematic workflow per image model (FLUX 3 Klein, Qwen Image 2.1, MOSS, MiniMax H3, Krea 2, Ideogram 4.6, an LTX-2.5 still), all with the same controls, so you can compare them on your own prompt. `docs/MODELS.md` says which to pick for what."
    ],
    "title": "START HERE",
    "color": "#432",
@@ -131,14 +131,14 @@
     "cnr_id": "comfy-core",
     "models": [
      {
-      "name": "flux3-image-klein-int8-convrot.safetensors",
-      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3-image-klein-int8-convrot.safetensors",
+      "name": "flux/flux3-image-klein-bf16.safetensors",
+      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3-image-klein-bf16.safetensors",
       "directory": "diffusion_models"
      }
     ]
    },
    "widgets_values": [
-    "flux3-image-klein-int8-convrot.safetensors",
+    "flux/flux3-image-klein-bf16.safetensors",
     "default"
    ],
    "title": "Load Diffusion Model - loads FLUX 3 Klein (the model that draws)"
@@ -172,14 +172,14 @@
     "cnr_id": "comfy-core",
     "models": [
      {
-      "name": "qwen3vl_4b_int8_convrot.safetensors",
-      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3vl_4b_int8_convrot.safetensors",
+      "name": "qwen3-vl/qwen3vl_4b_bf16.safetensors",
+      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3vl_4b_bf16.safetensors",
       "directory": "text_encoders"
      }
     ]
    },
    "widgets_values": [
-    "qwen3vl_4b_int8_convrot.safetensors",
+    "qwen3-vl/qwen3vl_4b_bf16.safetensors",
     "flux3",
     "default"
    ],
@@ -214,14 +214,14 @@
     "cnr_id": "comfy-core",
     "models": [
      {
-      "name": "flux2-vae.safetensors",
+      "name": "flux/flux2-vae.safetensors",
       "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/vae/flux2-vae.safetensors",
       "directory": "vae"
      }
     ]
    },
    "widgets_values": [
-    "flux2-vae.safetensors"
+    "flux/flux2-vae.safetensors"
    ],
    "title": "Load VAE - loads the VAE (latent ↔ pixels)"
   },
@@ -255,14 +255,14 @@
     "cnr_id": "comfy-core",
     "models": [
      {
-      "name": "anima-base-v1.0.safetensors",
+      "name": "anima/anima-base-v1.0.safetensors",
       "url": "https://huggingface.co/circlestone-labs/Anima/resolve/main/split_files/diffusion_models/anima-base-v1.0.safetensors",
       "directory": "diffusion_models"
      }
     ]
    },
    "widgets_values": [
-    "anima-base-v1.0.safetensors",
+    "anima/anima-base-v1.0.safetensors",
     "default"
    ],
    "title": "Load Diffusion Model - loads Anima Base v1, the anime model"
@@ -303,14 +303,14 @@
     "cnr_id": "comfy-core",
     "models": [
      {
-      "name": "anima-turbo-lora-v0.2.safetensors",
+      "name": "anima/anima-turbo-lora-v0.2.safetensors",
       "url": "https://huggingface.co/circlestone-labs/Anima-Official-LoRAs/resolve/main/anima-turbo-lora-v0.2.safetensors",
       "directory": "loras"
      }
     ]
    },
    "widgets_values": [
-    "anima-turbo-lora-v0.2.safetensors",
+    "anima/anima-turbo-lora-v0.2.safetensors",
     1.0
    ],
    "title": "Load LoRA - adds the turbo LoRA (QUALITY Fast: 8 steps)"
@@ -346,14 +346,14 @@
     "cnr_id": "comfy-core",
     "models": [
      {
-      "name": "qwen_3_06b_base.safetensors",
+      "name": "anima/qwen_3_06b_base.safetensors",
       "url": "https://huggingface.co/circlestone-labs/Anima/resolve/main/split_files/text_encoders/qwen_3_06b_base.safetensors",
       "directory": "text_encoders"
      }
     ]
    },
    "widgets_values": [
-    "qwen_3_06b_base.safetensors",
+    "anima/qwen_3_06b_base.safetensors",
     "stable_diffusion",
     "default"
    ],
@@ -389,14 +389,14 @@
     "cnr_id": "comfy-core",
     "models": [
      {
-      "name": "qwen_image_vae.safetensors",
+      "name": "qwen-image/qwen_image_vae.safetensors",
       "url": "https://huggingface.co/circlestone-labs/Anima/resolve/main/split_files/vae/qwen_image_vae.safetensors",
       "directory": "vae"
      }
     ]
    },
    "widgets_values": [
-    "qwen_image_vae.safetensors"
+    "qwen-image/qwen_image_vae.safetensors"
    ],
    "title": "Load VAE - loads the VAE (latent ↔ pixels)"
   },
@@ -1318,6 +1318,126 @@
    "title": "Solution (expand me)",
    "color": "#233",
    "bgcolor": "#355"
+  },
+  {
+   "id": 33,
+   "type": "MarkdownNote",
+   "pos": [
+    5460,
+    0
+   ],
+   "size": [
+    480,
+    300
+   ],
+   "flags": {},
+   "order": 33,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## Next →\n\n- Next lesson: **0-tutorials/13 Samplers and schedulers**.\n- Every node here is explained in the library's **Nodes in this step** notes, and in `docs/NODES.md`."
+   ],
+   "title": "Next →",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 34,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    3048
+   ],
+   "size": [
+    1000,
+    354
+   ],
+   "flags": {},
+   "order": 34,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "These load the model files once. Folders follow the model family (`flux/…`, `ltx/…`), like `data/models/diffusion_models/flux/` on disk.\n\n- **Load Diffusion Model** ×2: Loads the diffusion model: the network that actually draws, by removing noise step by step. *Change:* Only to try another model or precision. *weight_dtype* default keeps the file's own precision (bf16 = full quality). *Here:* unet name flux/flux3-image-klein-bf16.\n- **Load CLIP** ×2: Loads the text encoder: the language model that turns your words into numbers the diffusion model understands. *type* must match the model family. *Change:* Nothing, unless you change the model: each model needs its own encoder and *type*. *Here:* clip name qwen3-vl/qwen3vl_4b_bf16 · type flux3.\n- **Load VAE** ×2: Loads the VAE, the translator between pixels and the model's compressed *latent* space (about 8 to 16 times smaller per side). *Change:* Nothing: each model family has one VAE that matches it. *Here:* vae name flux/flux2-vae.\n- **Load LoRA**: Adds a LoRA: a small add-on that teaches the model a skill or speed-up (e.g. fewer steps, camera angles) without replacing it. *Change:* *strength_model*: 1 is as trained. Lower (0.6–0.8) softens its effect; above 1 exaggerates it and starts to break the image. *Here:* lora name anima/anima-turbo-lora-v0.2 · strength model 1."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 35,
+   "type": "MarkdownNote",
+   "pos": [
+    910,
+    1550
+   ],
+   "size": [
+    560,
+    186
+   ],
+   "flags": {},
+   "order": 35,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- *Wiring* (Format Text ×2, Preview as Text ×2): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 04 shows how switches work."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 36,
+   "type": "MarkdownNote",
+   "pos": [
+    1820,
+    1662
+   ],
+   "size": [
+    1000,
+    354
+   ],
+   "flags": {},
+   "order": 36,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **CLIP Text Encode (Prompt)** ×3: Turns a prompt into conditioning: the numbers that steer the drawing. *Change:* The text, when it isn't fed from the control panel.\n- **Conditioning Zero Out**: An empty, neutral prompt. Distilled models run at CFG 1 and don't need a real negative.\n- **Empty Flux 2 Latent**: The blank canvas for FLUX-family models (FLUX 3, Krea 2, MOSS, Ideogram), at the chosen size. *Change:* Size: more pixels = more detail and time; the models are trained around 1–4 megapixels. *Here:* width 1344 · height 768.\n- **Empty Latent Image**: The blank canvas: a latent full of noise at the chosen size. *Change:* Width and height, if not from the control panel. *Here:* width 1344 · height 768.\n- **KSampler** ×2: Draws: starts from noise and removes it in *steps*, steered by the prompt. The heart of every image model. *Change:* *steps*: more = finer detail, slower (distilled models are tuned for few). *cfg*: how strictly to follow the prompt (distilled models want 1). *seed*: another variation. *denoise* below 1 keeps part of an input image. *Here:* steps 15 · cfg 1 · sampler name er_sde · scheduler simple · denoise 1.\n- **VAE Decode** ×2: Turns the finished latent back into pixels."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 37,
+   "type": "MarkdownNote",
+   "pos": [
+    3458,
+    1590
+   ],
+   "size": [
+    760,
+    186
+   ],
+   "flags": {},
+   "order": 37,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Save Image** ×2: Saves the picture to ComfyUI's output folder, with the whole workflow inside the PNG (drag it back in to reload). *Change:* *filename_prefix*: the subfolder/name. *Here:* filename prefix tutorials/12_flux3."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
   }
  ],
  "links": [
@@ -1591,7 +1711,7 @@
     -30,
     2250,
     2321,
-    778
+    1182
    ],
    "color": "#444",
    "font_size": 28,
@@ -1603,8 +1723,8 @@
    "bounding": [
     880,
     -90,
-    500,
-    1620
+    620,
+    1856
    ],
    "color": "#2e6b6b",
    "font_size": 28,
@@ -1617,7 +1737,7 @@
     1790,
     -90,
     1176,
-    1732
+    2136
    ],
    "color": "#2e6b6b",
    "font_size": 28,
@@ -1630,7 +1750,7 @@
     3428,
     -90,
     820,
-    1660
+    1896
    ],
    "color": "#8A8",
    "font_size": 28,

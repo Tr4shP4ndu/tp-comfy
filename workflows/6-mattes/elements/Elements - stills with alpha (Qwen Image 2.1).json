@@ -1,8 +1,8 @@
 {
  "id": "43bff004-ea63-5d61-b6e6-61352e72ee0b",
  "revision": 0,
- "last_node_id": 50,
- "last_link_id": 32,
+ "last_node_id": 55,
+ "last_link_id": 33,
  "nodes": [
   {
    "id": 1,
@@ -542,21 +542,21 @@
     "cnr_id": "comfy-core",
     "models": [
      {
-      "name": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-      "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/diffusion_models/qwen_image_2.1_turbo_int8_convrot.safetensors",
+      "name": "qwen-image/qwen_image_2.1_bf16.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/diffusion_models/qwen_image_2.1_bf16.safetensors",
       "directory": "diffusion_models"
      }
     ]
    },
    "widgets_values": [
-    "qwen_image_2.1_turbo_int8_convrot.safetensors",
+    "qwen-image/qwen_image_2.1_bf16.safetensors",
     "default"
    ],
-   "title": "Load Diffusion Model - loads Qwen Image 2.1 Turbo (the elements)"
+   "title": "Load Diffusion Model - loads Qwen Image 2.1 (Turbo with the LoRA below) (the elements)"
   },
   {
    "id": 15,
-   "type": "QwenImage21Cache",
+   "type": "LoraLoaderModelOnly",
    "pos": [
     0,
     2990
@@ -585,6 +585,53 @@
     }
    ],
    "properties": {
+    "Node name for S&R": "LoraLoaderModelOnly",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "qwen-image/qwen_image_2.1_turbo_lora_avg_rank_178_bf16.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/loras/qwen_image_2.1_turbo_lora_avg_rank_178_bf16.safetensors",
+      "directory": "loras"
+     }
+    ]
+   },
+   "widgets_values": [
+    "qwen-image/qwen_image_2.1_turbo_lora_avg_rank_178_bf16.safetensors",
+    1.0
+   ],
+   "title": "Load LoRA - adds the Turbo LoRA (8 steps)"
+  },
+  {
+   "id": 16,
+   "type": "QwenImage21Cache",
+   "pos": [
+    0,
+    3172
+   ],
+   "size": [
+    440,
+    90
+   ],
+   "flags": {},
+   "order": 16,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 8
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      9
+     ]
+    }
+   ],
+   "properties": {
     "Node name for S&R": "QwenImage21Cache",
     "cnr_id": "comfy-core"
    },
@@ -595,18 +642,18 @@
    "title": "Qwen Image 2.1 Cache - speeds up Qwen Image 2.1"
   },
   {
-   "id": 16,
+   "id": 17,
    "type": "CLIPLoader",
    "pos": [
     0,
-    3172
+    3354
    ],
    "size": [
     440,
     110
    ],
    "flags": {},
-   "order": 16,
+   "order": 17,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -614,7 +661,7 @@
      "name": "CLIP",
      "type": "CLIP",
      "links": [
-      9
+      10
      ]
     }
    ],
@@ -623,32 +670,32 @@
     "cnr_id": "comfy-core",
     "models": [
      {
-      "name": "qwen3vl_8b_int8_convrot.safetensors",
-      "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/text_encoders/qwen3vl_8b_int8_convrot.safetensors",
+      "name": "qwen3-vl/qwen3vl_8b_bf16.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/text_encoders/qwen3vl_8b_bf16.safetensors",
       "directory": "text_encoders"
      }
     ]
    },
    "widgets_values": [
-    "qwen3vl_8b_int8_convrot.safetensors",
+    "qwen3-vl/qwen3vl_8b_bf16.safetensors",
     "qwen_image",
     "default"
    ],
    "title": "Load CLIP - loads Qwen Image 2.1's text encoder (Qwen3-VL 8B)"
   },
   {
-   "id": 17,
+   "id": 18,
    "type": "VAELoader",
    "pos": [
     0,
-    3380
+    3562
    ],
    "size": [
     440,
     60
    ],
    "flags": {},
-   "order": 17,
+   "order": 18,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -656,7 +703,7 @@
      "name": "VAE",
      "type": "VAE",
      "links": [
-      10
+      11
      ]
     }
    ],
@@ -665,23 +712,23 @@
     "cnr_id": "comfy-core",
     "models": [
      {
-      "name": "qwen_image_2.1_vae_bf16.safetensors",
+      "name": "qwen-image/qwen_image_2.1_vae_bf16.safetensors",
       "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/vae/qwen_image_2.1_vae_bf16.safetensors",
       "directory": "vae"
      }
     ]
    },
    "widgets_values": [
-    "qwen_image_2.1_vae_bf16.safetensors"
+    "qwen-image/qwen_image_2.1_vae_bf16.safetensors"
    ],
    "title": "Load VAE - loads Qwen Image 2.1's VAE (it has an alpha channel)"
   },
   {
-   "id": 18,
+   "id": 19,
    "type": "SetNode",
    "pos": [
     611,
-    3003
+    3185
    ],
    "size": [
     220,
@@ -690,13 +737,13 @@
    "flags": {
     "collapsed": true
    },
-   "order": 18,
+   "order": 19,
    "mode": 0,
    "inputs": [
     {
      "name": "MODEL",
      "type": "MODEL",
-     "link": 8
+     "link": 9
     }
    ],
    "outputs": [
@@ -719,11 +766,11 @@
    "bgcolor": "#555"
   },
   {
-   "id": 19,
+   "id": 20,
    "type": "SetNode",
    "pos": [
     611,
-    3185
+    3367
    ],
    "size": [
     220,
@@ -732,13 +779,13 @@
    "flags": {
     "collapsed": true
    },
-   "order": 19,
+   "order": 20,
    "mode": 0,
    "inputs": [
     {
      "name": "CLIP",
      "type": "CLIP",
-     "link": 9
+     "link": 10
     }
    ],
    "outputs": [
@@ -761,11 +808,11 @@
    "bgcolor": "#555"
   },
   {
-   "id": 20,
+   "id": 21,
    "type": "SetNode",
    "pos": [
     611,
-    3393
+    3575
    ],
    "size": [
     220,
@@ -774,13 +821,13 @@
    "flags": {
     "collapsed": true
    },
-   "order": 20,
+   "order": 21,
    "mode": 0,
    "inputs": [
     {
      "name": "VAE",
      "type": "VAE",
-     "link": 10
+     "link": 11
     }
    ],
    "outputs": [
@@ -803,7 +850,7 @@
    "bgcolor": "#555"
   },
   {
-   "id": 21,
+   "id": 22,
    "type": "PrimitiveStringMultiline",
    "pos": [
     1235,
@@ -814,7 +861,7 @@
     560
    ],
    "flags": {},
-   "order": 21,
+   "order": 22,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -822,7 +869,7 @@
      "name": "STRING",
      "type": "STRING",
      "links": [
-      11
+      12
      ]
     }
    ],
@@ -836,7 +883,7 @@
    "title": "Text (Multiline) - ELEMENT LIBRARY: one line per element, ELEMENT · Name:: looks, MOTION · Name:: moves"
   },
   {
-   "id": 22,
+   "id": 23,
    "type": "SetNode",
    "pos": [
     2262,
@@ -849,13 +896,13 @@
    "flags": {
     "collapsed": true
    },
-   "order": 22,
+   "order": 23,
    "mode": 0,
    "inputs": [
     {
      "name": "STRING",
      "type": "STRING",
-     "link": 11
+     "link": 12
     }
    ],
    "outputs": [
@@ -878,48 +925,11 @@
    "bgcolor": "#555"
   },
   {
-   "id": 23,
-   "type": "GetNode",
-   "pos": [
-    1872,
-    351
-   ],
-   "size": [
-    220,
-    60
-   ],
-   "flags": {
-    "collapsed": true
-   },
-   "order": 23,
-   "mode": 0,
-   "inputs": [],
-   "outputs": [
-    {
-     "name": "STRING",
-     "type": "STRING",
-     "links": [
-      12
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "GetNode",
-    "aux_id": "kijai/ComfyUI-KJNodes"
-   },
-   "widgets_values": [
-    "ELEMENT"
-   ],
-   "title": "Get_ELEMENT",
-   "color": "#333",
-   "bgcolor": "#555"
-  },
-  {
    "id": 24,
    "type": "GetNode",
    "pos": [
     1872,
-    416
+    351
    ],
    "size": [
     220,
@@ -936,7 +946,7 @@
      "name": "STRING",
      "type": "STRING",
      "links": [
-      16
+      13
      ]
     }
    ],
@@ -945,9 +955,9 @@
     "aux_id": "kijai/ComfyUI-KJNodes"
    },
    "widgets_values": [
-    "DETAILS"
+    "ELEMENT"
    ],
-   "title": "Get_DETAILS",
+   "title": "Get_ELEMENT",
    "color": "#333",
    "bgcolor": "#555"
   },
@@ -956,7 +966,7 @@
    "type": "GetNode",
    "pos": [
     1872,
-    481
+    416
    ],
    "size": [
     220,
@@ -973,7 +983,44 @@
      "name": "STRING",
      "type": "STRING",
      "links": [
-      13
+      17
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "DETAILS"
+   ],
+   "title": "Get_DETAILS",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 26,
+   "type": "GetNode",
+   "pos": [
+    1872,
+    481
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 26,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      14
      ]
     }
    ],
@@ -989,7 +1036,7 @@
    "bgcolor": "#555"
   },
   {
-   "id": 26,
+   "id": 27,
    "type": "StringFormat",
    "pos": [
     2223,
@@ -1000,7 +1047,7 @@
     130
    ],
    "flags": {},
-   "order": 26,
+   "order": 27,
    "mode": 0,
    "inputs": [
     {
@@ -1008,7 +1055,7 @@
      "type": "*",
      "shape": 7,
      "label": "a",
-     "link": 12
+     "link": 13
     },
     {
      "name": "values.b",
@@ -1022,7 +1069,7 @@
      "name": "STRING",
      "type": "STRING",
      "links": [
-      14
+      15
      ]
     }
    ],
@@ -1036,7 +1083,7 @@
    "title": "Format Text - finds the ELEMENT line"
   },
   {
-   "id": 27,
+   "id": 28,
    "type": "RegexExtract",
    "pos": [
     2704,
@@ -1047,7 +1094,7 @@
     230
    ],
    "flags": {},
-   "order": 27,
+   "order": 28,
    "mode": 0,
    "inputs": [
     {
@@ -1056,7 +1103,7 @@
      "widget": {
       "name": "string"
      },
-     "link": 13
+     "link": 14
     },
     {
      "name": "regex_pattern",
@@ -1064,7 +1111,7 @@
      "widget": {
       "name": "regex_pattern"
      },
-     "link": 14
+     "link": 15
     }
    ],
    "outputs": [
@@ -1072,8 +1119,13 @@
      "name": "STRING",
      "type": "STRING",
      "links": [
-      15
+      16
      ]
+    },
+    {
+     "name": "matches",
+     "type": "STRING",
+     "links": null
     }
    ],
    "properties": {
@@ -1092,7 +1144,7 @@
    "title": "Extract Text - what it looks like"
   },
   {
-   "id": 28,
+   "id": 29,
    "type": "StringFormat",
    "pos": [
     2223,
@@ -1103,7 +1155,7 @@
     170
    ],
    "flags": {},
-   "order": 28,
+   "order": 29,
    "mode": 0,
    "inputs": [
     {
@@ -1111,14 +1163,14 @@
      "type": "*",
      "shape": 7,
      "label": "a",
-     "link": 15
+     "link": 16
     },
     {
      "name": "values.b",
      "type": "*",
      "shape": 7,
      "label": "b",
-     "link": 16
+     "link": 17
     },
     {
      "name": "values.c",
@@ -1132,8 +1184,8 @@
      "name": "STRING",
      "type": "STRING",
      "links": [
-      17,
-      18
+      18,
+      19
      ]
     }
    ],
@@ -1147,7 +1199,7 @@
    "title": "Format Text - the full prompt"
   },
   {
-   "id": 29,
+   "id": 30,
    "type": "PreviewAny",
    "pos": [
     3185,
@@ -1158,13 +1210,13 @@
     380
    ],
    "flags": {},
-   "order": 29,
+   "order": 30,
    "mode": 0,
    "inputs": [
     {
      "name": "source",
      "type": "*",
-     "link": 17
+     "link": 18
     }
    ],
    "outputs": [
@@ -1182,7 +1234,7 @@
    "title": "Preview as Text - the prompt the model gets"
   },
   {
-   "id": 30,
+   "id": 31,
    "type": "MarkdownNote",
    "pos": [
     1872,
@@ -1193,7 +1245,7 @@
     220
    ],
    "flags": {},
-   "order": 30,
+   "order": 31,
    "mode": 0,
    "inputs": [],
    "outputs": [],
@@ -1206,7 +1258,7 @@
    "bgcolor": "#653"
   },
   {
-   "id": 31,
+   "id": 32,
    "type": "SetNode",
    "pos": [
     3185,
@@ -1219,13 +1271,13 @@
    "flags": {
     "collapsed": true
    },
-   "order": 31,
+   "order": 32,
    "mode": 0,
    "inputs": [
     {
      "name": "STRING",
      "type": "STRING",
-     "link": 18
+     "link": 19
     }
    ],
    "outputs": [
@@ -1248,7 +1300,7 @@
    "bgcolor": "#555"
   },
   {
-   "id": 32,
+   "id": 33,
    "type": "GetNode",
    "pos": [
     4017,
@@ -1261,7 +1313,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 32,
+   "order": 33,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -1269,7 +1321,7 @@
      "name": "STRING",
      "type": "STRING",
      "links": [
-      20
+      21
      ]
     }
    ],
@@ -1285,7 +1337,7 @@
    "bgcolor": "#555"
   },
   {
-   "id": 33,
+   "id": 34,
    "type": "GetNode",
    "pos": [
     4017,
@@ -1298,7 +1350,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 33,
+   "order": 34,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -1306,7 +1358,7 @@
      "name": "MODEL",
      "type": "MODEL",
      "links": [
-      24
+      25
      ]
     }
    ],
@@ -1322,7 +1374,7 @@
    "bgcolor": "#555"
   },
   {
-   "id": 34,
+   "id": 35,
    "type": "GetNode",
    "pos": [
     4017,
@@ -1335,7 +1387,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 34,
+   "order": 35,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -1343,7 +1395,7 @@
      "name": "CLIP",
      "type": "CLIP",
      "links": [
-      19
+      20
      ]
     }
    ],
@@ -1359,7 +1411,7 @@
    "bgcolor": "#555"
   },
   {
-   "id": 35,
+   "id": 36,
    "type": "GetNode",
    "pos": [
     4017,
@@ -1372,7 +1424,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 35,
+   "order": 36,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -1380,7 +1432,7 @@
      "name": "VAE",
      "type": "VAE",
      "links": [
-      30
+      31
      ]
     }
    ],
@@ -1396,48 +1448,11 @@
    "bgcolor": "#555"
   },
   {
-   "id": 36,
-   "type": "GetNode",
-   "pos": [
-    4017,
-    611
-   ],
-   "size": [
-    220,
-    60
-   ],
-   "flags": {
-    "collapsed": true
-   },
-   "order": 36,
-   "mode": 0,
-   "inputs": [],
-   "outputs": [
-    {
-     "name": "INT",
-     "type": "INT",
-     "links": [
-      21
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "GetNode",
-    "aux_id": "kijai/ComfyUI-KJNodes"
-   },
-   "widgets_values": [
-    "WIDTH"
-   ],
-   "title": "Get_WIDTH",
-   "color": "#1b4669",
-   "bgcolor": "#29699c"
-  },
-  {
    "id": 37,
    "type": "GetNode",
    "pos": [
     4017,
-    676
+    611
    ],
    "size": [
     220,
@@ -1463,9 +1478,9 @@
     "aux_id": "kijai/ComfyUI-KJNodes"
    },
    "widgets_values": [
-    "HEIGHT"
+    "WIDTH"
    ],
-   "title": "Get_HEIGHT",
+   "title": "Get_WIDTH",
    "color": "#1b4669",
    "bgcolor": "#29699c"
   },
@@ -1474,7 +1489,7 @@
    "type": "GetNode",
    "pos": [
     4017,
-    741
+    676
    ],
    "size": [
     220,
@@ -1500,9 +1515,9 @@
     "aux_id": "kijai/ComfyUI-KJNodes"
    },
    "widgets_values": [
-    "VARIATIONS"
+    "HEIGHT"
    ],
-   "title": "Get_VARIATIONS",
+   "title": "Get_HEIGHT",
    "color": "#1b4669",
    "bgcolor": "#29699c"
   },
@@ -1511,7 +1526,7 @@
    "type": "GetNode",
    "pos": [
     4017,
-    806
+    741
    ],
    "size": [
     220,
@@ -1528,7 +1543,44 @@
      "name": "INT",
      "type": "INT",
      "links": [
-      28
+      24
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "VARIATIONS"
+   ],
+   "title": "Get_VARIATIONS",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 40,
+   "type": "GetNode",
+   "pos": [
+    4017,
+    806
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 40,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      29
      ]
     }
    ],
@@ -1544,7 +1596,7 @@
    "bgcolor": "#29699c"
   },
   {
-   "id": 40,
+   "id": 41,
    "type": "TextEncodeQwenImage21",
    "pos": [
     4368,
@@ -1555,13 +1607,13 @@
     220
    ],
    "flags": {},
-   "order": 40,
+   "order": 41,
    "mode": 0,
    "inputs": [
     {
      "name": "clip",
      "type": "CLIP",
-     "link": 19
+     "link": 20
     },
     {
      "name": "images.image_1",
@@ -1582,7 +1634,7 @@
      "widget": {
       "name": "prompt"
      },
-     "link": 20
+     "link": 21
     }
    ],
    "outputs": [
@@ -1590,14 +1642,14 @@
      "name": "positive",
      "type": "CONDITIONING",
      "links": [
-      25
+      26
      ]
     },
     {
      "name": "negative",
      "type": "CONDITIONING",
      "links": [
-      26
+      27
      ]
     },
     {
@@ -1618,7 +1670,7 @@
    "title": "Text Encode Qwen Image 2.1 - reads the prompt"
   },
   {
-   "id": 41,
+   "id": 42,
    "type": "EmptyLatentImage",
    "pos": [
     4368,
@@ -1629,7 +1681,7 @@
     130
    ],
    "flags": {},
-   "order": 41,
+   "order": 42,
    "mode": 0,
    "inputs": [
     {
@@ -1638,7 +1690,7 @@
      "widget": {
       "name": "width"
      },
-     "link": 21
+     "link": 22
     },
     {
      "name": "height",
@@ -1646,7 +1698,7 @@
      "widget": {
       "name": "height"
      },
-     "link": 22
+     "link": 23
     },
     {
      "name": "batch_size",
@@ -1654,7 +1706,7 @@
      "widget": {
       "name": "batch_size"
      },
-     "link": 23
+     "link": 24
     }
    ],
    "outputs": [
@@ -1662,7 +1714,7 @@
      "name": "LATENT",
      "type": "LATENT",
      "links": [
-      27
+      28
      ]
     }
    ],
@@ -1678,7 +1730,7 @@
    "title": "Empty Latent Image - VARIATIONS blank canvases"
   },
   {
-   "id": 42,
+   "id": 43,
    "type": "KSampler",
    "pos": [
     4914,
@@ -1689,28 +1741,28 @@
     300
    ],
    "flags": {},
-   "order": 42,
+   "order": 43,
    "mode": 0,
    "inputs": [
     {
      "name": "model",
      "type": "MODEL",
-     "link": 24
+     "link": 25
     },
     {
      "name": "positive",
      "type": "CONDITIONING",
-     "link": 25
+     "link": 26
     },
     {
      "name": "negative",
      "type": "CONDITIONING",
-     "link": 26
+     "link": 27
     },
     {
      "name": "latent_image",
      "type": "LATENT",
-     "link": 27
+     "link": 28
     },
     {
      "name": "seed",
@@ -1718,7 +1770,7 @@
      "widget": {
       "name": "seed"
      },
-     "link": 28
+     "link": 29
     }
    ],
    "outputs": [
@@ -1726,7 +1778,7 @@
      "name": "LATENT",
      "type": "LATENT",
      "links": [
-      29
+      30
      ]
     }
    ],
@@ -1746,7 +1798,7 @@
    "title": "KSampler - draws them in 8 steps"
   },
   {
-   "id": 43,
+   "id": 44,
    "type": "VAEDecode",
    "pos": [
     4914,
@@ -1757,18 +1809,18 @@
     60
    ],
    "flags": {},
-   "order": 43,
+   "order": 44,
    "mode": 0,
    "inputs": [
     {
      "name": "samples",
      "type": "LATENT",
-     "link": 29
+     "link": 30
     },
     {
      "name": "vae",
      "type": "VAE",
-     "link": 30
+     "link": 31
     }
    ],
    "outputs": [
@@ -1776,7 +1828,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      31
+      32
      ]
     }
    ],
@@ -1788,7 +1840,7 @@
    "title": "VAE Decode - latent → pixels with alpha"
   },
   {
-   "id": 44,
+   "id": 45,
    "type": "MarkdownNote",
    "pos": [
     4017,
@@ -1799,7 +1851,7 @@
     220
    ],
    "flags": {},
-   "order": 44,
+   "order": 45,
    "mode": 0,
    "inputs": [],
    "outputs": [],
@@ -1812,7 +1864,7 @@
    "bgcolor": "#653"
   },
   {
-   "id": 45,
+   "id": 46,
    "type": "SetNode",
    "pos": [
     4914,
@@ -1825,13 +1877,13 @@
    "flags": {
     "collapsed": true
    },
-   "order": 45,
+   "order": 46,
    "mode": 0,
    "inputs": [
     {
      "name": "IMAGE",
      "type": "IMAGE",
-     "link": 31
+     "link": 32
     }
    ],
    "outputs": [
@@ -1854,7 +1906,7 @@
    "bgcolor": "#557"
   },
   {
-   "id": 46,
+   "id": 47,
    "type": "GetNode",
    "pos": [
     5746,
@@ -1867,7 +1919,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 46,
+   "order": 47,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -1875,7 +1927,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      32
+      33
      ]
     }
    ],
@@ -1891,7 +1943,7 @@
    "bgcolor": "#557"
   },
   {
-   "id": 47,
+   "id": 48,
    "type": "SaveImageAdvanced",
    "pos": [
     6097,
@@ -1902,13 +1954,13 @@
     900
    ],
    "flags": {},
-   "order": 47,
+   "order": 48,
    "mode": 0,
    "inputs": [
     {
      "name": "images",
      "type": "IMAGE",
-     "link": 32
+     "link": 33
     }
    ],
    "outputs": [
@@ -1931,7 +1983,7 @@
    "title": "Save Image (Advanced) - saved as transparent PNGs to output/elements/"
   },
   {
-   "id": 48,
+   "id": 49,
    "type": "MarkdownNote",
    "pos": [
     7735,
@@ -1942,7 +1994,7 @@
     640
    ],
    "flags": {},
-   "order": 48,
+   "order": 49,
    "mode": 0,
    "inputs": [],
    "outputs": [],
@@ -1955,7 +2007,7 @@
    "bgcolor": "#653"
   },
   {
-   "id": 49,
+   "id": 50,
    "type": "MarkdownNote",
    "pos": [
     2886,
@@ -1966,7 +2018,7 @@
     800
    ],
    "flags": {},
-   "order": 49,
+   "order": 50,
    "mode": 0,
    "inputs": [],
    "outputs": [],
@@ -1979,7 +2031,7 @@
    "bgcolor": "#653"
   },
   {
-   "id": 50,
+   "id": 51,
    "type": "MarkdownNote",
    "pos": [
     -936,
@@ -1990,7 +2042,7 @@
     1500
    ],
    "flags": {},
-   "order": 50,
+   "order": 51,
    "mode": 0,
    "inputs": [],
    "outputs": [],
@@ -1999,6 +2051,102 @@
     "# Elements · stills with alpha · Qwen Image 2.1\n\n**VFX stock elements** as transparent PNGs: fire, smoke, explosions, sparks, embers, dust, splashes, steam, magic, lightning, muzzle flashes. Drop them into Photoshop, After Effects, Nuke or Resolve: they're already cut out, with soft edges.\n\n**Qwen Image 2.1** makes images with a real **alpha channel** (transparency), so there's no keying.\n\n## Read it left to right\n1. **CONTROL PANEL**: ELEMENT, DETAILS, VARIATIONS, size.\n2. **① Write the prompt** → **② Make the elements** (8 steps) → **③ Result** (`output/elements/`, PNG).\n\nAbout **10 seconds** for four on the RTX 3090.\n\n**License:** Qwen Research License (Qwen Image 2.1: research and non-commercial use).\n\n---\n**Your own version:** this file is rebuilt by `make build`, so use **Workflow → Save As** (e.g. into `my/`) before changing it."
    ],
    "title": "START HERE",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 52,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    3672
+   ],
+   "size": [
+    831,
+    438
+   ],
+   "flags": {},
+   "order": 52,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "These load the model files once. Folders follow the model family (`flux/…`, `ltx/…`), like `data/models/diffusion_models/flux/` on disk.\n\n- **Load Diffusion Model**: Loads the diffusion model: the network that actually draws, by removing noise step by step. *Change:* Only to try another model or precision. *weight_dtype* default keeps the file's own precision (bf16 = full quality). *Here:* unet name qwen-image/qwen_image_2.1_bf16.\n- **Load LoRA**: Adds a LoRA: a small add-on that teaches the model a skill or speed-up (e.g. fewer steps, camera angles) without replacing it. *Change:* *strength_model*: 1 is as trained. Lower (0.6–0.8) softens its effect; above 1 exaggerates it and starts to break the image. *Here:* lora name qwen-image/qwen_image_2.1_turbo_lora_avg_rank… · strength model 1.\n- **Qwen Image 2.1 Cache**: Reuses work between nearby steps of Qwen Image 2.1: about twice as fast, almost the same picture. *Change:* Turn it off (bypass) only if you see smearing in fine detail.\n- **Load CLIP**: Loads the text encoder: the language model that turns your words into numbers the diffusion model understands. *type* must match the model family. *Change:* Nothing, unless you change the model: each model needs its own encoder and *type*. *Here:* clip name qwen3-vl/qwen3vl_8b_bf16 · type qwen_image.\n- **Load VAE**: Loads the VAE, the translator between pixels and the model's compressed *latent* space (about 8 to 16 times smaller per side). *Change:* Nothing: each model family has one VAE that matches it. *Here:* vae name qwen-image/qwen_image_2.1_vae_bf16."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 53,
+   "type": "MarkdownNote",
+   "pos": [
+    1872,
+    947
+   ],
+   "size": [
+    1000,
+    144
+   ],
+   "flags": {},
+   "order": 53,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- *Wiring* (Format Text ×2, Extract Text, Preview as Text): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 04 shows how switches work."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 54,
+   "type": "MarkdownNote",
+   "pos": [
+    4017,
+    973
+   ],
+   "size": [
+    1000,
+    270
+   ],
+   "flags": {},
+   "order": 54,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Text Encode Qwen Image 2.1**: Qwen Image 2.1's prompt encoder; it can also see reference pictures, so it handles editing too.\n- **Empty Latent Image**: The blank canvas: a latent full of noise at the chosen size. *Change:* Width and height, if not from the control panel.\n- **KSampler**: Draws: starts from noise and removes it in *steps*, steered by the prompt. The heart of every image model. *Change:* *steps*: more = finer detail, slower (distilled models are tuned for few). *cfg*: how strictly to follow the prompt (distilled models want 1). *seed*: another variation. *denoise* below 1 keeps part of an input image. *Here:* steps 8 · cfg 1 · sampler name euler · scheduler simple · denoise 1.\n- **VAE Decode**: Turns the finished latent back into pixels."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 55,
+   "type": "MarkdownNote",
+   "pos": [
+    5746,
+    950
+   ],
+   "size": [
+    1000,
+    144
+   ],
+   "flags": {},
+   "order": 55,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Save Image (Advanced)**: Saves with format control: 16-bit PNG, EXR (float, for compositing) and so on. *Change:* *format* and bit depth. *Here:* filename prefix elements/still."
+   ],
+   "title": "Nodes in this step",
    "color": "#432",
    "bgcolor": "#653"
   }
@@ -2064,7 +2212,7 @@
    8,
    15,
    0,
-   18,
+   16,
    0,
    "MODEL"
   ],
@@ -2074,7 +2222,7 @@
    0,
    19,
    0,
-   "CLIP"
+   "MODEL"
   ],
   [
    10,
@@ -2082,27 +2230,27 @@
    0,
    20,
    0,
-   "VAE"
+   "CLIP"
   ],
   [
    11,
+   18,
+   0,
    21,
    0,
-   22,
-   0,
-   "STRING"
+   "VAE"
   ],
   [
    12,
-   23,
+   22,
    0,
-   26,
+   23,
    0,
    "STRING"
   ],
   [
    13,
-   25,
+   24,
    0,
    27,
    0,
@@ -2112,8 +2260,8 @@
    14,
    26,
    0,
-   27,
-   1,
+   28,
+   0,
    "STRING"
   ],
   [
@@ -2121,19 +2269,11 @@
    27,
    0,
    28,
-   0,
-   "STRING"
-  ],
-  [
-   16,
-   24,
-   0,
-   28,
    1,
    "STRING"
   ],
   [
-   17,
+   16,
    28,
    0,
    29,
@@ -2141,122 +2281,138 @@
    "STRING"
   ],
   [
-   18,
-   28,
+   17,
+   25,
    0,
-   31,
+   29,
+   1,
+   "STRING"
+  ],
+  [
+   18,
+   29,
+   0,
+   30,
    0,
    "STRING"
   ],
   [
    19,
-   34,
+   29,
    0,
-   40,
+   32,
+   0,
+   "STRING"
+  ],
+  [
+   20,
+   35,
+   0,
+   41,
    0,
    "CLIP"
   ],
   [
-   20,
-   32,
-   0,
-   40,
-   3,
-   "STRING"
-  ],
-  [
    21,
-   36,
+   33,
    0,
    41,
-   0,
-   "INT"
+   3,
+   "STRING"
   ],
   [
    22,
    37,
    0,
-   41,
-   1,
+   42,
+   0,
    "INT"
   ],
   [
    23,
    38,
    0,
-   41,
-   2,
+   42,
+   1,
    "INT"
   ],
   [
    24,
-   33,
+   39,
    0,
    42,
+   2,
+   "INT"
+  ],
+  [
+   25,
+   34,
+   0,
+   43,
    0,
    "MODEL"
   ],
   [
-   25,
-   40,
-   0,
-   42,
-   1,
-   "CONDITIONING"
-  ],
-  [
    26,
-   40,
+   41,
+   0,
+   43,
    1,
-   42,
-   2,
    "CONDITIONING"
   ],
   [
    27,
    41,
-   0,
+   1,
+   43,
+   2,
+   "CONDITIONING"
+  ],
+  [
+   28,
    42,
+   0,
+   43,
    3,
    "LATENT"
   ],
   [
-   28,
-   39,
+   29,
+   40,
    0,
-   42,
+   43,
    4,
    "INT"
   ],
   [
-   29,
-   42,
-   0,
+   30,
    43,
+   0,
+   44,
    0,
    "LATENT"
   ],
   [
-   30,
-   35,
+   31,
+   36,
    0,
-   43,
+   44,
    1,
    "VAE"
   ],
   [
-   31,
-   43,
+   32,
+   44,
    0,
-   45,
+   46,
    0,
    "IMAGE"
   ],
   [
-   32,
-   46,
-   0,
+   33,
    47,
+   0,
+   48,
    0,
    "IMAGE"
   ]
@@ -2282,7 +2438,7 @@
     -30,
     2718,
     891,
-    752
+    1422
    ],
    "color": "#444",
    "font_size": 28,
@@ -2308,7 +2464,7 @@
     1842,
     -90,
     1753,
-    1047
+    1211
    ],
    "color": "#2e6b6b",
    "font_size": 28,
@@ -2321,7 +2477,7 @@
     3987,
     -90,
     1337,
-    1073
+    1363
    ],
    "color": "#2e6b6b",
    "font_size": 28,
@@ -2334,7 +2490,7 @@
     5716,
     -90,
     1411,
-    1020
+    1214
    ],
    "color": "#8A8",
    "font_size": 28,

@@ -1,4 +1,9 @@
-# Replace or animate a character with SCAIL-2 (Wan 2.1 14B int8) + SAM 3.1 tracking. ~27 GB. Apache 2.0 / SAM License.
+# Replace or animate a character with SCAIL-2 (Wan 2.1 14B int8) + SAM 3.1 tracking, the prompt written by the helper. ~34 GB.
+# Apache 2.0 / SAM License.
+# FLUX 3 Klein's prompt upsampler (PROMPT HELPER = Local) is gated: accept its license on Hugging Face and put HF_TOKEN in .env.
+
+gated:
+  - https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy
 
 nodes:
   - https://github.com/kijai/ComfyUI-KJNodes
@@ -6,25 +11,31 @@ nodes:
 models:
   diffusion_models:
     - url: https://huggingface.co/Comfy-Org/SCAIL-2/resolve/main/diffusion_models/wan2.1_14B_SCAIL_2_int8_convrot.safetensors
-      name: wan2.1_14B_SCAIL_2_int8_convrot.safetensors
+      name: wan/wan2.1_14B_SCAIL_2_int8_convrot.safetensors
   loras:
     - url: https://huggingface.co/Comfy-Org/SCAIL-2/resolve/main/loras/wan2.1_SCAIL_2_DPO_lora_bf16.safetensors
-      name: wan2.1_SCAIL_2_DPO_lora_bf16.safetensors
+      name: wan/wan2.1_SCAIL_2_DPO_lora_bf16.safetensors
     - url: https://huggingface.co/Kijai/WanVideo_comfy/resolve/main/Lightx2v/lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors
-      name: lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors
+      name: wan/lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors
   text_encoders:
+    # The Qwen prompt helper (PROMPT HELPER = Qwen): Qwen 3.5 9B, bf16
+    - url: https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_bf16.safetensors
+      name: qwen3.5/qwen3.5_9b_bf16.safetensors
     - url: https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors
-      name: umt5_xxl_fp8_e4m3fn_scaled.safetensors
+      name: wan/umt5_xxl_fp8_e4m3fn_scaled.safetensors
+    - url: https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3.5_9b_flux3_prompt_upsampler_bf16.safetensors
+      name: flux/qwen3.5_9b_flux3_prompt_upsampler_bf16.safetensors
+  vae:
+    - url: https://huggingface.co/Kijai/WanVideo_comfy/resolve/main/Wan2_1_VAE_bf16.safetensors
+      name: wan/Wan2_1_VAE_bf16.safetensors
   clip_vision:
     - url: https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/clip_vision/clip_vision_h.safetensors
       name: clip_vision_h.safetensors
-  vae:
-    - url: https://huggingface.co/Kijai/WanVideo_comfy/resolve/main/Wan2_1_VAE_bf16.safetensors
-      name: Wan2_1_VAE_bf16.safetensors
   checkpoints:
     - url: https://huggingface.co/Comfy-Org/sam3.1/resolve/main/checkpoints/sam3.1_multiplex_fp16.safetensors
-      name: sam3.1_multiplex_fp16.safetensors
+      name: sam/sam3.1_multiplex_fp16.safetensors
 
+# The sample files, copied into data/input
 inputs:
-  - assets/face_clip.mp4
-  - assets/replace_character.jpg
+  - assets/face_ada.mp4
+  - assets/replace_warden.jpg

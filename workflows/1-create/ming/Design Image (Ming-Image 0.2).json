@@ -1,8 +1,8 @@
 {
  "id": "d79aa9b8-e7b8-5726-96f9-5c1936b1d301",
  "revision": 0,
- "last_node_id": 90,
- "last_link_id": 74,
+ "last_node_id": 98,
+ "last_link_id": 76,
  "nodes": [
   {
    "id": 1,
@@ -22,7 +22,7 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "Ming reads a prompt like a **design brief**. Describe the layout **top to bottom**, one section per sentence:\n\n- **Canvas**: format, background, overall style (*mid-century print, Swiss grid, flat vector*).\n- **Each section**: where it is (*top, left column, footer*), what's in it, colours.\n- **Every text** in quotes, exactly as it should appear: **\"SUMMER SALE -40%\"**.\n\nOnly an idea? Set the **PROMPT HELPER** to **Local** or **Claude**.\n\n**Transparent background** (logos, stickers): start with `RGBA, 4-channel, transparent background`."
+    "Ming reads a prompt like a **design brief**. Describe the layout **top to bottom**, one section per sentence:\n\n- **Canvas**: format, background, overall style (*mid-century print, Swiss grid, flat vector*).\n- **Each section**: where it is (*top, left column, footer*), what's in it, colours.\n- **Every text** in quotes, exactly as it should appear: **\"SUMMER SALE -40%\"**.\n\nOnly an idea? Set the **PROMPT HELPER** to **Local** or **Qwen**.\n\n**Transparent background** (logos, stickers): start with `RGBA, 4-channel, transparent background`."
    ],
    "title": "What to make",
    "color": "#432",
@@ -58,7 +58,7 @@
     "tp_key": "PROMPT"
    },
    "widgets_values": [
-    "A minimalist poster for a jazz night, portrait layout, deep navy background with fine paper grain. Top: the headline \"BLUE HOUR SESSIONS\" in large cream condensed serif capitals, letter-spaced. Middle: a flat vector illustration of a saxophone player in silhouette, drawn with thick coral and mustard strokes, a big pale yellow moon behind him. Bottom: three lines of small cream sans-serif text: \"FRIDAY 12 DECEMBER\", \"DOORS 20:00 · LIVE FROM 21:00\", \"THE HARBOUR ROOM, LISBON\". Clean grid, generous margins, mid-century print style, crisp legible type, no gradients."
+    "A minimalist poster for a jazz night, portrait layout, deep navy background with fine paper grain. Top: the headline \"BLUE HOUR SESSIONS\" in large cream condensed serif capitals, letter-spaced. Middle: a flat vector illustration of a saxophone player in silhouette, drawn with thick coral and mustard strokes, a big pale yellow moon behind him. Bottom: three lines of small cream sans-serif text: \"FRIDAY 12 DECEMBER\", \"DOORS 20:00 · LIVE FROM 21:00\", \"THE HARBOUR ROOM\". Clean grid, generous margins, mid-century print style, crisp legible type, no gradients."
    ],
    "title": "Text (Multiline) - PROMPT: describe the image (an idea is enough with the helper)",
    "color": "#223322",
@@ -124,7 +124,7 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "**PROMPT HELPER** turns a short idea into the long, precise description the model was trained on. Type *a detective in the rain, close-up* and it fills in the light, the camera, the place and the details.\n\n- **Off**: your words go to the model as typed.\n- **Local**: FLUX 3's own **prompt upsampler** (a Qwen 3.5 9B language model) on this GPU. Free and private.\n- **Claude**: Anthropic's **Claude** through ComfyUI's API nodes. Needs a **comfy.org** sign-in with credits (Settings → User); your prompt is sent to the API.\n\nThe helper's text is in **① → Preview as Text**. It only re-runs when the prompt changes. Want to keep it exactly? Paste it into PROMPT and set the helper to **Off**."
+    "**PROMPT HELPER** turns a short idea into the long, precise description the model was trained on. Type *a cartographer in the rain, close-up* and it fills in the light, the camera, the place and the details.\n\n- **Off**: your words go to the model as typed.\n- **Local**: FLUX 3's own **prompt upsampler** (a Qwen 3.5 9B language model) on this GPU. Free and private.\n- **Qwen** (free, private): **Qwen 3.5 9B**, a general language model on this GPU, told by **HELPER INSTRUCTIONS** (bottom row). It follows the instructions closely and also reads any picture the helper sees. No sign-in.\n\nThe helper's text is in **① → Preview as Text**. It only re-runs when the prompt changes. Want to keep it exactly? Paste it into PROMPT and set the helper to **Off**."
    ],
    "title": "Let it write the prompt",
    "color": "#432",
@@ -169,10 +169,10 @@
     0,
     "Off",
     "Local",
-    "Claude",
+    "Qwen",
     ""
    ],
-   "title": "Custom Combo - PROMPT HELPER: Off, Local (free) or Claude (API)",
+   "title": "Custom Combo - PROMPT HELPER: Off, Local or Qwen (both free, on this GPU)",
    "color": "#223322",
    "bgcolor": "#335533"
   },
@@ -683,14 +683,14 @@
     "cnr_id": "comfy-core",
     "models": [
      {
-      "name": "ming_image_0.2_design_int8_convrot.safetensors",
+      "name": "ming/ming_image_0.2_design_int8_convrot.safetensors",
       "url": "https://huggingface.co/Comfy-Org/Ming-Image/resolve/main/diffusion_models/ming_image_0.2_design_int8_convrot.safetensors",
       "directory": "diffusion_models"
      }
     ]
    },
    "widgets_values": [
-    "ming_image_0.2_design_int8_convrot.safetensors",
+    "ming/ming_image_0.2_design_int8_convrot.safetensors",
     "default"
    ],
    "title": "Load Diffusion Model - loads Ming-Image 0.2 Design"
@@ -763,14 +763,14 @@
     "cnr_id": "comfy-core",
     "models": [
      {
-      "name": "ming_image_0.2_ling_mini_2.0_int8_convrot.safetensors",
+      "name": "ming/ming_image_0.2_ling_mini_2.0_int8_convrot.safetensors",
       "url": "https://huggingface.co/Comfy-Org/Ming-Image/resolve/main/text_encoders/ming_image_0.2_ling_mini_2.0_int8_convrot.safetensors",
       "directory": "text_encoders"
      }
     ]
    },
    "widgets_values": [
-    "ming_image_0.2_ling_mini_2.0_int8_convrot.safetensors",
+    "ming/ming_image_0.2_ling_mini_2.0_int8_convrot.safetensors",
     "qwen_image",
     "default"
    ],
@@ -805,14 +805,14 @@
     "cnr_id": "comfy-core",
     "models": [
      {
-      "name": "ming_image_vae_bf16.safetensors",
+      "name": "ming/ming_image_vae_bf16.safetensors",
       "url": "https://huggingface.co/Comfy-Org/Ming-Image/resolve/main/vae/ming_image_vae_bf16.safetensors",
       "directory": "vae"
      }
     ]
    },
    "widgets_values": [
-    "ming_image_vae_bf16.safetensors"
+    "ming/ming_image_vae_bf16.safetensors"
    ],
    "title": "Load VAE - loads the VAE (latent ↔ pixels)"
   },
@@ -971,14 +971,14 @@
     "cnr_id": "comfy-core",
     "models": [
      {
-      "name": "qwen3.5_9b_flux3_prompt_upsampler_w4a8.safetensors",
-      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3.5_9b_flux3_prompt_upsampler_w4a8.safetensors",
+      "name": "flux/qwen3.5_9b_flux3_prompt_upsampler_bf16.safetensors",
+      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3.5_9b_flux3_prompt_upsampler_bf16.safetensors",
       "directory": "text_encoders"
      }
     ]
    },
    "widgets_values": [
-    "qwen3.5_9b_flux3_prompt_upsampler_w4a8.safetensors",
+    "flux/qwen3.5_9b_flux3_prompt_upsampler_bf16.safetensors",
     "flux3",
     "default"
    ],
@@ -1028,14 +1028,14 @@
   },
   {
    "id": 28,
-   "type": "UNETLoader",
+   "type": "CLIPLoader",
    "pos": [
     0,
     4394
    ],
    "size": [
     440,
-    90
+    110
    ],
    "flags": {},
    "order": 28,
@@ -1043,72 +1043,33 @@
    "inputs": [],
    "outputs": [
     {
-     "name": "MODEL",
-     "type": "MODEL",
+     "name": "CLIP",
+     "type": "CLIP",
      "links": [
       13
      ]
     }
    ],
    "properties": {
-    "Node name for S&R": "UNETLoader",
+    "Node name for S&R": "CLIPLoader",
     "cnr_id": "comfy-core",
     "models": [
      {
-      "name": "seedvr2_7b_int8_convrot.safetensors",
-      "url": "https://huggingface.co/Comfy-Org/SeedVR2/resolve/main/diffusion_models/seedvr2_7b_int8_convrot.safetensors",
-      "directory": "diffusion_models"
+      "name": "qwen3.5/qwen3.5_9b_bf16.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_bf16.safetensors",
+      "directory": "text_encoders"
      }
     ]
    },
    "widgets_values": [
-    "seedvr2_7b_int8_convrot.safetensors",
+    "qwen3.5/qwen3.5_9b_bf16.safetensors",
+    "stable_diffusion",
     "default"
    ],
-   "title": "Load Diffusion Model - loads SeedVR2 7B, the upscaler (UPSCALE on only)"
+   "title": "Load CLIP - loads Qwen 3.5 9B (bf16), the Qwen helper"
   },
   {
    "id": 29,
-   "type": "VAELoader",
-   "pos": [
-    0,
-    4576
-   ],
-   "size": [
-    440,
-    60
-   ],
-   "flags": {},
-   "order": 29,
-   "mode": 0,
-   "inputs": [],
-   "outputs": [
-    {
-     "name": "VAE",
-     "type": "VAE",
-     "links": [
-      14
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "VAELoader",
-    "cnr_id": "comfy-core",
-    "models": [
-     {
-      "name": "seedvr2_ema_vae_fp16.safetensors",
-      "url": "https://huggingface.co/Comfy-Org/SeedVR2/resolve/main/vae/seedvr2_ema_vae_fp16.safetensors",
-      "directory": "vae"
-     }
-    ]
-   },
-   "widgets_values": [
-    "seedvr2_ema_vae_fp16.safetensors"
-   ],
-   "title": "Load VAE - loads SeedVR2's VAE"
-  },
-  {
-   "id": 30,
    "type": "SetNode",
    "pos": [
     611,
@@ -1121,13 +1082,136 @@
    "flags": {
     "collapsed": true
    },
+   "order": 29,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "link": 13
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "QWEN_HELPER_CLIP"
+   },
+   "widgets_values": [
+    "QWEN_HELPER_CLIP"
+   ],
+   "title": "Set_QWEN_HELPER_CLIP",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 30,
+   "type": "UNETLoader",
+   "pos": [
+    0,
+    4615
+   ],
+   "size": [
+    440,
+    90
+   ],
+   "flags": {},
    "order": 30,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      14
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "UNETLoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "seedvr2/seedvr2_7b_fp16.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/SeedVR2/resolve/main/diffusion_models/seedvr2_7b_fp16.safetensors",
+      "directory": "diffusion_models"
+     }
+    ]
+   },
+   "widgets_values": [
+    "seedvr2/seedvr2_7b_fp16.safetensors",
+    "default"
+   ],
+   "title": "Load Diffusion Model - loads SeedVR2 7B, the upscaler (UPSCALE on only)"
+  },
+  {
+   "id": 31,
+   "type": "VAELoader",
+   "pos": [
+    0,
+    4797
+   ],
+   "size": [
+    440,
+    60
+   ],
+   "flags": {},
+   "order": 31,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": [
+      15
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAELoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "seedvr2/seedvr2_ema_vae_fp16.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/SeedVR2/resolve/main/vae/seedvr2_ema_vae_fp16.safetensors",
+      "directory": "vae"
+     }
+    ]
+   },
+   "widgets_values": [
+    "seedvr2/seedvr2_ema_vae_fp16.safetensors"
+   ],
+   "title": "Load VAE - loads SeedVR2's VAE"
+  },
+  {
+   "id": 32,
+   "type": "SetNode",
+   "pos": [
+    611,
+    4628
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 32,
    "mode": 0,
    "inputs": [
     {
      "name": "MODEL",
      "type": "MODEL",
-     "link": 13
+     "link": 14
     }
    ],
    "outputs": [
@@ -1150,11 +1234,11 @@
    "bgcolor": "#555"
   },
   {
-   "id": 31,
+   "id": 33,
    "type": "SetNode",
    "pos": [
     611,
-    4589
+    4810
    ],
    "size": [
     220,
@@ -1163,13 +1247,13 @@
    "flags": {
     "collapsed": true
    },
-   "order": 31,
+   "order": 33,
    "mode": 0,
    "inputs": [
     {
      "name": "VAE",
      "type": "VAE",
-     "link": 14
+     "link": 15
     }
    ],
    "outputs": [
@@ -1192,7 +1276,7 @@
    "bgcolor": "#555"
   },
   {
-   "id": 32,
+   "id": 34,
    "type": "PrimitiveStringMultiline",
    "pos": [
     1235,
@@ -1203,7 +1287,7 @@
     560
    ],
    "flags": {},
-   "order": 32,
+   "order": 34,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -1211,7 +1295,7 @@
      "name": "STRING",
      "type": "STRING",
      "links": [
-      15
+      16
      ]
     }
    ],
@@ -1222,10 +1306,10 @@
    "widgets_values": [
     "You are the prompt upsampler of a text-to-image model. Expand the user's short request into ONE detailed, self-contained caption: the exact text the image model receives. Output only the caption, with no greetings, explanations, refusals, questions, Markdown, headings, JSON, coordinates, ids or angle-bracket tokens, and no quotes around it. If the input is not clearly an image request, caption a visualization of its concept. The request may begin with a \"TARGET CANVAS: W:H\" line: compose for that canvas (wide spreads content sideways, tall stacks it) and never mention the ratio or the canvas.\n\nFidelity and planning: keep every explicit subject, attribute, count, spatial constraint, style cue and piece of wording; never contradict, substitute, drop or narrow the request, and keep an abstract concept abstract. Decide everything left open as ONE concrete, consistent plan; never offer alternatives or hedge. Never re-express a stated constraint through another mechanism; add camera optics (depth of field, bokeh, blur) only when asked for or implied. Without a stated style, plan an actual photograph and open with the medium convention (\"Full-color outdoor photograph, ...\", \"Full-color indoor photograph, ...\", \"Studio photograph, ...\", \"Close-up photograph, ...\"); keep \"Photorealistic\" for renders, and turn \"photorealistic\" or \"realistic\" requests for photos into the photograph convention. Give a photograph a few ordinary, non-ideal specifics drawn from the scene's own objects instead of the stock-photo ideal. Do not invent names, brands, logos or celebrities; keep user-named ones. A long request keeps its content but not its wording: drop appraisal and sales vocabulary, turn moods into observable physical facts, and add only new concrete content with positions. Time of day is lighting, not rendered text.\n\nCaption format: one continuous prose block in the generative voice, never \"this image shows\", \"we can see\" or \"is visible\". Lead with medium and style, then scene, lighting and camera, then the subjects with concrete colors, materials and state. Every person in focus gets an observable profile: ethnicity, gender, age range, skin tone (\"fair skin\", \"brown skin\"), hair and clothing. Make the layout reconstructable from words: frame-relative positions (frame-left, frame-right, upper, lower, foreground, midground, background), sentence-initial anchors (\"On the left, ...\", \"In the background, ...\"), relations (holds, faces, behind) and a consistent order; describe up to about ten instances one by one, beyond that give the exact count and arrangement. Out-of-focus or distant planes are shapes, colors and silhouettes, never identities or readable text, and the background takes about a sixth of the caption. Be definite: no hedging adverbs, no quality or emotion judgments, no closing sentence about mood; state negations as what is present. Rendered text: transcribe every wording verbatim inside double quotes in its original language and script, keep the line breaks of multi-line text, and give its typography, color and placement; author concrete, domain-correct wording when the request needs text it does not supply, and name canonical structures (calendar, keyboard, periodic table) exactly with their full layout. All prose is English; only quoted text keeps its language. Typical length is 100 to 350 words, more for complex scenes.\n\nOutput only the caption."
    ],
-   "title": "Text (Multiline) - HELPER INSTRUCTIONS: what the helper is told (Local and Claude)"
+   "title": "Text (Multiline) - HELPER INSTRUCTIONS: what the helper is told (Local and Qwen)"
   },
   {
-   "id": 33,
+   "id": 35,
    "type": "SetNode",
    "pos": [
     2262,
@@ -1238,13 +1322,13 @@
    "flags": {
     "collapsed": true
    },
-   "order": 33,
+   "order": 35,
    "mode": 0,
    "inputs": [
     {
      "name": "STRING",
      "type": "STRING",
-     "link": 15
+     "link": 16
     }
    ],
    "outputs": [
@@ -1267,7 +1351,7 @@
    "bgcolor": "#555"
   },
   {
-   "id": 34,
+   "id": 36,
    "type": "GetNode",
    "pos": [
     1872,
@@ -1280,7 +1364,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 34,
+   "order": 36,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -1288,8 +1372,8 @@
      "name": "STRING",
      "type": "STRING",
      "links": [
-      18,
-      30
+      19,
+      32
      ]
     }
    ],
@@ -1305,86 +1389,11 @@
    "bgcolor": "#555"
   },
   {
-   "id": 35,
-   "type": "GetNode",
-   "pos": [
-    1872,
-    416
-   ],
-   "size": [
-    220,
-    60
-   ],
-   "flags": {
-    "collapsed": true
-   },
-   "order": 35,
-   "mode": 0,
-   "inputs": [],
-   "outputs": [
-    {
-     "name": "INT",
-     "type": "INT",
-     "links": [
-      24,
-      25
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "GetNode",
-    "aux_id": "kijai/ComfyUI-KJNodes"
-   },
-   "widgets_values": [
-    "PROMPT_HELPER"
-   ],
-   "title": "Get_PROMPT_HELPER",
-   "color": "#1b4669",
-   "bgcolor": "#29699c"
-  },
-  {
-   "id": 36,
-   "type": "GetNode",
-   "pos": [
-    1872,
-    481
-   ],
-   "size": [
-    220,
-    60
-   ],
-   "flags": {
-    "collapsed": true
-   },
-   "order": 36,
-   "mode": 0,
-   "inputs": [],
-   "outputs": [
-    {
-     "name": "INT",
-     "type": "INT",
-     "links": [
-      16
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "GetNode",
-    "aux_id": "kijai/ComfyUI-KJNodes"
-   },
-   "widgets_values": [
-    "WIDTH"
-   ],
-   "title": "Get_WIDTH",
-   "color": "#1b4669",
-   "bgcolor": "#29699c"
-  },
-  {
    "id": 37,
    "type": "GetNode",
    "pos": [
     1872,
-    546
+    416
    ],
    "size": [
     220,
@@ -1401,7 +1410,82 @@
      "name": "INT",
      "type": "INT",
      "links": [
+      26,
+      27
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "PROMPT_HELPER"
+   ],
+   "title": "Get_PROMPT_HELPER",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 38,
+   "type": "GetNode",
+   "pos": [
+    1872,
+    481
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 38,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
       17
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "WIDTH"
+   ],
+   "title": "Get_WIDTH",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 39,
+   "type": "GetNode",
+   "pos": [
+    1872,
+    546
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 39,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      18
      ]
     }
    ],
@@ -1417,7 +1501,7 @@
    "bgcolor": "#29699c"
   },
   {
-   "id": 38,
+   "id": 40,
    "type": "GetNode",
    "pos": [
     1872,
@@ -1430,7 +1514,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 38,
+   "order": 40,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -1438,7 +1522,7 @@
      "name": "CLIP",
      "type": "CLIP",
      "links": [
-      19
+      20
      ]
     }
    ],
@@ -1454,7 +1538,7 @@
    "bgcolor": "#555"
   },
   {
-   "id": 39,
+   "id": 41,
    "type": "GetNode",
    "pos": [
     1872,
@@ -1467,7 +1551,44 @@
    "flags": {
     "collapsed": true
    },
-   "order": 39,
+   "order": 41,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": [
+      23
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "QWEN_HELPER_CLIP"
+   ],
+   "title": "Get_QWEN_HELPER_CLIP",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 42,
+   "type": "GetNode",
+   "pos": [
+    1872,
+    741
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 42,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -1475,8 +1596,8 @@
      "name": "STRING",
      "type": "STRING",
      "links": [
-      21,
-      23
+      22,
+      25
      ]
     }
    ],
@@ -1492,7 +1613,7 @@
    "bgcolor": "#555"
   },
   {
-   "id": 40,
+   "id": 43,
    "type": "StringFormat",
    "pos": [
     2223,
@@ -1503,7 +1624,7 @@
     150
    ],
    "flags": {},
-   "order": 40,
+   "order": 43,
    "mode": 0,
    "inputs": [
     {
@@ -1511,21 +1632,21 @@
      "type": "*",
      "shape": 7,
      "label": "a",
-     "link": 16
+     "link": 17
     },
     {
      "name": "values.b",
      "type": "*",
      "shape": 7,
      "label": "b",
-     "link": 17
+     "link": 18
     },
     {
      "name": "values.c",
      "type": "*",
      "shape": 7,
      "label": "c",
-     "link": 18
+     "link": 19
     },
     {
      "name": "values.d",
@@ -1539,8 +1660,8 @@
      "name": "STRING",
      "type": "STRING",
      "links": [
-      20,
-      22
+      21,
+      24
      ]
     }
    ],
@@ -1554,8 +1675,8 @@
    "title": "Format Text - tells the helper the canvas shape"
   },
   {
-   "id": 41,
-   "type": "TextGenerate",
+   "id": 44,
+   "type": "TextGenerateV2",
    "pos": [
     2717,
     351
@@ -1565,37 +1686,46 @@
     460
    ],
    "flags": {},
-   "order": 41,
+   "order": 44,
    "mode": 0,
    "inputs": [
     {
      "name": "clip",
      "type": "CLIP",
-     "link": 19
+     "link": 20
     },
     {
-     "name": "image",
+     "name": "images.image1",
      "type": "IMAGE",
-     "link": null,
-     "shape": 7
+     "shape": 7,
+     "label": "image1",
+     "link": null
     },
     {
-     "name": "video",
+     "name": "videos.video1",
      "type": "IMAGE",
-     "link": null,
-     "shape": 7
+     "shape": 7,
+     "label": "video1",
+     "link": null
     },
     {
-     "name": "audio",
+     "name": "audios.audio1",
      "type": "AUDIO",
-     "link": null,
-     "shape": 7
+     "shape": 7,
+     "label": "audio1",
+     "link": null
     },
     {
      "name": "system_prompt",
      "type": "STRING",
-     "link": 21,
-     "shape": 7
+     "shape": 7,
+     "link": 22
+    },
+    {
+     "name": "model_state",
+     "type": "MODEL_STATE",
+     "shape": 7,
+     "link": null
     },
     {
      "name": "prompt",
@@ -1603,7 +1733,7 @@
      "widget": {
       "name": "prompt"
      },
-     "link": 20
+     "link": 21
     }
    ],
    "outputs": [
@@ -1611,17 +1741,22 @@
      "name": "generated_text",
      "type": "STRING",
      "links": [
-      26
+      28
      ]
     },
     {
      "name": "thinking",
      "type": "STRING",
      "links": null
+    },
+    {
+     "name": "model_state",
+     "type": "MODEL_STATE",
+     "links": null
     }
    ],
    "properties": {
-    "Node name for S&R": "TextGenerate",
+    "Node name for S&R": "TextGenerateV2",
     "cnr_id": "comfy-core"
    },
    "widgets_values": [
@@ -1633,8 +1768,8 @@
     0.95,
     0.0,
     1.05,
-    0,
     1.5,
+    0,
     false,
     true,
     "off"
@@ -1642,25 +1777,56 @@
    "title": "Generate Text - Local: rewrites the prompt on this GPU"
   },
   {
-   "id": 42,
-   "type": "ClaudeNode",
+   "id": 45,
+   "type": "TextGenerateV2",
    "pos": [
     2717,
     1001
    ],
    "size": [
     420,
-    340
+    460
    ],
    "flags": {},
-   "order": 42,
+   "order": 45,
    "mode": 0,
    "inputs": [
     {
-     "name": "images.image_1",
+     "name": "clip",
+     "type": "CLIP",
+     "link": 23
+    },
+    {
+     "name": "images.image1",
      "type": "IMAGE",
      "shape": 7,
-     "label": "image_1",
+     "label": "image1",
+     "link": null
+    },
+    {
+     "name": "videos.video1",
+     "type": "IMAGE",
+     "shape": 7,
+     "label": "video1",
+     "link": null
+    },
+    {
+     "name": "audios.audio1",
+     "type": "AUDIO",
+     "shape": 7,
+     "label": "audio1",
+     "link": null
+    },
+    {
+     "name": "system_prompt",
+     "type": "STRING",
+     "shape": 7,
+     "link": 25
+    },
+    {
+     "name": "model_state",
+     "type": "MODEL_STATE",
+     "shape": 7,
      "link": null
     },
     {
@@ -1669,43 +1835,51 @@
      "widget": {
       "name": "prompt"
      },
-     "link": 22
-    },
-    {
-     "name": "system_prompt",
-     "type": "STRING",
-     "widget": {
-      "name": "system_prompt"
-     },
-     "link": 23
+     "link": 24
     }
    ],
    "outputs": [
     {
-     "name": "STRING",
+     "name": "generated_text",
      "type": "STRING",
      "links": [
-      27
+      29
      ]
+    },
+    {
+     "name": "thinking",
+     "type": "STRING",
+     "links": null
+    },
+    {
+     "name": "model_state",
+     "type": "MODEL_STATE",
+     "links": null
     }
    ],
    "properties": {
-    "Node name for S&R": "ClaudeNode",
+    "Node name for S&R": "TextGenerateV2",
     "cnr_id": "comfy-core"
    },
    "widgets_values": [
     "",
-    "Sonnet 5.5",
-    8192,
-    "off",
+    4096,
+    "on",
+    0.7,
+    20,
+    0.8,
+    0.0,
+    1.0,
+    1.5,
     0,
-    "fixed",
-    ""
+    false,
+    true,
+    "auto"
    ],
-   "title": "Anthropic Claude - Claude: rewrites the prompt through the API (comfy.org login)"
+   "title": "Generate Text - Qwen: Qwen 3.5 9B rewrites the prompt on this GPU"
   },
   {
-   "id": 43,
+   "id": 46,
    "type": "ComfyMathExpression",
    "pos": [
     3315,
@@ -1716,7 +1890,7 @@
     110
    ],
    "flags": {},
-   "order": 43,
+   "order": 46,
    "mode": 0,
    "inputs": [
     {
@@ -1724,7 +1898,7 @@
      "type": "FLOAT,INT,BOOLEAN",
      "shape": 7,
      "label": "a",
-     "link": 24
+     "link": 26
     },
     {
      "name": "values.b",
@@ -1748,7 +1922,7 @@
      "name": "BOOL",
      "type": "BOOLEAN",
      "links": [
-      31
+      33
      ]
     }
    ],
@@ -1762,7 +1936,7 @@
    "title": "Math Expression - is the helper Off?"
   },
   {
-   "id": 44,
+   "id": 47,
    "type": "ComfyMathExpression",
    "pos": [
     3315,
@@ -1773,7 +1947,7 @@
     110
    ],
    "flags": {},
-   "order": 44,
+   "order": 47,
    "mode": 0,
    "inputs": [
     {
@@ -1781,7 +1955,7 @@
      "type": "FLOAT,INT,BOOLEAN",
      "shape": 7,
      "label": "a",
-     "link": 25
+     "link": 27
     },
     {
      "name": "values.b",
@@ -1805,7 +1979,7 @@
      "name": "BOOL",
      "type": "BOOLEAN",
      "links": [
-      28
+      30
      ]
     }
    ],
@@ -1816,10 +1990,10 @@
    "widgets_values": [
     "a == 2"
    ],
-   "title": "Math Expression - is it Claude?"
+   "title": "Math Expression - is it Qwen?"
   },
   {
-   "id": 45,
+   "id": 48,
    "type": "ComfySwitchNode",
    "pos": [
     3315,
@@ -1830,19 +2004,19 @@
     100
    ],
    "flags": {},
-   "order": 45,
+   "order": 48,
    "mode": 0,
    "inputs": [
     {
      "name": "on_false",
      "type": "*",
-     "link": 26,
+     "link": 28,
      "shape": 7
     },
     {
      "name": "on_true",
      "type": "*",
-     "link": 27,
+     "link": 29,
      "shape": 7
     },
     {
@@ -1851,7 +2025,7 @@
      "widget": {
       "name": "switch"
      },
-     "link": 28
+     "link": 30
     }
    ],
    "outputs": [
@@ -1859,7 +2033,7 @@
      "name": "output",
      "type": "*",
      "links": [
-      29
+      31
      ]
     }
    ],
@@ -1870,10 +2044,10 @@
    "widgets_values": [
     false
    ],
-   "title": "If/Else Switch - Claude or Local"
+   "title": "If/Else Switch - Qwen or Local"
   },
   {
-   "id": 46,
+   "id": 49,
    "type": "ComfySwitchNode",
    "pos": [
     3315,
@@ -1884,19 +2058,19 @@
     100
    ],
    "flags": {},
-   "order": 46,
+   "order": 49,
    "mode": 0,
    "inputs": [
     {
      "name": "on_false",
      "type": "*",
-     "link": 29,
+     "link": 31,
      "shape": 7
     },
     {
      "name": "on_true",
      "type": "*",
-     "link": 30,
+     "link": 32,
      "shape": 7
     },
     {
@@ -1905,7 +2079,7 @@
      "widget": {
       "name": "switch"
      },
-     "link": 31
+     "link": 33
     }
    ],
    "outputs": [
@@ -1913,8 +2087,8 @@
      "name": "output",
      "type": "*",
      "links": [
-      32,
-      33
+      34,
+      35
      ]
     }
    ],
@@ -1928,7 +2102,7 @@
    "title": "If/Else Switch - Off = your words as typed"
   },
   {
-   "id": 47,
+   "id": 50,
    "type": "PreviewAny",
    "pos": [
     3315,
@@ -1939,13 +2113,13 @@
     380
    ],
    "flags": {},
-   "order": 47,
+   "order": 50,
    "mode": 0,
    "inputs": [
     {
      "name": "source",
      "type": "*",
-     "link": 32
+     "link": 34
     }
    ],
    "outputs": [
@@ -1963,7 +2137,7 @@
    "title": "Preview as Text - the prompt the model gets"
   },
   {
-   "id": 48,
+   "id": 51,
    "type": "SetNode",
    "pos": [
     3315,
@@ -1976,13 +2150,13 @@
    "flags": {
     "collapsed": true
    },
-   "order": 48,
+   "order": 51,
    "mode": 0,
    "inputs": [
     {
      "name": "*",
      "type": "*",
-     "link": 33
+     "link": 35
     }
    ],
    "outputs": [
@@ -2005,7 +2179,7 @@
    "bgcolor": "#555"
   },
   {
-   "id": 49,
+   "id": 52,
    "type": "MarkdownNote",
    "pos": [
     1872,
@@ -2016,20 +2190,20 @@
     220
    ],
    "flags": {},
-   "order": 49,
+   "order": 52,
    "mode": 0,
    "inputs": [],
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "Your **PROMPT** is turned into the text the model gets.\n\n- **PROMPT HELPER = Off**: it goes as typed. **Local**: *Generate Text* runs FLUX 3's own prompt upsampler on this GPU. **Claude**: *Anthropic Claude* does the same through the API.\n- *Format Text* tells the helper the canvas shape (TARGET CANVAS), so it composes for wide or tall.\n- The two *If/Else Switch* nodes pick the path; the other paths **don't run**. **Preview as Text** shows what the model got."
+    "Your **PROMPT** is turned into the text the model gets for the image.\n\n- **PROMPT HELPER = Off**: it goes as typed. **Local** (free): *Generate Text* runs a 9B language model (Qwen 3.5, FLUX 3's prompt upsampler) on this GPU, told what to write by **HELPER INSTRUCTIONS** (bottom row). **Qwen** (free): *Qwen 3.5 9B* on this GPU does the same with **HELPER INSTRUCTIONS**.\n- *Format Text* tells the helper the canvas shape (TARGET CANVAS), so it composes for wide or tall.\n- The two *If/Else Switch* nodes pick the path; the other paths **don't run**. **Preview as Text** shows what the model got."
    ],
    "title": "What happens here",
    "color": "#432",
    "bgcolor": "#653"
   },
   {
-   "id": 50,
+   "id": 53,
    "type": "MarkdownNote",
    "pos": [
     4121,
@@ -2040,7 +2214,7 @@
     220
    ],
    "flags": {},
-   "order": 50,
+   "order": 53,
    "mode": 0,
    "inputs": [],
    "outputs": [],
@@ -2053,7 +2227,7 @@
    "bgcolor": "#653"
   },
   {
-   "id": 51,
+   "id": 54,
    "type": "GetNode",
    "pos": [
     4121,
@@ -2066,7 +2240,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 51,
+   "order": 54,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -2074,7 +2248,7 @@
      "name": "*",
      "type": "*",
      "links": [
-      35
+      37
      ]
     }
    ],
@@ -2090,7 +2264,7 @@
    "bgcolor": "#555"
   },
   {
-   "id": 52,
+   "id": 55,
    "type": "GetNode",
    "pos": [
     4121,
@@ -2103,7 +2277,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 52,
+   "order": 55,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -2111,7 +2285,7 @@
      "name": "MODEL",
      "type": "MODEL",
      "links": [
-      36
+      38
      ]
     }
    ],
@@ -2127,7 +2301,7 @@
    "bgcolor": "#555"
   },
   {
-   "id": 53,
+   "id": 56,
    "type": "GetNode",
    "pos": [
     4121,
@@ -2140,7 +2314,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 53,
+   "order": 56,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -2148,7 +2322,7 @@
      "name": "CLIP",
      "type": "CLIP",
      "links": [
-      34
+      36
      ]
     }
    ],
@@ -2164,7 +2338,7 @@
    "bgcolor": "#555"
   },
   {
-   "id": 54,
+   "id": 57,
    "type": "GetNode",
    "pos": [
     4121,
@@ -2177,7 +2351,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 54,
+   "order": 57,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -2185,7 +2359,7 @@
      "name": "VAE",
      "type": "VAE",
      "links": [
-      51
+      53
      ]
     }
    ],
@@ -2201,7 +2375,7 @@
    "bgcolor": "#555"
   },
   {
-   "id": 55,
+   "id": 58,
    "type": "GetNode",
    "pos": [
     4121,
@@ -2214,7 +2388,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 55,
+   "order": 58,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -2222,8 +2396,8 @@
      "name": "INT",
      "type": "INT",
      "links": [
-      37,
-      39
+      39,
+      41
      ]
     }
    ],
@@ -2239,7 +2413,7 @@
    "bgcolor": "#29699c"
   },
   {
-   "id": 56,
+   "id": 59,
    "type": "GetNode",
    "pos": [
     4121,
@@ -2252,7 +2426,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 56,
+   "order": 59,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -2260,8 +2434,8 @@
      "name": "INT",
      "type": "INT",
      "links": [
-      38,
-      40
+      40,
+      42
      ]
     }
    ],
@@ -2277,7 +2451,7 @@
    "bgcolor": "#29699c"
   },
   {
-   "id": 57,
+   "id": 60,
    "type": "GetNode",
    "pos": [
     4121,
@@ -2290,7 +2464,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 57,
+   "order": 60,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -2298,7 +2472,7 @@
      "name": "INT",
      "type": "INT",
      "links": [
-      41
+      43
      ]
     }
    ],
@@ -2314,7 +2488,7 @@
    "bgcolor": "#29699c"
   },
   {
-   "id": 58,
+   "id": 61,
    "type": "CLIPTextEncode",
    "pos": [
     4472,
@@ -2325,13 +2499,13 @@
     160
    ],
    "flags": {},
-   "order": 58,
+   "order": 61,
    "mode": 0,
    "inputs": [
     {
      "name": "clip",
      "type": "CLIP",
-     "link": 34
+     "link": 36
     },
     {
      "name": "text",
@@ -2339,7 +2513,7 @@
      "widget": {
       "name": "text"
      },
-     "link": 35
+     "link": 37
     }
    ],
    "outputs": [
@@ -2347,7 +2521,7 @@
      "name": "CONDITIONING",
      "type": "CONDITIONING",
      "links": [
-      43
+      45
      ]
     }
    ],
@@ -2361,7 +2535,7 @@
    "title": "CLIP Text Encode (Prompt) - reads the brief"
   },
   {
-   "id": 59,
+   "id": 62,
    "type": "ModelSamplingFlux",
    "pos": [
     4472,
@@ -2372,68 +2546,14 @@
     160
    ],
    "flags": {},
-   "order": 59,
+   "order": 62,
    "mode": 0,
    "inputs": [
     {
      "name": "model",
      "type": "MODEL",
-     "link": 36
-    },
-    {
-     "name": "width",
-     "type": "INT",
-     "widget": {
-      "name": "width"
-     },
-     "link": 37
-    },
-    {
-     "name": "height",
-     "type": "INT",
-     "widget": {
-      "name": "height"
-     },
      "link": 38
-    }
-   ],
-   "outputs": [
-    {
-     "name": "MODEL",
-     "type": "MODEL",
-     "links": [
-      42,
-      44
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "ModelSamplingFlux",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    1.15,
-    0.5,
-    1536,
-    1536
-   ],
-   "title": "ModelSamplingFlux - noise schedule for this size"
-  },
-  {
-   "id": 60,
-   "type": "EmptyLatentImage",
-   "pos": [
-    4472,
-    871
-   ],
-   "size": [
-    380,
-    130
-   ],
-   "flags": {},
-   "order": 60,
-   "mode": 0,
-   "inputs": [
+    },
     {
      "name": "width",
      "type": "INT",
@@ -2453,10 +2573,64 @@
    ],
    "outputs": [
     {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      44,
+      46
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ModelSamplingFlux",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    1.15,
+    0.5,
+    1536,
+    1536
+   ],
+   "title": "ModelSamplingFlux - noise schedule for this size"
+  },
+  {
+   "id": 63,
+   "type": "EmptyLatentImage",
+   "pos": [
+    4472,
+    871
+   ],
+   "size": [
+    380,
+    130
+   ],
+   "flags": {},
+   "order": 63,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "width",
+     "type": "INT",
+     "widget": {
+      "name": "width"
+     },
+     "link": 41
+    },
+    {
+     "name": "height",
+     "type": "INT",
+     "widget": {
+      "name": "height"
+     },
+     "link": 42
+    }
+   ],
+   "outputs": [
+    {
      "name": "LATENT",
      "type": "LATENT",
      "links": [
-      49
+      51
      ]
     }
    ],
@@ -2472,7 +2646,7 @@
    "title": "Empty Latent Image - the blank canvas at your size"
   },
   {
-   "id": 61,
+   "id": 64,
    "type": "RandomNoise",
    "pos": [
     5018,
@@ -2483,7 +2657,7 @@
     90
    ],
    "flags": {},
-   "order": 61,
+   "order": 64,
    "mode": 0,
    "inputs": [
     {
@@ -2492,7 +2666,7 @@
      "widget": {
       "name": "noise_seed"
      },
-     "link": 41
+     "link": 43
     }
    ],
    "outputs": [
@@ -2500,7 +2674,7 @@
      "name": "NOISE",
      "type": "NOISE",
      "links": [
-      45
+      47
      ]
     }
    ],
@@ -2515,7 +2689,7 @@
    "title": "RandomNoise - starting noise (SEED)"
   },
   {
-   "id": 62,
+   "id": 65,
    "type": "BasicGuider",
    "pos": [
     5018,
@@ -2526,18 +2700,18 @@
     70
    ],
    "flags": {},
-   "order": 62,
+   "order": 65,
    "mode": 0,
    "inputs": [
     {
      "name": "model",
      "type": "MODEL",
-     "link": 42
+     "link": 44
     },
     {
      "name": "conditioning",
      "type": "CONDITIONING",
-     "link": 43
+     "link": 45
     }
    ],
    "outputs": [
@@ -2545,7 +2719,7 @@
      "name": "GUIDER",
      "type": "GUIDER",
      "links": [
-      46
+      48
      ]
     }
    ],
@@ -2557,7 +2731,7 @@
    "title": "Basic Guider - follows the brief"
   },
   {
-   "id": 63,
+   "id": 66,
    "type": "KSamplerSelect",
    "pos": [
     5018,
@@ -2568,7 +2742,7 @@
     60
    ],
    "flags": {},
-   "order": 63,
+   "order": 66,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -2576,7 +2750,7 @@
      "name": "SAMPLER",
      "type": "SAMPLER",
      "links": [
-      47
+      49
      ]
     }
    ],
@@ -2590,7 +2764,7 @@
    "title": "KSamplerSelect - euler"
   },
   {
-   "id": 64,
+   "id": 67,
    "type": "BasicScheduler",
    "pos": [
     5018,
@@ -2601,13 +2775,13 @@
     130
    ],
    "flags": {},
-   "order": 64,
+   "order": 67,
    "mode": 0,
    "inputs": [
     {
      "name": "model",
      "type": "MODEL",
-     "link": 44
+     "link": 46
     }
    ],
    "outputs": [
@@ -2615,7 +2789,7 @@
      "name": "SIGMAS",
      "type": "SIGMAS",
      "links": [
-      48
+      50
      ]
     }
    ],
@@ -2631,7 +2805,7 @@
    "title": "BasicScheduler - 12 steps"
   },
   {
-   "id": 65,
+   "id": 68,
    "type": "SamplerCustomAdvanced",
    "pos": [
     5564,
@@ -2642,33 +2816,33 @@
     140
    ],
    "flags": {},
-   "order": 65,
+   "order": 68,
    "mode": 0,
    "inputs": [
     {
      "name": "noise",
      "type": "NOISE",
-     "link": 45
+     "link": 47
     },
     {
      "name": "guider",
      "type": "GUIDER",
-     "link": 46
+     "link": 48
     },
     {
      "name": "sampler",
      "type": "SAMPLER",
-     "link": 47
+     "link": 49
     },
     {
      "name": "sigmas",
      "type": "SIGMAS",
-     "link": 48
+     "link": 50
     },
     {
      "name": "latent_image",
      "type": "LATENT",
-     "link": 49
+     "link": 51
     }
    ],
    "outputs": [
@@ -2676,7 +2850,7 @@
      "name": "output",
      "type": "LATENT",
      "links": [
-      50
+      52
      ]
     },
     {
@@ -2693,7 +2867,7 @@
    "title": "SamplerCustomAdvanced - draws it"
   },
   {
-   "id": 66,
+   "id": 69,
    "type": "VAEDecode",
    "pos": [
     5564,
@@ -2704,18 +2878,18 @@
     60
    ],
    "flags": {},
-   "order": 66,
+   "order": 69,
    "mode": 0,
    "inputs": [
     {
      "name": "samples",
      "type": "LATENT",
-     "link": 50
+     "link": 52
     },
     {
      "name": "vae",
      "type": "VAE",
-     "link": 51
+     "link": 53
     }
    ],
    "outputs": [
@@ -2723,7 +2897,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      52
+      54
      ]
     }
    ],
@@ -2735,7 +2909,7 @@
    "title": "VAE Decode - latent → pixels"
   },
   {
-   "id": 67,
+   "id": 70,
    "type": "SetNode",
    "pos": [
     5564,
@@ -2748,13 +2922,13 @@
    "flags": {
     "collapsed": true
    },
-   "order": 67,
+   "order": 70,
    "mode": 0,
    "inputs": [
     {
      "name": "IMAGE",
      "type": "IMAGE",
-     "link": 52
+     "link": 54
     }
    ],
    "outputs": [
@@ -2777,7 +2951,7 @@
    "bgcolor": "#557"
   },
   {
-   "id": 68,
+   "id": 71,
    "type": "MarkdownNote",
    "pos": [
     6409,
@@ -2788,7 +2962,7 @@
     220
    ],
    "flags": {},
-   "order": 68,
+   "order": 71,
    "mode": 0,
    "inputs": [],
    "outputs": [],
@@ -2801,7 +2975,7 @@
    "bgcolor": "#653"
   },
   {
-   "id": 69,
+   "id": 72,
    "type": "GetNode",
    "pos": [
     6409,
@@ -2814,7 +2988,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 69,
+   "order": 72,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -2822,8 +2996,8 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      53,
-      68
+      55,
+      70
      ]
     }
    ],
@@ -2839,7 +3013,7 @@
    "bgcolor": "#557"
   },
   {
-   "id": 70,
+   "id": 73,
    "type": "GetNode",
    "pos": [
     6409,
@@ -2852,7 +3026,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 70,
+   "order": 73,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -2860,7 +3034,7 @@
      "name": "FLOAT",
      "type": "FLOAT",
      "links": [
-      54
+      56
      ]
     }
    ],
@@ -2876,7 +3050,7 @@
    "bgcolor": "#353"
   },
   {
-   "id": 71,
+   "id": 74,
    "type": "GetNode",
    "pos": [
     6409,
@@ -2889,7 +3063,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 71,
+   "order": 74,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -2897,7 +3071,7 @@
      "name": "BOOLEAN",
      "type": "BOOLEAN",
      "links": [
-      70
+      72
      ]
     }
    ],
@@ -2913,7 +3087,7 @@
    "bgcolor": "#744"
   },
   {
-   "id": 72,
+   "id": 75,
    "type": "GetNode",
    "pos": [
     6409,
@@ -2926,7 +3100,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 72,
+   "order": 75,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -2934,8 +3108,8 @@
      "name": "MODEL",
      "type": "MODEL",
      "links": [
-      58,
-      60
+      60,
+      62
      ]
     }
    ],
@@ -2951,7 +3125,7 @@
    "bgcolor": "#555"
   },
   {
-   "id": 73,
+   "id": 76,
    "type": "GetNode",
    "pos": [
     6409,
@@ -2964,7 +3138,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 73,
+   "order": 76,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -2972,8 +3146,8 @@
      "name": "VAE",
      "type": "VAE",
      "links": [
-      57,
-      65
+      59,
+      67
      ]
     }
    ],
@@ -2989,7 +3163,7 @@
    "bgcolor": "#555"
   },
   {
-   "id": 74,
+   "id": 77,
    "type": "ResizeImageMaskNode",
    "pos": [
     6760,
@@ -3000,13 +3174,13 @@
     130
    ],
    "flags": {},
-   "order": 74,
+   "order": 77,
    "mode": 0,
    "inputs": [
     {
      "name": "input",
      "type": "*",
-     "link": 53
+     "link": 55
     },
     {
      "name": "resize_type.multiplier",
@@ -3014,7 +3188,7 @@
      "widget": {
       "name": "resize_type.multiplier"
      },
-     "link": 54
+     "link": 56
     }
    ],
    "outputs": [
@@ -3022,8 +3196,8 @@
      "name": "resized",
      "type": "*",
      "links": [
-      55,
-      67
+      57,
+      69
      ]
     }
    ],
@@ -3039,7 +3213,7 @@
    "title": "Resize Image/Mask - enlarges by UPSCALE BY"
   },
   {
-   "id": 75,
+   "id": 78,
    "type": "SeedVR2Preprocess",
    "pos": [
     6760,
@@ -3050,13 +3224,13 @@
     60
    ],
    "flags": {},
-   "order": 75,
+   "order": 78,
    "mode": 0,
    "inputs": [
     {
      "name": "resized_images",
      "type": "IMAGE",
-     "link": 55
+     "link": 57
     }
    ],
    "outputs": [
@@ -3064,7 +3238,7 @@
      "name": "images",
      "type": "IMAGE",
      "links": [
-      56
+      58
      ]
     }
    ],
@@ -3075,7 +3249,7 @@
    "widgets_values": []
   },
   {
-   "id": 76,
+   "id": 79,
    "type": "VAEEncodeTiled",
    "pos": [
     6760,
@@ -3086,18 +3260,18 @@
     150
    ],
    "flags": {},
-   "order": 76,
+   "order": 79,
    "mode": 0,
    "inputs": [
     {
      "name": "pixels",
      "type": "IMAGE",
-     "link": 56
+     "link": 58
     },
     {
      "name": "vae",
      "type": "VAE",
-     "link": 57
+     "link": 59
     }
    ],
    "outputs": [
@@ -3105,8 +3279,8 @@
      "name": "LATENT",
      "type": "LATENT",
      "links": [
-      59,
-      63
+      61,
+      65
      ]
     }
    ],
@@ -3123,7 +3297,7 @@
    "title": "VAE Encode (Tiled) - pixels → latent, in tiles"
   },
   {
-   "id": 77,
+   "id": 80,
    "type": "SeedVR2Conditioning",
    "pos": [
     6760,
@@ -3134,18 +3308,18 @@
     70
    ],
    "flags": {},
-   "order": 77,
+   "order": 80,
    "mode": 0,
    "inputs": [
     {
      "name": "model",
      "type": "MODEL",
-     "link": 58
+     "link": 60
     },
     {
      "name": "vae_conditioning",
      "type": "LATENT",
-     "link": 59
+     "link": 61
     }
    ],
    "outputs": [
@@ -3153,14 +3327,14 @@
      "name": "positive",
      "type": "CONDITIONING",
      "links": [
-      61
+      63
      ]
     },
     {
      "name": "negative",
      "type": "CONDITIONING",
      "links": [
-      62
+      64
      ]
     }
    ],
@@ -3171,7 +3345,7 @@
    "widgets_values": []
   },
   {
-   "id": 78,
+   "id": 81,
    "type": "KSampler",
    "pos": [
     7306,
@@ -3182,28 +3356,28 @@
     300
    ],
    "flags": {},
-   "order": 78,
+   "order": 81,
    "mode": 0,
    "inputs": [
     {
      "name": "model",
      "type": "MODEL",
-     "link": 60
+     "link": 62
     },
     {
      "name": "positive",
      "type": "CONDITIONING",
-     "link": 61
+     "link": 63
     },
     {
      "name": "negative",
      "type": "CONDITIONING",
-     "link": 62
+     "link": 64
     },
     {
      "name": "latent_image",
      "type": "LATENT",
-     "link": 63
+     "link": 65
     }
    ],
    "outputs": [
@@ -3211,7 +3385,7 @@
      "name": "LATENT",
      "type": "LATENT",
      "links": [
-      64
+      66
      ]
     }
    ],
@@ -3231,7 +3405,7 @@
    "title": "KSampler - SeedVR2 redraws the detail in 1 step"
   },
   {
-   "id": 79,
+   "id": 82,
    "type": "VAEDecodeTiled",
    "pos": [
     7306,
@@ -3242,18 +3416,18 @@
     150
    ],
    "flags": {},
-   "order": 79,
+   "order": 82,
    "mode": 0,
    "inputs": [
     {
      "name": "samples",
      "type": "LATENT",
-     "link": 64
+     "link": 66
     },
     {
      "name": "vae",
      "type": "VAE",
-     "link": 65
+     "link": 67
     }
    ],
    "outputs": [
@@ -3261,7 +3435,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      66
+      68
      ]
     }
    ],
@@ -3278,7 +3452,7 @@
    "title": "VAE Decode (Tiled) - latent → pixels, in tiles"
   },
   {
-   "id": 80,
+   "id": 83,
    "type": "SeedVR2PostProcessing",
    "pos": [
     7306,
@@ -3289,18 +3463,18 @@
     90
    ],
    "flags": {},
-   "order": 80,
+   "order": 83,
    "mode": 0,
    "inputs": [
     {
      "name": "images",
      "type": "IMAGE",
-     "link": 66
+     "link": 68
     },
     {
      "name": "original_resized_images",
      "type": "IMAGE",
-     "link": 67
+     "link": 69
     }
    ],
    "outputs": [
@@ -3308,7 +3482,7 @@
      "name": "images",
      "type": "IMAGE",
      "links": [
-      69
+      71
      ]
     }
    ],
@@ -3322,7 +3496,7 @@
    "title": "Post-Process SeedVR2 Output - matches the original colours"
   },
   {
-   "id": 81,
+   "id": 84,
    "type": "ComfySwitchNode",
    "pos": [
     7852,
@@ -3333,19 +3507,19 @@
     100
    ],
    "flags": {},
-   "order": 81,
+   "order": 84,
    "mode": 0,
    "inputs": [
     {
      "name": "on_false",
      "type": "*",
-     "link": 68,
+     "link": 70,
      "shape": 7
     },
     {
      "name": "on_true",
      "type": "*",
-     "link": 69,
+     "link": 71,
      "shape": 7
     },
     {
@@ -3354,7 +3528,7 @@
      "widget": {
       "name": "switch"
      },
-     "link": 70
+     "link": 72
     }
    ],
    "outputs": [
@@ -3362,7 +3536,7 @@
      "name": "output",
      "type": "*",
      "links": [
-      71
+      73
      ]
     }
    ],
@@ -3376,7 +3550,7 @@
    "title": "If/Else Switch - UPSCALE on = upscaled, off = as made"
   },
   {
-   "id": 82,
+   "id": 85,
    "type": "SetNode",
    "pos": [
     7852,
@@ -3389,13 +3563,13 @@
    "flags": {
     "collapsed": true
    },
-   "order": 82,
+   "order": 85,
    "mode": 0,
    "inputs": [
     {
      "name": "*",
      "type": "*",
-     "link": 71
+     "link": 73
     }
    ],
    "outputs": [
@@ -3418,7 +3592,7 @@
    "bgcolor": "#555"
   },
   {
-   "id": 83,
+   "id": 86,
    "type": "GetNode",
    "pos": [
     8671,
@@ -3431,81 +3605,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 83,
-   "mode": 0,
-   "inputs": [],
-   "outputs": [
-    {
-     "name": "*",
-     "type": "*",
-     "links": [
-      72
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "GetNode",
-    "aux_id": "kijai/ComfyUI-KJNodes"
-   },
-   "widgets_values": [
-    "FINAL_IMAGE"
-   ],
-   "title": "Get_FINAL_IMAGE",
-   "color": "#333",
-   "bgcolor": "#555"
-  },
-  {
-   "id": 84,
-   "type": "GetNode",
-   "pos": [
-    8671,
-    1235
-   ],
-   "size": [
-    220,
-    60
-   ],
-   "flags": {
-    "collapsed": true
-   },
-   "order": 84,
-   "mode": 0,
-   "inputs": [],
-   "outputs": [
-    {
-     "name": "IMAGE",
-     "type": "IMAGE",
-     "links": [
-      73
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "GetNode",
-    "aux_id": "kijai/ComfyUI-KJNodes"
-   },
-   "widgets_values": [
-    "IMAGE"
-   ],
-   "title": "Get_IMAGE",
-   "color": "#335",
-   "bgcolor": "#557"
-  },
-  {
-   "id": 85,
-   "type": "GetNode",
-   "pos": [
-    8671,
-    1300
-   ],
-   "size": [
-    220,
-    60
-   ],
-   "flags": {
-    "collapsed": true
-   },
-   "order": 85,
+   "order": 86,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -3529,7 +3629,81 @@
    "bgcolor": "#555"
   },
   {
-   "id": 86,
+   "id": 87,
+   "type": "GetNode",
+   "pos": [
+    8671,
+    1235
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 87,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      75
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "IMAGE"
+   ],
+   "title": "Get_IMAGE",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 88,
+   "type": "GetNode",
+   "pos": [
+    8671,
+    1300
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 88,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "*",
+     "type": "*",
+     "links": [
+      76
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FINAL_IMAGE"
+   ],
+   "title": "Get_FINAL_IMAGE",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 89,
    "type": "SaveImage",
    "pos": [
     9022,
@@ -3540,13 +3714,13 @@
     900
    ],
    "flags": {},
-   "order": 86,
+   "order": 89,
    "mode": 0,
    "inputs": [
     {
      "name": "images",
      "type": "IMAGE",
-     "link": 72
+     "link": 74
     }
    ],
    "outputs": [
@@ -3566,7 +3740,7 @@
    "title": "Save Image - saved to output/ming-image/"
   },
   {
-   "id": 87,
+   "id": 90,
    "type": "ImageCompare",
    "pos": [
     9022,
@@ -3577,19 +3751,19 @@
     650
    ],
    "flags": {},
-   "order": 87,
+   "order": 90,
    "mode": 0,
    "inputs": [
     {
      "name": "image_a",
      "type": "IMAGE",
-     "link": 73,
+     "link": 75,
      "shape": 7
     },
     {
      "name": "image_b",
      "type": "IMAGE",
-     "link": 74,
+     "link": 76,
      "shape": 7
     }
    ],
@@ -3602,7 +3776,7 @@
    "title": "Compare Images - as made / final (drag)"
   },
   {
-   "id": 88,
+   "id": 91,
    "type": "MarkdownNote",
    "pos": [
     10530,
@@ -3613,7 +3787,7 @@
     600
    ],
    "flags": {},
-   "order": 88,
+   "order": 91,
    "mode": 0,
    "inputs": [],
    "outputs": [],
@@ -3626,7 +3800,7 @@
    "bgcolor": "#653"
   },
   {
-   "id": 89,
+   "id": 92,
    "type": "MarkdownNote",
    "pos": [
     2886,
@@ -3637,20 +3811,20 @@
     900
    ],
    "flags": {},
-   "order": 89,
+   "order": 92,
    "mode": 0,
    "inputs": [],
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "## How this was built\n\nStarted from ComfyUI's template **Ming Image 0.1 Design: Text to Image**, upgraded to the 0.2 files and unpacked:\n\n- **Models**: *Load Diffusion Model* → *Model Attention Backend* (comfy kitchen int8 attention), *Load CLIP* (Ling mini 2.0), *Load VAE*.\n- **② Make the design**: custom sampling: Random Noise, Basic Guider, KSamplerSelect (euler), BasicScheduler (12 steps) → SamplerCustomAdvanced.\n- **① Improve the prompt**: FLUX 3's prompt upsampler (or Claude) instead of the template's 16 GB enhancer: it keeps quoted text word for word.\n\n**Try this**: steps 12 → 20 in *BasicScheduler*; aspect 9:16 for a phone poster."
+    "## How this was built\n\nStarted from ComfyUI's template **Ming Image 0.1 Design: Text to Image**, upgraded to the 0.2 files and unpacked:\n\n- **Models**: *Load Diffusion Model* → *Model Attention Backend* (comfy kitchen int8 attention), *Load CLIP* (Ling mini 2.0), *Load VAE*.\n- **② Make the design**: custom sampling: Random Noise, Basic Guider, KSamplerSelect (euler), BasicScheduler (12 steps) → SamplerCustomAdvanced.\n- **① Improve the prompt**: FLUX 3's prompt upsampler (or Qwen 3.5 9B) instead of the template's 16 GB enhancer: it keeps quoted text word for word.\n\n**Try this**: steps 12 → 20 in *BasicScheduler*; aspect 9:16 for a phone poster."
    ],
    "title": "How this was built",
    "color": "#432",
    "bgcolor": "#653"
   },
   {
-   "id": 90,
+   "id": 93,
    "type": "MarkdownNote",
    "pos": [
     -936,
@@ -3661,15 +3835,135 @@
     1900
    ],
    "flags": {},
-   "order": 90,
+   "order": 93,
    "mode": 0,
    "inputs": [],
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "# Design Image · Ming-Image 0.2 Design\n\nFor **design work**: posters, flyers, social posts, UI screens, infographics, packaging, title cards, anything with **text and layout**. **Ming-Image 0.2 Design** (Ant Group, MIT license, fine for client work) is the best open model at exact text. About **20 seconds** per 2 MP design on the RTX 3090.\n\nFor photos use **film-still**, **architecture** or **product**; for illustration, **anime**.\n\n## Read it left to right\n1. **CONTROL PANEL** (blue): the only nodes you change (green).\n2. **① Improve the prompt**: Off by default (the example is already a full brief). **Local** or **Claude** turn a rough idea into a brief, keeping every quoted text.\n3. **② Make the design**: Ming draws it in 12 steps.\n4. **③ Upscale**: only with **UPSCALE** on.\n5. **④ Result**: saved to `output/ming-image/`.\n\nThe first run of a session takes longer: the 19.5 GB text model loads, then moves out of the GPU to make room for the image model.\n\n**License:** MIT (Ming-Image), FLUX.3 [klein] license (the Local prompt helper), Apache 2.0 (SeedVR2).\n\n---\n**Your own version:** this file is rebuilt by `make build`, so use **Workflow → Save As** (e.g. into `my/`) before changing it."
+    "# Design Image · Ming-Image 0.2 Design\n\nFor **design work**: posters, flyers, social posts, UI screens, infographics, packaging, title cards, anything with **text and layout**. **Ming-Image 0.2 Design** (Ant Group, MIT license, fine for client work) is the best open model at exact text. About **20 seconds** per 2 MP design on the RTX 3090.\n\nFor photos use **film-still**, **architecture** or **product**; for illustration, **anime**.\n\n## Read it left to right\n1. **CONTROL PANEL** (blue): the only nodes you change (green).\n2. **① Improve the prompt**: Off by default (the example is already a full brief). **Local** or **Qwen** turn a rough idea into a brief, keeping every quoted text.\n3. **② Make the design**: Ming draws it in 12 steps.\n4. **③ Upscale**: only with **UPSCALE** on.\n5. **④ Result**: saved to `output/ming-image/`.\n\nThe first run of a session takes longer: the 19.5 GB text model loads, then moves out of the GPU to make room for the image model.\n\n**License:** MIT (Ming-Image), FLUX.3 [klein] license (the Local prompt helper), Apache 2.0 (SeedVR2).\n\n---\n**Your own version:** this file is rebuilt by `make build`, so use **Workflow → Save As** (e.g. into `my/`) before changing it."
    ],
    "title": "START HERE",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 94,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    4907
+   ],
+   "size": [
+    831,
+    354
+   ],
+   "flags": {},
+   "order": 94,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "These load the model files once. Folders follow the model family (`flux/…`, `ltx/…`), like `data/models/diffusion_models/flux/` on disk.\n\n- **Load Diffusion Model** ×2: Loads the diffusion model: the network that actually draws, by removing noise step by step. *Change:* Only to try another model or precision. *weight_dtype* default keeps the file's own precision (bf16 = full quality). *Here:* unet name ming/ming_image_0.2_design_int8_convrot.\n- **Model Attention Backend**: Switches the model to a faster attention routine. Same picture, less time.\n- **Load CLIP** ×3: Loads the text encoder: the language model that turns your words into numbers the diffusion model understands. *type* must match the model family. *Change:* Nothing, unless you change the model: each model needs its own encoder and *type*. *Here:* clip name ming/ming_image_0.2_ling_mini_2.0_int8_convrot · type qwen_image.\n- **Load VAE** ×2: Loads the VAE, the translator between pixels and the model's compressed *latent* space (about 8 to 16 times smaller per side). *Change:* Nothing: each model family has one VAE that matches it. *Here:* vae name ming/ming_image_vae_bf16."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 95,
+   "type": "MarkdownNote",
+   "pos": [
+    1872,
+    1701
+   ],
+   "size": [
+    1000,
+    207
+   ],
+   "flags": {},
+   "order": 95,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Generate Text** ×2: Runs a language model on this GPU to write text: here it turns your short idea into the long, precise prompt the image model was trained on. *Change:* *temperature*: higher = more inventive wording, lower = closer to what you typed. *max_length* caps how much it writes. *Here:* max length 3584.\n- *Wiring* (Format Text, Math Expression ×2, If/Else Switch ×2, Preview as Text): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 04 shows how switches work."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 96,
+   "type": "MarkdownNote",
+   "pos": [
+    4121,
+    1051
+   ],
+   "size": [
+    1000,
+    417
+   ],
+   "flags": {},
+   "order": 96,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **CLIP Text Encode (Prompt)**: Turns a prompt into conditioning: the numbers that steer the drawing. *Change:* The text, when it isn't fed from the control panel.\n- **ModelSamplingFlux**: Sets FLUX's shift from the image size: big images get more composition time. *Here:* max shift 1.15 · base shift 0.5.\n- **Empty Latent Image**: The blank canvas: a latent full of noise at the chosen size. *Change:* Width and height, if not from the control panel.\n- **RandomNoise**: The starting noise. Same seed = same picture. *Change:* *noise_seed*: change it for another take.\n- **Basic Guider**: Steers the sampler with the prompt only (CFG 1: distilled models).\n- **KSamplerSelect**: Picks the sampler: the maths of each step. *Change:* *euler* is the safe default; others change texture slightly. *Here:* sampler name euler.\n- **BasicScheduler**: Makes the list of noise levels from a step count. *Change:* *steps*: more = finer, slower. *Here:* scheduler simple · steps 12.\n- **SamplerCustomAdvanced**: Draws, like KSampler, but built from parts: noise, guider, sampler and a list of noise levels (sigmas). Video models need that control.\n- **VAE Decode**: Turns the finished latent back into pixels."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 97,
+   "type": "MarkdownNote",
+   "pos": [
+    6409,
+    1180
+   ],
+   "size": [
+    1000,
+    396
+   ],
+   "flags": {},
+   "order": 97,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Resize Image/Mask**: Resizes a picture or mask (by size, factor or megapixels).\n- **Pre-Process SeedVR2 Input**: Prepares the picture for SeedVR2 (pads it to sizes it likes).\n- **VAE Encode (Tiled)**: Turns a big picture or video into latent space in tiles, to fit in memory. *Here:* tile size 512.\n- **Apply SeedVR2 Conditioning**: SeedVR2 restores and enlarges by redrawing from the low-res picture: this feeds it that picture.\n- **KSampler**: Draws: starts from noise and removes it in *steps*, steered by the prompt. The heart of every image model. *Change:* *steps*: more = finer detail, slower (distilled models are tuned for few). *cfg*: how strictly to follow the prompt (distilled models want 1). *seed*: another variation. *denoise* below 1 keeps part of an input image. *Here:* steps 1 · cfg 1 · sampler name euler · scheduler simple · denoise 1.\n- **VAE Decode (Tiled)**: Turns the latent into pixels in tiles, so big images and videos fit in memory. *Change:* Smaller tiles if you run out of memory. *Here:* tile size 512.\n- **Post-Process SeedVR2 Output**: Crops SeedVR2's result back and matches the colour to the original. *Change:* *color_correction*: keep the original's colours.\n- *Wiring* (If/Else Switch): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 04 shows how switches work."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 98,
+   "type": "MarkdownNote",
+   "pos": [
+    8671,
+    1935
+   ],
+   "size": [
+    1000,
+    165
+   ],
+   "flags": {},
+   "order": 98,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Save Image**: Saves the picture to ComfyUI's output folder, with the whole workflow inside the PNG (drag it back in to reload). *Change:* *filename_prefix*: the subfolder/name. *Here:* filename prefix ming-image/design.\n- **Compare Images**: Before / after: drag across the node to compare two pictures."
+   ],
+   "title": "Nodes in this step",
    "color": "#432",
    "bgcolor": "#653"
   }
@@ -3775,231 +4069,231 @@
    13,
    28,
    0,
+   29,
+   0,
+   "CLIP"
+  ],
+  [
+   14,
    30,
+   0,
+   32,
    0,
    "MODEL"
   ],
   [
-   14,
-   29,
-   0,
+   15,
    31,
+   0,
+   33,
    0,
    "VAE"
   ],
   [
-   15,
-   32,
+   16,
+   34,
    0,
-   33,
+   35,
    0,
    "STRING"
   ],
   [
-   16,
-   36,
-   0,
-   40,
-   0,
-   "INT"
-  ],
-  [
    17,
-   37,
+   38,
    0,
-   40,
-   1,
+   43,
+   0,
    "INT"
   ],
   [
    18,
-   34,
+   39,
    0,
-   40,
-   2,
-   "STRING"
+   43,
+   1,
+   "INT"
   ],
   [
    19,
-   38,
+   36,
    0,
-   41,
-   0,
-   "CLIP"
+   43,
+   2,
+   "STRING"
   ],
   [
    20,
    40,
    0,
-   41,
-   5,
-   "STRING"
+   44,
+   0,
+   "CLIP"
   ],
   [
    21,
-   39,
+   43,
    0,
-   41,
-   4,
+   44,
+   6,
    "STRING"
   ],
   [
    22,
-   40,
-   0,
    42,
-   1,
+   0,
+   44,
+   4,
    "STRING"
   ],
   [
    23,
-   39,
-   0,
-   42,
-   2,
-   "STRING"
-  ],
-  [
-   24,
-   35,
-   0,
-   43,
-   0,
-   "INT"
-  ],
-  [
-   25,
-   35,
-   0,
-   44,
-   0,
-   "INT"
-  ],
-  [
-   26,
    41,
    0,
    45,
    0,
+   "CLIP"
+  ],
+  [
+   24,
+   43,
+   0,
+   45,
+   6,
    "STRING"
   ],
   [
-   27,
+   25,
    42,
    0,
    45,
-   1,
+   4,
    "STRING"
+  ],
+  [
+   26,
+   37,
+   0,
+   46,
+   0,
+   "INT"
+  ],
+  [
+   27,
+   37,
+   0,
+   47,
+   0,
+   "INT"
   ],
   [
    28,
    44,
-   2,
-   45,
-   2,
-   "BOOLEAN"
+   0,
+   48,
+   0,
+   "STRING"
   ],
   [
    29,
    45,
    0,
-   46,
-   0,
-   "*"
-  ],
-  [
-   30,
-   34,
-   0,
-   46,
+   48,
    1,
    "STRING"
   ],
   [
-   31,
-   43,
+   30,
+   47,
    2,
-   46,
+   48,
    2,
    "BOOLEAN"
   ],
   [
-   32,
-   46,
+   31,
+   48,
    0,
-   47,
+   49,
    0,
    "*"
+  ],
+  [
+   32,
+   36,
+   0,
+   49,
+   1,
+   "STRING"
   ],
   [
    33,
    46,
+   2,
+   49,
+   2,
+   "BOOLEAN"
+  ],
+  [
+   34,
+   49,
    0,
-   48,
+   50,
    0,
    "*"
   ],
   [
-   34,
-   53,
-   0,
-   58,
-   0,
-   "CLIP"
-  ],
-  [
    35,
+   49,
+   0,
    51,
    0,
-   58,
-   1,
    "*"
   ],
   [
    36,
-   52,
+   56,
    0,
-   59,
+   61,
+   0,
+   "CLIP"
+  ],
+  [
+   37,
+   54,
+   0,
+   61,
+   1,
+   "*"
+  ],
+  [
+   38,
+   55,
+   0,
+   62,
    0,
    "MODEL"
   ],
   [
-   37,
-   55,
-   0,
-   59,
-   1,
-   "INT"
-  ],
-  [
-   38,
-   56,
-   0,
-   59,
-   2,
-   "INT"
-  ],
-  [
    39,
-   55,
+   58,
    0,
-   60,
-   0,
+   62,
+   1,
    "INT"
   ],
   [
    40,
-   56,
+   59,
    0,
-   60,
-   1,
+   62,
+   2,
    "INT"
   ],
   [
    41,
-   57,
+   58,
    0,
-   61,
+   63,
    0,
    "INT"
   ],
@@ -4007,23 +4301,23 @@
    42,
    59,
    0,
-   62,
-   0,
-   "MODEL"
+   63,
+   1,
+   "INT"
   ],
   [
    43,
-   58,
+   60,
    0,
-   62,
-   1,
-   "CONDITIONING"
+   64,
+   0,
+   "INT"
   ],
   [
    44,
-   59,
+   62,
    0,
-   64,
+   65,
    0,
    "MODEL"
   ],
@@ -4032,238 +4326,254 @@
    61,
    0,
    65,
-   0,
-   "NOISE"
+   1,
+   "CONDITIONING"
   ],
   [
    46,
    62,
    0,
+   67,
+   0,
+   "MODEL"
+  ],
+  [
+   47,
+   64,
+   0,
+   68,
+   0,
+   "NOISE"
+  ],
+  [
+   48,
    65,
+   0,
+   68,
    1,
    "GUIDER"
   ],
   [
-   47,
-   63,
+   49,
+   66,
    0,
-   65,
+   68,
    2,
    "SAMPLER"
   ],
   [
-   48,
-   64,
+   50,
+   67,
    0,
-   65,
+   68,
    3,
    "SIGMAS"
   ],
   [
-   49,
-   60,
+   51,
+   63,
    0,
-   65,
+   68,
    4,
    "LATENT"
   ],
   [
-   50,
-   65,
+   52,
+   68,
    0,
-   66,
+   69,
    0,
    "LATENT"
   ],
   [
-   51,
-   54,
+   53,
+   57,
    0,
-   66,
+   69,
    1,
    "VAE"
   ],
   [
-   52,
-   66,
-   0,
-   67,
-   0,
-   "IMAGE"
-  ],
-  [
-   53,
+   54,
    69,
    0,
-   74,
-   0,
-   "IMAGE"
-  ],
-  [
-   54,
    70,
    0,
-   74,
-   1,
-   "FLOAT"
+   "IMAGE"
   ],
   [
    55,
-   74,
-   0,
-   75,
-   0,
-   "*"
-  ],
-  [
-   56,
-   75,
-   0,
-   76,
-   0,
-   "IMAGE"
-  ],
-  [
-   57,
-   73,
-   0,
-   76,
-   1,
-   "VAE"
-  ],
-  [
-   58,
    72,
    0,
    77,
    0,
-   "MODEL"
+   "IMAGE"
+  ],
+  [
+   56,
+   73,
+   0,
+   77,
+   1,
+   "FLOAT"
+  ],
+  [
+   57,
+   77,
+   0,
+   78,
+   0,
+   "*"
+  ],
+  [
+   58,
+   78,
+   0,
+   79,
+   0,
+   "IMAGE"
   ],
   [
    59,
    76,
    0,
-   77,
-   1,
-   "LATENT"
-  ],
-  [
-   60,
-   72,
-   0,
-   78,
-   0,
-   "MODEL"
-  ],
-  [
-   61,
-   77,
-   0,
-   78,
-   1,
-   "CONDITIONING"
-  ],
-  [
-   62,
-   77,
-   1,
-   78,
-   2,
-   "CONDITIONING"
-  ],
-  [
-   63,
-   76,
-   0,
-   78,
-   3,
-   "LATENT"
-  ],
-  [
-   64,
-   78,
-   0,
-   79,
-   0,
-   "LATENT"
-  ],
-  [
-   65,
-   73,
-   0,
    79,
    1,
    "VAE"
   ],
   [
-   66,
+   60,
+   75,
+   0,
+   80,
+   0,
+   "MODEL"
+  ],
+  [
+   61,
    79,
    0,
    80,
-   0,
-   "IMAGE"
-  ],
-  [
-   67,
-   74,
-   0,
-   80,
    1,
-   "*"
+   "LATENT"
   ],
   [
-   68,
-   69,
+   62,
+   75,
    0,
    81,
    0,
-   "IMAGE"
+   "MODEL"
   ],
   [
-   69,
+   63,
    80,
    0,
    81,
    1,
-   "IMAGE"
+   "CONDITIONING"
   ],
   [
-   70,
-   71,
-   0,
+   64,
+   80,
+   1,
    81,
    2,
-   "BOOLEAN"
+   "CONDITIONING"
   ],
   [
-   71,
+   65,
+   79,
+   0,
+   81,
+   3,
+   "LATENT"
+  ],
+  [
+   66,
    81,
    0,
    82,
    0,
+   "LATENT"
+  ],
+  [
+   67,
+   76,
+   0,
+   82,
+   1,
+   "VAE"
+  ],
+  [
+   68,
+   82,
+   0,
+   83,
+   0,
+   "IMAGE"
+  ],
+  [
+   69,
+   77,
+   0,
+   83,
+   1,
    "*"
   ],
   [
+   70,
    72,
+   0,
+   84,
+   0,
+   "IMAGE"
+  ],
+  [
+   71,
    83,
    0,
-   86,
+   84,
+   1,
+   "IMAGE"
+  ],
+  [
+   72,
+   74,
    0,
-   "*"
+   84,
+   2,
+   "BOOLEAN"
   ],
   [
    73,
    84,
    0,
+   85,
+   0,
+   "*"
+  ],
+  [
+   74,
+   86,
+   0,
+   89,
+   0,
+   "*"
+  ],
+  [
+   75,
    87,
+   0,
+   90,
    0,
    "IMAGE"
   ],
   [
-   74,
-   85,
+   76,
+   88,
    0,
-   87,
+   90,
    1,
    "*"
   ]
@@ -4289,7 +4599,7 @@
     -30,
     3368,
     891,
-    1298
+    1923
    ],
    "color": "#444",
    "font_size": 28,
@@ -4315,7 +4625,7 @@
     1842,
     -90,
     1863,
-    1801
+    2028
    ],
    "color": "#2e6b6b",
    "font_size": 28,
@@ -4328,7 +4638,7 @@
     4091,
     -90,
     1843,
-    1121
+    1588
    ],
    "color": "#2e6b6b",
    "font_size": 28,
@@ -4341,7 +4651,7 @@
     6379,
     -90,
     1843,
-    1250
+    1696
    ],
    "color": "#2e6b6b",
    "font_size": 28,
@@ -4354,7 +4664,7 @@
     8641,
     -90,
     1311,
-    2005
+    2220
    ],
    "color": "#8A8",
    "font_size": 28,

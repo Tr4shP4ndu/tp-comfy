@@ -1,7 +1,7 @@
 {
  "id": "a0963970-ba41-550d-b887-d680c6a75569",
  "revision": 0,
- "last_node_id": 22,
+ "last_node_id": 27,
  "last_link_id": 22,
  "nodes": [
   {
@@ -65,7 +65,7 @@
     "tp_key": "PROMPT"
    },
    "widgets_values": [
-    "Cinematic film still: a detective in a long coat lights a cigarette in a rain-soaked alley at night, a single bare bulb above a doorway, steam, anamorphic lens, moody noir lighting."
+    "Cinematic film still: a cartographer in a long coat raises a brass lantern in a rain-soaked stepped alley at night, paper lanterns overhead, a teal doorway glow, anamorphic lens, moody night lighting."
    ],
    "title": "CLIP Text Encode (Prompt) - PROMPT: what you want",
    "color": "#223322",
@@ -742,14 +742,14 @@
     "cnr_id": "comfy-core",
     "models": [
      {
-      "name": "flux3-image-klein-int8-convrot.safetensors",
-      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3-image-klein-int8-convrot.safetensors",
+      "name": "flux/flux3-image-klein-bf16.safetensors",
+      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3-image-klein-bf16.safetensors",
       "directory": "diffusion_models"
      }
     ]
    },
    "widgets_values": [
-    "flux3-image-klein-int8-convrot.safetensors",
+    "flux/flux3-image-klein-bf16.safetensors",
     "default"
    ],
    "title": "Load Diffusion Model - loads FLUX 3 Klein (the model that draws)"
@@ -783,14 +783,14 @@
     "cnr_id": "comfy-core",
     "models": [
      {
-      "name": "qwen3vl_4b_int8_convrot.safetensors",
-      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3vl_4b_int8_convrot.safetensors",
+      "name": "qwen3-vl/qwen3vl_4b_bf16.safetensors",
+      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3vl_4b_bf16.safetensors",
       "directory": "text_encoders"
      }
     ]
    },
    "widgets_values": [
-    "qwen3vl_4b_int8_convrot.safetensors",
+    "qwen3-vl/qwen3vl_4b_bf16.safetensors",
     "flux3",
     "default"
    ],
@@ -825,14 +825,14 @@
     "cnr_id": "comfy-core",
     "models": [
      {
-      "name": "flux2-vae.safetensors",
+      "name": "flux/flux2-vae.safetensors",
       "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/vae/flux2-vae.safetensors",
       "directory": "vae"
      }
     ]
    },
    "widgets_values": [
-    "flux2-vae.safetensors"
+    "flux/flux2-vae.safetensors"
    ],
    "title": "Load VAE - loads the VAE (latent ↔ pixels)"
   },
@@ -885,6 +885,126 @@
    "title": "Solution (expand me)",
    "color": "#233",
    "bgcolor": "#355"
+  },
+  {
+   "id": 23,
+   "type": "MarkdownNote",
+   "pos": [
+    5148,
+    0
+   ],
+   "size": [
+    480,
+    300
+   ],
+   "flags": {},
+   "order": 23,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## Next →\n\n- Next lesson: **0-tutorials/08 Reading an official template**.\n- Every node here is explained in the library's **Nodes in this step** notes, and in `docs/NODES.md`."
+   ],
+   "title": "Next →",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 24,
+   "type": "MarkdownNote",
+   "pos": [
+    910,
+    1231
+   ],
+   "size": [
+    560,
+    333
+   ],
+   "flags": {},
+   "order": 24,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Conditioning Zero Out**: An empty, neutral prompt. Distilled models run at CFG 1 and don't need a real negative.\n- **KSampler**: Draws: starts from noise and removes it in *steps*, steered by the prompt. The heart of every image model. *Change:* *steps*: more = finer detail, slower (distilled models are tuned for few). *cfg*: how strictly to follow the prompt (distilled models want 1). *seed*: another variation. *denoise* below 1 keeps part of an input image. *Here:* steps 15 · cfg 1 · sampler name er_sde · scheduler simple · denoise 1.\n- **VAE Decode**: Turns the finished latent back into pixels.\n- **Preview Image**: Shows the picture without saving it."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 25,
+   "type": "MarkdownNote",
+   "pos": [
+    1820,
+    756
+   ],
+   "size": [
+    1000,
+    186
+   ],
+   "flags": {},
+   "order": 25,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Get Image from Batch** ×4: Takes one or more pictures (frames) out of a batch. *Here:* batch index 0 · length 1.\n- **Stitch Images** ×3: Puts two pictures side by side (or stacked): the contact sheets and comparisons.\n- **Save Image**: Saves the picture to ComfyUI's output folder, with the whole workflow inside the PNG (drag it back in to reload). *Change:* *filename_prefix*: the subfolder/name. *Here:* filename prefix tutorials/07_grid."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 26,
+   "type": "MarkdownNote",
+   "pos": [
+    1820,
+    1806
+   ],
+   "size": [
+    1000,
+    144
+   ],
+   "flags": {},
+   "order": 26,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Create Video**: Puts frames (and sound) together into a video at a frame rate. *Change:* *fps*. *Here:* fps 2.\n- **Save Video**: Saves the video to the output folder. *Change:* *format* / *codec*. *Here:* filename prefix tutorials/07_frames."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 27,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    2151
+   ],
+   "size": [
+    560,
+    417
+   ],
+   "flags": {},
+   "order": 27,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "These load the model files once. Folders follow the model family (`flux/…`, `ltx/…`), like `data/models/diffusion_models/flux/` on disk.\n\n- **Load Diffusion Model**: Loads the diffusion model: the network that actually draws, by removing noise step by step. *Change:* Only to try another model or precision. *weight_dtype* default keeps the file's own precision (bf16 = full quality). *Here:* unet name flux/flux3-image-klein-bf16.\n- **Load CLIP**: Loads the text encoder: the language model that turns your words into numbers the diffusion model understands. *type* must match the model family. *Change:* Nothing, unless you change the model: each model needs its own encoder and *type*. *Here:* clip name qwen3-vl/qwen3vl_4b_bf16 · type flux3.\n- **Load VAE**: Loads the VAE, the translator between pixels and the model's compressed *latent* space (about 8 to 16 times smaller per side). *Change:* Nothing: each model family has one VAE that matches it. *Here:* vae name flux/flux2-vae."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
   }
  ],
  "links": [
@@ -1085,8 +1205,8 @@
    "bounding": [
     880,
     -90,
-    500,
-    1301
+    620,
+    1684
    ],
    "color": "#2e6b6b",
    "font_size": 28,
@@ -1099,7 +1219,7 @@
     1790,
     -90,
     2136,
-    826
+    1062
    ],
    "color": "#8A8",
    "font_size": 28,
@@ -1112,7 +1232,7 @@
     1790,
     1106,
     1348,
-    680
+    874
    ],
    "color": "#8A8",
    "font_size": 28,
@@ -1124,8 +1244,8 @@
    "bounding": [
     -30,
     1561,
-    500,
-    570
+    620,
+    1037
    ],
    "color": "#444",
    "font_size": 28,

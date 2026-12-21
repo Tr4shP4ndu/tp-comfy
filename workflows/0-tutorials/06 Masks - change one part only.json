@@ -1,7 +1,7 @@
 {
  "id": "05841881-242b-5b69-8ecd-2cde46b673d6",
  "revision": 0,
- "last_node_id": 22,
+ "last_node_id": 27,
  "last_link_id": 24,
  "nodes": [
   {
@@ -66,7 +66,7 @@
     "cnr_id": "comfy-core"
    },
    "widgets_values": [
-    "tutorial_cafe.jpg",
+    "tutorial_teashop.jpg",
     "image"
    ],
    "title": "Load Image - your picture (paint the mask here)",
@@ -146,7 +146,7 @@
     "tp_key": "PROMPT"
    },
    "widgets_values": [
-    "An empty wooden counter behind a café window, nothing standing on it, the café interior softly out of focus behind."
+    "An empty wooden counter behind a tea-shop window, nothing standing on it, the shop softly out of focus behind."
    ],
    "title": "CLIP Text Encode (Prompt) - PROMPT: what goes in the masked area",
    "color": "#223322",
@@ -181,7 +181,7 @@
     "cnr_id": "comfy-core"
    },
    "widgets_values": [
-    "tutorial_cafe_mask.png",
+    "tutorial_teashop_mask.png",
     "red",
     "image"
    ],
@@ -744,14 +744,14 @@
     "cnr_id": "comfy-core",
     "models": [
      {
-      "name": "flux3-image-klein-int8-convrot.safetensors",
-      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3-image-klein-int8-convrot.safetensors",
+      "name": "flux/flux3-image-klein-bf16.safetensors",
+      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3-image-klein-bf16.safetensors",
       "directory": "diffusion_models"
      }
     ]
    },
    "widgets_values": [
-    "flux3-image-klein-int8-convrot.safetensors",
+    "flux/flux3-image-klein-bf16.safetensors",
     "default"
    ],
    "title": "Load Diffusion Model - loads FLUX 3 Klein (the model that draws)"
@@ -785,14 +785,14 @@
     "cnr_id": "comfy-core",
     "models": [
      {
-      "name": "qwen3vl_4b_int8_convrot.safetensors",
-      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3vl_4b_int8_convrot.safetensors",
+      "name": "qwen3-vl/qwen3vl_4b_bf16.safetensors",
+      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3vl_4b_bf16.safetensors",
       "directory": "text_encoders"
      }
     ]
    },
    "widgets_values": [
-    "qwen3vl_4b_int8_convrot.safetensors",
+    "qwen3-vl/qwen3vl_4b_bf16.safetensors",
     "flux3",
     "default"
    ],
@@ -828,14 +828,14 @@
     "cnr_id": "comfy-core",
     "models": [
      {
-      "name": "flux2-vae.safetensors",
+      "name": "flux/flux2-vae.safetensors",
       "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/vae/flux2-vae.safetensors",
       "directory": "vae"
      }
     ]
    },
    "widgets_values": [
-    "flux2-vae.safetensors"
+    "flux/flux2-vae.safetensors"
    ],
    "title": "Load VAE - loads the VAE (latent ↔ pixels)"
   },
@@ -888,6 +888,126 @@
    "title": "Solution (expand me)",
    "color": "#233",
    "bgcolor": "#355"
+  },
+  {
+   "id": 23,
+   "type": "MarkdownNote",
+   "pos": [
+    4602,
+    0
+   ],
+   "size": [
+    480,
+    300
+   ],
+   "flags": {},
+   "order": 23,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## Next →\n\n- Next lesson: **0-tutorials/07 Batches, grids and frames**.\n- Every node here is explained in the library's **Nodes in this step** notes, and in `docs/NODES.md`."
+   ],
+   "title": "Next →",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 24,
+   "type": "MarkdownNote",
+   "pos": [
+    910,
+    1276
+   ],
+   "size": [
+    560,
+    270
+   ],
+   "flags": {},
+   "order": 24,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Grow Mask With Blur**: Grows (or shrinks) a mask and blurs its edge, so a paste blends in. *Change:* *expand* in pixels, *blur_radius*. *Here:* expand 12 · blur radius 12.\n- **Convert Mask to Image**: Shows a mask as a grey picture.\n- **Preview Image**: Shows the picture without saving it.\n- *Wiring* (If/Else Switch): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 04 shows how switches work."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 25,
+   "type": "MarkdownNote",
+   "pos": [
+    1820,
+    1250
+   ],
+   "size": [
+    560,
+    438
+   ],
+   "flags": {},
+   "order": 25,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **VAE Encode**: Turns a picture into latent space, so a model can work on it.\n- **Set Latent Noise Mask**: Limits the redraw to the white part of a mask (inpainting).\n- **Conditioning Zero Out**: An empty, neutral prompt. Distilled models run at CFG 1 and don't need a real negative.\n- **KSampler**: Draws: starts from noise and removes it in *steps*, steered by the prompt. The heart of every image model. *Change:* *steps*: more = finer detail, slower (distilled models are tuned for few). *cfg*: how strictly to follow the prompt (distilled models want 1). *seed*: another variation. *denoise* below 1 keeps part of an input image. *Here:* steps 15 · cfg 1 · sampler name er_sde · scheduler simple · denoise 1.\n- **VAE Decode**: Turns the finished latent back into pixels.\n- **Image Composite Masked**: Puts one picture over another through a mask (a Merge over)."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 26,
+   "type": "MarkdownNote",
+   "pos": [
+    2730,
+    1534
+   ],
+   "size": [
+    620,
+    228
+   ],
+   "flags": {},
+   "order": 26,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Save Image**: Saves the picture to ComfyUI's output folder, with the whole workflow inside the PNG (drag it back in to reload). *Change:* *filename_prefix*: the subfolder/name. *Here:* filename prefix tutorials/06_inpaint.\n- **Compare Images**: Before / after: drag across the node to compare two pictures."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 27,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    2580
+   ],
+   "size": [
+    560,
+    417
+   ],
+   "flags": {},
+   "order": 27,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "These load the model files once. Folders follow the model family (`flux/…`, `ltx/…`), like `data/models/diffusion_models/flux/` on disk.\n\n- **Load Diffusion Model**: Loads the diffusion model: the network that actually draws, by removing noise step by step. *Change:* Only to try another model or precision. *weight_dtype* default keeps the file's own precision (bf16 = full quality). *Here:* unet name flux/flux3-image-klein-bf16.\n- **Load CLIP**: Loads the text encoder: the language model that turns your words into numbers the diffusion model understands. *type* must match the model family. *Change:* Nothing, unless you change the model: each model needs its own encoder and *type*. *Here:* clip name qwen3-vl/qwen3vl_4b_bf16 · type flux3.\n- **Load VAE**: Loads the VAE, the translator between pixels and the model's compressed *latent* space (about 8 to 16 times smaller per side). *Change:* Nothing: each model family has one VAE that matches it. *Here:* vae name flux/flux2-vae."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
   }
  ],
  "links": [
@@ -1104,8 +1224,8 @@
    "bounding": [
     880,
     -90,
-    500,
-    1346
+    620,
+    1666
    ],
    "color": "#2e6b6b",
    "font_size": 28,
@@ -1117,8 +1237,8 @@
    "bounding": [
     1790,
     -90,
-    500,
-    1320
+    620,
+    1808
    ],
    "color": "#2e6b6b",
    "font_size": 28,
@@ -1131,7 +1251,7 @@
     2700,
     -90,
     680,
-    1604
+    1882
    ],
    "color": "#8A8",
    "font_size": 28,
@@ -1143,8 +1263,8 @@
    "bounding": [
     -30,
     1990,
-    500,
-    570
+    620,
+    1037
    ],
    "color": "#444",
    "font_size": 28,

@@ -57,8 +57,8 @@ def sharpen_group(g, x0, y0, items=(("LOOK", "LOOK_S", "Start look"), ("END", "E
         unet, vae = g.get("SVR_UNET", (x0 + 260, y0)), g.get("SVR_VAE", (x0 + 260, y0 + 50))
         nodes = gets + [unet, vae]
     else:
-        unet = g.node("UNETLoader", (x0 + 260, y0), (380, 90), [("unet_name", "seedvr2_7b_int8_convrot.safetensors"), ("weight_dtype", "default")],
-                      title="SeedVR2 7B", models=hf(SEEDVR2, "diffusion_models/seedvr2_7b_int8_convrot.safetensors", "diffusion_models"))
+        unet = g.node("UNETLoader", (x0 + 260, y0), (380, 90), [("unet_name", "seedvr2_7b_fp16.safetensors"), ("weight_dtype", "default")],
+                      title="SeedVR2 7B", models=hf(SEEDVR2, "diffusion_models/seedvr2_7b_fp16.safetensors", "diffusion_models"))
         vae = g.node("VAELoader", (x0 + 260, y0 + 130), (380, 60), [("vae_name", "seedvr2_ema_vae_fp16.safetensors")],
                      models=hf(SEEDVR2, "vae/seedvr2_ema_vae_fp16.safetensors", "vae"))
         nodes = gets + [unet, vae]
@@ -635,11 +635,11 @@ Every instruction ends with: *{KEEP}* That last sentence is what keeps it usable
     # ---- model: Qwen Image 2.1 Edit; sample 1 = the first frame (or the stacked pair), sample 2 = the last frame one by one
     x = 1500
     Q = "Comfy-Org/Qwen-Image-2.1"
-    unet = g.node("UNETLoader", (x, HY), (420, 90), [("unet_name", "qwen_image_2.1_int8_convrot.safetensors"), ("weight_dtype", "default")],
-                  models=hf(Q, "diffusion_models/qwen_image_2.1_int8_convrot.safetensors", "diffusion_models"))
+    unet = g.node("UNETLoader", (x, HY), (420, 90), [("unet_name", "qwen_image_2.1_bf16.safetensors"), ("weight_dtype", "default")],
+                  models=hf(Q, "diffusion_models/qwen_image_2.1_bf16.safetensors", "diffusion_models"))
     cache = g.node("QwenImage21Cache", (x, HY + 130), (420, 100), [("device", "auto"), ("dtype", "default")], title="Qwen 2.1 cache (speed-up)")
-    clip = g.node("CLIPLoader", (x, HY + 270), (420, 110), [("clip_name", "qwen3vl_8b_int8_convrot.safetensors"), ("type", "qwen_image"), ("device", "default")],
-                  models=hf(Q, "text_encoders/qwen3vl_8b_int8_convrot.safetensors", "text_encoders"))
+    clip = g.node("CLIPLoader", (x, HY + 270), (420, 110), [("clip_name", "qwen3vl_8b_bf16.safetensors"), ("type", "qwen_image"), ("device", "default")],
+                  models=hf(Q, "text_encoders/qwen3vl_8b_bf16.safetensors", "text_encoders"))
     vae = g.node("VAELoader", (x, HY + 420), (420, 60), [("vae_name", "qwen_image_2.1_vae_bf16.safetensors")], models=hf(Q, "vae/qwen_image_2.1_vae_bf16.safetensors", "vae"))
     g.link(unet, 0, cache, "model")
 
@@ -1753,10 +1753,10 @@ Why: asked to draw a poster *in perspective*, a model bends the text and the edg
     HY = 3300
     Q = "Comfy-Org/Qwen-Image-2.1"
     pg = {n: g.get(n, (0, HY + i * 50)) for i, n in enumerate(("FLAT", "WALL_EDIT", "WARP", "LOOK", "DO_WALL"))}
-    unet = g.node("UNETLoader", (260, HY), (420, 90), [("unet_name", "qwen_image_2.1_int8_convrot.safetensors"), ("weight_dtype", "default")],
-                  models=hf(Q, "diffusion_models/qwen_image_2.1_int8_convrot.safetensors", "diffusion_models"))
-    clip = g.node("CLIPLoader", (260, HY + 130), (420, 110), [("clip_name", "qwen3vl_8b_int8_convrot.safetensors"), ("type", "qwen_image"), ("device", "default")],
-                  models=hf(Q, "text_encoders/qwen3vl_8b_int8_convrot.safetensors", "text_encoders"))
+    unet = g.node("UNETLoader", (260, HY), (420, 90), [("unet_name", "qwen_image_2.1_bf16.safetensors"), ("weight_dtype", "default")],
+                  models=hf(Q, "diffusion_models/qwen_image_2.1_bf16.safetensors", "diffusion_models"))
+    clip = g.node("CLIPLoader", (260, HY + 130), (420, 110), [("clip_name", "qwen3vl_8b_bf16.safetensors"), ("type", "qwen_image"), ("device", "default")],
+                  models=hf(Q, "text_encoders/qwen3vl_8b_bf16.safetensors", "text_encoders"))
     vae = g.node("VAELoader", (260, HY + 280), (420, 60), [("vae_name", "qwen_image_2.1_vae_bf16.safetensors")], models=hf(Q, "vae/qwen_image_2.1_vae_bf16.safetensors", "vae"))
     enc = g.node("TextEncodeQwenImage21", (720, HY), (400, 200), [("prompt", ""), ("negative_prompt", ""), ("resolution", 1024)], title="Encode: flat wall + instruction",
                  sockets=[{"name": "clip", "type": "CLIP"}, {"name": "images.image_1", "type": "IMAGE", "shape": 7, "label": "image_1"},

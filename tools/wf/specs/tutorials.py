@@ -6,12 +6,12 @@ never change sit in a row at the bottom, nodes keep ComfyUI's own name followed 
 green controls live in one CONTROL PANEL. Lessons wire across groups on purpose (you see where everything goes)."""
 import json
 
-from blocks import (CLAUDE_MODEL, FINISHES, FLUX3_CLIP, FLUX3_REPO, FLUX3_SAMPLER, FLUX3_STEPS, FLUX3_UNET, FLUX3_VAE, G_FLOW, G_PANEL,
+from blocks import (QWEN_HELPER, QWEN_HELPER_REPO, qwen_writer, textgen, FINISHES, FLUX3_CLIP, FLUX3_REPO, FLUX3_SAMPLER, FLUX3_STEPS, FLUX3_UNET, FLUX3_VAE, G_FLOW, G_PANEL,
                     UPSAMPLER, UPSAMPLER_SYSTEM, anima_loaders, combo, defaults)
 from wf import G_HOOD, G_RESULT, USER, WORKFLOWS, Graph, hf
 
 DIR = WORKFLOWS / "0-tutorials"
-CAFE, CAFE_MASK = "tutorial_cafe.jpg", "tutorial_cafe_mask.png"
+SHOP, SHOP_MASK = "tutorial_teashop.jpg", "tutorial_teashop_mask.png"
 SOLUTION = {"color": "#233", "bgcolor": "#355"}
 COL = 700               # one step column: 440-wide nodes + the gap
 
@@ -412,10 +412,10 @@ def lesson05():
     g = lesson_graph()
     start(g, """# Lesson 5 · Image to image
 
-**Goal:** start from an existing image instead of noise, and control how much of it changes. Here a café photo becomes **anime concept art**: same layout, new medium.
+**Goal:** start from an existing image instead of noise, and control how much of it changes. Here a tea-shop photo becomes **anime concept art**: same layout, new medium.
 
 ## How it works (left → right)
-1. **Load Image** reads a picture (here a café photo from the library).
+1. **Load Image** reads a picture (here a tea-shop photo from the library).
 2. **Scale Image to Total Pixels**: models work best near the size they were trained on (1 megapixel).
 3. **VAE Encode**: pixels → latent (the opposite of VAE Decode).
 4. **KSampler** with **denoise below 1**: it adds only *part* of the noise and redraws from there, so the original's composition survives.
@@ -431,9 +431,9 @@ def lesson05():
 
 ## Your own images
 Click **choose file to upload** on Load Image, or right-click → **Open Image**. To reuse a result from another workflow, swap in **Load Image (from Outputs)**: it lists everything in `output/`.""", h=1300)
-    load = g.node("LoadImage", (0, 0), (460, 460), [("image", CAFE), ("upload", "image")], what="your picture", style=USER)
+    load = g.node("LoadImage", (0, 0), (460, 460), [("image", SHOP), ("upload", "image")], what="your picture", style=USER)
     denoise = g.node("PrimitiveFloat", (0, 520), (460, 90), [("value", 0.75)], what="DENOISE: how much changes", style=USER)
-    prompt = prompt_node(g, (0, 670), "A 1990s cel-animated anime film still of a cozy café behind a big window, hand-painted background art, "
+    prompt = prompt_node(g, (0, 670), "A 1990s cel-animated anime film still of a cosy tea shop behind a big window, hand-painted background art, "
                                       "soft watercolor clouds of steam, warm evening light, clean ink lines, flat cel shading.",
                          what="PROMPT: the new style", size=(460, 220))
     g.group("CONTROL PANEL", [load, denoise, prompt], G_PANEL)
@@ -504,12 +504,12 @@ A black-and-white image: white = change, black = keep. Grey values = partly.
 
 ## Paint your own mask
 Right-click **Load Image** → **Open in MaskEditor**, paint, Save. Then flip **USE MY PAINTED MASK** on.""", h=1400)
-    load = g.node("LoadImage", (0, 0), (460, 460), [("image", CAFE), ("upload", "image")], what="your picture (paint the mask here)", style=USER)
+    load = g.node("LoadImage", (0, 0), (460, 460), [("image", SHOP), ("upload", "image")], what="your picture (paint the mask here)", style=USER)
     painted = g.node("PrimitiveBoolean", (0, 520), (460, 70), [("value", False)], what="USE MY PAINTED MASK: off = the ready-made one",
                      style=USER)
-    prompt = prompt_node(g, (0, 650), "An empty wooden counter behind a café window, nothing standing on it, the café interior softly out of focus behind.",
+    prompt = prompt_node(g, (0, 650), "An empty wooden counter behind a tea-shop window, nothing standing on it, the shop softly out of focus behind.",
                          what="PROMPT: what goes in the masked area", size=(460, 200))
-    file_mask = g.node("LoadImageMask", (0, 910), (460, 400), [("image", CAFE_MASK), ("channel", "red"), ("upload", "image")],
+    file_mask = g.node("LoadImageMask", (0, 910), (460, 400), [("image", SHOP_MASK), ("channel", "red"), ("upload", "image")],
                        what="the ready-made mask (the chalkboard)")
     g.group("CONTROL PANEL", [load, painted, prompt, file_mask], G_PANEL)
 
@@ -592,8 +592,8 @@ def lesson07():
 
 ## Frames
 **Create Video** turns a batch of images into a video at a frame rate; **Save Video** writes the file. Here the four images become a 2 fps slideshow. Video models (LTX, MiniMax H3) generate the whole batch *together*, so the frames agree: that's the jump from images to video.""", h=1200)
-    pos = prompt_node(g, (0, 0), "Cinematic film still: a detective in a long coat lights a cigarette in a rain-soaked alley at night, "
-                                 "a single bare bulb above a doorway, steam, anamorphic lens, moody noir lighting.", size=(460, 220))
+    pos = prompt_node(g, (0, 0), "Cinematic film still: a cartographer in a long coat raises a brass lantern in a rain-soaked stepped alley at night, "
+                                 "paper lanterns overhead, a teal doorway glow, anamorphic lens, moody night lighting.", size=(460, 220))
     lat = latent(g, (0, 280), 1024, 576, 4, what="BATCH: batch_size 4 = four takes", style=USER, size=(460, 130))
     g.group("CONTROL PANEL", [pos, lat], G_PANEL)
 
@@ -682,7 +682,7 @@ Run with defaults, then each option. Keep the seed fixed when comparing.""", h=1
 | Added | Why |
 |---|---|
 | CONTROL PANEL: PROMPT, PROMPT HELPER, SHOT, LENS, LOOK, IMAGE SIZE, SEED, UPSCALE | the things you change, in one place |
-| PROMPT HELPER as Off / **Local** / **Claude** | the template's upsampler, plus Claude through the API nodes |
+| PROMPT HELPER as Off / **Local** / **Qwen** | the template's upsampler, plus a general Qwen 3.5 9B writer |
 | SHOT, LENS, LOOK + a library of words | film grammar without rewriting the prompt |
 | Resolution Selector (aspect + megapixels) | sizes the model likes, without maths (21:9 by default) |
 | UPSCALE → SeedVR2 7B, lazy switch | bigger final images; off = never runs |
@@ -720,18 +720,16 @@ def lesson09():
 
 1. **As typed**: your words, straight to the model.
 2. **Local**: FLUX 3's own **prompt upsampler** (a Qwen 3.5 9B language model tuned by Black Forest Labs) on this GPU. Free and private.
-3. **Claude**: Anthropic's **Claude** ({CLAUDE_MODEL}) through ComfyUI's **API nodes**. Off (muted) at first: it needs a comfy.org sign-in with credits.
+3. **Qwen**: **Qwen 3.5 9B**, a general language model (not tuned for FLUX), also on this GPU. Free, private, no sign-in.
 
 ## Generate Text
 The core node that runs a local language model: a *Load CLIP* with a chat model + a **system prompt** (the instructions: *expand the request into one detailed caption…*) + your text. The instructions are the official ones from the FLUX 3 Klein template (**HELPER INSTRUCTIONS**, bottom row): edit them to change how the helper writes.
 
-## Turning Claude on
-1. Sign in: **Settings → User** (top right avatar) → sign in to comfy.org, add credits.
-2. Select every node of row 3 (the greyed-out ones: *Anthropic Claude*, *3 · what Claude wrote*, and the Claude row in ②; Ctrl+drag a box around them) and press **Ctrl+M** to un-mute them.
-3. Run. Your IDEA is sent to Anthropic's API.
+## Two helpers, same instructions
+Both read the same **HELPER INSTRUCTIONS**. The Local upsampler was trained by Black Forest Labs for exactly this job; Qwen is a general model, so it follows changed instructions (a house style, a different model's prompt format) more freely.
 
 ## Where it's used
-Every FLUX 3 workflow in **1-create** has a **PROMPT HELPER** dropdown (Off / Local / Claude) in its control panel: the same three paths, behind lazy switches so only the one you pick runs.""", h=1500)
+Every FLUX 3 workflow in **1-create** has a **PROMPT HELPER** dropdown (Off / Local / Qwen) in its control panel: the same three paths, behind lazy switches so only the one you pick runs.""", h=1500)
     idea = g.node("PrimitiveStringMultiline", (0, 0), (460, 200), [("value", "a lighthouse keeper watches a storm roll in, cinematic")],
                   what="IDEA: a few words is enough", style=USER)
     seed = g.node("PrimitiveInt", (0, 260), (460, 100), [("value", 7), ("control_after_generate", "fixed")], what="SEED: the same for all three",
@@ -744,32 +742,26 @@ Every FLUX 3 workflow in **1-create** has a **PROMPT HELPER** dropdown (Off / Lo
     hy = 2200
     helper_clip = g.node("CLIPLoader", (0, hy + 420), (440, 110), [("clip_name", UPSAMPLER), ("type", "flux3"), ("device", "default")],
                          what="loads the prompt helper (Qwen 3.5 9B)", models=hf(FLUX3_REPO, f"text_encoders/{UPSAMPLER}", "text_encoders"))
-    unet, clip, vae = models_row(g, hy, extra=[helper_clip])
+    qwen_clip = g.node("CLIPLoader", (0, hy + 580), (440, 110), [("clip_name", QWEN_HELPER), ("type", "stable_diffusion"), ("device", "default")],
+                       what="loads the Qwen helper (Qwen 3.5 9B)", models=hf(QWEN_HELPER_REPO, f"text_encoders/{QWEN_HELPER}", "text_encoders"))
+    unet, clip, vae = models_row(g, hy, extra=[helper_clip, qwen_clip])
     instructions = g.node("PrimitiveStringMultiline", (COL, hy), (760, 560), [("value", UPSAMPLER_SYSTEM)],
                           what="HELPER INSTRUCTIONS: what both helpers are told")
     g.group("The helper's instructions (edit to change how it writes)", [instructions], G_HOOD)
 
     x = COL
     as_typed = g.node("PreviewAny", (x, rows_y[0]), (460, 300), [], what="1 · as typed")
-    local = g.node("TextGenerate", (x, rows_y[1]), (460, 460),
-                   [("prompt", ""), ("max_length", 3584), ("sampling_mode", "on"), ("sampling_mode.temperature", 1.0), ("sampling_mode.top_k", 1),
-                    ("sampling_mode.top_p", 0.95), ("sampling_mode.min_p", 0.0), ("sampling_mode.repetition_penalty", 1.05), ("sampling_mode.seed", 0),
-                    ("sampling_mode.presence_penalty", 1.5), ("thinking", False), ("use_default_template", True), ("mtp", "off")],
-                   what="2 · Local: the helper writes the prompt")
-    claude = g.node("ClaudeNode", (x, rows_y[2]), (460, 360),
-                    [("prompt", ""), ("model", CLAUDE_MODEL), ("model.max_tokens", 8192), ("model.reasoning_effort", "off"), ("seed", 0),
-                     ("control_after_generate", "fixed"), ("system_prompt", "")],
-                    what="3 · Claude writes the prompt (muted: Ctrl+M)", mode=2,
-                    sockets=[{"name": "images.image_1", "type": "IMAGE", "shape": 7, "label": "image_1"}])
+    local = textgen(g, (x, rows_y[1]), (460, 460), "2 · Local: the helper writes the prompt")
+    qwen = qwen_writer(g, (x, rows_y[2]), (460, 460), "3 · Qwen writes the prompt")
     x2 = x + 560
     shown = [g.node("PreviewAny", (x2, rows_y[1]), (460, 460), [], what="2 · what the Local helper wrote"),
-             g.node("PreviewAny", (x2, rows_y[2]), (460, 460), [], what="3 · what Claude wrote", mode=2)]
-    g.group("① Three prompts from one idea", [as_typed, local, claude] + shown, G_FLOW)
+             g.node("PreviewAny", (x2, rows_y[2]), (460, 460), [], what="3 · what Qwen wrote")]
+    g.group("① Three prompts from one idea", [as_typed, local, qwen] + shown, G_FLOW)
 
     x3 = x2 + COL
     images = []
-    for row, (src, label) in enumerate(((idea, "as typed"), (local, "Local"), (claude, "Claude"))):
-        mode = 2 if row == 2 else 0
+    for row, (src, label) in enumerate(((idea, "as typed"), (local, "Local"), (qwen, "Qwen"))):
+        mode = 0
         y = rows_y[row]
         enc = g.node("CLIPTextEncode", (x3, y), (440, 120), [("text", "")], what=f"reads the {label} prompt", mode=mode)
         neg = g.node("ConditioningZeroOut", (x3, y + 170), (440, 60), [], what="empty negative", mode=mode)
@@ -787,9 +779,10 @@ Every FLUX 3 workflow in **1-create** has a **PROMPT HELPER** dropdown (Off / Lo
     g.link(idea, 0, local, "prompt", "STRING")
     g.link(instructions, 0, local, "system_prompt")
     g.link(local, 0, shown[0], "source")
-    g.link(idea, 0, claude, "prompt", "STRING")
-    g.link(instructions, 0, claude, "system_prompt", "STRING")
-    g.link(claude, 0, shown[1], "source")
+    g.link(qwen_clip, 0, qwen, "clip")
+    g.link(idea, 0, qwen, "prompt", "STRING")
+    g.link(instructions, 0, qwen, "system_prompt")
+    g.link(qwen, 0, shown[1], "source")
     for src, enc, neg, ks, dec, pv in images:
         g.link(clip, 0, enc, "clip")
         g.link(src, 0, enc, "text", "STRING")
@@ -803,12 +796,12 @@ Every FLUX 3 workflow in **1-create** has a **PROMPT HELPER** dropdown (Off / Lo
 1. Run, then read **2 · what the Local helper wrote**: light, camera, materials, positions you never typed.
 2. Try a vague idea (*sadness*, *the future of cities*) and a specific one. Where does the helper help most?
 3. Add one line to **HELPER INSTRUCTIONS**: *Always describe it as a black-and-white film photograph.* Run again.
-4. Signed in to comfy.org? Un-mute row 3 (Ctrl+M) and compare Claude with the local helper.""",
+4. Compare rows 2 and 3: which helper keeps closer to your idea, which adds more?""",
                      """**1.** The helper's text only re-runs when the IDEA or the instructions change (its seed is fixed), so changing SEED re-draws the images without re-writing the prompts.
 
 **3.** The system prompt is the helper's job description: change it and every prompt it writes changes. That's how you make a house style.
 
-**4.** Claude follows long instructions very well and is great at text in images and unusual ideas; the local helper is free, private and tuned for FLUX 3.""", w=600)
+**4.** The upsampler is tuned for FLUX 3 and writes in its caption style; Qwen is a general model that follows unusual instructions more freely. Both are free and private.""", w=600)
     return g
 
 
@@ -848,9 +841,9 @@ The ER nodes take their settings as **JSON** text: `{"vignette": 0.35, "halation
     unet, clip, vae = flux3(g, 0, hy)
     dl = [g.node("DepthPro2Loader", (560, hy), (440, 130), [("model", "depthpro2-h"), ("precision", "bf16"), ("device", "auto")],
                  what="loads Depth Pro 2 (Apple): how far away everything is"),
-          g.node("LoadBackgroundRemovalModel", (560, hy + 180), (440, 60), [("bg_removal_name", "birefnet.safetensors")],
+          g.node("LoadBackgroundRemovalModel", (560, hy + 180), (440, 60), [("bg_removal_name", "birefnet_v2_dis5k_bf16.safetensors")],
                  what="loads BiRefNet: finds the main subject",
-                 models=hf("Comfy-Org/BiRefNet", "background_removal/birefnet.safetensors", "background_removal"))]
+                 models=hf("Comfy-Org/BiRefNet-v2", "background_removal/birefnet_v2_dis5k_bf16.safetensors", "background_removal"))]
     g.group("Models · loaded once, nothing to change", [unet, clip, vae, *dl], G_HOOD)
 
     x = COL
@@ -1051,9 +1044,11 @@ Each has its own text encoder, its own VAE and its own way of prompting, so each
 |---|---|---|
 | Photo, film still, architecture, product | FLUX 3 Klein | 1-create |
 | Anime, illustration | Anima v1 | 1-create/anime |
-| Design, posters, exact text, logos | Ming-Image 0.2 | 1-create/ming |
+| Design, posters, exact text, logos | Ming-Image 0.2, Ideogram 4.6 | 1-create/ming, 1-create/models |
 | Edits, transparent PNGs | Qwen Image 2.1 | 2-edit, 6-mattes/elements |
-| Video with sound | LTX-2.5 | 4-video |""", h=1500)
+| Video with sound | LTX-2.5 | 4-video |
+
+**1-create/models** has one cinematic workflow per image model (FLUX 3 Klein, Qwen Image 2.1, MOSS, MiniMax H3, Krea 2, Ideogram 4.6, an LTX-2.5 still), all with the same controls, so you can compare them on your own prompt. `docs/MODELS.md` says which to pick for what.""", h=1500)
     idea = g.node("PrimitiveStringMultiline", (0, 0), (460, 200),
                   [("value", "a girl with a red umbrella waits alone on a rainy train platform at night, a train arriving")],
                   what="IDEA: one idea for both", style=USER)
@@ -1123,12 +1118,289 @@ Each has its own text encoder, its own VAE and its own way of prompting, so each
     return g
 
 
+# ============================================================================
+# 13 · Samplers and schedulers
+# ============================================================================
+
+SAMPLER_TRIES = [("er_sde", "simple", 15, "the template: er_sde · simple · 15"),
+                 ("euler", "simple", 16, "euler · simple · 16"),
+                 ("dpmpp_2m", "karras", 16, "dpmpp_2m · karras · 16"),
+                 ("res_multistep", "beta", 16, "res_multistep · beta · 16")]
+
+
+def lesson13():
+    g = lesson_graph()
+    start(g, """# Lesson 13 · Samplers and schedulers
+
+**Goal:** know what the **sampler_name** and **scheduler** boxes of a KSampler do, and when to touch them.
+
+One prompt and one **SEED** go into **four KSamplers** that differ only in sampler and scheduler. Run it and compare the four results.
+
+## The two boxes
+- **sampler_name**: *how* each step removes noise: the maths of one step.
+  - **euler**: the simplest, predictable, what most distilled models are trained and tested with.
+  - **er_sde**, **dpmpp_2m_sde**: add a little fresh noise each step (*SDE*): more texture and fine detail, a bit less predictable.
+  - **dpmpp_2m**, **res_multistep**: smarter steps (they look at the previous step): cleaner results in fewer steps on undistilled models.
+  - names with **ancestral** add noise every step: the image keeps changing with the step count; avoid them when you want to compare.
+- **scheduler**: *how fast* the noise level drops from the first step to the last.
+  - **simple**, **normal**: even steps. Right for flow models (FLUX, Qwen, LTX, Krea, Wan).
+  - **karras**, **exponential**: more steps at the low-noise end (fine detail): made for older models (SD 1.5, SDXL).
+  - **beta**: more steps at both ends: composition and detail.
+  - Some models bring their own scheduler node (Ideogram 4, LTX, Flux 2 Scheduler): then the KSampler's box is ignored (SamplerCustomAdvanced + Sigmas).
+
+## The rule of thumb
+1. Start from the **model card or ComfyUI's template**: the authors picked the sampler, scheduler, steps and CFG they trained for. Every workflow here says which in its **How this was built** note.
+2. Change **one thing at a time**, with the **seed fixed**, and compare side by side, like here.
+3. Distilled / turbo models (FLUX 3 Klein, Krea 2 Turbo, LTX distilled) are trained for one recipe: other samplers rarely help.""", h=1700)
+    prompt = prompt_node(g, (0, 0), "Cinematic film still: a lone traveller in a dark red cloak climbs an endless stairway cut into a sheer cliff, "
+                                     "a monastery with hundreds of candlelit windows above, a sea of clouds below at dawn, cold blue shadows, the first gold sun on the summit, "
+                                     "35mm lens, haze, fine film grain.", what="PROMPT: the same for all four")
+    seed = g.node("PrimitiveInt", (0, 270), (440, 100), [("value", 7), ("control_after_generate", "fixed")], what="SEED: the same for all four", style=USER)
+    neg = negative(g, (0, 420))
+    lat = latent(g, (0, 530), 1344, 768, what="the canvas: 16:9")
+    g.group("① Prompt, canvas and seed (shared)", [prompt, seed, neg, lat], G_PANEL)
+    members, outs = [], []
+    for i, (sampler, sched, steps, label) in enumerate(SAMPLER_TRIES):
+        x = COL + i * 560
+        ks = g.node("KSampler", (x, 0), (460, 300), [("seed", 7), ("control_after_generate", "fixed"), ("steps", steps), ("cfg", 1.0),
+                                                     ("sampler_name", sampler), ("scheduler", sched), ("denoise", 1.0)], what=label)
+        dec = decode(g, (x, 350), size=(460, 60))
+        sv = save(g, (x, 460), f"13_{sampler}_{sched}", size=(460, 420), what=label)
+        g.link(seed, 0, ks, "seed", "INT")
+        g.link(dec, 0, sv, "images")
+        members += [ks, dec, sv]
+        outs.append((ks, dec))
+    g.group("② Four samplers and schedulers, same seed (left → right)", members, G_RESULT)
+    hy = g.bottom() + 260
+    unet, clip, vae = models_row(g, hy)
+    g.link(clip, 0, prompt, "clip")
+    g.link(prompt, 0, neg, "conditioning")
+    for ks, dec in outs:
+        wire(g, unet, prompt, neg, lat, ks, dec, vae)
+    challenge(g, (COL, hy), """## Your turn
+
+1. Change **SEED**: is the same sampler still your favourite? One seed can fool you.
+2. On the 4th KSampler set **sampler_name** to **euler_ancestral**, then change its steps from 16 to 20: the picture changes, not only its finish.
+3. Set the 1st KSampler's steps to **8**: how few steps does this distilled model really need?""",
+              """**1.** Judge a sampler on three or four seeds. Our run (seed 7): the template's **er_sde**, **euler** and **res_multistep · beta** all came out clean, with the traveller and the monastery moved a little; **dpmpp_2m · karras** came out hazy and muddy, the figure lost: karras spends its steps where older models need them, not flow models. The seed and the prompt make the picture; a sampler that suits the model changes its finish, one that doesn't can spoil it.
+
+**2.** Ancestral samplers inject new noise every step, so a different step count is a different picture.
+
+**3.** Distilled models hold up at 8 steps for drafts; the workflows use the template's count for finals.""", w=900)
+    return g
+
+
+# ============================================================================
+# 14 · Precision, file names and folders
+# ============================================================================
+
+def lesson14():
+    g = lesson_graph()
+    start(g, """# Lesson 14 · Precision, file names and folders
+
+**Goal:** read a model's file name, know what precision means for quality, speed and memory, and find any file in `models/`.
+
+The **same FLUX 3 Klein file** is loaded twice: as it is (**bf16**) and squeezed to **fp8** while loading (*weight_dtype* on the loader). Same prompt, same seed. Compare the pictures and the **difference** image: black = identical.
+
+## Precision: how many bits per number
+| Name | Bits | Size of a 9B model | Quality |
+|---|---|---|---|
+| **fp32** | 32 | 36 GB | the training copy, never needed to run |
+| **bf16 / fp16** | 16 | 18 GB | **full quality**: what this library uses whenever it fits in 24 GB |
+| **fp8** (e4m3fn, *scaled*) | 8 | 9 GB | close **when the file is made properly** (*scaled*); a plain cast, like this lesson's, changes the picture |
+| **int8** (*convrot*) | 8 | 9 GB | very close: ComfyUI's own compressed builds (our Qwen test: 2/255 difference) |
+| **nvfp4 / mxfp4**, **GGUF Q4** | 4 | 5 GB | visibly softer; for small GPUs |
+
+Fewer bits = smaller file, less memory, often faster, and less faithful. **How** the bits are cut matters as much as how many: an *fp8_scaled* or *int8 convrot* file is made with a scale per layer and stays close to the original; casting a bf16 file down while loading (*weight_dtype* here) just rounds every number, and on our run it gave **a different man**, a shifted frame and waxy skin, same seed (2026-12-21, mean difference 23/255). And it never goes up: an fp8 file loaded as bf16 is still fp8 quality.
+
+## Reading a file name
+`qwen_image_2.1_turbo_lora_avg_rank_178_bf16.safetensors`
+- **qwen_image_2.1**: the model and version · **turbo**: a fast, few-step version · **lora**: an add-on, not a model by itself · **rank 178**: its size · **bf16**: precision · **.safetensors**: the safe file format (**.ckpt / .pt** can run code: avoid unknown ones).
+
+Other words you'll see: **dev** (open weights of a commercial model), **distilled** (trained to need few steps, CFG 1), **base / raw** (for training), **comfy** (repacked for ComfyUI), **e4m3fn / e5m2** (two kinds of fp8), **fp8_scaled** (fp8 with per-layer scales, better than plain fp8).
+
+## Folders: where ComfyUI looks
+| Folder | Loader | What |
+|---|---|---|
+| `diffusion_models/` | Load Diffusion Model | the model that draws |
+| `text_encoders/` | Load CLIP | reads the prompt |
+| `vae/` | Load VAE | latent ↔ pixels |
+| `loras/` | Load LoRA | add-ons |
+| `checkpoints/` | Load Checkpoint | all three in one file (older models) |
+
+Inside each, this library keeps **one folder per family**: `diffusion_models/flux/`, `text_encoders/qwen-image/`, `loras/ltx/`. The loaders show them as `flux/flux3-image-klein-bf16.safetensors`. `make organize` puts loose files in their family folder; `tools/wf/families.py` holds the rules.""", h=2300)
+    prompt = prompt_node(g, (0, 0), "Close-up portrait of an old clockmaker at his bench at night, a brass loupe in one eye, a single green-shaded lamp, "
+                                     "hundreds of clocks on the wall behind, every wrinkle and engraved dial sharp, 85mm lens, fine film grain.",
+                         what="PROMPT: the same for both")
+    seed = g.node("PrimitiveInt", (0, 270), (440, 100), [("value", 3), ("control_after_generate", "fixed")], what="SEED: the same for both", style=USER)
+    neg = negative(g, (0, 420))
+    lat = latent(g, (0, 530), 1024, 1024, what="the canvas: square")
+    g.group("① Prompt, canvas and seed (shared)", [prompt, seed, neg, lat], G_PANEL)
+    members, decs = [], []
+    for i, label in enumerate(("bf16: the file as it is", "fp8: squeezed while loading")):
+        x = COL + i * 560
+        ks = ksampler(g, (x, 0), seed=3, control="fixed", what=label, size=(460, 300))
+        dec = decode(g, (x, 350), size=(460, 60))
+        sv = save(g, (x, 460), f"14_{'bf16' if i == 0 else 'fp8'}", size=(460, 500), what=label)
+        g.link(seed, 0, ks, "seed", "INT")
+        g.link(dec, 0, sv, "images")
+        members += [ks, dec, sv]
+        decs.append((ks, dec))
+    g.group("② The same model at two precisions", members, G_FLOW)
+    x = COL + 2 * 560
+    diff = g.node("ImageBlend", (x, 0), (460, 130), [("blend_factor", 1.0), ("blend_mode", "difference")], what="the difference: black = identical")
+    boost = g.node("ImageBlend", (x, 180), (460, 130), [("blend_factor", 1.0), ("blend_mode", "screen")], what="brightened, so small changes show")
+    pv = g.node("PreviewImage", (x, 360), (460, 500), [], what="where they differ")
+    g.link(decs[0][1], 0, diff, "image1")
+    g.link(decs[1][1], 0, diff, "image2")
+    g.link(diff, 0, boost, "image1")
+    g.link(diff, 0, boost, "image2")
+    g.link(boost, 0, pv, "images")
+    g.group("③ What changed", [diff, boost, pv], G_RESULT)
+    hy = g.bottom() + 260
+    unet, clip, vae = flux3(g, 0, hy)
+    unet8 = g.node("UNETLoader", (520, hy), (440, 90), [("unet_name", FLUX3_UNET), ("weight_dtype", "fp8_e4m3fn")],
+                   what="the same file, cast to fp8 while loading")
+    g.group("Models · one file, loaded twice", [unet, clip, vae, unet8], G_HOOD)
+    g.link(clip, 0, prompt, "clip")
+    g.link(prompt, 0, neg, "conditioning")
+    for (ks, dec), model in zip(decs, (unet, unet8)):
+        wire(g, model, prompt, neg, lat, ks, dec, vae)
+    challenge(g, (COL + 1200, hy), """## Your turn
+
+1. Look at the two pictures at 100 %: can you tell which is fp8? Then look at the difference.
+2. Set the fp8 loader's *weight_dtype* to **fp8_e5m2** (fewer bits for detail, more for range): worse or better?
+3. Open the folder `models/diffusion_models/` on disk and find the file the loaders use.""",
+                     """**1.** On our run the plain fp8 cast changed more than details: another face, the loupe moved, the skin smoothed. That's why the library uses bf16 files, and when a smaller file is needed, one made properly (*fp8_scaled*, *int8 convrot*), never a cast at load.
+
+**2.** e4m3fn keeps more precision per number and usually looks closer; e5m2 suits training more than inference.
+
+**3.** `models/diffusion_models/flux/flux3-image-klein-bf16.safetensors`: the family folder shows in the loader as `flux/…`.""")
+    return g
+
+
+# ============================================================================
+# 15 · Build a workflow in the house style
+# ============================================================================
+
+def lesson15():
+    g = Graph()
+    g.strict = True   # the house rule: no wire crosses a group; values travel by Set / Get
+    start(g, """# Lesson 15 · Build a workflow in the house style
+
+**Goal:** build a small workflow the way every workflow in this library is built, by hand, so yours read the same. This one is finished: rebuild it from an empty canvas following the steps (the full rules are in `docs/DESIGN.md`).
+
+## 1. Models row first (bottom)
+Double-click the canvas → search **Load Diffusion Model**, **Load CLIP**, **Load VAE**. Put them at the bottom, select them, **Ctrl+G**, title *Models · …*, colour grey. Give each a **Set** node (KJNodes): *Set_MODEL*, *Set_CLIP*, *Set_VAE*.
+
+## 2. CONTROL PANEL
+Everything the user changes, and nothing else: a **Primitive String Multiline** (PROMPT), a **Primitive Int** (SEED), a **Primitive Boolean** (BIGGER). Title each with its KEY in capitals, colour them **green** (right-click → Colors), **Set** each one, group them in blue: *CONTROL PANEL*.
+
+## 3. The steps ① ②
+Each step is a group (teal) whose inputs come from **Get** nodes on its left and whose result leaves through a **Set** on its right. No wire leaves a group.
+- **① Make the image**: Get PROMPT, SEED, MODEL, CLIP, VAE → CLIP Text Encode → KSampler → VAE Decode → Set_IMAGE.
+- **② Bigger (BIGGER on)**: Get IMAGE → Upscale Image By → **Switch** (lazy: off = the branch doesn't run) → Set_FINAL.
+
+## 4. Titles and notes
+Rename every node *ComfyName - what it does* (double-click the title). Put a note across the top of each step: what it does and why. Add **START HERE** (this note) on the far left.
+
+## 5. Result and Next →
+Get FINAL → Save Image, in a green group titled with the output folder. A **Next →** note on the far right.
+
+## 6. Check it
+- Can you read it left → right without following a wire?
+- Is every node you'd change in the CONTROL PANEL?
+- Does every node say what it does?""", h=2100)
+    hy = 1250
+    unet, clip, vae = flux3(g, 0, hy)
+    m_sets = [g.set_("MODEL", unet, 0, (480, hy + 10)), g.set_("CLIP", clip, 0, (480, hy + 150)), g.set_("VAE", vae, 0, (480, hy + 310))]
+    g.group("Models · loaded once, nothing to change", [unet, clip, vae, *m_sets], G_HOOD)
+
+    prompt = g.node("PrimitiveStringMultiline", (0, 0), (460, 220), [("value", "A lighthouse on black rocks in a storm at dusk, a huge wave exploding against it, "
+                                                                            "its beam cutting through the rain, long lens, cold blue palette with the warm beam.")],
+                    what="PROMPT: what you want", style=USER)
+    seed = g.node("PrimitiveInt", (0, 270), (460, 100), [("value", 5), ("control_after_generate", "randomize")], what="SEED: same number = same result", style=USER)
+    bigger = g.node("PrimitiveBoolean", (0, 420), (460, 70), [("value", False)], what="BIGGER: on = 1.5× the size", style=USER)
+    p_sets = [g.set_("PROMPT", prompt, 0, (0, 540)), g.set_("SEED", seed, 0, (200, 540)), g.set_("BIGGER", bigger, 0, (0, 590))]
+    g.group("CONTROL PANEL · everything you change is here", [prompt, seed, bigger, *p_sets], G_PANEL)
+
+    x = COL
+    n1 = g.note((x, 0), (1180, 160), "**① Make the image.** The prompt is read by the text encoder, the KSampler draws in "
+                f"{FLUX3_STEPS} steps from noise (CFG 1: FLUX 3 Klein is distilled), the VAE turns the latent into pixels.", title="① what and why")
+    gets1 = {n: g.get(n, (x, 220 + i * 50)) for i, n in enumerate(("PROMPT", "SEED", "MODEL", "CLIP", "VAE"))}
+    enc = g.node("CLIPTextEncode", (x + 270, 220), (420, 120), [("text", "")], what="reads the prompt")
+    neg = negative(g, (x + 270, 390), size=(420, 60))
+    lat = latent(g, (x + 270, 500), 1344, 768, what="the canvas: 16:9", size=(420, 130))
+    ks = ksampler(g, (x + 760, 220), size=(420, 300))
+    dec = decode(g, (x + 760, 570), size=(420, 60))
+    s_img = g.set_("IMAGE", dec, 0, (x + 760, 680))
+    g.link(gets1["CLIP"], 0, enc, "clip")
+    g.link(gets1["PROMPT"], 0, enc, "text", "STRING")
+    g.link(enc, 0, neg, "conditioning")
+    g.link(gets1["SEED"], 0, ks, "seed", "INT")
+    wire(g, gets1["MODEL"], enc, neg, lat, ks, dec, gets1["VAE"])
+    g.group("① Make the image", [n1, *gets1.values(), enc, neg, lat, ks, dec, s_img], G_FLOW)
+
+    x2 = x + 1300
+    n2 = g.note((x2, 0), (760, 160), "**② Bigger (BIGGER on).** *Upscale Image By* enlarges the picture; the **Switch** passes it on only when BIGGER is on. "
+                "The switch is lazy: off, the upscale doesn't run at all.", title="② what and why")
+    gets2 = {n: g.get(n, (x2, 220 + i * 50)) for i, n in enumerate(("IMAGE", "BIGGER"))}
+    up = g.node("ImageScaleBy", (x2 + 270, 220), (420, 110), [("upscale_method", "lanczos"), ("scale_by", 1.5)], what="1.5× the size")
+    sw = g.node("ComfySwitchNode", (x2 + 270, 380), (420, 100), [("switch", False)], what="BIGGER on = bigger, off = as made")
+    s_fin = g.set_("FINAL", sw, 0, (x2 + 270, 530))
+    g.link(gets2["IMAGE"], 0, up, "image")
+    g.link(gets2["IMAGE"], 0, sw, "on_false")
+    g.link(up, 0, sw, "on_true")
+    g.link(gets2["BIGGER"], 0, sw, "switch", "BOOLEAN")
+    g.group("② Bigger (BIGGER on)", [n2, *gets2.values(), up, sw, s_fin], G_FLOW)
+
+    x3 = x2 + 880
+    gf = g.get("FINAL", (x3, 0))
+    sv = save(g, (x3 + 230, 0), "15_house", size=(620, 460), what="saves to output/tutorials/")
+    g.link(gf, 0, sv, "images")
+    g.group("③ Result · output/tutorials/", [gf, sv], G_RESULT)
+    g.note((x3 + 960, 0), (520, 400), """## Next →
+
+- Compare with any workflow in **1-create**: the same layout, more steps.
+- The rules, with colours and the checks the builder runs: `docs/DESIGN.md`.
+- How the library's workflows are generated from code: `docs/HOW-THEY-ARE-MADE.md`.""", title="Next →")
+    challenge(g, (COL, hy), """## Your turn
+
+1. Add **③ Film grain**: a new teal group between ② and the Result with Get_FINAL → a grain node → Set_GRAINED, and point the Result at Get_GRAINED.
+2. Add a **LOOK** dropdown (Custom Combo) to the CONTROL PANEL and join it to the prompt with *Format Text* in ①.
+3. Move ② anywhere on the canvas: nothing breaks. That's why there are no wires between groups.""",
+              """**1.** Every new step is the same shape: Gets on the left, nodes, one Set on the right, a note on top. The Result only ever reads the last Set.
+
+**2.** See Lesson 4 for the Custom Combo + Format Text pattern; in the library it lives in **① Pick the prompt** of every image workflow.""", w=900)
+    return g
+
+
 LESSONS = [("01 Your first image", lesson01), ("02 How diffusion works", lesson02), ("03 Keep it tidy", lesson03),
            ("04 Controls - dropdowns, toggles, switches", lesson04), ("05 Image to image", lesson05),
            ("06 Masks - change one part only", lesson06), ("07 Batches, grids and frames", lesson07),
            ("08 Reading an official template", lesson08), ("09 Better prompts with a helper", lesson09),
-           ("10 Lens and film finish", lesson10), ("11 VFX elements - fire on black", lesson11), ("12 The right model for the job", lesson12)]
+           ("10 Lens and film finish", lesson10), ("11 VFX elements - fire on black", lesson11), ("12 The right model for the job", lesson12),
+           ("13 Samplers and schedulers", lesson13), ("14 Precision, file names and folders", lesson14),
+           ("15 Build a workflow in the house style", lesson15)]
+
+
+def next_note(i):
+    """Next →: the following lesson, and where the lesson's idea is used in the library."""
+    if i + 1 < len(LESSONS):
+        nxt = f"**0-tutorials/{LESSONS[i + 1][0]}**"
+    else:
+        nxt = "the library itself: **1-create** onwards, laid out the same way"
+    return f"""## Next →
+
+- Next lesson: {nxt}.
+- Every node here is explained in the library's **Nodes in this step** notes, and in `docs/NODES.md`."""
 
 
 def build():
-    return [(DIR / f"{name}.json", fn()) for name, fn in LESSONS]
+    out = []
+    for i, (name, fn) in enumerate(LESSONS):
+        g = fn()
+        if not any(n.get("title") == "Next →" for n in g.nodes):
+            g.note((g.right() + 160, 0), (480, 300), next_note(i), title="Next →")
+        out.append((DIR / f"{name}.json", g))
+    return out

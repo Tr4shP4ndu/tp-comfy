@@ -1,19 +1,19 @@
 {
  "id": "8aa31b5e-2891-550e-ae23-29f205f081d8",
  "revision": 0,
- "last_node_id": 102,
- "last_link_id": 150,
+ "last_node_id": 139,
+ "last_link_id": 164,
  "nodes": [
   {
    "id": 1,
    "type": "MarkdownNote",
    "pos": [
-    -858,
-    -78
+    0,
+    0
    ],
    "size": [
-    600,
-    1150
+    400,
+    640
    ],
    "flags": {},
    "order": 1,
@@ -22,49 +22,25 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "# Environment sheet\n\nOne picture of a place in, a **location sheet** out: the original view, the reverse angle, both sides, a top-down view, and three moods (night, golden hour, rain), labelled. For planning shots and keeping a location consistent.\n\n## How to use it\n1. **① Subject**: one wide picture of the place, ideally without people. Type the **NAME**.\n2. **② Moods**: three lighting or weather variations.\n3. **Run** (about a minute). Saved to `output/sheets/`.\n\nUnseen parts of the place (behind the camera) are invented, in the same style: check the reverse angle against your idea of the space.\n\n**License:** Apache 2.0 (Qwen Image Edit 2511 and its LoRAs).\n\n---\n**Your own version:** this file is rebuilt by `make build`, so use **Workflow → Save As** (e.g. into `my/`) before changing it."
-   ],
-   "title": "START HERE",
-   "color": "#432",
-   "bgcolor": "#653"
-  },
-  {
-   "id": 2,
-   "type": "MarkdownNote",
-   "pos": [
-    0,
-    0
-   ],
-   "size": [
-    400,
-    420
-   ],
-   "flags": {},
-   "order": 2,
-   "mode": 0,
-   "inputs": [],
-   "outputs": [],
-   "properties": {},
-   "widgets_values": [
-    "**The place.** A wide establishing view, interior or exterior, without people if possible.\n\nMake one in **1-create/architecture** (*Wide shot of an empty …, no people*), or use a photo or concept art."
+    "**ENVIRONMENT**: a wide establishing view, interior or exterior, without people if possible. Make one in **1-create/architecture** (*SUBJECT Interior*, *…, empty of people*), or use a photo or concept art.\n\n**NAME**: the title across the top of the sheet."
    ],
    "title": "Your subject",
    "color": "#432",
    "bgcolor": "#653"
   },
   {
-   "id": 3,
+   "id": 2,
    "type": "LoadImage",
    "pos": [
     559,
     0
    ],
    "size": [
-    560,
-    420
+    500,
+    440
    ],
    "flags": {},
-   "order": 3,
+   "order": 2,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -83,57 +59,23 @@
    ],
    "properties": {
     "Node name for S&R": "LoadImage",
-    "cnr_id": "comfy-core"
+    "cnr_id": "comfy-core",
+    "tp_key": "ENVIRONMENT"
    },
    "widgets_values": [
-    "sheet_library.jpg",
+    "sheet_waystation.jpg",
     "image"
    ],
-   "title": "ENVIRONMENT",
+   "title": "Load Image - ENVIRONMENT: one wide picture of the place",
    "color": "#223322",
    "bgcolor": "#335533"
   },
   {
-   "id": 4,
-   "type": "PrimitiveStringMultiline",
-   "pos": [
-    559,
-    598
-   ],
-   "size": [
-    560,
-    90
-   ],
-   "flags": {},
-   "order": 4,
-   "mode": 0,
-   "inputs": [],
-   "outputs": [
-    {
-     "name": "STRING",
-     "type": "STRING",
-     "links": [
-      2
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "PrimitiveStringMultiline",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    "THE OLD LIBRARY"
-   ],
-   "title": "NAME (sheet title)",
-   "color": "#223322",
-   "bgcolor": "#335533"
-  },
-  {
-   "id": 5,
+   "id": 3,
    "type": "SetNode",
    "pos": [
-    559,
-    767
+    1248,
+    13
    ],
    "size": [
     220,
@@ -142,7 +84,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 5,
+   "order": 3,
    "mode": 0,
    "inputs": [
     {
@@ -161,21 +103,57 @@
    "properties": {
     "Node name for S&R": "SetNode",
     "aux_id": "kijai/ComfyUI-KJNodes",
-    "previousName": "SUBJECT"
+    "previousName": "IMAGE"
    },
    "widgets_values": [
-    "SUBJECT"
+    "IMAGE"
    ],
-   "title": "Set_SUBJECT",
+   "title": "Set_IMAGE",
    "color": "#335",
    "bgcolor": "#557"
   },
   {
-   "id": 6,
+   "id": 4,
+   "type": "PrimitiveStringMultiline",
+   "pos": [
+    559,
+    650
+   ],
+   "size": [
+    500,
+    90
+   ],
+   "flags": {},
+   "order": 4,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      2
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveStringMultiline",
+    "cnr_id": "comfy-core",
+    "tp_key": "NAME"
+   },
+   "widgets_values": [
+    "THE WAYSTATION · HALL"
+   ],
+   "title": "Text (Multiline) - NAME: the title on the sheet",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 5,
    "type": "SetNode",
    "pos": [
-    923,
-    767
+    1248,
+    663
    ],
    "size": [
     220,
@@ -184,7 +162,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 6,
+   "order": 5,
    "mode": 0,
    "inputs": [
     {
@@ -213,42 +191,42 @@
    "bgcolor": "#555"
   },
   {
-   "id": 7,
+   "id": 6,
    "type": "MarkdownNote",
    "pos": [
     0,
-    988
+    949
    ],
    "size": [
     400,
-    440
+    620
    ],
    "flags": {},
-   "order": 7,
+   "order": 6,
    "mode": 0,
    "inputs": [],
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "**Three moods** for the bottom row, written as edits: *Make it night, lit only by the desk lamps*, *Golden hour sunlight through the windows*, *It's raining heavily outside, grey light*, *Covered in snow*, *Abandoned, dusty, cobwebs*.\n\n**SEED**: one for the whole sheet."
+    "**Three moods** for the bottom row, written as edits: *Late at night, only the lamps lit*, *Early morning daylight*, *A power cut, lit by candles*, *Half buried in sand*, *Abandoned for centuries*, *Thick fog outside the windows*.\n\n**SEED**: one for the whole sheet."
    ],
    "title": "Moods",
    "color": "#432",
    "bgcolor": "#653"
   },
   {
-   "id": 8,
+   "id": 7,
    "type": "PrimitiveStringMultiline",
    "pos": [
     559,
-    988
+    949
    ],
    "size": [
-    560,
-    100
+    500,
+    110
    ],
    "flags": {},
-   "order": 8,
+   "order": 7,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -262,21 +240,22 @@
    ],
    "properties": {
     "Node name for S&R": "PrimitiveStringMultiline",
-    "cnr_id": "comfy-core"
+    "cnr_id": "comfy-core",
+    "tp_key": "MOOD_1"
    },
    "widgets_values": [
-    "Make it night, lit only by the warm desk lamps and moonlight through the windows"
+    "Late at night: only the brass lamps on the counter are lit, the sandstorm glows blue in the tall windows"
    ],
-   "title": "MOOD 1",
+   "title": "Text (Multiline) - MOOD 1: mood 1, written as an edit",
    "color": "#223322",
    "bgcolor": "#335533"
   },
   {
-   "id": 9,
+   "id": 8,
    "type": "SetNode",
    "pos": [
-    1339,
-    1027
+    1248,
+    962
    ],
    "size": [
     220,
@@ -285,7 +264,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 9,
+   "order": 8,
    "mode": 0,
    "inputs": [
     {
@@ -314,18 +293,18 @@
    "bgcolor": "#555"
   },
   {
-   "id": 10,
+   "id": 9,
    "type": "PrimitiveStringMultiline",
    "pos": [
     559,
-    1157
+    1170
    ],
    "size": [
-    560,
-    100
+    500,
+    110
    ],
    "flags": {},
-   "order": 10,
+   "order": 9,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -339,21 +318,22 @@
    ],
    "properties": {
     "Node name for S&R": "PrimitiveStringMultiline",
-    "cnr_id": "comfy-core"
+    "cnr_id": "comfy-core",
+    "tp_key": "MOOD_2"
    },
    "widgets_values": [
-    "Golden hour: low warm sunlight streaming through the windows"
+    "Early morning: the storm has passed, soft pale daylight through the tall windows, long shadows on the stone floor"
    ],
-   "title": "MOOD 2",
+   "title": "Text (Multiline) - MOOD 2: mood 2",
    "color": "#223322",
    "bgcolor": "#335533"
   },
   {
-   "id": 11,
+   "id": 10,
    "type": "SetNode",
    "pos": [
-    1339,
-    1196
+    1248,
+    1183
    ],
    "size": [
     220,
@@ -362,7 +342,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 11,
+   "order": 10,
    "mode": 0,
    "inputs": [
     {
@@ -391,18 +371,18 @@
    "bgcolor": "#555"
   },
   {
-   "id": 12,
+   "id": 11,
    "type": "PrimitiveStringMultiline",
    "pos": [
     559,
-    1326
+    1391
    ],
    "size": [
-    560,
-    100
+    500,
+    110
    ],
    "flags": {},
-   "order": 12,
+   "order": 11,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -416,21 +396,22 @@
    ],
    "properties": {
     "Node name for S&R": "PrimitiveStringMultiline",
-    "cnr_id": "comfy-core"
+    "cnr_id": "comfy-core",
+    "tp_key": "MOOD_3"
    },
    "widgets_values": [
-    "It is raining heavily outside: rain streaks run down the window glass, cool grey daylight, the room itself stays dry"
+    "The lamps have gone out: the hall lit only by candles on the counter and flashes of lightning in the storm outside"
    ],
-   "title": "MOOD 3",
+   "title": "Text (Multiline) - MOOD 3: mood 3",
    "color": "#223322",
    "bgcolor": "#335533"
   },
   {
-   "id": 13,
+   "id": 12,
    "type": "SetNode",
    "pos": [
-    1339,
-    1365
+    1248,
+    1404
    ],
    "size": [
     220,
@@ -439,7 +420,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 13,
+   "order": 12,
    "mode": 0,
    "inputs": [
     {
@@ -468,18 +449,18 @@
    "bgcolor": "#555"
   },
   {
-   "id": 14,
+   "id": 13,
    "type": "PrimitiveInt",
    "pos": [
     559,
-    1508
+    1612
    ],
    "size": [
-    560,
-    90
+    500,
+    100
    ],
    "flags": {},
-   "order": 14,
+   "order": 13,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -493,22 +474,23 @@
    ],
    "properties": {
     "Node name for S&R": "PrimitiveInt",
-    "cnr_id": "comfy-core"
+    "cnr_id": "comfy-core",
+    "tp_key": "SEED"
    },
    "widgets_values": [
     7,
     "randomize"
    ],
-   "title": "SEED",
+   "title": "Int - SEED: one seed for the whole sheet",
    "color": "#223322",
    "bgcolor": "#335533"
   },
   {
-   "id": 15,
+   "id": 14,
    "type": "SetNode",
    "pos": [
-    1339,
-    1547
+    1248,
+    1625
    ],
    "size": [
     220,
@@ -517,7 +499,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 15,
+   "order": 14,
    "mode": 0,
    "inputs": [
     {
@@ -546,18 +528,18 @@
    "bgcolor": "#29699c"
   },
   {
-   "id": 16,
+   "id": 15,
    "type": "UNETLoader",
    "pos": [
     0,
-    1872
+    2808
    ],
    "size": [
-    420,
+    440,
     90
    ],
    "flags": {},
-   "order": 16,
+   "order": 15,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -574,30 +556,31 @@
     "cnr_id": "comfy-core",
     "models": [
      {
-      "name": "qwen_image_edit_2511_int8_convrot.safetensors",
+      "name": "qwen-image/qwen_image_edit_2511_int8_convrot.safetensors",
       "url": "https://huggingface.co/Comfy-Org/Qwen-Image-Edit_ComfyUI/resolve/main/split_files/diffusion_models/qwen_image_edit_2511_int8_convrot.safetensors",
       "directory": "diffusion_models"
      }
     ]
    },
    "widgets_values": [
-    "qwen_image_edit_2511_int8_convrot.safetensors",
+    "qwen-image/qwen_image_edit_2511_int8_convrot.safetensors",
     "default"
-   ]
+   ],
+   "title": "Load Diffusion Model - loads Qwen Image Edit 2511"
   },
   {
-   "id": 17,
+   "id": 16,
    "type": "LoraLoaderModelOnly",
    "pos": [
     0,
-    2041
+    2990
    ],
    "size": [
-    420,
-    90
+    440,
+    110
    ],
    "flags": {},
-   "order": 17,
+   "order": 16,
    "mode": 0,
    "inputs": [
     {
@@ -620,31 +603,31 @@
     "cnr_id": "comfy-core",
     "models": [
      {
-      "name": "qwen-image-edit-2511-multiple-angles-lora.safetensors",
+      "name": "qwen-image/qwen-image-edit-2511-multiple-angles-lora.safetensors",
       "directory": "loras",
       "url": "https://huggingface.co/fal/Qwen-Image-Edit-2511-Multiple-Angles-LoRA/resolve/main/qwen-image-edit-2511-multiple-angles-lora.safetensors"
      }
     ]
    },
    "widgets_values": [
-    "qwen-image-edit-2511-multiple-angles-lora.safetensors",
+    "qwen-image/qwen-image-edit-2511-multiple-angles-lora.safetensors",
     1.0
    ],
-   "title": "Multiple Angles LoRA"
+   "title": "Load LoRA - adds the Multiple Angles LoRA (camera moves)"
   },
   {
-   "id": 18,
+   "id": 17,
    "type": "ModelSamplingAuraFlow",
    "pos": [
     0,
-    2210
+    3198
    ],
    "size": [
-    420,
+    440,
     80
    ],
    "flags": {},
-   "order": 18,
+   "order": 17,
    "mode": 0,
    "inputs": [
     {
@@ -669,21 +652,22 @@
    "widgets_values": [
     3.1,
     "flow"
-   ]
+   ],
+   "title": "ModelSamplingAuraFlow - the noise schedule (shift 3.1)"
   },
   {
-   "id": 19,
+   "id": 18,
    "type": "CFGNorm",
    "pos": [
     0,
-    2366
+    3354
    ],
    "size": [
-    420,
+    440,
     80
    ],
    "flags": {},
-   "order": 19,
+   "order": 18,
    "mode": 0,
    "inputs": [
     {
@@ -708,21 +692,22 @@
    "widgets_values": [
     1.0,
     false
-   ]
+   ],
+   "title": "CFGNorm - keeps the colours steady"
   },
   {
-   "id": 20,
+   "id": 19,
    "type": "LoraLoaderModelOnly",
    "pos": [
     0,
-    2522
+    3510
    ],
    "size": [
-    420,
-    90
+    440,
+    110
    ],
    "flags": {},
-   "order": 20,
+   "order": 19,
    "mode": 0,
    "inputs": [
     {
@@ -736,14 +721,7 @@
      "name": "MODEL",
      "type": "MODEL",
      "links": [
-      24,
-      38,
-      52,
-      66,
-      80,
-      95,
-      110,
-      125
+      11
      ]
     }
    ],
@@ -752,31 +730,31 @@
     "cnr_id": "comfy-core",
     "models": [
      {
-      "name": "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+      "name": "qwen-image/Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
       "directory": "loras",
       "url": "https://huggingface.co/lightx2v/Qwen-Image-Edit-2511-Lightning/resolve/main/Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors"
      }
     ]
    },
    "widgets_values": [
-    "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+    "qwen-image/Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
     1.0
    ],
-   "title": "Lightning LoRA (4 steps)"
+   "title": "Load LoRA - adds the Lightning LoRA (4 steps instead of 40)"
   },
   {
-   "id": 21,
+   "id": 20,
    "type": "CLIPLoader",
    "pos": [
     0,
-    2691
+    3718
    ],
    "size": [
-    420,
+    440,
     110
    ],
    "flags": {},
-   "order": 21,
+   "order": 20,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -784,15 +762,7 @@
      "name": "CLIP",
      "type": "CLIP",
      "links": [
-      14,
-      19,
-      33,
-      47,
-      61,
-      75,
-      90,
-      105,
-      120
+      12
      ]
     }
    ],
@@ -801,31 +771,32 @@
     "cnr_id": "comfy-core",
     "models": [
      {
-      "name": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+      "name": "qwen-image/qwen_2.5_vl_7b_fp8_scaled.safetensors",
       "url": "https://huggingface.co/Comfy-Org/HunyuanVideo_1.5_repackaged/resolve/main/split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors",
       "directory": "text_encoders"
      }
     ]
    },
    "widgets_values": [
-    "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+    "qwen-image/qwen_2.5_vl_7b_fp8_scaled.safetensors",
     "qwen_image",
     "default"
-   ]
+   ],
+   "title": "Load CLIP - loads the text model (Qwen 2.5 VL 7B)"
   },
   {
-   "id": 22,
+   "id": 21,
    "type": "VAELoader",
    "pos": [
     0,
-    2886
+    3926
    ],
    "size": [
-    420,
+    440,
     60
    ],
    "flags": {},
-   "order": 22,
+   "order": 21,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -833,24 +804,7 @@
      "name": "VAE",
      "type": "VAE",
      "links": [
-      13,
-      15,
-      20,
-      30,
-      34,
-      44,
-      48,
-      58,
-      62,
-      72,
-      76,
-      86,
-      91,
-      101,
-      106,
-      116,
-      121,
-      131
+      13
      ]
     }
    ],
@@ -859,22 +813,65 @@
     "cnr_id": "comfy-core",
     "models": [
      {
-      "name": "qwen_image_vae.safetensors",
+      "name": "qwen-image/qwen_image_vae.safetensors",
       "url": "https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI/resolve/main/split_files/vae/qwen_image_vae.safetensors",
       "directory": "vae"
      }
     ]
    },
    "widgets_values": [
-    "qwen_image_vae.safetensors"
-   ]
+    "qwen-image/qwen_image_vae.safetensors"
+   ],
+   "title": "Load VAE - loads the VAE (latent ↔ pixels)"
+  },
+  {
+   "id": 22,
+   "type": "SetNode",
+   "pos": [
+    611,
+    3523
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 22,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "link": 11
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "ANGLES_MODEL"
+   },
+   "widgets_values": [
+    "ANGLES_MODEL"
+   ],
+   "title": "Set_ANGLES_MODEL",
+   "color": "#333",
+   "bgcolor": "#555"
   },
   {
    "id": 23,
-   "type": "GetNode",
+   "type": "SetNode",
    "pos": [
     611,
-    1872
+    3731
    ],
    "size": [
     220,
@@ -885,33 +882,38 @@
    },
    "order": 23,
    "mode": 0,
-   "inputs": [],
+   "inputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "link": 12
+    }
+   ],
    "outputs": [
     {
-     "name": "IMAGE",
-     "type": "IMAGE",
-     "links": [
-      11
-     ]
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": null
     }
    ],
    "properties": {
-    "Node name for S&R": "GetNode",
-    "aux_id": "kijai/ComfyUI-KJNodes"
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "CLIP"
    },
    "widgets_values": [
-    "SUBJECT"
+    "CLIP"
    ],
-   "title": "Get_SUBJECT",
-   "color": "#335",
-   "bgcolor": "#557"
+   "title": "Set_CLIP",
+   "color": "#333",
+   "bgcolor": "#555"
   },
   {
    "id": 24,
-   "type": "GetNode",
+   "type": "SetNode",
    "pos": [
     611,
-    1937
+    3939
    ],
    "size": [
     220,
@@ -922,20 +924,627 @@
    },
    "order": 24,
    "mode": 0,
+   "inputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "link": 13
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "VAE"
+   },
+   "widgets_values": [
+    "VAE"
+   ],
+   "title": "Set_VAE",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 25,
+   "type": "GetNode",
+   "pos": [
+    1872,
+    351
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 25,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      14
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "IMAGE"
+   ],
+   "title": "Get_IMAGE",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 26,
+   "type": "GetNode",
+   "pos": [
+    1872,
+    416
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 26,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": [
+      17
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "CLIP"
+   ],
+   "title": "Get_CLIP",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 27,
+   "type": "GetNode",
+   "pos": [
+    1872,
+    481
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 27,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": [
+      16,
+      18
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "VAE"
+   ],
+   "title": "Get_VAE",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 28,
+   "type": "FluxKontextImageScale",
+   "pos": [
+    2223,
+    351
+   ],
+   "size": [
+    360,
+    60
+   ],
+   "flags": {},
+   "order": 28,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 14
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      15,
+      19,
+      21
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "FluxKontextImageScale",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "FluxKontextImageScale - to a size the model likes"
+  },
+  {
+   "id": 29,
+   "type": "VAEEncode",
+   "pos": [
+    2223,
+    481
+   ],
+   "size": [
+    360,
+    60
+   ],
+   "flags": {},
+   "order": 29,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "pixels",
+     "type": "IMAGE",
+     "link": 15
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 16
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      22
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAEEncode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "VAE Encode - pixels → latent (the starting point)"
+  },
+  {
+   "id": 30,
+   "type": "TextEncodeQwenImageEditPlus",
+   "pos": [
+    2223,
+    611
+   ],
+   "size": [
+    360,
+    170
+   ],
+   "flags": {},
+   "order": 30,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "clip",
+     "type": "CLIP",
+     "link": 17
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "shape": 7,
+     "link": 18
+    },
+    {
+     "name": "image1",
+     "type": "IMAGE",
+     "shape": 7,
+     "link": 19
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      20
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "TextEncodeQwenImageEditPlus",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    ""
+   ],
+   "title": "Text Encode Qwen Image Edit Plus - the negative prompt (empty)"
+  },
+  {
+   "id": 31,
+   "type": "FluxKontextMultiReferenceLatentMethod",
+   "pos": [
+    2223,
+    884
+   ],
+   "size": [
+    360,
+    80
+   ],
+   "flags": {},
+   "order": 31,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "conditioning",
+     "type": "CONDITIONING",
+     "link": 20
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      23
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "FluxKontextMultiReferenceLatentMethod",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "index_timestep_zero"
+   ],
+   "title": "Edit Model Reference Method - how to treat the reference"
+  },
+  {
+   "id": 32,
+   "type": "MarkdownNote",
+   "pos": [
+    1872,
+    0
+   ],
+   "size": [
+    630,
+    220
+   ],
+   "flags": {},
+   "order": 32,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "Your subject is resized to a size Qwen Edit was trained on and encoded as the **starting latent**; the empty negative prompt sees it too."
+   ],
+   "title": "What happens here",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 33,
+   "type": "SetNode",
+   "pos": [
+    2223,
+    1040
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 33,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 21
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "SCALED"
+   },
+   "widgets_values": [
+    "SCALED"
+   ],
+   "title": "Set_SCALED",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 34,
+   "type": "SetNode",
+   "pos": [
+    2223,
+    1105
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 34,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "link": 22
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "START_LATENT"
+   },
+   "widgets_values": [
+    "START_LATENT"
+   ],
+   "title": "Set_START_LATENT",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 35,
+   "type": "SetNode",
+   "pos": [
+    2223,
+    1170
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 35,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "link": 23
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "NEGATIVE"
+   },
+   "widgets_values": [
+    "NEGATIVE"
+   ],
+   "title": "Set_NEGATIVE",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 36,
+   "type": "GetNode",
+   "pos": [
+    3029,
+    351
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 36,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      27,
+      42,
+      57,
+      72,
+      87,
+      103,
+      119,
+      135
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "SCALED"
+   ],
+   "title": "Get_SCALED",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 37,
+   "type": "GetNode",
+   "pos": [
+    3029,
+    416
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 37,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      33,
+      48,
+      63,
+      78,
+      93,
+      109,
+      125,
+      141
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "START_LATENT"
+   ],
+   "title": "Get_START_LATENT",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 38,
+   "type": "GetNode",
+   "pos": [
+    3029,
+    481
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 38,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      32,
+      47,
+      62,
+      77,
+      92,
+      108,
+      124,
+      140
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "NEGATIVE"
+   ],
+   "title": "Get_NEGATIVE",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 39,
+   "type": "GetNode",
+   "pos": [
+    3029,
+    546
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 39,
+   "mode": 0,
    "inputs": [],
    "outputs": [
     {
      "name": "INT",
      "type": "INT",
      "links": [
-      28,
-      42,
-      56,
-      70,
-      84,
-      99,
-      114,
-      129
+      34,
+      49,
+      64,
+      79,
+      94,
+      110,
+      126,
+      142
      ]
     }
    ],
@@ -951,11 +1560,11 @@
    "bgcolor": "#29699c"
   },
   {
-   "id": 25,
+   "id": 40,
    "type": "GetNode",
    "pos": [
-    611,
-    2002
+    3029,
+    611
    ],
    "size": [
     220,
@@ -964,7 +1573,147 @@
    "flags": {
     "collapsed": true
    },
-   "order": 25,
+   "order": 40,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      30,
+      45,
+      60,
+      75,
+      90,
+      106,
+      122,
+      138
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "ANGLES_MODEL"
+   ],
+   "title": "Get_ANGLES_MODEL",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 41,
+   "type": "GetNode",
+   "pos": [
+    3029,
+    676
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 41,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": [
+      25,
+      40,
+      55,
+      70,
+      85,
+      101,
+      117,
+      133
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "CLIP"
+   ],
+   "title": "Get_CLIP",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 42,
+   "type": "GetNode",
+   "pos": [
+    3029,
+    741
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 42,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": [
+      26,
+      36,
+      41,
+      51,
+      56,
+      66,
+      71,
+      81,
+      86,
+      96,
+      102,
+      112,
+      118,
+      128,
+      134,
+      144
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "VAE"
+   ],
+   "title": "Get_VAE",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 43,
+   "type": "GetNode",
+   "pos": [
+    3029,
+    806
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 43,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -972,7 +1721,7 @@
      "name": "STRING",
      "type": "STRING",
      "links": [
-      89
+      100
      ]
     }
    ],
@@ -988,11 +1737,11 @@
    "bgcolor": "#555"
   },
   {
-   "id": 26,
+   "id": 44,
    "type": "GetNode",
    "pos": [
-    611,
-    2067
+    3029,
+    871
    ],
    "size": [
     220,
@@ -1001,7 +1750,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 26,
+   "order": 44,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -1009,7 +1758,7 @@
      "name": "STRING",
      "type": "STRING",
      "links": [
-      104
+      116
      ]
     }
    ],
@@ -1025,11 +1774,11 @@
    "bgcolor": "#555"
   },
   {
-   "id": 27,
+   "id": 45,
    "type": "GetNode",
    "pos": [
-    611,
-    2132
+    3029,
+    936
    ],
    "size": [
     220,
@@ -1038,7 +1787,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 27,
+   "order": 45,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -1046,7 +1795,7 @@
      "name": "STRING",
      "type": "STRING",
      "links": [
-      119
+      132
      ]
     }
    ],
@@ -1062,906 +1811,15 @@
    "bgcolor": "#555"
   },
   {
-   "id": 28,
-   "type": "FluxKontextImageScale",
-   "pos": [
-    611,
-    2262
-   ],
-   "size": [
-    360,
-    50
-   ],
-   "flags": {},
-   "order": 28,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "image",
-     "type": "IMAGE",
-     "link": 11
-    }
-   ],
-   "outputs": [
-    {
-     "name": "IMAGE",
-     "type": "IMAGE",
-     "links": [
-      12,
-      16,
-      21,
-      35,
-      49,
-      63,
-      77,
-      92,
-      107,
-      122
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "FluxKontextImageScale",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": []
-  },
-  {
-   "id": 29,
-   "type": "VAEEncode",
-   "pos": [
-    611,
-    2379
-   ],
-   "size": [
-    360,
-    50
-   ],
-   "flags": {},
-   "order": 29,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "pixels",
-     "type": "IMAGE",
-     "link": 12
-    },
-    {
-     "name": "vae",
-     "type": "VAE",
-     "link": 13
-    }
-   ],
-   "outputs": [
-    {
-     "name": "LATENT",
-     "type": "LATENT",
-     "links": [
-      27,
-      41,
-      55,
-      69,
-      83,
-      98,
-      113,
-      128
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "VAEEncode",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": []
-  },
-  {
-   "id": 30,
-   "type": "TextEncodeQwenImageEditPlus",
-   "pos": [
-    611,
-    2496
-   ],
-   "size": [
-    360,
-    160
-   ],
-   "flags": {},
-   "order": 30,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "clip",
-     "type": "CLIP",
-     "link": 14
-    },
-    {
-     "name": "vae",
-     "type": "VAE",
-     "shape": 7,
-     "link": 15
-    },
-    {
-     "name": "image1",
-     "type": "IMAGE",
-     "shape": 7,
-     "link": 16
-    }
-   ],
-   "outputs": [
-    {
-     "name": "CONDITIONING",
-     "type": "CONDITIONING",
-     "links": [
-      17
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "TextEncodeQwenImageEditPlus",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    ""
-   ],
-   "title": "Negative (empty)"
-  },
-  {
-   "id": 31,
-   "type": "FluxKontextMultiReferenceLatentMethod",
-   "pos": [
-    611,
-    2756
-   ],
-   "size": [
-    360,
-    80
-   ],
-   "flags": {},
-   "order": 31,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "conditioning",
-     "type": "CONDITIONING",
-     "link": 17
-    }
-   ],
-   "outputs": [
-    {
-     "name": "CONDITIONING",
-     "type": "CONDITIONING",
-     "links": [
-      26,
-      40,
-      54,
-      68,
-      82,
-      97,
-      112,
-      127
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "FluxKontextMultiReferenceLatentMethod",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    "index_timestep_zero"
-   ]
-  },
-  {
-   "id": 32,
-   "type": "CameraAngle",
-   "pos": [
-    1144,
-    1872
-   ],
-   "size": [
-    360,
-    150
-   ],
-   "flags": {},
-   "order": 32,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "image",
-     "type": "IMAGE",
-     "link": null,
-     "shape": 7
-    }
-   ],
-   "outputs": [
-    {
-     "name": "camera_info",
-     "type": "LOAD3D_CAMERA",
-     "links": null
-    },
-    {
-     "name": "prompt",
-     "type": "STRING",
-     "links": [
-      18
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "CameraAngle",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    0,
-    0,
-    3.0,
-    ""
-   ],
-   "title": "ESTABLISHING: camera"
-  },
-  {
-   "id": 33,
-   "type": "StringConcatenate",
-   "pos": [
-    1144,
-    2119
-   ],
-   "size": [
-    360,
-    140
-   ],
-   "flags": {},
-   "order": 33,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "string_a",
-     "type": "STRING",
-     "widget": {
-      "name": "string_a"
-     },
-     "link": 18
-    }
-   ],
-   "outputs": [
-    {
-     "name": "STRING",
-     "type": "STRING",
-     "links": [
-      22
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "StringConcatenate",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    "",
-    "Keep the same view",
-    ". "
-   ],
-   "title": "ESTABLISHING: camera + instruction"
-  },
-  {
-   "id": 34,
-   "type": "TextEncodeQwenImageEditPlus",
-   "pos": [
-    1144,
-    2353
-   ],
-   "size": [
-    360,
-    160
-   ],
-   "flags": {},
-   "order": 34,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "clip",
-     "type": "CLIP",
-     "link": 19
-    },
-    {
-     "name": "vae",
-     "type": "VAE",
-     "shape": 7,
-     "link": 20
-    },
-    {
-     "name": "image1",
-     "type": "IMAGE",
-     "shape": 7,
-     "link": 21
-    },
-    {
-     "name": "prompt",
-     "type": "STRING",
-     "widget": {
-      "name": "prompt"
-     },
-     "link": 22
-    }
-   ],
-   "outputs": [
-    {
-     "name": "CONDITIONING",
-     "type": "CONDITIONING",
-     "links": [
-      23
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "TextEncodeQwenImageEditPlus",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    ""
-   ],
-   "title": "ESTABLISHING: encode"
-  },
-  {
-   "id": 35,
-   "type": "FluxKontextMultiReferenceLatentMethod",
-   "pos": [
-    1144,
-    2613
-   ],
-   "size": [
-    360,
-    80
-   ],
-   "flags": {},
-   "order": 35,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "conditioning",
-     "type": "CONDITIONING",
-     "link": 23
-    }
-   ],
-   "outputs": [
-    {
-     "name": "CONDITIONING",
-     "type": "CONDITIONING",
-     "links": [
-      25
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "FluxKontextMultiReferenceLatentMethod",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    "index_timestep_zero"
-   ]
-  },
-  {
-   "id": 36,
-   "type": "KSampler",
-   "pos": [
-    1144,
-    2769
-   ],
-   "size": [
-    360,
-    300
-   ],
-   "flags": {},
-   "order": 36,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "model",
-     "type": "MODEL",
-     "link": 24
-    },
-    {
-     "name": "positive",
-     "type": "CONDITIONING",
-     "link": 25
-    },
-    {
-     "name": "negative",
-     "type": "CONDITIONING",
-     "link": 26
-    },
-    {
-     "name": "latent_image",
-     "type": "LATENT",
-     "link": 27
-    },
-    {
-     "name": "seed",
-     "type": "INT",
-     "widget": {
-      "name": "seed"
-     },
-     "link": 28
-    }
-   ],
-   "outputs": [
-    {
-     "name": "LATENT",
-     "type": "LATENT",
-     "links": [
-      29
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "KSampler",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    7,
-    "fixed",
-    4,
-    1.0,
-    "euler",
-    "simple",
-    1.0
-   ],
-   "title": "ESTABLISHING: 4 steps"
-  },
-  {
-   "id": 37,
-   "type": "VAEDecode",
-   "pos": [
-    1144,
-    3211
-   ],
-   "size": [
-    360,
-    50
-   ],
-   "flags": {},
-   "order": 37,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "samples",
-     "type": "LATENT",
-     "link": 29
-    },
-    {
-     "name": "vae",
-     "type": "VAE",
-     "link": 30
-    }
-   ],
-   "outputs": [
-    {
-     "name": "IMAGE",
-     "type": "IMAGE",
-     "links": [
-      31
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "VAEDecode",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": []
-  },
-  {
-   "id": 38,
-   "type": "AddLabel",
-   "pos": [
-    1144,
-    3328
-   ],
-   "size": [
-    360,
-    300
-   ],
-   "flags": {},
-   "order": 38,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "image",
-     "type": "IMAGE",
-     "link": 31
-    },
-    {
-     "name": "caption",
-     "type": "STRING",
-     "link": null,
-     "shape": 7
-    }
-   ],
-   "outputs": [
-    {
-     "name": "IMAGE",
-     "type": "IMAGE",
-     "links": [
-      133
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "AddLabel",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    16,
-    10,
-    56,
-    36,
-    "white",
-    "#111111",
-    "TTNorms-Black.otf",
-    "ESTABLISHING",
-    "down"
-   ],
-   "title": "ESTABLISHING: label"
-  },
-  {
-   "id": 39,
-   "type": "CameraAngle",
-   "pos": [
-    1664,
-    1872
-   ],
-   "size": [
-    360,
-    150
-   ],
-   "flags": {},
-   "order": 39,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "image",
-     "type": "IMAGE",
-     "link": null,
-     "shape": 7
-    }
-   ],
-   "outputs": [
-    {
-     "name": "camera_info",
-     "type": "LOAD3D_CAMERA",
-     "links": null
-    },
-    {
-     "name": "prompt",
-     "type": "STRING",
-     "links": [
-      32
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "CameraAngle",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    180,
-    0,
-    3.0,
-    ""
-   ],
-   "title": "REVERSE: camera"
-  },
-  {
-   "id": 40,
-   "type": "StringConcatenate",
-   "pos": [
-    1664,
-    2119
-   ],
-   "size": [
-    360,
-    140
-   ],
-   "flags": {},
-   "order": 40,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "string_a",
-     "type": "STRING",
-     "widget": {
-      "name": "string_a"
-     },
-     "link": 32
-    }
-   ],
-   "outputs": [
-    {
-     "name": "STRING",
-     "type": "STRING",
-     "links": [
-      36
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "StringConcatenate",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    "",
-    "",
-    ". "
-   ],
-   "title": "REVERSE: camera + instruction"
-  },
-  {
-   "id": 41,
-   "type": "TextEncodeQwenImageEditPlus",
-   "pos": [
-    1664,
-    2353
-   ],
-   "size": [
-    360,
-    160
-   ],
-   "flags": {},
-   "order": 41,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "clip",
-     "type": "CLIP",
-     "link": 33
-    },
-    {
-     "name": "vae",
-     "type": "VAE",
-     "shape": 7,
-     "link": 34
-    },
-    {
-     "name": "image1",
-     "type": "IMAGE",
-     "shape": 7,
-     "link": 35
-    },
-    {
-     "name": "prompt",
-     "type": "STRING",
-     "widget": {
-      "name": "prompt"
-     },
-     "link": 36
-    }
-   ],
-   "outputs": [
-    {
-     "name": "CONDITIONING",
-     "type": "CONDITIONING",
-     "links": [
-      37
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "TextEncodeQwenImageEditPlus",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    ""
-   ],
-   "title": "REVERSE: encode"
-  },
-  {
-   "id": 42,
-   "type": "FluxKontextMultiReferenceLatentMethod",
-   "pos": [
-    1664,
-    2613
-   ],
-   "size": [
-    360,
-    80
-   ],
-   "flags": {},
-   "order": 42,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "conditioning",
-     "type": "CONDITIONING",
-     "link": 37
-    }
-   ],
-   "outputs": [
-    {
-     "name": "CONDITIONING",
-     "type": "CONDITIONING",
-     "links": [
-      39
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "FluxKontextMultiReferenceLatentMethod",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    "index_timestep_zero"
-   ]
-  },
-  {
-   "id": 43,
-   "type": "KSampler",
-   "pos": [
-    1664,
-    2769
-   ],
-   "size": [
-    360,
-    300
-   ],
-   "flags": {},
-   "order": 43,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "model",
-     "type": "MODEL",
-     "link": 38
-    },
-    {
-     "name": "positive",
-     "type": "CONDITIONING",
-     "link": 39
-    },
-    {
-     "name": "negative",
-     "type": "CONDITIONING",
-     "link": 40
-    },
-    {
-     "name": "latent_image",
-     "type": "LATENT",
-     "link": 41
-    },
-    {
-     "name": "seed",
-     "type": "INT",
-     "widget": {
-      "name": "seed"
-     },
-     "link": 42
-    }
-   ],
-   "outputs": [
-    {
-     "name": "LATENT",
-     "type": "LATENT",
-     "links": [
-      43
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "KSampler",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    7,
-    "fixed",
-    4,
-    1.0,
-    "euler",
-    "simple",
-    1.0
-   ],
-   "title": "REVERSE: 4 steps"
-  },
-  {
-   "id": 44,
-   "type": "VAEDecode",
-   "pos": [
-    1664,
-    3211
-   ],
-   "size": [
-    360,
-    50
-   ],
-   "flags": {},
-   "order": 44,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "samples",
-     "type": "LATENT",
-     "link": 43
-    },
-    {
-     "name": "vae",
-     "type": "VAE",
-     "link": 44
-    }
-   ],
-   "outputs": [
-    {
-     "name": "IMAGE",
-     "type": "IMAGE",
-     "links": [
-      45
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "VAEDecode",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": []
-  },
-  {
-   "id": 45,
-   "type": "AddLabel",
-   "pos": [
-    1664,
-    3328
-   ],
-   "size": [
-    360,
-    300
-   ],
-   "flags": {},
-   "order": 45,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "image",
-     "type": "IMAGE",
-     "link": 45
-    },
-    {
-     "name": "caption",
-     "type": "STRING",
-     "link": null,
-     "shape": 7
-    }
-   ],
-   "outputs": [
-    {
-     "name": "IMAGE",
-     "type": "IMAGE",
-     "links": [
-      134
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "AddLabel",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    16,
-    10,
-    56,
-    36,
-    "white",
-    "#111111",
-    "TTNorms-Black.otf",
-    "REVERSE",
-    "down"
-   ],
-   "title": "REVERSE: label"
-  },
-  {
    "id": 46,
    "type": "CameraAngle",
    "pos": [
-    2184,
-    1872
+    3380,
+    351
    ],
    "size": [
     360,
-    150
+    160
    ],
    "flags": {},
    "order": 46,
@@ -1984,7 +1842,7 @@
      "name": "prompt",
      "type": "STRING",
      "links": [
-      46
+      24
      ]
     }
    ],
@@ -1993,23 +1851,23 @@
     "cnr_id": "comfy-core"
    },
    "widgets_values": [
-    270,
+    0,
     0,
     3.0,
     ""
    ],
-   "title": "LEFT: camera"
+   "title": "Compose Camera Angle Prompt - ESTABLISHING: the camera"
   },
   {
    "id": 47,
    "type": "StringConcatenate",
    "pos": [
-    2184,
-    2119
+    3380,
+    611
    ],
    "size": [
     360,
-    140
+    150
    ],
    "flags": {},
    "order": 47,
@@ -2021,7 +1879,7 @@
      "widget": {
       "name": "string_a"
      },
-     "link": 46
+     "link": 24
     }
    ],
    "outputs": [
@@ -2029,7 +1887,7 @@
      "name": "STRING",
      "type": "STRING",
      "links": [
-      50
+      28
      ]
     }
    ],
@@ -2039,21 +1897,21 @@
    },
    "widgets_values": [
     "",
-    "",
+    "Keep the same view",
     ". "
    ],
-   "title": "LEFT: camera + instruction"
+   "title": "Concatenate Text - ESTABLISHING: camera + instruction"
   },
   {
    "id": 48,
    "type": "TextEncodeQwenImageEditPlus",
    "pos": [
-    2184,
-    2353
+    3380,
+    858
    ],
    "size": [
     360,
-    160
+    170
    ],
    "flags": {},
    "order": 48,
@@ -2062,19 +1920,19 @@
     {
      "name": "clip",
      "type": "CLIP",
-     "link": 47
+     "link": 25
     },
     {
      "name": "vae",
      "type": "VAE",
      "shape": 7,
-     "link": 48
+     "link": 26
     },
     {
      "name": "image1",
      "type": "IMAGE",
      "shape": 7,
-     "link": 49
+     "link": 27
     },
     {
      "name": "prompt",
@@ -2082,7 +1940,7 @@
      "widget": {
       "name": "prompt"
      },
-     "link": 50
+     "link": 28
     }
    ],
    "outputs": [
@@ -2090,7 +1948,7 @@
      "name": "CONDITIONING",
      "type": "CONDITIONING",
      "links": [
-      51
+      29
      ]
     }
    ],
@@ -2101,14 +1959,14 @@
    "widgets_values": [
     ""
    ],
-   "title": "LEFT: encode"
+   "title": "Text Encode Qwen Image Edit Plus - ESTABLISHING: encode with the subject"
   },
   {
    "id": 49,
    "type": "FluxKontextMultiReferenceLatentMethod",
    "pos": [
-    2184,
-    2613
+    3380,
+    1131
    ],
    "size": [
     360,
@@ -2121,7 +1979,7 @@
     {
      "name": "conditioning",
      "type": "CONDITIONING",
-     "link": 51
+     "link": 29
     }
    ],
    "outputs": [
@@ -2129,7 +1987,7 @@
      "name": "CONDITIONING",
      "type": "CONDITIONING",
      "links": [
-      53
+      31
      ]
     }
    ],
@@ -2139,14 +1997,15 @@
    },
    "widgets_values": [
     "index_timestep_zero"
-   ]
+   ],
+   "title": "Edit Model Reference Method - how to treat the reference"
   },
   {
    "id": 50,
    "type": "KSampler",
    "pos": [
-    2184,
-    2769
+    3380,
+    1287
    ],
    "size": [
     360,
@@ -2159,22 +2018,22 @@
     {
      "name": "model",
      "type": "MODEL",
-     "link": 52
+     "link": 30
     },
     {
      "name": "positive",
      "type": "CONDITIONING",
-     "link": 53
+     "link": 31
     },
     {
      "name": "negative",
      "type": "CONDITIONING",
-     "link": 54
+     "link": 32
     },
     {
      "name": "latent_image",
      "type": "LATENT",
-     "link": 55
+     "link": 33
     },
     {
      "name": "seed",
@@ -2182,7 +2041,7 @@
      "widget": {
       "name": "seed"
      },
-     "link": 56
+     "link": 34
     }
    ],
    "outputs": [
@@ -2190,7 +2049,7 @@
      "name": "LATENT",
      "type": "LATENT",
      "links": [
-      57
+      35
      ]
     }
    ],
@@ -2207,18 +2066,18 @@
     "simple",
     1.0
    ],
-   "title": "LEFT: 4 steps"
+   "title": "KSampler - ESTABLISHING: 4 steps"
   },
   {
    "id": 51,
    "type": "VAEDecode",
    "pos": [
-    2184,
-    3211
+    3380,
+    1729
    ],
    "size": [
     360,
-    50
+    60
    ],
    "flags": {},
    "order": 51,
@@ -2227,12 +2086,12 @@
     {
      "name": "samples",
      "type": "LATENT",
-     "link": 57
+     "link": 35
     },
     {
      "name": "vae",
      "type": "VAE",
-     "link": 58
+     "link": 36
     }
    ],
    "outputs": [
@@ -2240,7 +2099,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      59
+      37
      ]
     }
    ],
@@ -2248,14 +2107,15 @@
     "Node name for S&R": "VAEDecode",
     "cnr_id": "comfy-core"
    },
-   "widgets_values": []
+   "widgets_values": [],
+   "title": "VAE Decode - latent → pixels"
   },
   {
    "id": 52,
    "type": "AddLabel",
    "pos": [
-    2184,
-    3328
+    3380,
+    1859
    ],
    "size": [
     360,
@@ -2268,7 +2128,7 @@
     {
      "name": "image",
      "type": "IMAGE",
-     "link": 59
+     "link": 37
     },
     {
      "name": "caption",
@@ -2282,7 +2142,797 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      136
+      38
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "AddLabel",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    16,
+    10,
+    56,
+    36,
+    "white",
+    "#111111",
+    "TTNorms-Black.otf",
+    "ESTABLISHING",
+    "down"
+   ],
+   "title": "Add Label - ESTABLISHING: the caption"
+  },
+  {
+   "id": 53,
+   "type": "SetNode",
+   "pos": [
+    3380,
+    2301
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 53,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 38
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "PANEL_1"
+   },
+   "widgets_values": [
+    "PANEL_1"
+   ],
+   "title": "Set_PANEL_1",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 54,
+   "type": "CameraAngle",
+   "pos": [
+    3900,
+    351
+   ],
+   "size": [
+    360,
+    160
+   ],
+   "flags": {},
+   "order": 54,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": null,
+     "shape": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "camera_info",
+     "type": "LOAD3D_CAMERA",
+     "links": null
+    },
+    {
+     "name": "prompt",
+     "type": "STRING",
+     "links": [
+      39
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CameraAngle",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    180,
+    0,
+    3.0,
+    ""
+   ],
+   "title": "Compose Camera Angle Prompt - REVERSE: the camera"
+  },
+  {
+   "id": 55,
+   "type": "StringConcatenate",
+   "pos": [
+    3900,
+    611
+   ],
+   "size": [
+    360,
+    150
+   ],
+   "flags": {},
+   "order": 55,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "string_a",
+     "type": "STRING",
+     "widget": {
+      "name": "string_a"
+     },
+     "link": 39
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      43
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "StringConcatenate",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "",
+    "",
+    ". "
+   ],
+   "title": "Concatenate Text - REVERSE: camera + instruction"
+  },
+  {
+   "id": 56,
+   "type": "TextEncodeQwenImageEditPlus",
+   "pos": [
+    3900,
+    858
+   ],
+   "size": [
+    360,
+    170
+   ],
+   "flags": {},
+   "order": 56,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "clip",
+     "type": "CLIP",
+     "link": 40
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "shape": 7,
+     "link": 41
+    },
+    {
+     "name": "image1",
+     "type": "IMAGE",
+     "shape": 7,
+     "link": 42
+    },
+    {
+     "name": "prompt",
+     "type": "STRING",
+     "widget": {
+      "name": "prompt"
+     },
+     "link": 43
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      44
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "TextEncodeQwenImageEditPlus",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    ""
+   ],
+   "title": "Text Encode Qwen Image Edit Plus - REVERSE: encode with the subject"
+  },
+  {
+   "id": 57,
+   "type": "FluxKontextMultiReferenceLatentMethod",
+   "pos": [
+    3900,
+    1131
+   ],
+   "size": [
+    360,
+    80
+   ],
+   "flags": {},
+   "order": 57,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "conditioning",
+     "type": "CONDITIONING",
+     "link": 44
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      46
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "FluxKontextMultiReferenceLatentMethod",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "index_timestep_zero"
+   ],
+   "title": "Edit Model Reference Method - how to treat the reference"
+  },
+  {
+   "id": 58,
+   "type": "KSampler",
+   "pos": [
+    3900,
+    1287
+   ],
+   "size": [
+    360,
+    300
+   ],
+   "flags": {},
+   "order": 58,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 45
+    },
+    {
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 46
+    },
+    {
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 47
+    },
+    {
+     "name": "latent_image",
+     "type": "LATENT",
+     "link": 48
+    },
+    {
+     "name": "seed",
+     "type": "INT",
+     "widget": {
+      "name": "seed"
+     },
+     "link": 49
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      50
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "KSampler",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    7,
+    "fixed",
+    4,
+    1.0,
+    "euler",
+    "simple",
+    1.0
+   ],
+   "title": "KSampler - REVERSE: 4 steps"
+  },
+  {
+   "id": 59,
+   "type": "VAEDecode",
+   "pos": [
+    3900,
+    1729
+   ],
+   "size": [
+    360,
+    60
+   ],
+   "flags": {},
+   "order": 59,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "samples",
+     "type": "LATENT",
+     "link": 50
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 51
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      52
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAEDecode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "VAE Decode - latent → pixels"
+  },
+  {
+   "id": 60,
+   "type": "AddLabel",
+   "pos": [
+    3900,
+    1859
+   ],
+   "size": [
+    360,
+    300
+   ],
+   "flags": {},
+   "order": 60,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 52
+    },
+    {
+     "name": "caption",
+     "type": "STRING",
+     "link": null,
+     "shape": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      53
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "AddLabel",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    16,
+    10,
+    56,
+    36,
+    "white",
+    "#111111",
+    "TTNorms-Black.otf",
+    "REVERSE",
+    "down"
+   ],
+   "title": "Add Label - REVERSE: the caption"
+  },
+  {
+   "id": 61,
+   "type": "SetNode",
+   "pos": [
+    3900,
+    2301
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 61,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 53
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "PANEL_2"
+   },
+   "widgets_values": [
+    "PANEL_2"
+   ],
+   "title": "Set_PANEL_2",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 62,
+   "type": "CameraAngle",
+   "pos": [
+    4420,
+    351
+   ],
+   "size": [
+    360,
+    160
+   ],
+   "flags": {},
+   "order": 62,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": null,
+     "shape": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "camera_info",
+     "type": "LOAD3D_CAMERA",
+     "links": null
+    },
+    {
+     "name": "prompt",
+     "type": "STRING",
+     "links": [
+      54
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CameraAngle",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    270,
+    0,
+    3.0,
+    ""
+   ],
+   "title": "Compose Camera Angle Prompt - LEFT: the camera"
+  },
+  {
+   "id": 63,
+   "type": "StringConcatenate",
+   "pos": [
+    4420,
+    611
+   ],
+   "size": [
+    360,
+    150
+   ],
+   "flags": {},
+   "order": 63,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "string_a",
+     "type": "STRING",
+     "widget": {
+      "name": "string_a"
+     },
+     "link": 54
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      58
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "StringConcatenate",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "",
+    "",
+    ". "
+   ],
+   "title": "Concatenate Text - LEFT: camera + instruction"
+  },
+  {
+   "id": 64,
+   "type": "TextEncodeQwenImageEditPlus",
+   "pos": [
+    4420,
+    858
+   ],
+   "size": [
+    360,
+    170
+   ],
+   "flags": {},
+   "order": 64,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "clip",
+     "type": "CLIP",
+     "link": 55
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "shape": 7,
+     "link": 56
+    },
+    {
+     "name": "image1",
+     "type": "IMAGE",
+     "shape": 7,
+     "link": 57
+    },
+    {
+     "name": "prompt",
+     "type": "STRING",
+     "widget": {
+      "name": "prompt"
+     },
+     "link": 58
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      59
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "TextEncodeQwenImageEditPlus",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    ""
+   ],
+   "title": "Text Encode Qwen Image Edit Plus - LEFT: encode with the subject"
+  },
+  {
+   "id": 65,
+   "type": "FluxKontextMultiReferenceLatentMethod",
+   "pos": [
+    4420,
+    1131
+   ],
+   "size": [
+    360,
+    80
+   ],
+   "flags": {},
+   "order": 65,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "conditioning",
+     "type": "CONDITIONING",
+     "link": 59
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      61
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "FluxKontextMultiReferenceLatentMethod",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "index_timestep_zero"
+   ],
+   "title": "Edit Model Reference Method - how to treat the reference"
+  },
+  {
+   "id": 66,
+   "type": "KSampler",
+   "pos": [
+    4420,
+    1287
+   ],
+   "size": [
+    360,
+    300
+   ],
+   "flags": {},
+   "order": 66,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 60
+    },
+    {
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 61
+    },
+    {
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 62
+    },
+    {
+     "name": "latent_image",
+     "type": "LATENT",
+     "link": 63
+    },
+    {
+     "name": "seed",
+     "type": "INT",
+     "widget": {
+      "name": "seed"
+     },
+     "link": 64
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      65
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "KSampler",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    7,
+    "fixed",
+    4,
+    1.0,
+    "euler",
+    "simple",
+    1.0
+   ],
+   "title": "KSampler - LEFT: 4 steps"
+  },
+  {
+   "id": 67,
+   "type": "VAEDecode",
+   "pos": [
+    4420,
+    1729
+   ],
+   "size": [
+    360,
+    60
+   ],
+   "flags": {},
+   "order": 67,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "samples",
+     "type": "LATENT",
+     "link": 65
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 66
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      67
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAEDecode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "VAE Decode - latent → pixels"
+  },
+  {
+   "id": 68,
+   "type": "AddLabel",
+   "pos": [
+    4420,
+    1859
+   ],
+   "size": [
+    360,
+    300
+   ],
+   "flags": {},
+   "order": 68,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 67
+    },
+    {
+     "name": "caption",
+     "type": "STRING",
+     "link": null,
+     "shape": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      68
      ]
     }
    ],
@@ -2301,21 +2951,63 @@
     "LEFT",
     "down"
    ],
-   "title": "LEFT: label"
+   "title": "Add Label - LEFT: the caption"
   },
   {
-   "id": 53,
+   "id": 69,
+   "type": "SetNode",
+   "pos": [
+    4420,
+    2301
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 69,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 68
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "PANEL_3"
+   },
+   "widgets_values": [
+    "PANEL_3"
+   ],
+   "title": "Set_PANEL_3",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 70,
    "type": "CameraAngle",
    "pos": [
-    2704,
-    1872
+    4940,
+    351
    ],
    "size": [
     360,
-    150
+    160
    ],
    "flags": {},
-   "order": 53,
+   "order": 70,
    "mode": 0,
    "inputs": [
     {
@@ -2335,7 +3027,7 @@
      "name": "prompt",
      "type": "STRING",
      "links": [
-      60
+      69
      ]
     }
    ],
@@ -2349,21 +3041,21 @@
     3.0,
     ""
    ],
-   "title": "RIGHT: camera"
+   "title": "Compose Camera Angle Prompt - RIGHT: the camera"
   },
   {
-   "id": 54,
+   "id": 71,
    "type": "StringConcatenate",
    "pos": [
-    2704,
-    2119
+    4940,
+    611
    ],
    "size": [
     360,
-    140
+    150
    ],
    "flags": {},
-   "order": 54,
+   "order": 71,
    "mode": 0,
    "inputs": [
     {
@@ -2372,7 +3064,7 @@
      "widget": {
       "name": "string_a"
      },
-     "link": 60
+     "link": 69
     }
    ],
    "outputs": [
@@ -2380,7 +3072,7 @@
      "name": "STRING",
      "type": "STRING",
      "links": [
-      64
+      73
      ]
     }
    ],
@@ -2393,39 +3085,39 @@
     "",
     ". "
    ],
-   "title": "RIGHT: camera + instruction"
+   "title": "Concatenate Text - RIGHT: camera + instruction"
   },
   {
-   "id": 55,
+   "id": 72,
    "type": "TextEncodeQwenImageEditPlus",
    "pos": [
-    2704,
-    2353
+    4940,
+    858
    ],
    "size": [
     360,
-    160
+    170
    ],
    "flags": {},
-   "order": 55,
+   "order": 72,
    "mode": 0,
    "inputs": [
     {
      "name": "clip",
      "type": "CLIP",
-     "link": 61
+     "link": 70
     },
     {
      "name": "vae",
      "type": "VAE",
      "shape": 7,
-     "link": 62
+     "link": 71
     },
     {
      "name": "image1",
      "type": "IMAGE",
      "shape": 7,
-     "link": 63
+     "link": 72
     },
     {
      "name": "prompt",
@@ -2433,7 +3125,7 @@
      "widget": {
       "name": "prompt"
      },
-     "link": 64
+     "link": 73
     }
    ],
    "outputs": [
@@ -2441,7 +3133,7 @@
      "name": "CONDITIONING",
      "type": "CONDITIONING",
      "links": [
-      65
+      74
      ]
     }
    ],
@@ -2452,27 +3144,27 @@
    "widgets_values": [
     ""
    ],
-   "title": "RIGHT: encode"
+   "title": "Text Encode Qwen Image Edit Plus - RIGHT: encode with the subject"
   },
   {
-   "id": 56,
+   "id": 73,
    "type": "FluxKontextMultiReferenceLatentMethod",
    "pos": [
-    2704,
-    2613
+    4940,
+    1131
    ],
    "size": [
     360,
     80
    ],
    "flags": {},
-   "order": 56,
+   "order": 73,
    "mode": 0,
    "inputs": [
     {
      "name": "conditioning",
      "type": "CONDITIONING",
-     "link": 65
+     "link": 74
     }
    ],
    "outputs": [
@@ -2480,7 +3172,7 @@
      "name": "CONDITIONING",
      "type": "CONDITIONING",
      "links": [
-      67
+      76
      ]
     }
    ],
@@ -2490,42 +3182,43 @@
    },
    "widgets_values": [
     "index_timestep_zero"
-   ]
+   ],
+   "title": "Edit Model Reference Method - how to treat the reference"
   },
   {
-   "id": 57,
+   "id": 74,
    "type": "KSampler",
    "pos": [
-    2704,
-    2769
+    4940,
+    1287
    ],
    "size": [
     360,
     300
    ],
    "flags": {},
-   "order": 57,
+   "order": 74,
    "mode": 0,
    "inputs": [
     {
      "name": "model",
      "type": "MODEL",
-     "link": 66
+     "link": 75
     },
     {
      "name": "positive",
      "type": "CONDITIONING",
-     "link": 67
+     "link": 76
     },
     {
      "name": "negative",
      "type": "CONDITIONING",
-     "link": 68
+     "link": 77
     },
     {
      "name": "latent_image",
      "type": "LATENT",
-     "link": 69
+     "link": 78
     },
     {
      "name": "seed",
@@ -2533,7 +3226,7 @@
      "widget": {
       "name": "seed"
      },
-     "link": 70
+     "link": 79
     }
    ],
    "outputs": [
@@ -2541,7 +3234,7 @@
      "name": "LATENT",
      "type": "LATENT",
      "links": [
-      71
+      80
      ]
     }
    ],
@@ -2558,32 +3251,32 @@
     "simple",
     1.0
    ],
-   "title": "RIGHT: 4 steps"
+   "title": "KSampler - RIGHT: 4 steps"
   },
   {
-   "id": 58,
+   "id": 75,
    "type": "VAEDecode",
    "pos": [
-    2704,
-    3211
+    4940,
+    1729
    ],
    "size": [
     360,
-    50
+    60
    ],
    "flags": {},
-   "order": 58,
+   "order": 75,
    "mode": 0,
    "inputs": [
     {
      "name": "samples",
      "type": "LATENT",
-     "link": 71
+     "link": 80
     },
     {
      "name": "vae",
      "type": "VAE",
-     "link": 72
+     "link": 81
     }
    ],
    "outputs": [
@@ -2591,7 +3284,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      73
+      82
      ]
     }
    ],
@@ -2599,27 +3292,28 @@
     "Node name for S&R": "VAEDecode",
     "cnr_id": "comfy-core"
    },
-   "widgets_values": []
+   "widgets_values": [],
+   "title": "VAE Decode - latent → pixels"
   },
   {
-   "id": 59,
+   "id": 76,
    "type": "AddLabel",
    "pos": [
-    2704,
-    3328
+    4940,
+    1859
    ],
    "size": [
     360,
     300
    ],
    "flags": {},
-   "order": 59,
+   "order": 76,
    "mode": 0,
    "inputs": [
     {
      "name": "image",
      "type": "IMAGE",
-     "link": 73
+     "link": 82
     },
     {
      "name": "caption",
@@ -2633,7 +3327,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      138
+      83
      ]
     }
    ],
@@ -2652,21 +3346,63 @@
     "RIGHT",
     "down"
    ],
-   "title": "RIGHT: label"
+   "title": "Add Label - RIGHT: the caption"
   },
   {
-   "id": 60,
+   "id": 77,
+   "type": "SetNode",
+   "pos": [
+    4940,
+    2301
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 77,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 83
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "PANEL_4"
+   },
+   "widgets_values": [
+    "PANEL_4"
+   ],
+   "title": "Set_PANEL_4",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 78,
    "type": "CameraAngle",
    "pos": [
-    3224,
-    1872
+    5460,
+    351
    ],
    "size": [
     360,
-    150
+    160
    ],
    "flags": {},
-   "order": 60,
+   "order": 78,
    "mode": 0,
    "inputs": [
     {
@@ -2686,7 +3422,7 @@
      "name": "prompt",
      "type": "STRING",
      "links": [
-      74
+      84
      ]
     }
    ],
@@ -2700,21 +3436,21 @@
     2.0,
     ""
    ],
-   "title": "TOP-DOWN: camera"
+   "title": "Compose Camera Angle Prompt - TOP-DOWN: the camera"
   },
   {
-   "id": 61,
+   "id": 79,
    "type": "StringConcatenate",
    "pos": [
-    3224,
-    2119
+    5460,
+    611
    ],
    "size": [
     360,
-    140
+    150
    ],
    "flags": {},
-   "order": 61,
+   "order": 79,
    "mode": 0,
    "inputs": [
     {
@@ -2723,7 +3459,7 @@
      "widget": {
       "name": "string_a"
      },
-     "link": 74
+     "link": 84
     }
    ],
    "outputs": [
@@ -2731,7 +3467,7 @@
      "name": "STRING",
      "type": "STRING",
      "links": [
-      78
+      88
      ]
     }
    ],
@@ -2744,39 +3480,39 @@
     "",
     ". "
    ],
-   "title": "TOP-DOWN: camera + instruction"
+   "title": "Concatenate Text - TOP-DOWN: camera + instruction"
   },
   {
-   "id": 62,
+   "id": 80,
    "type": "TextEncodeQwenImageEditPlus",
    "pos": [
-    3224,
-    2353
+    5460,
+    858
    ],
    "size": [
     360,
-    160
+    170
    ],
    "flags": {},
-   "order": 62,
+   "order": 80,
    "mode": 0,
    "inputs": [
     {
      "name": "clip",
      "type": "CLIP",
-     "link": 75
+     "link": 85
     },
     {
      "name": "vae",
      "type": "VAE",
      "shape": 7,
-     "link": 76
+     "link": 86
     },
     {
      "name": "image1",
      "type": "IMAGE",
      "shape": 7,
-     "link": 77
+     "link": 87
     },
     {
      "name": "prompt",
@@ -2784,7 +3520,7 @@
      "widget": {
       "name": "prompt"
      },
-     "link": 78
+     "link": 88
     }
    ],
    "outputs": [
@@ -2792,7 +3528,7 @@
      "name": "CONDITIONING",
      "type": "CONDITIONING",
      "links": [
-      79
+      89
      ]
     }
    ],
@@ -2803,27 +3539,27 @@
    "widgets_values": [
     ""
    ],
-   "title": "TOP-DOWN: encode"
+   "title": "Text Encode Qwen Image Edit Plus - TOP-DOWN: encode with the subject"
   },
   {
-   "id": 63,
+   "id": 81,
    "type": "FluxKontextMultiReferenceLatentMethod",
    "pos": [
-    3224,
-    2613
+    5460,
+    1131
    ],
    "size": [
     360,
     80
    ],
    "flags": {},
-   "order": 63,
+   "order": 81,
    "mode": 0,
    "inputs": [
     {
      "name": "conditioning",
      "type": "CONDITIONING",
-     "link": 79
+     "link": 89
     }
    ],
    "outputs": [
@@ -2831,7 +3567,7 @@
      "name": "CONDITIONING",
      "type": "CONDITIONING",
      "links": [
-      81
+      91
      ]
     }
    ],
@@ -2841,42 +3577,43 @@
    },
    "widgets_values": [
     "index_timestep_zero"
-   ]
+   ],
+   "title": "Edit Model Reference Method - how to treat the reference"
   },
   {
-   "id": 64,
+   "id": 82,
    "type": "KSampler",
    "pos": [
-    3224,
-    2769
+    5460,
+    1287
    ],
    "size": [
     360,
     300
    ],
    "flags": {},
-   "order": 64,
+   "order": 82,
    "mode": 0,
    "inputs": [
     {
      "name": "model",
      "type": "MODEL",
-     "link": 80
+     "link": 90
     },
     {
      "name": "positive",
      "type": "CONDITIONING",
-     "link": 81
+     "link": 91
     },
     {
      "name": "negative",
      "type": "CONDITIONING",
-     "link": 82
+     "link": 92
     },
     {
      "name": "latent_image",
      "type": "LATENT",
-     "link": 83
+     "link": 93
     },
     {
      "name": "seed",
@@ -2884,7 +3621,7 @@
      "widget": {
       "name": "seed"
      },
-     "link": 84
+     "link": 94
     }
    ],
    "outputs": [
@@ -2892,7 +3629,7 @@
      "name": "LATENT",
      "type": "LATENT",
      "links": [
-      85
+      95
      ]
     }
    ],
@@ -2909,32 +3646,32 @@
     "simple",
     1.0
    ],
-   "title": "TOP-DOWN: 4 steps"
+   "title": "KSampler - TOP-DOWN: 4 steps"
   },
   {
-   "id": 65,
+   "id": 83,
    "type": "VAEDecode",
    "pos": [
-    3224,
-    3211
+    5460,
+    1729
    ],
    "size": [
     360,
-    50
+    60
    ],
    "flags": {},
-   "order": 65,
+   "order": 83,
    "mode": 0,
    "inputs": [
     {
      "name": "samples",
      "type": "LATENT",
-     "link": 85
+     "link": 95
     },
     {
      "name": "vae",
      "type": "VAE",
-     "link": 86
+     "link": 96
     }
    ],
    "outputs": [
@@ -2942,7 +3679,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      87
+      97
      ]
     }
    ],
@@ -2950,27 +3687,28 @@
     "Node name for S&R": "VAEDecode",
     "cnr_id": "comfy-core"
    },
-   "widgets_values": []
+   "widgets_values": [],
+   "title": "VAE Decode - latent → pixels"
   },
   {
-   "id": 66,
+   "id": 84,
    "type": "AddLabel",
    "pos": [
-    3224,
-    3328
+    5460,
+    1859
    ],
    "size": [
     360,
     300
    ],
    "flags": {},
-   "order": 66,
+   "order": 84,
    "mode": 0,
    "inputs": [
     {
      "name": "image",
      "type": "IMAGE",
-     "link": 87
+     "link": 97
     },
     {
      "name": "caption",
@@ -2984,7 +3722,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      139
+      98
      ]
     }
    ],
@@ -3003,21 +3741,63 @@
     "TOP-DOWN",
     "down"
    ],
-   "title": "TOP-DOWN: label"
+   "title": "Add Label - TOP-DOWN: the caption"
   },
   {
-   "id": 67,
+   "id": 85,
+   "type": "SetNode",
+   "pos": [
+    5460,
+    2301
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 85,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 98
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "PANEL_5"
+   },
+   "widgets_values": [
+    "PANEL_5"
+   ],
+   "title": "Set_PANEL_5",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 86,
    "type": "CameraAngle",
    "pos": [
-    3744,
-    1872
+    5980,
+    351
    ],
    "size": [
     360,
-    150
+    160
    ],
    "flags": {},
-   "order": 67,
+   "order": 86,
    "mode": 0,
    "inputs": [
     {
@@ -3037,7 +3817,7 @@
      "name": "prompt",
      "type": "STRING",
      "links": [
-      88
+      99
      ]
     }
    ],
@@ -3051,21 +3831,21 @@
     3.0,
     ""
    ],
-   "title": "MOOD 1: camera"
+   "title": "Compose Camera Angle Prompt - MOOD 1: the camera"
   },
   {
-   "id": 68,
+   "id": 87,
    "type": "StringConcatenate",
    "pos": [
-    3744,
-    2119
+    5980,
+    611
    ],
    "size": [
     360,
-    140
+    150
    ],
    "flags": {},
-   "order": 68,
+   "order": 87,
    "mode": 0,
    "inputs": [
     {
@@ -3074,7 +3854,7 @@
      "widget": {
       "name": "string_a"
      },
-     "link": 88
+     "link": 99
     },
     {
      "name": "string_b",
@@ -3082,7 +3862,7 @@
      "widget": {
       "name": "string_b"
      },
-     "link": 89
+     "link": 100
     }
    ],
    "outputs": [
@@ -3090,7 +3870,7 @@
      "name": "STRING",
      "type": "STRING",
      "links": [
-      93
+      104
      ]
     }
    ],
@@ -3103,39 +3883,39 @@
     "",
     ". "
    ],
-   "title": "MOOD 1: camera + instruction"
+   "title": "Concatenate Text - MOOD 1: camera + instruction"
   },
   {
-   "id": 69,
+   "id": 88,
    "type": "TextEncodeQwenImageEditPlus",
    "pos": [
-    3744,
-    2353
+    5980,
+    858
    ],
    "size": [
     360,
-    160
+    170
    ],
    "flags": {},
-   "order": 69,
+   "order": 88,
    "mode": 0,
    "inputs": [
     {
      "name": "clip",
      "type": "CLIP",
-     "link": 90
+     "link": 101
     },
     {
      "name": "vae",
      "type": "VAE",
      "shape": 7,
-     "link": 91
+     "link": 102
     },
     {
      "name": "image1",
      "type": "IMAGE",
      "shape": 7,
-     "link": 92
+     "link": 103
     },
     {
      "name": "prompt",
@@ -3143,7 +3923,7 @@
      "widget": {
       "name": "prompt"
      },
-     "link": 93
+     "link": 104
     }
    ],
    "outputs": [
@@ -3151,7 +3931,7 @@
      "name": "CONDITIONING",
      "type": "CONDITIONING",
      "links": [
-      94
+      105
      ]
     }
    ],
@@ -3162,27 +3942,27 @@
    "widgets_values": [
     ""
    ],
-   "title": "MOOD 1: encode"
+   "title": "Text Encode Qwen Image Edit Plus - MOOD 1: encode with the subject"
   },
   {
-   "id": 70,
+   "id": 89,
    "type": "FluxKontextMultiReferenceLatentMethod",
    "pos": [
-    3744,
-    2613
+    5980,
+    1131
    ],
    "size": [
     360,
     80
    ],
    "flags": {},
-   "order": 70,
+   "order": 89,
    "mode": 0,
    "inputs": [
     {
      "name": "conditioning",
      "type": "CONDITIONING",
-     "link": 94
+     "link": 105
     }
    ],
    "outputs": [
@@ -3190,7 +3970,7 @@
      "name": "CONDITIONING",
      "type": "CONDITIONING",
      "links": [
-      96
+      107
      ]
     }
    ],
@@ -3200,42 +3980,43 @@
    },
    "widgets_values": [
     "index_timestep_zero"
-   ]
+   ],
+   "title": "Edit Model Reference Method - how to treat the reference"
   },
   {
-   "id": 71,
+   "id": 90,
    "type": "KSampler",
    "pos": [
-    3744,
-    2769
+    5980,
+    1287
    ],
    "size": [
     360,
     300
    ],
    "flags": {},
-   "order": 71,
+   "order": 90,
    "mode": 0,
    "inputs": [
     {
      "name": "model",
      "type": "MODEL",
-     "link": 95
+     "link": 106
     },
     {
      "name": "positive",
      "type": "CONDITIONING",
-     "link": 96
+     "link": 107
     },
     {
      "name": "negative",
      "type": "CONDITIONING",
-     "link": 97
+     "link": 108
     },
     {
      "name": "latent_image",
      "type": "LATENT",
-     "link": 98
+     "link": 109
     },
     {
      "name": "seed",
@@ -3243,7 +4024,7 @@
      "widget": {
       "name": "seed"
      },
-     "link": 99
+     "link": 110
     }
    ],
    "outputs": [
@@ -3251,7 +4032,7 @@
      "name": "LATENT",
      "type": "LATENT",
      "links": [
-      100
+      111
      ]
     }
    ],
@@ -3268,32 +4049,32 @@
     "simple",
     1.0
    ],
-   "title": "MOOD 1: 4 steps"
+   "title": "KSampler - MOOD 1: 4 steps"
   },
   {
-   "id": 72,
+   "id": 91,
    "type": "VAEDecode",
    "pos": [
-    3744,
-    3211
+    5980,
+    1729
    ],
    "size": [
     360,
-    50
+    60
    ],
    "flags": {},
-   "order": 72,
+   "order": 91,
    "mode": 0,
    "inputs": [
     {
      "name": "samples",
      "type": "LATENT",
-     "link": 100
+     "link": 111
     },
     {
      "name": "vae",
      "type": "VAE",
-     "link": 101
+     "link": 112
     }
    ],
    "outputs": [
@@ -3301,7 +4082,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      102
+      113
      ]
     }
    ],
@@ -3309,27 +4090,28 @@
     "Node name for S&R": "VAEDecode",
     "cnr_id": "comfy-core"
    },
-   "widgets_values": []
+   "widgets_values": [],
+   "title": "VAE Decode - latent → pixels"
   },
   {
-   "id": 73,
+   "id": 92,
    "type": "AddLabel",
    "pos": [
-    3744,
-    3328
+    5980,
+    1859
    ],
    "size": [
     360,
     300
    ],
    "flags": {},
-   "order": 73,
+   "order": 92,
    "mode": 0,
    "inputs": [
     {
      "name": "image",
      "type": "IMAGE",
-     "link": 102
+     "link": 113
     },
     {
      "name": "caption",
@@ -3343,7 +4125,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      140
+      114
      ]
     }
    ],
@@ -3362,21 +4144,63 @@
     "MOOD 1",
     "down"
    ],
-   "title": "MOOD 1: label"
+   "title": "Add Label - MOOD 1: the caption"
   },
   {
-   "id": 74,
+   "id": 93,
+   "type": "SetNode",
+   "pos": [
+    5980,
+    2301
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 93,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 114
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "PANEL_6"
+   },
+   "widgets_values": [
+    "PANEL_6"
+   ],
+   "title": "Set_PANEL_6",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 94,
    "type": "CameraAngle",
    "pos": [
-    4264,
-    1872
+    6500,
+    351
    ],
    "size": [
     360,
-    150
+    160
    ],
    "flags": {},
-   "order": 74,
+   "order": 94,
    "mode": 0,
    "inputs": [
     {
@@ -3396,7 +4220,7 @@
      "name": "prompt",
      "type": "STRING",
      "links": [
-      103
+      115
      ]
     }
    ],
@@ -3410,21 +4234,21 @@
     3.0,
     ""
    ],
-   "title": "MOOD 2: camera"
+   "title": "Compose Camera Angle Prompt - MOOD 2: the camera"
   },
   {
-   "id": 75,
+   "id": 95,
    "type": "StringConcatenate",
    "pos": [
-    4264,
-    2119
+    6500,
+    611
    ],
    "size": [
     360,
-    140
+    150
    ],
    "flags": {},
-   "order": 75,
+   "order": 95,
    "mode": 0,
    "inputs": [
     {
@@ -3433,7 +4257,7 @@
      "widget": {
       "name": "string_a"
      },
-     "link": 103
+     "link": 115
     },
     {
      "name": "string_b",
@@ -3441,7 +4265,7 @@
      "widget": {
       "name": "string_b"
      },
-     "link": 104
+     "link": 116
     }
    ],
    "outputs": [
@@ -3449,7 +4273,7 @@
      "name": "STRING",
      "type": "STRING",
      "links": [
-      108
+      120
      ]
     }
    ],
@@ -3462,39 +4286,39 @@
     "",
     ". "
    ],
-   "title": "MOOD 2: camera + instruction"
+   "title": "Concatenate Text - MOOD 2: camera + instruction"
   },
   {
-   "id": 76,
+   "id": 96,
    "type": "TextEncodeQwenImageEditPlus",
    "pos": [
-    4264,
-    2353
+    6500,
+    858
    ],
    "size": [
     360,
-    160
+    170
    ],
    "flags": {},
-   "order": 76,
+   "order": 96,
    "mode": 0,
    "inputs": [
     {
      "name": "clip",
      "type": "CLIP",
-     "link": 105
+     "link": 117
     },
     {
      "name": "vae",
      "type": "VAE",
      "shape": 7,
-     "link": 106
+     "link": 118
     },
     {
      "name": "image1",
      "type": "IMAGE",
      "shape": 7,
-     "link": 107
+     "link": 119
     },
     {
      "name": "prompt",
@@ -3502,7 +4326,7 @@
      "widget": {
       "name": "prompt"
      },
-     "link": 108
+     "link": 120
     }
    ],
    "outputs": [
@@ -3510,7 +4334,7 @@
      "name": "CONDITIONING",
      "type": "CONDITIONING",
      "links": [
-      109
+      121
      ]
     }
    ],
@@ -3521,27 +4345,27 @@
    "widgets_values": [
     ""
    ],
-   "title": "MOOD 2: encode"
+   "title": "Text Encode Qwen Image Edit Plus - MOOD 2: encode with the subject"
   },
   {
-   "id": 77,
+   "id": 97,
    "type": "FluxKontextMultiReferenceLatentMethod",
    "pos": [
-    4264,
-    2613
+    6500,
+    1131
    ],
    "size": [
     360,
     80
    ],
    "flags": {},
-   "order": 77,
+   "order": 97,
    "mode": 0,
    "inputs": [
     {
      "name": "conditioning",
      "type": "CONDITIONING",
-     "link": 109
+     "link": 121
     }
    ],
    "outputs": [
@@ -3549,7 +4373,7 @@
      "name": "CONDITIONING",
      "type": "CONDITIONING",
      "links": [
-      111
+      123
      ]
     }
    ],
@@ -3559,42 +4383,43 @@
    },
    "widgets_values": [
     "index_timestep_zero"
-   ]
+   ],
+   "title": "Edit Model Reference Method - how to treat the reference"
   },
   {
-   "id": 78,
+   "id": 98,
    "type": "KSampler",
    "pos": [
-    4264,
-    2769
+    6500,
+    1287
    ],
    "size": [
     360,
     300
    ],
    "flags": {},
-   "order": 78,
+   "order": 98,
    "mode": 0,
    "inputs": [
     {
      "name": "model",
      "type": "MODEL",
-     "link": 110
+     "link": 122
     },
     {
      "name": "positive",
      "type": "CONDITIONING",
-     "link": 111
+     "link": 123
     },
     {
      "name": "negative",
      "type": "CONDITIONING",
-     "link": 112
+     "link": 124
     },
     {
      "name": "latent_image",
      "type": "LATENT",
-     "link": 113
+     "link": 125
     },
     {
      "name": "seed",
@@ -3602,7 +4427,7 @@
      "widget": {
       "name": "seed"
      },
-     "link": 114
+     "link": 126
     }
    ],
    "outputs": [
@@ -3610,7 +4435,7 @@
      "name": "LATENT",
      "type": "LATENT",
      "links": [
-      115
+      127
      ]
     }
    ],
@@ -3627,32 +4452,32 @@
     "simple",
     1.0
    ],
-   "title": "MOOD 2: 4 steps"
+   "title": "KSampler - MOOD 2: 4 steps"
   },
   {
-   "id": 79,
+   "id": 99,
    "type": "VAEDecode",
    "pos": [
-    4264,
-    3211
+    6500,
+    1729
    ],
    "size": [
     360,
-    50
+    60
    ],
    "flags": {},
-   "order": 79,
+   "order": 99,
    "mode": 0,
    "inputs": [
     {
      "name": "samples",
      "type": "LATENT",
-     "link": 115
+     "link": 127
     },
     {
      "name": "vae",
      "type": "VAE",
-     "link": 116
+     "link": 128
     }
    ],
    "outputs": [
@@ -3660,7 +4485,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      117
+      129
      ]
     }
    ],
@@ -3668,27 +4493,28 @@
     "Node name for S&R": "VAEDecode",
     "cnr_id": "comfy-core"
    },
-   "widgets_values": []
+   "widgets_values": [],
+   "title": "VAE Decode - latent → pixels"
   },
   {
-   "id": 80,
+   "id": 100,
    "type": "AddLabel",
    "pos": [
-    4264,
-    3328
+    6500,
+    1859
    ],
    "size": [
     360,
     300
    ],
    "flags": {},
-   "order": 80,
+   "order": 100,
    "mode": 0,
    "inputs": [
     {
      "name": "image",
      "type": "IMAGE",
-     "link": 117
+     "link": 129
     },
     {
      "name": "caption",
@@ -3702,7 +4528,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      142
+      130
      ]
     }
    ],
@@ -3721,21 +4547,63 @@
     "MOOD 2",
     "down"
    ],
-   "title": "MOOD 2: label"
+   "title": "Add Label - MOOD 2: the caption"
   },
   {
-   "id": 81,
+   "id": 101,
+   "type": "SetNode",
+   "pos": [
+    6500,
+    2301
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 101,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 130
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "PANEL_7"
+   },
+   "widgets_values": [
+    "PANEL_7"
+   ],
+   "title": "Set_PANEL_7",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 102,
    "type": "CameraAngle",
    "pos": [
-    4784,
-    1872
+    7020,
+    351
    ],
    "size": [
     360,
-    150
+    160
    ],
    "flags": {},
-   "order": 81,
+   "order": 102,
    "mode": 0,
    "inputs": [
     {
@@ -3755,7 +4623,7 @@
      "name": "prompt",
      "type": "STRING",
      "links": [
-      118
+      131
      ]
     }
    ],
@@ -3769,21 +4637,21 @@
     3.0,
     ""
    ],
-   "title": "MOOD 3: camera"
+   "title": "Compose Camera Angle Prompt - MOOD 3: the camera"
   },
   {
-   "id": 82,
+   "id": 103,
    "type": "StringConcatenate",
    "pos": [
-    4784,
-    2119
+    7020,
+    611
    ],
    "size": [
     360,
-    140
+    150
    ],
    "flags": {},
-   "order": 82,
+   "order": 103,
    "mode": 0,
    "inputs": [
     {
@@ -3792,7 +4660,7 @@
      "widget": {
       "name": "string_a"
      },
-     "link": 118
+     "link": 131
     },
     {
      "name": "string_b",
@@ -3800,7 +4668,7 @@
      "widget": {
       "name": "string_b"
      },
-     "link": 119
+     "link": 132
     }
    ],
    "outputs": [
@@ -3808,7 +4676,7 @@
      "name": "STRING",
      "type": "STRING",
      "links": [
-      123
+      136
      ]
     }
    ],
@@ -3821,39 +4689,39 @@
     "",
     ". "
    ],
-   "title": "MOOD 3: camera + instruction"
+   "title": "Concatenate Text - MOOD 3: camera + instruction"
   },
   {
-   "id": 83,
+   "id": 104,
    "type": "TextEncodeQwenImageEditPlus",
    "pos": [
-    4784,
-    2353
+    7020,
+    858
    ],
    "size": [
     360,
-    160
+    170
    ],
    "flags": {},
-   "order": 83,
+   "order": 104,
    "mode": 0,
    "inputs": [
     {
      "name": "clip",
      "type": "CLIP",
-     "link": 120
+     "link": 133
     },
     {
      "name": "vae",
      "type": "VAE",
      "shape": 7,
-     "link": 121
+     "link": 134
     },
     {
      "name": "image1",
      "type": "IMAGE",
      "shape": 7,
-     "link": 122
+     "link": 135
     },
     {
      "name": "prompt",
@@ -3861,7 +4729,7 @@
      "widget": {
       "name": "prompt"
      },
-     "link": 123
+     "link": 136
     }
    ],
    "outputs": [
@@ -3869,7 +4737,7 @@
      "name": "CONDITIONING",
      "type": "CONDITIONING",
      "links": [
-      124
+      137
      ]
     }
    ],
@@ -3880,27 +4748,27 @@
    "widgets_values": [
     ""
    ],
-   "title": "MOOD 3: encode"
+   "title": "Text Encode Qwen Image Edit Plus - MOOD 3: encode with the subject"
   },
   {
-   "id": 84,
+   "id": 105,
    "type": "FluxKontextMultiReferenceLatentMethod",
    "pos": [
-    4784,
-    2613
+    7020,
+    1131
    ],
    "size": [
     360,
     80
    ],
    "flags": {},
-   "order": 84,
+   "order": 105,
    "mode": 0,
    "inputs": [
     {
      "name": "conditioning",
      "type": "CONDITIONING",
-     "link": 124
+     "link": 137
     }
    ],
    "outputs": [
@@ -3908,7 +4776,7 @@
      "name": "CONDITIONING",
      "type": "CONDITIONING",
      "links": [
-      126
+      139
      ]
     }
    ],
@@ -3918,42 +4786,43 @@
    },
    "widgets_values": [
     "index_timestep_zero"
-   ]
+   ],
+   "title": "Edit Model Reference Method - how to treat the reference"
   },
   {
-   "id": 85,
+   "id": 106,
    "type": "KSampler",
    "pos": [
-    4784,
-    2769
+    7020,
+    1287
    ],
    "size": [
     360,
     300
    ],
    "flags": {},
-   "order": 85,
+   "order": 106,
    "mode": 0,
    "inputs": [
     {
      "name": "model",
      "type": "MODEL",
-     "link": 125
+     "link": 138
     },
     {
      "name": "positive",
      "type": "CONDITIONING",
-     "link": 126
+     "link": 139
     },
     {
      "name": "negative",
      "type": "CONDITIONING",
-     "link": 127
+     "link": 140
     },
     {
      "name": "latent_image",
      "type": "LATENT",
-     "link": 128
+     "link": 141
     },
     {
      "name": "seed",
@@ -3961,7 +4830,7 @@
      "widget": {
       "name": "seed"
      },
-     "link": 129
+     "link": 142
     }
    ],
    "outputs": [
@@ -3969,7 +4838,7 @@
      "name": "LATENT",
      "type": "LATENT",
      "links": [
-      130
+      143
      ]
     }
    ],
@@ -3986,32 +4855,32 @@
     "simple",
     1.0
    ],
-   "title": "MOOD 3: 4 steps"
+   "title": "KSampler - MOOD 3: 4 steps"
   },
   {
-   "id": 86,
+   "id": 107,
    "type": "VAEDecode",
    "pos": [
-    4784,
-    3211
+    7020,
+    1729
    ],
    "size": [
     360,
-    50
+    60
    ],
    "flags": {},
-   "order": 86,
+   "order": 107,
    "mode": 0,
    "inputs": [
     {
      "name": "samples",
      "type": "LATENT",
-     "link": 130
+     "link": 143
     },
     {
      "name": "vae",
      "type": "VAE",
-     "link": 131
+     "link": 144
     }
    ],
    "outputs": [
@@ -4019,7 +4888,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      132
+      145
      ]
     }
    ],
@@ -4027,27 +4896,28 @@
     "Node name for S&R": "VAEDecode",
     "cnr_id": "comfy-core"
    },
-   "widgets_values": []
+   "widgets_values": [],
+   "title": "VAE Decode - latent → pixels"
   },
   {
-   "id": 87,
+   "id": 108,
    "type": "AddLabel",
    "pos": [
-    4784,
-    3328
+    7020,
+    1859
    ],
    "size": [
     360,
     300
    ],
    "flags": {},
-   "order": 87,
+   "order": 108,
    "mode": 0,
    "inputs": [
     {
      "name": "image",
      "type": "IMAGE",
-     "link": 132
+     "link": 145
     },
     {
      "name": "caption",
@@ -4061,7 +4931,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      144
+      146
      ]
     }
    ],
@@ -4080,323 +4950,91 @@
     "MOOD 3",
     "down"
    ],
-   "title": "MOOD 3: label"
+   "title": "Add Label - MOOD 3: the caption"
   },
   {
-   "id": 88,
-   "type": "ImageStitch",
+   "id": 109,
+   "type": "SetNode",
    "pos": [
-    5304,
-    1872
+    7020,
+    2301
    ],
    "size": [
-    340,
-    160
+    220,
+    60
    ],
-   "flags": {},
-   "order": 88,
+   "flags": {
+    "collapsed": true
+   },
+   "order": 109,
    "mode": 0,
    "inputs": [
     {
-     "name": "image1",
+     "name": "IMAGE",
      "type": "IMAGE",
-     "link": 133
-    },
-    {
-     "name": "image2",
-     "type": "IMAGE",
-     "link": 134,
-     "shape": 7
+     "link": 146
     }
    ],
    "outputs": [
     {
      "name": "IMAGE",
      "type": "IMAGE",
-     "links": [
-      135
-     ]
+     "links": null
     }
    ],
    "properties": {
-    "Node name for S&R": "ImageStitch",
-    "cnr_id": "comfy-core"
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "PANEL_8"
    },
    "widgets_values": [
-    "right",
-    true,
-    12,
-    "white"
+    "PANEL_8"
    ],
-   "title": "row 1"
+   "title": "Set_PANEL_8",
+   "color": "#335",
+   "bgcolor": "#557"
   },
   {
-   "id": 89,
-   "type": "ImageStitch",
+   "id": 110,
+   "type": "MarkdownNote",
    "pos": [
-    5304,
-    2119
+    3029,
+    0
    ],
    "size": [
-    340,
-    160
+    3430,
+    220
    ],
    "flags": {},
-   "order": 89,
+   "order": 110,
    "mode": 0,
-   "inputs": [
-    {
-     "name": "image1",
-     "type": "IMAGE",
-     "link": 135
-    },
-    {
-     "name": "image2",
-     "type": "IMAGE",
-     "link": 136,
-     "shape": 7
-    }
-   ],
-   "outputs": [
-    {
-     "name": "IMAGE",
-     "type": "IMAGE",
-     "links": [
-      137
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "ImageStitch",
-    "cnr_id": "comfy-core"
-   },
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
    "widgets_values": [
-    "right",
-    true,
-    12,
-    "white"
+    "One column per panel (8 panels): *Camera Angle* gives the view in words (horizontal, vertical, zoom), joined with the panel's instruction (an expression, a mood); *Text Encode Qwen Image Edit Plus* reads it with your subject; **4 steps** with the Lightning LoRA; *Add Label* writes the caption. All panels share one **SEED**, so the light and the style stay consistent."
    ],
-   "title": "row 1"
+   "title": "What happens here",
+   "color": "#432",
+   "bgcolor": "#653"
   },
   {
-   "id": 90,
-   "type": "ImageStitch",
+   "id": 111,
+   "type": "GetNode",
    "pos": [
-    5304,
-    2366
+    7826,
+    351
    ],
    "size": [
-    340,
-    160
+    220,
+    60
    ],
-   "flags": {},
-   "order": 90,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "image1",
-     "type": "IMAGE",
-     "link": 137
-    },
-    {
-     "name": "image2",
-     "type": "IMAGE",
-     "link": 138,
-     "shape": 7
-    }
-   ],
-   "outputs": [
-    {
-     "name": "IMAGE",
-     "type": "IMAGE",
-     "links": [
-      145
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "ImageStitch",
-    "cnr_id": "comfy-core"
+   "flags": {
+    "collapsed": true
    },
-   "widgets_values": [
-    "right",
-    true,
-    12,
-    "white"
-   ],
-   "title": "row 1"
-  },
-  {
-   "id": 91,
-   "type": "ImageStitch",
-   "pos": [
-    5304,
-    2704
-   ],
-   "size": [
-    340,
-    160
-   ],
-   "flags": {},
-   "order": 91,
+   "order": 111,
    "mode": 0,
-   "inputs": [
-    {
-     "name": "image1",
-     "type": "IMAGE",
-     "link": 139
-    },
-    {
-     "name": "image2",
-     "type": "IMAGE",
-     "link": 140,
-     "shape": 7
-    }
-   ],
-   "outputs": [
-    {
-     "name": "IMAGE",
-     "type": "IMAGE",
-     "links": [
-      141
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "ImageStitch",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    "right",
-    true,
-    12,
-    "white"
-   ],
-   "title": "row 2"
-  },
-  {
-   "id": 92,
-   "type": "ImageStitch",
-   "pos": [
-    5304,
-    2951
-   ],
-   "size": [
-    340,
-    160
-   ],
-   "flags": {},
-   "order": 92,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "image1",
-     "type": "IMAGE",
-     "link": 141
-    },
-    {
-     "name": "image2",
-     "type": "IMAGE",
-     "link": 142,
-     "shape": 7
-    }
-   ],
-   "outputs": [
-    {
-     "name": "IMAGE",
-     "type": "IMAGE",
-     "links": [
-      143
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "ImageStitch",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    "right",
-    true,
-    12,
-    "white"
-   ],
-   "title": "row 2"
-  },
-  {
-   "id": 93,
-   "type": "ImageStitch",
-   "pos": [
-    5304,
-    3198
-   ],
-   "size": [
-    340,
-    160
-   ],
-   "flags": {},
-   "order": 93,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "image1",
-     "type": "IMAGE",
-     "link": 143
-    },
-    {
-     "name": "image2",
-     "type": "IMAGE",
-     "link": 144,
-     "shape": 7
-    }
-   ],
-   "outputs": [
-    {
-     "name": "IMAGE",
-     "type": "IMAGE",
-     "links": [
-      146
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "ImageStitch",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    "right",
-    true,
-    12,
-    "white"
-   ],
-   "title": "row 2"
-  },
-  {
-   "id": 94,
-   "type": "ImageStitch",
-   "pos": [
-    5798,
-    1872
-   ],
-   "size": [
-    340,
-    160
-   ],
-   "flags": {},
-   "order": 94,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "image1",
-     "type": "IMAGE",
-     "link": 145
-    },
-    {
-     "name": "image2",
-     "type": "IMAGE",
-     "link": 146,
-     "shape": 7
-    }
-   ],
+   "inputs": [],
    "outputs": [
     {
      "name": "IMAGE",
@@ -4407,23 +5045,22 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "ImageStitch",
-    "cnr_id": "comfy-core"
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
    },
    "widgets_values": [
-    "down",
-    true,
-    12,
-    "white"
+    "PANEL_1"
    ],
-   "title": "stack the rows"
+   "title": "Get_PANEL_1",
+   "color": "#335",
+   "bgcolor": "#557"
   },
   {
-   "id": 95,
+   "id": 112,
    "type": "GetNode",
    "pos": [
-    5798,
-    2158
+    7826,
+    416
    ],
    "size": [
     220,
@@ -4432,7 +5069,266 @@
    "flags": {
     "collapsed": true
    },
-   "order": 95,
+   "order": 112,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      148
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "PANEL_2"
+   ],
+   "title": "Get_PANEL_2",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 113,
+   "type": "GetNode",
+   "pos": [
+    7826,
+    481
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 113,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      150
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "PANEL_3"
+   ],
+   "title": "Get_PANEL_3",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 114,
+   "type": "GetNode",
+   "pos": [
+    7826,
+    546
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 114,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      152
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "PANEL_4"
+   ],
+   "title": "Get_PANEL_4",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 115,
+   "type": "GetNode",
+   "pos": [
+    7826,
+    611
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 115,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      153
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "PANEL_5"
+   ],
+   "title": "Get_PANEL_5",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 116,
+   "type": "GetNode",
+   "pos": [
+    7826,
+    676
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 116,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      154
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "PANEL_6"
+   ],
+   "title": "Get_PANEL_6",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 117,
+   "type": "GetNode",
+   "pos": [
+    7826,
+    741
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 117,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      156
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "PANEL_7"
+   ],
+   "title": "Get_PANEL_7",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 118,
+   "type": "GetNode",
+   "pos": [
+    7826,
+    806
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 118,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      158
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "PANEL_8"
+   ],
+   "title": "Get_PANEL_8",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 119,
+   "type": "GetNode",
+   "pos": [
+    7826,
+    871
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 119,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -4440,7 +5336,7 @@
      "name": "STRING",
      "type": "STRING",
      "links": [
-      148
+      162
      ]
     }
    ],
@@ -4456,24 +5352,360 @@
    "bgcolor": "#555"
   },
   {
-   "id": 96,
+   "id": 120,
+   "type": "ImageStitch",
+   "pos": [
+    8177,
+    351
+   ],
+   "size": [
+    340,
+    170
+   ],
+   "flags": {},
+   "order": 120,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image1",
+     "type": "IMAGE",
+     "link": 147
+    },
+    {
+     "name": "image2",
+     "type": "IMAGE",
+     "link": 148,
+     "shape": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      149
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageStitch",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "right",
+    true,
+    12,
+    "white"
+   ],
+   "title": "Stitch Images - row 1: panel 2 on the right"
+  },
+  {
+   "id": 121,
+   "type": "ImageStitch",
+   "pos": [
+    8177,
+    611
+   ],
+   "size": [
+    340,
+    170
+   ],
+   "flags": {},
+   "order": 121,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image1",
+     "type": "IMAGE",
+     "link": 149
+    },
+    {
+     "name": "image2",
+     "type": "IMAGE",
+     "link": 150,
+     "shape": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      151
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageStitch",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "right",
+    true,
+    12,
+    "white"
+   ],
+   "title": "Stitch Images - row 1: panel 3 on the right"
+  },
+  {
+   "id": 122,
+   "type": "ImageStitch",
+   "pos": [
+    8177,
+    871
+   ],
+   "size": [
+    340,
+    170
+   ],
+   "flags": {},
+   "order": 122,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image1",
+     "type": "IMAGE",
+     "link": 151
+    },
+    {
+     "name": "image2",
+     "type": "IMAGE",
+     "link": 152,
+     "shape": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      159
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageStitch",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "right",
+    true,
+    12,
+    "white"
+   ],
+   "title": "Stitch Images - row 1: panel 4 on the right"
+  },
+  {
+   "id": 123,
+   "type": "ImageStitch",
+   "pos": [
+    8671,
+    351
+   ],
+   "size": [
+    340,
+    170
+   ],
+   "flags": {},
+   "order": 123,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image1",
+     "type": "IMAGE",
+     "link": 153
+    },
+    {
+     "name": "image2",
+     "type": "IMAGE",
+     "link": 154,
+     "shape": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      155
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageStitch",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "right",
+    true,
+    12,
+    "white"
+   ],
+   "title": "Stitch Images - row 2: panel 6 on the right"
+  },
+  {
+   "id": 124,
+   "type": "ImageStitch",
+   "pos": [
+    8671,
+    611
+   ],
+   "size": [
+    340,
+    170
+   ],
+   "flags": {},
+   "order": 124,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image1",
+     "type": "IMAGE",
+     "link": 155
+    },
+    {
+     "name": "image2",
+     "type": "IMAGE",
+     "link": 156,
+     "shape": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      157
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageStitch",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "right",
+    true,
+    12,
+    "white"
+   ],
+   "title": "Stitch Images - row 2: panel 7 on the right"
+  },
+  {
+   "id": 125,
+   "type": "ImageStitch",
+   "pos": [
+    8671,
+    871
+   ],
+   "size": [
+    340,
+    170
+   ],
+   "flags": {},
+   "order": 125,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image1",
+     "type": "IMAGE",
+     "link": 157
+    },
+    {
+     "name": "image2",
+     "type": "IMAGE",
+     "link": 158,
+     "shape": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      160
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageStitch",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "right",
+    true,
+    12,
+    "white"
+   ],
+   "title": "Stitch Images - row 2: panel 8 on the right"
+  },
+  {
+   "id": 126,
+   "type": "ImageStitch",
+   "pos": [
+    9165,
+    351
+   ],
+   "size": [
+    340,
+    170
+   ],
+   "flags": {},
+   "order": 126,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image1",
+     "type": "IMAGE",
+     "link": 159
+    },
+    {
+     "name": "image2",
+     "type": "IMAGE",
+     "link": 160,
+     "shape": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      161
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageStitch",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "down",
+    true,
+    12,
+    "white"
+   ],
+   "title": "Stitch Images - stacks the rows"
+  },
+  {
+   "id": 127,
    "type": "AddLabel",
    "pos": [
-    5798,
-    2223
+    9165,
+    663
    ],
    "size": [
     340,
     300
    ],
    "flags": {},
-   "order": 96,
+   "order": 127,
    "mode": 0,
    "inputs": [
     {
      "name": "image",
      "type": "IMAGE",
-     "link": 147
+     "link": 161
     },
     {
      "name": "caption",
@@ -4487,7 +5719,7 @@
      "widget": {
       "name": "text"
      },
-     "link": 148
+     "link": 162
     }
    ],
    "outputs": [
@@ -4495,7 +5727,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      149
+      163
      ]
     }
    ],
@@ -4511,17 +5743,41 @@
     "white",
     "#111111",
     "TTNorms-Black.otf",
-    "THE OLD LIBRARY",
+    "THE WAYSTATION · HALL",
     "up"
    ],
-   "title": "Title"
+   "title": "Add Label - the NAME on top"
   },
   {
-   "id": 97,
+   "id": 128,
+   "type": "MarkdownNote",
+   "pos": [
+    7826,
+    0
+   ],
+   "size": [
+    1370.0,
+    220
+   ],
+   "flags": {},
+   "order": 128,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "*Stitch Images* puts four panels in a row and stacks the rows; *Add Label* writes the **NAME** across the top."
+   ],
+   "title": "What happens here",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 129,
    "type": "SetNode",
    "pos": [
-    5798,
-    2665
+    9165,
+    1105
    ],
    "size": [
     220,
@@ -4530,13 +5786,13 @@
    "flags": {
     "collapsed": true
    },
-   "order": 97,
+   "order": 129,
    "mode": 0,
    "inputs": [
     {
      "name": "IMAGE",
      "type": "IMAGE",
-     "link": 149
+     "link": 163
     }
    ],
    "outputs": [
@@ -4559,10 +5815,10 @@
    "bgcolor": "#557"
   },
   {
-   "id": 98,
+   "id": 130,
    "type": "GetNode",
    "pos": [
-    2210,
+    9945,
     0
    ],
    "size": [
@@ -4572,7 +5828,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 98,
+   "order": 130,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -4580,7 +5836,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      150
+      164
      ]
     }
    ],
@@ -4596,24 +5852,24 @@
    "bgcolor": "#557"
   },
   {
-   "id": 99,
+   "id": 131,
    "type": "SaveImage",
    "pos": [
-    2548,
+    10296,
     0
    ],
    "size": [
-    1100,
-    1200
+    1300,
+    1000
    ],
    "flags": {},
-   "order": 99,
+   "order": 131,
    "mode": 0,
    "inputs": [
     {
      "name": "images",
      "type": "IMAGE",
-     "link": 150
+     "link": 164
     }
    ],
    "outputs": [
@@ -4630,77 +5886,197 @@
    "widgets_values": [
     "sheets/environment"
    ],
-   "title": "SHEET (saved)"
+   "title": "Save Image - saved to output/sheets/"
   },
   {
-   "id": 100,
+   "id": 132,
    "type": "MarkdownNote",
    "pos": [
-    -858,
-    1794
+    12324,
+    0
    ],
    "size": [
-    600,
-    520
+    560,
+    640
    ],
    "flags": {},
-   "order": 100,
+   "order": 132,
    "mode": 0,
    "inputs": [],
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "## Under the hood\n\nThe **2-edit/angles** machinery, run once per panel. Each panel column: **CameraAngle** (its view) → joined with its instruction → encoded together with your subject image → 4 sampling steps → decoded → **Add Label** (KJNodes) writes the caption underneath.\n\n**Stitch Images** puts four panels in a row, stacks the rows, and **Add Label** adds the title on top.\n\nAll panels share one SEED, so lighting and style stay consistent across the sheet."
+    "## Next →\n\n- **Put a character in it**: **9-shots** (a panel as the PLACE: the REVERSE panel gives the reverse shot).\n- **Animate a view**: **4-video** (a slow push-in on the establishing view).\n- **Passes of a view** for VFX set-up: **3-passes/passes**."
    ],
-   "title": "Under the hood",
+   "title": "Next →",
    "color": "#432",
    "bgcolor": "#653"
   },
   {
-   "id": 101,
+   "id": 133,
    "type": "MarkdownNote",
    "pos": [
-    -832,
-    2652
+    1235,
+    2808
    ],
    "size": [
-    580,
-    760
+    640,
+    800
    ],
    "flags": {},
-   "order": 101,
+   "order": 133,
    "mode": 0,
    "inputs": [],
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "## How this was built\n\nThe same panel machinery as the character sheet, with scene cameras: **zoom 3** (wide), **horizontal 180** for the reverse angle, **vertical 60** for top-down. The mood panels are the original view plus an edit instruction.\n\n**Try this**: add a panel idea of your own by changing a MOOD to *as a miniature model on a table*; vertical 30 for a high angle; your own concept art as the subject."
+    "## How this was built\n\nThe same panel machinery as the character sheet, with scene cameras: **zoom 3** (wide), **horizontal 180** for the reverse angle, **vertical 60** for top-down. The mood panels are the original view plus an edit instruction.\n\n**Try this**: a MOOD of *as a miniature set on a model-maker's table*; vertical 30 for a high angle; your own concept art as the subject."
    ],
    "title": "How this was built",
    "color": "#432",
    "bgcolor": "#653"
   },
   {
-   "id": 102,
+   "id": 134,
    "type": "MarkdownNote",
    "pos": [
-    4030,
-    0
+    -936,
+    -78
    ],
    "size": [
-    520,
-    560
+    640,
+    1500
    ],
    "flags": {},
-   "order": 102,
+   "order": 134,
    "mode": 0,
    "inputs": [],
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "## Next →\n\n- **Put a character in it**: **2-edit/edit** with a reference image, or **9-shots**.\n- **Animate a view**: **4-video** (a slow push-in on the establishing shot).\n- **Passes of a view** for VFX set-up: **3-passes/passes**."
+    "# Environment sheet · Qwen Edit 2511 + Multiple Angles\n\nOne picture of a place in, a **location sheet** out: the original view, the reverse angle, both sides, a top-down view and three moods, labelled. For location scouting, set design, shot planning and keeping a location consistent.\n\nThe example is the **Waystation**, the great sandstone hall at the foot of the monolith in our sample film *The Cartographer*, made in **1-create/models** (FLUX 3 Klein).\n\n## Read it left to right\n1. **CONTROL PANEL**: the ENVIRONMENT picture and NAME, three MOODS, SEED.\n2. **① Prepare the subject** → **② Draw the panels** (about 70 s) → **③ Lay out the sheet** → **④ Result** (`output/sheets/`).\n\nUnseen parts of the place (behind the camera) are invented in the same style: check the reverse angle against your idea of the space.\n\n**License:** Apache 2.0 (Qwen Image Edit 2511, its Lightning and Multiple-Angles LoRAs).\n\n---\n**Your own version:** this file is rebuilt by `make build`, so use **Workflow → Save As** (e.g. into `my/`) before changing it."
    ],
-   "title": "Next →",
+   "title": "START HERE",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 135,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    4036
+   ],
+   "size": [
+    831,
+    522
+   ],
+   "flags": {},
+   "order": 135,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "These load the model files once. Folders follow the model family (`flux/…`, `ltx/…`), like `data/models/diffusion_models/flux/` on disk.\n\n- **Load Diffusion Model**: Loads the diffusion model: the network that actually draws, by removing noise step by step. *Change:* Only to try another model or precision. *weight_dtype* default keeps the file's own precision (bf16 = full quality). *Here:* unet name qwen-image/qwen_image_edit_2511_int8_convrot.\n- **Load LoRA** ×2: Adds a LoRA: a small add-on that teaches the model a skill or speed-up (e.g. fewer steps, camera angles) without replacing it. *Change:* *strength_model*: 1 is as trained. Lower (0.6–0.8) softens its effect; above 1 exaggerates it and starts to break the image. *Here:* lora name qwen-image/qwen-image-edit-2511-multiple-angl… · strength model 1.\n- **ModelSamplingAuraFlow**: Sets the *shift*: how much of the run is spent on big shapes versus fine detail. *Change:* *shift* higher = more time on composition (good for big images), lower = more on texture. *Here:* shift 3.1.\n- **CFGNorm**: Keeps strong CFG from burning the image (rescales the guided noise). *Change:* *strength* 1 = as the model's authors use it. *Here:* strength 1.\n- **Load CLIP**: Loads the text encoder: the language model that turns your words into numbers the diffusion model understands. *type* must match the model family. *Change:* Nothing, unless you change the model: each model needs its own encoder and *type*. *Here:* clip name qwen-image/qwen_2.5_vl_7b_fp8_scaled · type qwen_image.\n- **Load VAE**: Loads the VAE, the translator between pixels and the model's compressed *latent* space (about 8 to 16 times smaller per side). *Change:* Nothing: each model family has one VAE that matches it. *Here:* vae name qwen-image/qwen_image_vae."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 136,
+   "type": "MarkdownNote",
+   "pos": [
+    1872,
+    1220
+   ],
+   "size": [
+    711,
+    249
+   ],
+   "flags": {},
+   "order": 136,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **FluxKontextImageScale**: Resizes a reference picture to a size the edit model likes.\n- **VAE Encode**: Turns a picture into latent space, so a model can work on it.\n- **Text Encode Qwen Image Edit Plus**: Qwen Image Edit's encoder: reads your instruction together with up to three pictures.\n- **Edit Model Reference Method**: Tells an edit model how to read its reference pictures (as the image to change)."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 137,
+   "type": "MarkdownNote",
+   "pos": [
+    3029,
+    2351
+   ],
+   "size": [
+    1000,
+    354
+   ],
+   "flags": {},
+   "order": 137,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Compose Camera Angle Prompt** ×8: Writes the camera-move instruction (orbit, tilt, zoom) for the multiple-angles LoRA. *Change:* The angles, from the control panel. *Here:* horizontal angle 0 · vertical angle 0 · zoom 3.\n- **Text Encode Qwen Image Edit Plus** ×8: Qwen Image Edit's encoder: reads your instruction together with up to three pictures.\n- **Edit Model Reference Method** ×8: Tells an edit model how to read its reference pictures (as the image to change).\n- **KSampler** ×8: Draws: starts from noise and removes it in *steps*, steered by the prompt. The heart of every image model. *Change:* *steps*: more = finer detail, slower (distilled models are tuned for few). *cfg*: how strictly to follow the prompt (distilled models want 1). *seed*: another variation. *denoise* below 1 keeps part of an input image. *Here:* steps 4 · cfg 1 · sampler name euler · scheduler simple · denoise 1.\n- **VAE Decode** ×8: Turns the finished latent back into pixels.\n- **Add Label** ×8: Writes a caption onto a picture (the labels in the grids).\n- *Wiring* (Concatenate Text ×8): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 04 shows how switches work."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 138,
+   "type": "MarkdownNote",
+   "pos": [
+    7826,
+    1155
+   ],
+   "size": [
+    1000,
+    144
+   ],
+   "flags": {},
+   "order": 138,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Stitch Images** ×7: Puts two pictures side by side (or stacked): the contact sheets and comparisons.\n- **Add Label**: Writes a caption onto a picture (the labels in the grids)."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 139,
+   "type": "MarkdownNote",
+   "pos": [
+    9945,
+    1050
+   ],
+   "size": [
+    1000,
+    144
+   ],
+   "flags": {},
+   "order": 139,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Save Image**: Saves the picture to ComfyUI's output folder, with the whole workflow inside the PNG (drag it back in to reload). *Change:* *filename_prefix*: the subfolder/name. *Here:* filename prefix sheets/environment."
+   ],
+   "title": "Nodes in this step",
    "color": "#432",
    "bgcolor": "#653"
   }
@@ -4708,9 +6084,9 @@
  "links": [
   [
    1,
-   3,
+   2,
    0,
-   5,
+   3,
    0,
    "IMAGE"
   ],
@@ -4718,173 +6094,173 @@
    2,
    4,
    0,
-   6,
+   5,
    0,
    "STRING"
   ],
   [
    3,
-   8,
+   7,
    0,
-   9,
+   8,
    0,
    "STRING"
   ],
   [
    4,
-   10,
+   9,
    0,
-   11,
+   10,
    0,
    "STRING"
   ],
   [
    5,
-   12,
+   11,
    0,
-   13,
+   12,
    0,
    "STRING"
   ],
   [
    6,
-   14,
+   13,
    0,
-   15,
+   14,
    0,
    "INT"
   ],
   [
    7,
-   16,
+   15,
    0,
-   17,
+   16,
    0,
    "MODEL"
   ],
   [
    8,
-   17,
+   16,
    0,
-   18,
+   17,
    0,
    "MODEL"
   ],
   [
    9,
-   18,
+   17,
    0,
-   19,
+   18,
    0,
    "MODEL"
   ],
   [
    10,
-   19,
+   18,
    0,
-   20,
+   19,
    0,
    "MODEL"
   ],
   [
    11,
-   23,
+   19,
    0,
-   28,
+   22,
    0,
-   "IMAGE"
+   "MODEL"
   ],
   [
    12,
-   28,
+   20,
    0,
-   29,
+   23,
    0,
-   "IMAGE"
+   "CLIP"
   ],
   [
    13,
-   22,
+   21,
    0,
-   29,
-   1,
+   24,
+   0,
    "VAE"
   ],
   [
    14,
-   21,
+   25,
    0,
-   30,
+   28,
    0,
-   "CLIP"
+   "IMAGE"
   ],
   [
    15,
-   22,
+   28,
    0,
-   30,
-   1,
-   "VAE"
+   29,
+   0,
+   "IMAGE"
   ],
   [
    16,
-   28,
+   27,
    0,
-   30,
-   2,
-   "IMAGE"
+   29,
+   1,
+   "VAE"
   ],
   [
    17,
+   26,
+   0,
    30,
    0,
-   31,
-   0,
-   "CONDITIONING"
+   "CLIP"
   ],
   [
    18,
-   32,
-   1,
-   33,
+   27,
    0,
-   "STRING"
+   30,
+   1,
+   "VAE"
   ],
   [
    19,
-   21,
+   28,
    0,
-   34,
-   0,
-   "CLIP"
+   30,
+   2,
+   "IMAGE"
   ],
   [
    20,
-   22,
+   30,
    0,
-   34,
-   1,
-   "VAE"
+   31,
+   0,
+   "CONDITIONING"
   ],
   [
    21,
    28,
    0,
-   34,
-   2,
+   33,
+   0,
    "IMAGE"
   ],
   [
    22,
-   33,
+   29,
    0,
    34,
-   3,
-   "STRING"
+   0,
+   "LATENT"
   ],
   [
    23,
-   34,
+   31,
    0,
    35,
    0,
@@ -4892,1017 +6268,1129 @@
   ],
   [
    24,
-   20,
+   46,
+   1,
+   47,
    0,
-   36,
-   0,
-   "MODEL"
+   "STRING"
   ],
   [
    25,
-   35,
+   41,
    0,
-   36,
-   1,
-   "CONDITIONING"
+   48,
+   0,
+   "CLIP"
   ],
   [
    26,
-   31,
+   42,
    0,
-   36,
-   2,
-   "CONDITIONING"
+   48,
+   1,
+   "VAE"
   ],
   [
    27,
-   29,
-   0,
    36,
-   3,
-   "LATENT"
+   0,
+   48,
+   2,
+   "IMAGE"
   ],
   [
    28,
-   24,
+   47,
    0,
-   36,
-   4,
-   "INT"
+   48,
+   3,
+   "STRING"
   ],
   [
    29,
-   36,
+   48,
    0,
-   37,
+   49,
    0,
-   "LATENT"
+   "CONDITIONING"
   ],
   [
    30,
-   22,
+   40,
    0,
-   37,
-   1,
-   "VAE"
+   50,
+   0,
+   "MODEL"
   ],
   [
    31,
-   37,
+   49,
    0,
-   38,
-   0,
-   "IMAGE"
+   50,
+   1,
+   "CONDITIONING"
   ],
   [
    32,
-   39,
-   1,
-   40,
+   38,
    0,
-   "STRING"
+   50,
+   2,
+   "CONDITIONING"
   ],
   [
    33,
-   21,
+   37,
    0,
-   41,
-   0,
-   "CLIP"
+   50,
+   3,
+   "LATENT"
   ],
   [
    34,
-   22,
+   39,
    0,
-   41,
-   1,
-   "VAE"
+   50,
+   4,
+   "INT"
   ],
   [
    35,
-   28,
+   50,
    0,
-   41,
-   2,
-   "IMAGE"
+   51,
+   0,
+   "LATENT"
   ],
   [
    36,
-   40,
+   42,
    0,
-   41,
-   3,
-   "STRING"
+   51,
+   1,
+   "VAE"
   ],
   [
    37,
-   41,
+   51,
    0,
-   42,
+   52,
    0,
-   "CONDITIONING"
+   "IMAGE"
   ],
   [
    38,
-   20,
+   52,
    0,
-   43,
+   53,
    0,
-   "MODEL"
+   "IMAGE"
   ],
   [
    39,
-   42,
-   0,
-   43,
+   54,
    1,
-   "CONDITIONING"
+   55,
+   0,
+   "STRING"
   ],
   [
    40,
-   31,
+   41,
    0,
-   43,
-   2,
-   "CONDITIONING"
+   56,
+   0,
+   "CLIP"
   ],
   [
    41,
-   29,
+   42,
    0,
-   43,
-   3,
-   "LATENT"
+   56,
+   1,
+   "VAE"
   ],
   [
    42,
-   24,
+   36,
    0,
-   43,
-   4,
-   "INT"
-  ],
-  [
-   43,
-   43,
-   0,
-   44,
-   0,
-   "LATENT"
-  ],
-  [
-   44,
-   22,
-   0,
-   44,
-   1,
-   "VAE"
-  ],
-  [
-   45,
-   44,
-   0,
-   45,
-   0,
-   "IMAGE"
-  ],
-  [
-   46,
-   46,
-   1,
-   47,
-   0,
-   "STRING"
-  ],
-  [
-   47,
-   21,
-   0,
-   48,
-   0,
-   "CLIP"
-  ],
-  [
-   48,
-   22,
-   0,
-   48,
-   1,
-   "VAE"
-  ],
-  [
-   49,
-   28,
-   0,
-   48,
+   56,
    2,
    "IMAGE"
   ],
   [
-   50,
-   47,
+   43,
+   55,
    0,
-   48,
+   56,
    3,
    "STRING"
   ],
   [
-   51,
-   48,
+   44,
+   56,
    0,
-   49,
+   57,
    0,
    "CONDITIONING"
   ],
   [
-   52,
-   20,
+   45,
+   40,
    0,
-   50,
+   58,
    0,
    "MODEL"
   ],
   [
-   53,
-   49,
+   46,
+   57,
    0,
-   50,
+   58,
    1,
    "CONDITIONING"
   ],
   [
-   54,
-   31,
+   47,
+   38,
    0,
-   50,
+   58,
    2,
    "CONDITIONING"
   ],
   [
-   55,
-   29,
+   48,
+   37,
    0,
-   50,
+   58,
    3,
    "LATENT"
   ],
   [
-   56,
-   24,
+   49,
+   39,
    0,
-   50,
+   58,
    4,
    "INT"
   ],
   [
-   57,
    50,
+   58,
    0,
-   51,
+   59,
    0,
    "LATENT"
   ],
   [
-   58,
-   22,
-   0,
    51,
+   42,
+   0,
+   59,
    1,
    "VAE"
   ],
   [
-   59,
-   51,
-   0,
    52,
+   59,
+   0,
+   60,
    0,
    "IMAGE"
   ],
   [
-   60,
    53,
-   1,
+   60,
+   0,
+   61,
+   0,
+   "IMAGE"
+  ],
+  [
    54,
+   62,
+   1,
+   63,
    0,
    "STRING"
   ],
   [
-   61,
-   21,
-   0,
    55,
+   41,
+   0,
+   64,
    0,
    "CLIP"
   ],
   [
-   62,
-   22,
+   56,
+   42,
    0,
-   55,
+   64,
    1,
    "VAE"
   ],
   [
-   63,
-   28,
+   57,
+   36,
    0,
-   55,
+   64,
    2,
    "IMAGE"
   ],
   [
-   64,
-   54,
+   58,
+   63,
    0,
-   55,
+   64,
    3,
    "STRING"
   ],
   [
-   65,
-   55,
+   59,
+   64,
    0,
-   56,
+   65,
    0,
    "CONDITIONING"
+  ],
+  [
+   60,
+   40,
+   0,
+   66,
+   0,
+   "MODEL"
+  ],
+  [
+   61,
+   65,
+   0,
+   66,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   62,
+   38,
+   0,
+   66,
+   2,
+   "CONDITIONING"
+  ],
+  [
+   63,
+   37,
+   0,
+   66,
+   3,
+   "LATENT"
+  ],
+  [
+   64,
+   39,
+   0,
+   66,
+   4,
+   "INT"
+  ],
+  [
+   65,
+   66,
+   0,
+   67,
+   0,
+   "LATENT"
   ],
   [
    66,
-   20,
+   42,
    0,
-   57,
-   0,
-   "MODEL"
-  ],
-  [
    67,
-   56,
-   0,
-   57,
-   1,
-   "CONDITIONING"
-  ],
-  [
-   68,
-   31,
-   0,
-   57,
-   2,
-   "CONDITIONING"
-  ],
-  [
-   69,
-   29,
-   0,
-   57,
-   3,
-   "LATENT"
-  ],
-  [
-   70,
-   24,
-   0,
-   57,
-   4,
-   "INT"
-  ],
-  [
-   71,
-   57,
-   0,
-   58,
-   0,
-   "LATENT"
-  ],
-  [
-   72,
-   22,
-   0,
-   58,
    1,
    "VAE"
   ],
   [
-   73,
-   58,
+   67,
+   67,
    0,
-   59,
+   68,
    0,
    "IMAGE"
   ],
   [
-   74,
-   60,
+   68,
+   68,
+   0,
+   69,
+   0,
+   "IMAGE"
+  ],
+  [
+   69,
+   70,
    1,
-   61,
+   71,
    0,
    "STRING"
   ],
   [
-   75,
-   21,
+   70,
+   41,
    0,
-   62,
+   72,
    0,
    "CLIP"
   ],
   [
-   76,
-   22,
+   71,
+   42,
    0,
-   62,
+   72,
    1,
    "VAE"
   ],
   [
-   77,
-   28,
+   72,
+   36,
    0,
-   62,
+   72,
    2,
    "IMAGE"
   ],
   [
-   78,
-   61,
+   73,
+   71,
    0,
-   62,
+   72,
    3,
    "STRING"
   ],
   [
-   79,
-   62,
+   74,
+   72,
    0,
-   63,
+   73,
    0,
    "CONDITIONING"
   ],
   [
-   80,
-   20,
+   75,
+   40,
    0,
-   64,
+   74,
    0,
    "MODEL"
   ],
   [
-   81,
-   63,
+   76,
+   73,
    0,
-   64,
+   74,
    1,
    "CONDITIONING"
   ],
   [
-   82,
-   31,
+   77,
+   38,
    0,
-   64,
+   74,
    2,
    "CONDITIONING"
   ],
   [
-   83,
-   29,
+   78,
+   37,
    0,
-   64,
+   74,
    3,
    "LATENT"
   ],
   [
-   84,
-   24,
+   79,
+   39,
    0,
-   64,
+   74,
    4,
    "INT"
   ],
   [
-   85,
-   64,
+   80,
+   74,
    0,
-   65,
+   75,
    0,
    "LATENT"
   ],
   [
-   86,
-   22,
+   81,
+   42,
    0,
-   65,
+   75,
+   1,
+   "VAE"
+  ],
+  [
+   82,
+   75,
+   0,
+   76,
+   0,
+   "IMAGE"
+  ],
+  [
+   83,
+   76,
+   0,
+   77,
+   0,
+   "IMAGE"
+  ],
+  [
+   84,
+   78,
+   1,
+   79,
+   0,
+   "STRING"
+  ],
+  [
+   85,
+   41,
+   0,
+   80,
+   0,
+   "CLIP"
+  ],
+  [
+   86,
+   42,
+   0,
+   80,
    1,
    "VAE"
   ],
   [
    87,
-   65,
+   36,
    0,
-   66,
-   0,
+   80,
+   2,
    "IMAGE"
   ],
   [
    88,
-   67,
-   1,
-   68,
+   79,
    0,
+   80,
+   3,
    "STRING"
   ],
   [
    89,
-   25,
+   80,
    0,
-   68,
-   1,
-   "STRING"
-  ],
-  [
-   90,
-   21,
-   0,
-   69,
-   0,
-   "CLIP"
-  ],
-  [
-   91,
-   22,
-   0,
-   69,
-   1,
-   "VAE"
-  ],
-  [
-   92,
-   28,
-   0,
-   69,
-   2,
-   "IMAGE"
-  ],
-  [
-   93,
-   68,
-   0,
-   69,
-   3,
-   "STRING"
-  ],
-  [
-   94,
-   69,
-   0,
-   70,
+   81,
    0,
    "CONDITIONING"
   ],
   [
-   95,
-   20,
+   90,
+   40,
    0,
-   71,
+   82,
    0,
    "MODEL"
   ],
   [
-   96,
-   70,
+   91,
+   81,
    0,
-   71,
+   82,
    1,
    "CONDITIONING"
   ],
   [
-   97,
-   31,
+   92,
+   38,
    0,
-   71,
+   82,
    2,
    "CONDITIONING"
   ],
   [
-   98,
-   29,
+   93,
+   37,
    0,
-   71,
+   82,
    3,
    "LATENT"
   ],
   [
-   99,
-   24,
+   94,
+   39,
    0,
-   71,
+   82,
    4,
    "INT"
   ],
   [
-   100,
-   71,
+   95,
+   82,
    0,
-   72,
+   83,
    0,
    "LATENT"
   ],
   [
-   101,
-   22,
+   96,
+   42,
    0,
-   72,
+   83,
    1,
    "VAE"
   ],
   [
-   102,
-   72,
+   97,
+   83,
    0,
-   73,
+   84,
    0,
    "IMAGE"
   ],
   [
-   103,
-   74,
+   98,
+   84,
+   0,
+   85,
+   0,
+   "IMAGE"
+  ],
+  [
+   99,
+   86,
    1,
-   75,
+   87,
    0,
    "STRING"
   ],
   [
-   104,
-   26,
+   100,
+   43,
    0,
-   75,
+   87,
    1,
+   "STRING"
+  ],
+  [
+   101,
+   41,
+   0,
+   88,
+   0,
+   "CLIP"
+  ],
+  [
+   102,
+   42,
+   0,
+   88,
+   1,
+   "VAE"
+  ],
+  [
+   103,
+   36,
+   0,
+   88,
+   2,
+   "IMAGE"
+  ],
+  [
+   104,
+   87,
+   0,
+   88,
+   3,
    "STRING"
   ],
   [
    105,
-   21,
+   88,
    0,
-   76,
-   0,
-   "CLIP"
-  ],
-  [
-   106,
-   22,
-   0,
-   76,
-   1,
-   "VAE"
-  ],
-  [
-   107,
-   28,
-   0,
-   76,
-   2,
-   "IMAGE"
-  ],
-  [
-   108,
-   75,
-   0,
-   76,
-   3,
-   "STRING"
-  ],
-  [
-   109,
-   76,
-   0,
-   77,
+   89,
    0,
    "CONDITIONING"
   ],
   [
-   110,
-   20,
+   106,
+   40,
    0,
-   78,
+   90,
    0,
    "MODEL"
   ],
   [
-   111,
-   77,
+   107,
+   89,
    0,
-   78,
+   90,
    1,
    "CONDITIONING"
   ],
   [
-   112,
-   31,
+   108,
+   38,
    0,
-   78,
+   90,
    2,
    "CONDITIONING"
   ],
   [
-   113,
-   29,
+   109,
+   37,
    0,
-   78,
+   90,
    3,
    "LATENT"
   ],
   [
-   114,
-   24,
+   110,
+   39,
    0,
-   78,
+   90,
    4,
    "INT"
   ],
   [
-   115,
-   78,
+   111,
+   90,
    0,
-   79,
+   91,
    0,
    "LATENT"
   ],
   [
-   116,
-   22,
+   112,
+   42,
    0,
-   79,
+   91,
    1,
    "VAE"
   ],
   [
-   117,
-   79,
+   113,
+   91,
    0,
-   80,
+   92,
    0,
    "IMAGE"
   ],
   [
-   118,
-   81,
+   114,
+   92,
+   0,
+   93,
+   0,
+   "IMAGE"
+  ],
+  [
+   115,
+   94,
    1,
-   82,
+   95,
    0,
    "STRING"
   ],
   [
-   119,
-   27,
+   116,
+   44,
    0,
-   82,
+   95,
    1,
    "STRING"
   ],
   [
-   120,
-   21,
+   117,
+   41,
    0,
-   83,
+   96,
    0,
    "CLIP"
   ],
   [
-   121,
-   22,
+   118,
+   42,
    0,
-   83,
+   96,
    1,
    "VAE"
   ],
   [
-   122,
-   28,
+   119,
+   36,
    0,
-   83,
+   96,
    2,
    "IMAGE"
   ],
   [
-   123,
-   82,
+   120,
+   95,
    0,
-   83,
+   96,
    3,
    "STRING"
   ],
   [
+   121,
+   96,
+   0,
+   97,
+   0,
+   "CONDITIONING"
+  ],
+  [
+   122,
+   40,
+   0,
+   98,
+   0,
+   "MODEL"
+  ],
+  [
+   123,
+   97,
+   0,
+   98,
+   1,
+   "CONDITIONING"
+  ],
+  [
    124,
-   83,
+   38,
    0,
-   84,
-   0,
+   98,
+   2,
    "CONDITIONING"
   ],
   [
    125,
-   20,
+   37,
    0,
-   85,
-   0,
-   "MODEL"
-  ],
-  [
-   126,
-   84,
-   0,
-   85,
-   1,
-   "CONDITIONING"
-  ],
-  [
-   127,
-   31,
-   0,
-   85,
-   2,
-   "CONDITIONING"
-  ],
-  [
-   128,
-   29,
-   0,
-   85,
+   98,
    3,
    "LATENT"
   ],
   [
-   129,
-   24,
+   126,
+   39,
    0,
-   85,
+   98,
    4,
    "INT"
   ],
   [
-   130,
-   85,
+   127,
+   98,
    0,
-   86,
+   99,
    0,
    "LATENT"
   ],
   [
-   131,
-   22,
+   128,
+   42,
    0,
-   86,
+   99,
    1,
    "VAE"
   ],
   [
-   132,
-   86,
+   129,
+   99,
    0,
-   87,
+   100,
    0,
    "IMAGE"
+  ],
+  [
+   130,
+   100,
+   0,
+   101,
+   0,
+   "IMAGE"
+  ],
+  [
+   131,
+   102,
+   1,
+   103,
+   0,
+   "STRING"
+  ],
+  [
+   132,
+   45,
+   0,
+   103,
+   1,
+   "STRING"
   ],
   [
    133,
-   38,
+   41,
    0,
-   88,
+   104,
    0,
-   "IMAGE"
+   "CLIP"
   ],
   [
    134,
-   45,
+   42,
    0,
-   88,
+   104,
    1,
-   "IMAGE"
+   "VAE"
   ],
   [
    135,
-   88,
+   36,
    0,
-   89,
-   0,
+   104,
+   2,
    "IMAGE"
   ],
   [
    136,
-   52,
+   103,
    0,
-   89,
-   1,
-   "IMAGE"
+   104,
+   3,
+   "STRING"
   ],
   [
    137,
-   89,
+   104,
    0,
-   90,
+   105,
    0,
-   "IMAGE"
+   "CONDITIONING"
   ],
   [
    138,
-   59,
+   40,
    0,
-   90,
-   1,
-   "IMAGE"
+   106,
+   0,
+   "MODEL"
   ],
   [
    139,
-   66,
+   105,
    0,
-   91,
-   0,
-   "IMAGE"
+   106,
+   1,
+   "CONDITIONING"
   ],
   [
    140,
-   73,
+   38,
    0,
-   91,
-   1,
-   "IMAGE"
+   106,
+   2,
+   "CONDITIONING"
   ],
   [
    141,
-   91,
+   37,
    0,
-   92,
-   0,
-   "IMAGE"
+   106,
+   3,
+   "LATENT"
   ],
   [
    142,
-   80,
+   39,
    0,
-   92,
-   1,
-   "IMAGE"
+   106,
+   4,
+   "INT"
   ],
   [
    143,
-   92,
+   106,
    0,
-   93,
+   107,
    0,
-   "IMAGE"
+   "LATENT"
   ],
   [
    144,
-   87,
+   42,
    0,
-   93,
+   107,
    1,
-   "IMAGE"
+   "VAE"
   ],
   [
    145,
-   90,
+   107,
    0,
-   94,
+   108,
    0,
    "IMAGE"
   ],
   [
    146,
-   93,
+   108,
    0,
-   94,
-   1,
+   109,
+   0,
    "IMAGE"
   ],
   [
    147,
-   94,
+   111,
    0,
-   96,
+   120,
    0,
    "IMAGE"
   ],
   [
    148,
-   95,
+   112,
    0,
-   96,
-   2,
-   "STRING"
+   120,
+   1,
+   "IMAGE"
   ],
   [
    149,
-   96,
+   120,
    0,
-   97,
+   121,
    0,
    "IMAGE"
   ],
   [
    150,
-   98,
+   113,
    0,
-   99,
+   121,
+   1,
+   "IMAGE"
+  ],
+  [
+   151,
+   121,
+   0,
+   122,
+   0,
+   "IMAGE"
+  ],
+  [
+   152,
+   114,
+   0,
+   122,
+   1,
+   "IMAGE"
+  ],
+  [
+   153,
+   115,
+   0,
+   123,
+   0,
+   "IMAGE"
+  ],
+  [
+   154,
+   116,
+   0,
+   123,
+   1,
+   "IMAGE"
+  ],
+  [
+   155,
+   123,
+   0,
+   124,
+   0,
+   "IMAGE"
+  ],
+  [
+   156,
+   117,
+   0,
+   124,
+   1,
+   "IMAGE"
+  ],
+  [
+   157,
+   124,
+   0,
+   125,
+   0,
+   "IMAGE"
+  ],
+  [
+   158,
+   118,
+   0,
+   125,
+   1,
+   "IMAGE"
+  ],
+  [
+   159,
+   122,
+   0,
+   126,
+   0,
+   "IMAGE"
+  ],
+  [
+   160,
+   125,
+   0,
+   126,
+   1,
+   "IMAGE"
+  ],
+  [
+   161,
+   126,
+   0,
+   127,
+   0,
+   "IMAGE"
+  ],
+  [
+   162,
+   119,
+   0,
+   127,
+   2,
+   "STRING"
+  ],
+  [
+   163,
+   127,
+   0,
+   129,
+   0,
+   "IMAGE"
+  ],
+  [
+   164,
+   130,
+   0,
+   131,
    0,
    "IMAGE"
   ]
@@ -5910,12 +7398,12 @@
  "groups": [
   {
    "id": 1,
-   "title": "① Subject",
+   "title": "CONTROL PANEL · everything you change is here",
    "bounding": [
     -30,
     -90,
-    1203,
-    917
+    1528,
+    1832
    ],
    "color": "#3f789e",
    "font_size": 28,
@@ -5923,38 +7411,64 @@
   },
   {
    "id": 2,
-   "title": "② Moods",
+   "title": "Models · loaded once, nothing to change",
    "bounding": [
     -30,
-    898,
-    1619,
-    730
-   ],
-   "color": "#3f789e",
-   "font_size": 28,
-   "flags": {}
-  },
-  {
-   "id": 3,
-   "title": "Model · Qwen Edit 2511 + Angles + Lightning · 8 panels × 4 steps",
-   "bounding": [
-    -30,
-    1782,
-    6198,
-    1876
+    2718,
+    891,
+    1870
    ],
    "color": "#444",
    "font_size": 28,
    "flags": {}
   },
   {
-   "id": 4,
-   "title": "③ Sheet",
+   "id": 3,
+   "title": "① Prepare the subject",
    "bounding": [
-    2180,
+    1842,
     -90,
-    1498,
-    1320
+    771,
+    1589
+   ],
+   "color": "#2e6b6b",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 4,
+   "title": "② Draw the panels",
+   "bounding": [
+    2999,
+    -90,
+    4411,
+    2825
+   ],
+   "color": "#2e6b6b",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 5,
+   "title": "③ Lay out the sheet",
+   "bounding": [
+    7796,
+    -90,
+    1739,
+    1419
+   ],
+   "color": "#2e6b6b",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 6,
+   "title": "④ Result",
+   "bounding": [
+    9915,
+    -90,
+    1711,
+    1314
    ],
    "color": "#8A8",
    "font_size": 28,
