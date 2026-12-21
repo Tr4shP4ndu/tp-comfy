@@ -1,309 +1,229 @@
 """8-face-body: face tracking (MediaPipe), character replacement / motion transfer (SCAIL-2), wounds and bruises on video (Bernini-R), body and face capture (SAM 3D Body)."""
-from wf import G_HOOD, G_RESULT, G_STEP, USER, WORKFLOWS, Graph, add_teaching_notes, hf
+from blocks import body_step, combo, helper_row, lookup, str_sockets, helper_text, house_workflow, models_hood, prompt_step, shot_hood
+from wf import G_RESULT, WORKFLOWS, hf
 
 CX = 430
-FACE_CLIP = "face_clip.mp4"
+FACE_CLIP = "face_ada.mp4"
 M3 = [{"name": f"values.{c}", "type": "FLOAT,INT,BOOLEAN", "label": c, **({"shape": 7} if c == "a" else {})} for c in "abc"]
 M1 = M3[:1]
 
 
-def face_track():
-    g = Graph()
-    g.note((-660, -60), (600, 1150), """# Face track · landmarks and masks on every frame
-
-Finds the face in every frame of a video (MediaPipe, 478 landmarks) and turns it into what VFX needs:
-
-- a **check video** with the face mesh drawn on, to see how well it tracks;
-- a **face mask** (video + PNG sequence): the whole face, grown and softened;
-- a **skin mask**: the face *without* eyes and mouth: where makeup, bruises or blood go;
-- a **features mask**: just eyes and lips.
-
-No AI generation, so it takes seconds. The masks feed **8-face-body/wounds** and any compositing app.
-
-## How to use it
-1. **① Video**: a clip with a face.
-2. **② Tracking**: how many faces, close-up or far.
-3. **③ Mask**: grow and soften the edge.
-4. **Run**. Saved to `output/face/`.""", title="START HERE")
-    n1 = g.note((0, 0), (400, 300), """**The clip.** Faces should be visible and not tiny: about 1/10 of the frame or more.
-
-Profile views and hands over the face lose the track for those frames (see *missing frames* below).""", title="Your video")
-    vid = g.node("LoadVideo", (CX, 0), (560, 420), [("file", FACE_CLIP), ("upload", "image")], title="VIDEO", style=USER)
-    s_vid = g.set_("VIDEO", vid, 0, (CX, 450))
-    g.group("① Video", [n1, vid, s_vid], G_STEP)
-
-    HY = 1640
-    gv = g.get("VIDEO", (0, HY))
-    comps = g.node("GetVideoComponents", (0, HY + 50), (340, 140), [], title="Video → frames, sound, fps")
-    det = g.node("LoadMediaPipeFaceLandmarker", (0, HY + 230), (340, 70), [("model_name", "mediapipe_face_fp32.safetensors")],
-                 models=hf("Comfy-Org/mediapipe", "detection/mediapipe_face_fp32.safetensors", "detection"))
-    g.link(gv, 0, comps, "video")
-    hood_sets = [g.set_("FRAMES", comps, 0, (0, HY + 340)), g.set_("AUDIO", comps, 1, (240, HY + 340)),
-                 g.set_("FPS", comps, 2, (0, HY + 390)), g.set_("DETECTOR", det, 0, (240, HY + 390))]
-    g.group("Frames + detector", [gv, comps, det] + hood_sets, G_HOOD)
-
-    y = 600
-    n2 = g.note((0, y), (400, 460), """These are the face detector's own settings, so they sit here as controls:
-
-- **detector_variant**: *short* for close-ups and medium shots (within ~2 m), *full* for people farther away, *both* to try each.
-- **num_faces**: how many faces to follow. 0 = all.
-- **missing_frame_fallback**: when a frame loses the face (blur, a hand), *interpolate* fills it from the frames around it; *previous* holds the last one; *empty* leaves it blank.""", title="Tracking")
-    gv0, gm0 = g.get("FRAMES", (CX, y)), g.get("DETECTOR", (CX + 280, y))
-    lm = g.node("MediaPipeFaceLandmarker", (CX, y + 60), (560, 200), [("detector_variant", "short"), ("num_faces", 1), ("min_confidence", 0.5),
-                                                                     ("missing_frame_fallback", "interpolate")], title="FACE TRACKER", style=USER)
-    g.link(gv0, 0, lm, "image")
-    g.link(gm0, 0, lm, "face_detection_model")
-    s_lm = g.set_("LANDMARKS", lm, 0, (CX, y + 300))
-    g.group("② Tracking", [n2, gv0, gm0, lm, s_lm], G_STEP)
-
-    y = 1180
-    n3 = g.note((0, y), (400, 300), """**GROW**: pixels added around the face outline (forehead and jaw edges are tight by default).
-
-**SOFTEN**: blur of the mask edge, in pixels, so a comp or an edit blends in.
-
-Both apply to the face and skin masks.""", title="Mask")
-    grow = g.node("PrimitiveInt", (CX, y), (560, 80), [("value", 8)], title="GROW (pixels)", style=USER)
-    soft = g.node("PrimitiveFloat", (CX, y + 120), (560, 80), [("value", 4.0)], title="SOFTEN (pixels)", style=USER)
-    sets = [g.set_("GROW", grow, 0, (CX, y + 230)), g.set_("SOFTEN", soft, 0, (CX + 280, y + 230))]
-    g.group("③ Mask", [n3, grow, soft] + sets, G_STEP)
+def frames_body(g, x, y, gets):
+    comps = g.node("GetVideoComponents", (x, y), (380, 140), [], what="frames, sound, fps")
+    g.link(gets["VIDEO"], 0, comps, "video")
+    return [comps, g.set_("FRAMES", comps, 0, (x, y + 180)), g.set_("AUDIO", comps, 1, (x + 200, y + 180)), g.set_("FPS", comps, 2, (x, y + 230))]
 
 
-    x = 540
-    gl, gf, ga, gfps, gg, gs = (g.get(n, (x, HY + i * 50)) for i, n in enumerate(("LANDMARKS", "FRAMES", "AUDIO", "FPS", "GROW", "SOFTEN")))
-    mesh = g.node("MediaPipeFaceMeshVisualize", (x + 260, HY), (360, 200), [("connections", "all"), ("color", "#00ff00"), ("thickness", 1), ("point_size", 1)],
-                  title="Draw the mesh on the frames")
-    check = g.node("CreateVideo", (x + 260, HY + 240), (360, 100), [("fps", 24.0)], title="Check video")
-    face = g.node("MediaPipeFaceMask", (x + 260, HY + 380), (360, 90), [("regions", "all")], title="Face (whole oval)")
-    feat = g.node("MediaPipeFaceMask", (x + 260, HY + 510), (360, 250), [("regions", "custom"), ("regions.face_oval", False), ("regions.lips", True),
-                                                                         ("regions.left_eye", True), ("regions.right_eye", True), ("regions.irises", False)],
-                  title="Features (eyes + lips)")
-    g.link(gl, 0, mesh, "face_landmarks")
-    g.link(gf, 0, mesh, "image")
+def mediapipe_loader(g, x, y):
+    det = g.node("LoadMediaPipeFaceLandmarker", (x, y), (440, 70), [("model_name", "mediapipe_face_fp32.safetensors")],
+                 what="loads MediaPipe, the face tracker", models=hf("Comfy-Org/mediapipe", "detection/mediapipe_face_fp32.safetensors", "detection"))
+    return [det, g.set_("DETECTOR", det, 0, (x + 470, y + 10))]
+
+
+def track_body(g, x, y, gets):
+    lm = g.node("MediaPipeFaceLandmarker", (x, y), (380, 200), [("detector_variant", "full"), ("num_faces", 1), ("min_confidence", 0.5),
+                                                                ("missing_frame_fallback", "interpolate")], what="478 landmarks on every frame")
+    mesh = g.node("MediaPipeFaceMeshVisualize", (x, y + 240), (380, 200), [("connections", "all"), ("color", "#00ff00"), ("thickness", 1), ("point_size", 1)],
+                  what="draws the mesh on the frames")
+    check = g.node("CreateVideo", (x, y + 480), (380, 100), [("fps", 24.0)], what="check video")
+    g.link(gets["FRAMES"], 0, lm, "image")
+    g.link(gets["DETECTOR"], 0, lm, "face_detection_model")
+    g.link(gets["FACES"], 0, lm, "num_faces", "INT")
+    g.link(lm, 0, mesh, "face_landmarks")
+    g.link(gets["FRAMES"], 0, mesh, "image")
     g.link(mesh, 0, check, "images")
-    g.link(ga, 0, check, "audio")
-    g.link(gfps, 0, check, "fps", "FLOAT")
-    g.link(gl, 0, face, "face_landmarks")
-    g.link(gl, 0, feat, "face_landmarks")
+    g.link(gets["AUDIO"], 0, check, "audio")
+    g.link(gets["FPS"], 0, check, "fps", "FLOAT")
+    return [lm, mesh, check, g.set_("LANDMARKS", lm, 0, (x, y + 620)), g.set_("CHECK_VIDEO", check, 0, (x + 200, y + 620))]
 
-    gface = g.node("GrowMaskWithBlur", (x + 660, HY), (360, 300), [("expand", 8), ("incremental_expandrate", 0.0), ("tapered_corners", True), ("flip_input", False),
-                                                                   ("blur_radius", 4.0), ("lerp_alpha", 1.0), ("decay_factor", 1.0), ("fill_holes", False)],
-                   title="Face: grow + soften")
-    gfeat = g.node("GrowMaskWithBlur", (x + 660, HY + 340), (360, 300), [("expand", 6), ("incremental_expandrate", 0.0), ("tapered_corners", True), ("flip_input", False),
-                                                                         ("blur_radius", 2.0), ("lerp_alpha", 1.0), ("decay_factor", 1.0), ("fill_holes", False)],
-                   title="Features: a little margin")
-    skin = g.node("MaskComposite", (x + 660, HY + 680), (360, 150), [("x", 0), ("y", 0), ("operation", "subtract")], title="Skin = face − features")
+
+def masks_body(g, x, y, gets):
+    face = g.node("MediaPipeFaceMask", (x, y), (380, 90), [("regions", "all")], what="the whole face oval")
+    feat = g.node("MediaPipeFaceMask", (x, y + 130), (380, 250), [("regions", "custom"), ("regions.face_oval", False), ("regions.lips", True),
+                                                                  ("regions.left_eye", True), ("regions.right_eye", True), ("regions.irises", False)],
+                  what="the features: eyes + lips")
+    gface = g.node("GrowMaskWithBlur", (x + 420, y), (360, 300), [("expand", 8), ("incremental_expandrate", 0.0), ("tapered_corners", True), ("flip_input", False),
+                                                                  ("blur_radius", 4.0), ("lerp_alpha", 1.0), ("decay_factor", 1.0), ("fill_holes", False)],
+                   what="face: GROW + SOFTEN")
+    gfeat = g.node("GrowMaskWithBlur", (x + 420, y + 340), (360, 300), [("expand", 6), ("incremental_expandrate", 0.0), ("tapered_corners", True),
+                                                                        ("flip_input", False), ("blur_radius", 2.0), ("lerp_alpha", 1.0), ("decay_factor", 1.0),
+                                                                        ("fill_holes", False)], what="features: a little margin")
+    skin = g.node("MaskComposite", (x + 420, y + 680), (360, 150), [("x", 0), ("y", 0), ("operation", "subtract")], what="skin = face − features")
+    fimg = g.node("MaskToImage", (x + 820, y), (320, 50), [], what="face mask → images")
+    fvid = g.node("CreateVideo", (x + 820, y + 90), (320, 100), [("fps", 24.0)], what="face mask video")
+    simg = g.node("MaskToImage", (x + 820, y + 230), (320, 50), [], what="skin mask → images")
+    eimg = g.node("MaskToImage", (x + 820, y + 320), (320, 50), [], what="features → images")
+    g.link(gets["LANDMARKS"], 0, face, "face_landmarks")
+    g.link(gets["LANDMARKS"], 0, feat, "face_landmarks")
     g.link(face, 0, gface, "mask")
-    g.link(gg, 0, gface, "expand", "INT")
-    g.link(gs, 0, gface, "blur_radius", "FLOAT")
+    g.link(gets["GROW"], 0, gface, "expand", "INT")
+    g.link(gets["SOFTEN"], 0, gface, "blur_radius", "FLOAT")
     g.link(feat, 0, gfeat, "mask")
     g.link(gface, 0, skin, "destination")
     g.link(gfeat, 0, skin, "source")
-
-    fimg = g.node("MaskToImage", (x + 1060, HY), (300, 50), [], title="Face mask as image")
-    fvid = g.node("CreateVideo", (x + 1060, HY + 90), (300, 100), [("fps", 24.0)], title="Face mask video")
-    simg = g.node("MaskToImage", (x + 1060, HY + 230), (300, 50), [], title="Skin mask as image")
-    eimg = g.node("MaskToImage", (x + 1060, HY + 320), (300, 50), [], title="Features as image")
     g.link(gface, 0, fimg, "mask")
     g.link(fimg, 0, fvid, "images")
-    g.link(gfps, 0, fvid, "fps", "FLOAT")
+    g.link(gets["FPS"], 0, fvid, "fps", "FLOAT")
     g.link(skin, 0, simg, "mask")
     g.link(gfeat, 0, eimg, "mask")
-    outs = [g.set_("CHECK_VIDEO", check, 0, (x + 1060, HY + 420)), g.set_("FACE_VIDEO", fvid, 0, (x + 1060, HY + 470)),
-            g.set_("FACE_IMAGES", fimg, 0, (x + 1060, HY + 520)), g.set_("SKIN_IMAGES", simg, 0, (x + 1060, HY + 570)),
-            g.set_("FEATURE_IMAGES", eimg, 0, (x + 1060, HY + 620))]
-    g.group("Mesh and masks", [gl, gf, ga, gfps, gg, gs, mesh, check, face, feat, gface, gfeat, skin, fimg, fvid, simg, eimg] + outs, G_HOOD)
+    return [face, feat, gface, gfeat, skin, fimg, fvid, simg, eimg, g.set_("FACE_VIDEO", fvid, 0, (x + 820, y + 420)),
+            g.set_("FACE_IMAGES", fimg, 0, (x + 820, y + 470)), g.set_("SKIN_IMAGES", simg, 0, (x + 820, y + 520)),
+            g.set_("FEATURE_IMAGES", eimg, 0, (x + 820, y + 570))]
 
-    RX = 1100
-    r1, r2 = g.get("CHECK_VIDEO", (RX, 0)), g.get("FACE_VIDEO", (RX, 560))
-    r3, r4, r5 = (g.get(n, (RX, 1120 + i * 50)) for i, n in enumerate(("FACE_IMAGES", "SKIN_IMAGES", "FEATURE_IMAGES")))
-    sv1 = g.node("SaveVideo", (RX + 260, 0), (800, 520), [("filename_prefix", "face/check"), ("format", "auto"), ("format.codec", "auto")], title="CHECK: mesh on the face (saved)")
-    sv2 = g.node("SaveVideo", (RX + 260, 560), (800, 520), [("filename_prefix", "face/mask"), ("format", "auto"), ("format.codec", "auto")], title="FACE MASK video (saved)")
-    si1 = g.node("SaveImage", (RX + 260, 1120), (260, 320), [("filename_prefix", "face/face_seq/face")], title="FACE sequence")
-    si2 = g.node("SaveImage", (RX + 530, 1120), (260, 320), [("filename_prefix", "face/skin_seq/skin")], title="SKIN sequence")
-    si3 = g.node("SaveImage", (RX + 800, 1120), (260, 320), [("filename_prefix", "face/features_seq/features")], title="FEATURES sequence")
-    for a, b, inp in ((r1, sv1, "video"), (r2, sv2, "video"), (r3, si1, "images"), (r4, si2, "images"), (r5, si3, "images")):
+
+def face_result(g, x, y, num):
+    gets = [g.get(n, (x, yy)) for n, yy in (("CHECK_VIDEO", 0), ("FACE_VIDEO", 560), ("FACE_IMAGES", 1120), ("SKIN_IMAGES", 1170), ("FEATURE_IMAGES", 1220))]
+    sv1 = g.node("SaveVideo", (x + 270, 0), (840, 520), [("filename_prefix", "face/check"), ("format", "auto"), ("format.codec", "auto")], what="CHECK: the mesh on the face (saved)")
+    sv2 = g.node("SaveVideo", (x + 270, 560), (840, 520), [("filename_prefix", "face/mask"), ("format", "auto"), ("format.codec", "auto")], what="face mask video (saved)")
+    si1 = g.node("SaveImage", (x + 270, 1120), (270, 330), [("filename_prefix", "face/face_seq/face")], what="face sequence")
+    si2 = g.node("SaveImage", (x + 555, 1120), (270, 330), [("filename_prefix", "face/skin_seq/skin")], what="skin sequence")
+    si3 = g.node("SaveImage", (x + 840, 1120), (270, 330), [("filename_prefix", "face/features_seq/features")], what="features sequence")
+    for a, b, inp in ((gets[0], sv1, "video"), (gets[1], sv2, "video"), (gets[2], si1, "images"), (gets[3], si2, "images"), (gets[4], si3, "images")):
         g.link(a, 0, b, inp)
-    g.group("④ Results", [r1, r2, r3, r4, r5, sv1, sv2, si1, si2, si3], G_RESULT)
+    members = gets + [sv1, sv2, si1, si2, si3]
+    g.group(f"{num} Result (everything in output/face/)", members, G_RESULT)
+    return members
 
-    g.note((-660, HY - 60), (600, 560), """## Under the hood
 
-- **MediaPipe Face Landmarker** (core ComfyUI) finds faces with BlazeFace, then fits a 478-point mesh: outline, brows, eyes, irises, nose, lips. It runs per frame; *interpolate* fills the frames where it lost the face.
-- **Visualize** draws the mesh for checking. **Face Mask** fills regions of the mesh: the whole oval, or a custom set (eyes + lips here).
-- **Grow Mask With Blur** (KJNodes) grows and softens a whole batch of masks at once.
-- **Mask Composite (subtract)**: face minus features = skin only.""", title="Under the hood")
-    add_teaching_notes(g, {
-        "license": "Apache 2.0 (MediaPipe).",
-        "built_note": """## How this was built
+VIDEO_ROW_NOTE = """**VIDEO**: a clip with a face, visible and not tiny (about 1/10 of the frame or more). Profile views and hands over the face lose the track for those frames. The example is Ada speaking in the Waystation hall, from our sample film *The Cartographer* (made with **9-shots** and **4-video**)."""
 
-The face nodes are new core ComfyUI nodes (*Detect Face Landmarks*, *Visualize Face Landmarks*, *Draw Face Mask*), the same detector the **lipsync** workflow uses to crop to the face. No template uses them yet, so this one was built from the node descriptions: landmarks → mesh for checking, landmarks → masks for work.
 
-**Masks are just numbers per pixel**, so they combine with maths: *subtract* features from face = skin. *Add* would merge them; *multiply* keeps only the overlap.
+def face_track():
+    rows = [("Your video", VIDEO_ROW_NOTE, 480, [("VIDEO", "LoadVideo", 420, [("file", FACE_CLIP), ("upload", "image")], "a clip with a face", None)]),
+            ("Tracking", """**FACES**: how many faces to follow. 0 = all.
 
-**Try this**: *Features* set to lips only (a lipstick mask); GROW 30 and SOFTEN 15 for a mask that covers hair and ears too; *full* detector on a wide shot.""",
-        "next_note": """## Next →
+The tracker uses the **full-range** face detector (*detector_variant* **full**): it finds faces at any distance. *short* is MediaPipe's selfie-range detector: on a medium or wide shot it can miss the face and fit the mesh on the wall beside it (we saw exactly that on our sample clip), so keep it for faces that fill the frame. Frames where the face is lost (blur, a hand) are filled in from the frames around them (*interpolate*).""", 360,
+             [("FACES", "PrimitiveInt", 90, [("value", 1)], "0 = all", None)]),
+            ("Mask", """**GROW**: pixels added around the face outline (forehead and jaw edges are tight by default).
 
-- **Bruises, blood, makeup on this face**: **8-face-body/wounds** (prompted edit), or comp in Nuke with the skin sequence.
+**SOFTEN**: blur of the mask edge, in pixels, so a comp or an edit blends in. Both apply to the face and skin masks.""", 330,
+             [("GROW", "PrimitiveInt", 90, [("value", 8)], "pixels", None), ("SOFTEN", "PrimitiveFloat", 90, [("value", 4.0)], "pixels", None)])]
+    return house_workflow(
+        rows, models_hood(mediapipe_loader),
+        [body_step("Frames", "The video becomes frames, its sound and its frame rate.", ("VIDEO",), frames_body, w=650),
+         body_step("Track the face (MediaPipe)", """**MediaPipe Face Landmarker** finds the face with BlazeFace, then fits a **478-point mesh** (outline, brows, eyes, irises, nose, lips) on every frame. The mesh is drawn on the frames as a check video.""",
+                   ("FRAMES", "AUDIO", "FPS", "DETECTOR", "FACES"), track_body),
+         body_step("Make the masks", """**Draw Face Mask** fills regions of the mesh: the whole oval, or eyes + lips. **Grow Mask With Blur** grows and softens a whole batch at once; **face − features = skin**, where makeup, bruises or blood go. Masks are numbers per pixel, so they combine with maths.""",
+                   ("LANDMARKS", "GROW", "SOFTEN", "FPS"), masks_body),
+         face_result],
+        """# Face track · landmarks and masks on every frame
+
+Finds the face in every frame of a video (**MediaPipe**, 478 landmarks) and turns it into what VFX needs:
+
+- a **check video** with the face mesh drawn on;
+- a **face mask** (video + PNG sequence): the whole face, grown and softened;
+- a **skin mask**: the face *without* eyes and mouth, where makeup, bruises or blood go;
+- a **features mask**: just eyes and lips.
+
+No AI generation, so it takes seconds.
+
+## Read it left to right
+1. **CONTROL PANEL**: VIDEO, tracking, mask edge.
+2. **① Frames → ② Track the face → ③ Make the masks → ④ Result** (`output/face/`).""",
+        next_note="""## Next →
+
+- **Bruises, blood, makeup on this face**: **8-face-body/wounds**, or comp in Nuke with the skin sequence.
 - **Replace the whole person**: **8-face-body/replace**.
-- **A matte of the whole body**: **6-mattes**.
+- **A new line of dialogue**: **8-face-body/lipsync**.
+- **A matte of the whole body**: **6-mattes/draw-and-track**.""",
+        built="""## How this was built
 
-Results: `output/face/`.""",
-    }, hood_y=HY, right_x=RX + 1140)
-    return g
+The face nodes are core ComfyUI (*Detect Face Landmarks*, *Visualize Face Landmarks*, *Draw Face Mask*), the same detector the **lipsync** workflow uses to crop to the face. No template uses them yet, so this was built from the node descriptions: landmarks → mesh for checking, landmarks → masks for work.
+
+**Try this**: *features* set to lips only (a lipstick mask); GROW 30 and SOFTEN 15 for a mask that covers hair and ears; DETECTOR RANGE *full* on a wide shot.""",
+        license_="Apache 2.0 (MediaPipe).")
 
 
-REPLACE_PROMPT = ("A young East Asian woman with a short black bob, wearing a long bright yellow hooded raincoat, a green backpack and black rubber boots, "
-                  "holds a clear umbrella at a rainy city crossing, laughs and turns to look at the camera. People walk past in the rain, wet street, soft overcast light.")
+REPLACE_PROMPT = ("the young warden stands in the stone hall at night, looks into the camera and speaks quietly, then glances to his left "
+                  "towards the counter")
 
 
-def replace_character():
-    g = Graph()
-    g.note((-660, -60), (600, 1300), """# Replace / animate a character · SCAIL-2
-
-Give it a **video** (the motion) and a **picture of a character** (who you want to see).
-
-- **REPLACE** on (default): the person in the video **becomes your character**. The background, the camera and the other people stay. This is character (or face) replacement.
-- **REPLACE** off: **your character's picture comes to life** and moves the way the person in the video moves. This is motion transfer.
-
-SCAIL-2 tracks the person in both (SAM 3.1), colours each body part so it knows what goes where, and redraws the shot with Wan 2.1 14B.
-
-## How to use it
-1. **① Motion**: the video with the performance.
-2. **② Character**: a clear, full-body picture works best (a **5-sheets** character sheet frame is ideal).
-3. **③ Mode and prompt**: REPLACE on/off, and describe the result.
-4. **④ Quality**: size, FAST, seed.
-5. **Run**: about 3.4 s of video (81 frames) per run.""", title="START HERE")
-    n1 = g.note((0, 0), (400, 340), """**The performance.** One person, whole body or waist up, clearly visible. The first **81 frames** are used (3.4 s at 24 fps).
-
-**WHO (video)**: the word SAM uses to find them: *person*, *woman*, *the man in the coat*.""", title="Motion")
-    vid = g.node("LoadVideo", (CX, 0), (560, 420), [("file", FACE_CLIP), ("upload", "image")], title="MOTION VIDEO", style=USER)
-    who_v = g.node("PrimitiveStringMultiline", (CX, 450), (560, 80), [("value", "woman")], title="WHO (video)", style=USER)
-    sets1 = [g.set_("VIDEO", vid, 0, (CX, 570)), g.set_("WHO_VIDEO", who_v, 0, (CX + 280, 570))]
-    g.group("① Motion", [n1, vid, who_v] + sets1, G_STEP)
-
-    y = 720
-    n2 = g.note((0, y), (400, 340), """**Who you want to see.** A full-body picture on a plain background is easiest: the character from **5-sheets** works well.
-
-**WHO (picture)**: the word SAM uses to find them in this picture (usually *person*).""", title="Character")
-    ref = g.node("LoadImage", (CX, y), (560, 420), [("image", "replace_character.jpg"), ("upload", "image")], title="CHARACTER", style=USER)
-    who_r = g.node("PrimitiveStringMultiline", (CX, y + 450), (560, 80), [("value", "person")], title="WHO (picture)", style=USER)
-    sets2 = [g.set_("CHARACTER", ref, 0, (CX, y + 570)), g.set_("WHO_PICTURE", who_r, 0, (CX + 280, y + 570))]
-    g.group("② Character", [n2, ref, who_r] + sets2, G_STEP)
-
-    y = 1440
-    n3 = g.note((0, y), (400, 420), """**REPLACE**: on = swap the person in the video for your character (keeps the video's world). Off = animate the character's own picture with the video's motion.
-
-**PROMPT**: describe the *result*: the character's look and what happens, plus the setting (the video's for REPLACE, the picture's for animate). The masks decide *where*; the prompt and picture decide *what it looks like*.""", title="Mode and prompt")
-    mode = g.node("PrimitiveBoolean", (CX, y), (560, 70), [("value", True)], title="REPLACE (off: animate the picture)", style=USER)
-    prompt = g.node("PrimitiveStringMultiline", (CX, y + 110), (560, 240), [("value", REPLACE_PROMPT)], title="PROMPT", style=USER)
-    sets3 = [g.set_("REPLACE", mode, 0, (CX, y + 380)), g.set_("PROMPT", prompt, 0, (CX + 280, y + 380))]
-    g.group("③ Mode and prompt", [n3, mode, prompt] + sets3, G_STEP)
-
-    y = 2000
-    n4 = g.note((0, y), (400, 380), """**HEIGHT**: output height in pixels; the width follows the video's shape. 512 is the model's home (fast, ~4 min); 720 is sharper and about twice as slow.
-
-**FAST** (default on): Lightx2v distill LoRA, 6 steps. Off = 40 steps with real CFG: ~7× slower.
-
-**SEED**: a different take.""", title="Quality")
-    height = g.node("PrimitiveInt", (CX, y), (560, 80), [("value", 512)], title="HEIGHT", style=USER)
-    fast = g.node("PrimitiveBoolean", (CX, y + 120), (560, 70), [("value", True)], title="FAST (6 steps)", style=USER)
-    seed = g.node("PrimitiveInt", (CX, y + 230), (560, 90), [("value", 7), ("control_after_generate", "randomize")], title="SEED", style=USER)
-    sets4 = [g.set_("HEIGHT", height, 0, (CX, y + 360)), g.set_("FAST", fast, 0, (CX + 280, y + 360)), g.set_("SEED", seed, 0, (CX, y + 410))]
-    g.group("④ Quality", [n4, height, fast, seed] + sets4, G_STEP)
-
-    HY = 2560
-    gv, gh = g.get("VIDEO", (0, HY)), g.get("HEIGHT", (0, HY + 50))
-    comps = g.node("GetVideoComponents", (0, HY + 100), (340, 140), [], title="Video → frames")
-    take = g.node("ImageFromBatch", (0, HY + 280), (340, 100), [("batch_index", 0), ("length", 81)], title="First 81 frames")
-    size = g.node("GetImageSize", (0, HY + 420), (340, 100), [])
-    wexp = g.node("ComfyMathExpression", (0, HY + 560), (340, 120), [("expression", "round(a / b * c / 32) * 32")], title="width (keeps the shape)", sockets=M3)
-    hexp = g.node("ComfyMathExpression", (0, HY + 720), (340, 120), [("expression", "(a // 32) * 32")], title="height (multiple of 32)", sockets=M1)
-    resize = g.node("ResizeImageMaskNode", (0, HY + 880), (340, 160), [("resize_type", "scale dimensions"), ("resize_type.width", 768), ("resize_type.height", 512),
-                                                                      ("resize_type.crop", "center"), ("scale_method", "area")], title="Frames at the work size")
-    g.link(gv, 0, comps, "video")
-    g.link(comps, 0, take, "image")
-    g.link(take, 0, size, "image")
-    g.link(size, 0, wexp, "values.a", "INT")
-    g.link(size, 1, wexp, "values.b", "INT")
-    g.link(gh, 0, wexp, "values.c", "INT")
-    g.link(gh, 0, hexp, "values.a", "INT")
-    g.link(take, 0, resize, "input")
-    g.link(wexp, 1, resize, "resize_type.width", "INT")
-    g.link(hexp, 1, resize, "resize_type.height", "INT")
-    hs = [g.set_("FRAMES", resize, 0, (0, HY + 1080)), g.set_("AUDIO", comps, 1, (240, HY + 1080)), g.set_("FPS", comps, 2, (0, HY + 1130))]
-    g.group("Frames", [gv, gh, comps, take, size, wexp, hexp, resize] + hs, G_HOOD)
-
-    x = 520
-    gf, gc, gwv, gwp, grp = (g.get(n, (x, HY + i * 50)) for i, n in enumerate(("FRAMES", "CHARACTER", "WHO_VIDEO", "WHO_PICTURE", "REPLACE")))
-    sam = g.node("CheckpointLoaderSimple", (x + 260, HY), (360, 100), [("ckpt_name", "sam3.1_multiplex_fp16.safetensors")],
+def replace_loaders(g, x, y):
+    sam = g.node("CheckpointLoaderSimple", (x, y), (440, 110), [("ckpt_name", "sam3.1_multiplex_fp16.safetensors")], what="loads SAM 3.1, finds the people",
                  models=hf("Comfy-Org/sam3.1", "checkpoints/sam3.1_multiplex_fp16.safetensors", "checkpoints"))
-    tv = g.node("CLIPTextEncode", (x + 260, HY + 140), (360, 90), [("text", "")], title="word (video)")
-    tp = g.node("CLIPTextEncode", (x + 260, HY + 270), (360, 90), [("text", "")], title="word (picture)")
-    trv = g.node("SAM3_VideoTrack", (x + 260, HY + 400), (360, 200), [("detection_threshold", 0.5), ("max_objects", 1), ("detect_interval", 1)], title="Track the performer")
-    trp = g.node("SAM3_VideoTrack", (x + 260, HY + 640), (360, 200), [("detection_threshold", 0.5), ("max_objects", 1), ("detect_interval", 1)], title="Find the character")
-    colors = g.node("SCAIL2ColoredMask", (x + 260, HY + 880), (360, 160), [("object_indices", ""), ("sort_by", "left_to_right"), ("replacement_mode", True)],
-                    title="Coloured identity masks")
-    g.link(sam, 1, tv, "clip")
-    g.link(gwv, 0, tv, "text", "STRING")
-    g.link(sam, 1, tp, "clip")
-    g.link(gwp, 0, tp, "text", "STRING")
-    g.link(gf, 0, trv, "images")
-    g.link(sam, 0, trv, "model")
-    g.link(tv, 0, trv, "conditioning")
-    g.link(gc, 0, trp, "images")
-    g.link(sam, 0, trp, "model")
-    g.link(tp, 0, trp, "conditioning")
-    g.link(trv, 0, colors, "driving_track_data")
-    g.link(trp, 0, colors, "ref_track_data")
-    g.link(grp, 0, colors, "replacement_mode", "BOOLEAN")
-    ms = [g.set_("POSE_MASK", colors, 0, (x + 260, HY + 1080)), g.set_("REF_MASK", colors, 1, (x + 520, HY + 1080))]
-    g.group("Track · SAM 3.1 in both", [gf, gc, gwv, gwp, grp, sam, tv, tp, trv, trp, colors] + ms, G_HOOD)
-
-    x = 1320
-    gets = {n: g.get(n, (x, HY + i * 50)) for i, n in enumerate(("FRAMES", "CHARACTER", "POSE_MASK", "REF_MASK", "PROMPT", "REPLACE", "FAST", "SEED"))}
-    unet = g.node("UNETLoader", (x + 260, HY), (380, 90), [("unet_name", "wan2.1_14B_SCAIL_2_int8_convrot.safetensors"), ("weight_dtype", "default")],
-                  title="SCAIL-2 (Wan 2.1 14B, int8)", models=hf("Comfy-Org/SCAIL-2", "diffusion_models/wan2.1_14B_SCAIL_2_int8_convrot.safetensors", "diffusion_models"))
-    dpo = g.node("LoraLoaderModelOnly", (x + 260, HY + 130), (380, 90), [("lora_name", "wan2.1_SCAIL_2_DPO_lora_bf16.safetensors"), ("strength_model", 1.0)],
-                 title="DPO LoRA (quality)", models=hf("Comfy-Org/SCAIL-2", "loras/wan2.1_SCAIL_2_DPO_lora_bf16.safetensors", "loras"))
-    lx = g.node("LoraLoaderModelOnly", (x + 260, HY + 260), (380, 90), [("lora_name", "lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors"), ("strength_model", 0.8)],
-                title="Lightx2v LoRA (speed)", models=hf("Kijai/WanVideo_comfy", "Lightx2v/lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors", "loras"))
-    msw = g.node("ComfySwitchNode", (x + 260, HY + 390), (380, 100), [("switch", True)], title="FAST? +speed LoRA : quality only")
-    shift = g.node("ModelSamplingSD3", (x + 260, HY + 530), (380, 70), [("shift", 5.0)])
-    clip = g.node("CLIPLoader", (x + 260, HY + 640), (380, 110), [("clip_name", "umt5_xxl_fp8_e4m3fn_scaled.safetensors"), ("type", "wan"), ("device", "default")],
+    unet = g.node("UNETLoader", (x, y + 160), (440, 90), [("unet_name", "wan2.1_14B_SCAIL_2_int8_convrot.safetensors"), ("weight_dtype", "default")],
+                  what="loads SCAIL-2 (Wan 2.1 14B, int8)", models=hf("Comfy-Org/SCAIL-2", "diffusion_models/wan2.1_14B_SCAIL_2_int8_convrot.safetensors", "diffusion_models"))
+    dpo = g.node("LoraLoaderModelOnly", (x, y + 300), (440, 90), [("lora_name", "wan2.1_SCAIL_2_DPO_lora_bf16.safetensors"), ("strength_model", 1.0)],
+                 what="adds the DPO LoRA (quality)", models=hf("Comfy-Org/SCAIL-2", "loras/wan2.1_SCAIL_2_DPO_lora_bf16.safetensors", "loras"))
+    lx = g.node("LoraLoaderModelOnly", (x, y + 440), (440, 90), [("lora_name", "lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors"), ("strength_model", 0.8)],
+                what="adds the Lightx2v LoRA (FAST)", models=hf("Kijai/WanVideo_comfy", "Lightx2v/lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors", "loras"))
+    clip = g.node("CLIPLoader", (x, y + 580), (440, 110), [("clip_name", "umt5_xxl_fp8_e4m3fn_scaled.safetensors"), ("type", "wan"), ("device", "default")],
+                  what="loads the text encoder (umT5)",
                   models=hf("Comfy-Org/Wan_2.1_ComfyUI_repackaged", "split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors", "text_encoders"))
-    pos = g.node("CLIPTextEncode", (x + 260, HY + 790), (380, 90), [("text", "")], title="Prompt")
-    neg = g.node("CLIPTextEncode", (x + 260, HY + 920), (380, 90), [("text", "")], title="Negative (empty)")
-    cv = g.node("CLIPVisionLoader", (x + 260, HY + 1050), (380, 60), [("clip_name", "clip_vision_h.safetensors")],
+    cv = g.node("CLIPVisionLoader", (x, y + 740), (440, 60), [("clip_name", "clip_vision_h.safetensors")], what="loads CLIP vision (sees the character)",
                 models=hf("Comfy-Org/Wan_2.1_ComfyUI_repackaged", "split_files/clip_vision/clip_vision_h.safetensors", "clip_vision"))
-    cve = g.node("CLIPVisionEncode", (x + 260, HY + 1150), (380, 80), [("crop", "none")], title="Character, as CLIP vision")
-    vae = g.node("VAELoader", (x + 260, HY + 1270), (380, 60), [("vae_name", "Wan2_1_VAE_bf16.safetensors")],
+    vae = g.node("VAELoader", (x, y + 850), (440, 60), [("vae_name", "Wan2_1_VAE_bf16.safetensors")], what="loads the Wan VAE",
                  models=hf("Kijai/WanVideo_comfy", "Wan2_1_VAE_bf16.safetensors", "vae"))
     g.link(unet, 0, dpo, "model")
     g.link(dpo, 0, lx, "model")
-    g.link(dpo, 0, msw, "on_false")
-    g.link(lx, 0, msw, "on_true")
+    return [sam, unet, dpo, lx, clip, cv, vae, g.set_("SAM_MODEL", sam, 0, (x + 470, y + 10)), g.set_("SAM_CLIP", sam, 1, (x + 470, y + 60)),
+            g.set_("SCAIL_QUALITY", dpo, 0, (x + 470, y + 310)), g.set_("SCAIL_FAST", lx, 0, (x + 470, y + 450)), g.set_("WAN_CLIP", clip, 0, (x + 470, y + 590)),
+            g.set_("WAN_VISION", cv, 0, (x + 470, y + 750)), g.set_("WAN_VAE", vae, 0, (x + 470, y + 860))]
+
+
+def rp_track_body(g, x, y, gets):
+    tv = g.node("CLIPTextEncode", (x, y), (380, 90), [("text", "")], what="WHO (video), for SAM")
+    tp = g.node("CLIPTextEncode", (x, y + 130), (380, 90), [("text", "")], what="WHO (picture), for SAM")
+    trv = g.node("SAM3_VideoTrack", (x, y + 260), (380, 200), [("detection_threshold", 0.5), ("max_objects", 1), ("detect_interval", 1)], what="tracks the performer")
+    trp = g.node("SAM3_VideoTrack", (x, y + 500), (380, 200), [("detection_threshold", 0.5), ("max_objects", 1), ("detect_interval", 1)], what="finds the character")
+    colors = g.node("SCAIL2ColoredMask", (x, y + 740), (380, 160), [("object_indices", ""), ("sort_by", "left_to_right"), ("replacement_mode", True)],
+                    what="coloured identity masks")
+    g.link(gets["SAM_CLIP"], 0, tv, "clip")
+    g.link(gets["WHO_VIDEO"], 0, tv, "text", "STRING")
+    g.link(gets["SAM_CLIP"], 0, tp, "clip")
+    g.link(gets["WHO_PICTURE"], 0, tp, "text", "STRING")
+    g.link(gets["FRAMES"], 0, trv, "images")
+    g.link(gets["SAM_MODEL"], 0, trv, "model")
+    g.link(tv, 0, trv, "conditioning")
+    g.link(gets["CHARACTER"], 0, trp, "images")
+    g.link(gets["SAM_MODEL"], 0, trp, "model")
+    g.link(tp, 0, trp, "conditioning")
+    g.link(trv, 0, colors, "driving_track_data")
+    g.link(trp, 0, colors, "ref_track_data")
+    g.link(gets["REPLACE"], 0, colors, "replacement_mode", "BOOLEAN")
+    return [tv, tp, trv, trp, colors, g.set_("POSE_MASK", colors, 0, (x, y + 940)), g.set_("REF_MASK", colors, 1, (x + 200, y + 940))]
+
+
+def rp_model_body(g, x, y, gets):
+    msw = g.node("ComfySwitchNode", (x, y), (380, 100), [("switch", True)], what="FAST? +speed LoRA : quality only")
+    shift = g.node("ModelSamplingSD3", (x, y + 140), (380, 70), [("shift", 5.0)], what="sampling shift 5")
+    pos = g.node("CLIPTextEncode", (x, y + 250), (380, 90), [("text", "")], what="the prompt")
+    neg = g.node("CLIPTextEncode", (x, y + 380), (380, 90), [("text", "")], what="negative (empty)")
+    cve = g.node("CLIPVisionEncode", (x, y + 510), (380, 80), [("crop", "none")], what="the character, as CLIP vision")
+    size2 = g.node("GetImageSize", (x, y + 630), (380, 100), [], what="size and length")
+    x2 = x + 420
+    scail = g.node("WanSCAILToVideo", (x2, y), (360, 470), [("width", 768), ("height", 512), ("length", 81), ("batch_size", 1), ("pose_strength", 1.0),
+                                                           ("pose_start", 0.0), ("pose_end", 1.0), ("video_frame_offset", 0), ("previous_frame_count", 5),
+                                                           ("replacement_mode", True)], what="SCAIL-2 conditioning")
+    steps_q = g.node("PrimitiveInt", (x2, y + 510), (170, 80), [("value", 40)], what="steps (quality)")
+    steps_f = g.node("PrimitiveInt", (x2 + 190, y + 510), (170, 80), [("value", 6)], what="steps (fast)")
+    cfg_q = g.node("PrimitiveFloat", (x2, y + 630), (170, 80), [("value", 5.0)], what="cfg (quality)")
+    cfg_f = g.node("PrimitiveFloat", (x2 + 190, y + 630), (170, 80), [("value", 1.0)], what="cfg (fast)")
+    ssw = g.node("ComfySwitchNode", (x2, y + 750), (360, 100), [("switch", True)], what="FAST? 6 : 40 steps")
+    csw = g.node("ComfySwitchNode", (x2, y + 890), (360, 100), [("switch", True)], what="FAST? cfg 1 : 5")
+    x3 = x2 + 400
+    sched = g.node("BasicScheduler", (x3, y), (360, 130), [("scheduler", "simple"), ("steps", 6), ("denoise", 1.0)], what="the steps")
+    sel = g.node("KSamplerSelect", (x3, y + 170), (360, 60), [("sampler_name", "euler")], what="euler")
+    samp = g.node("SamplerCustom", (x3, y + 270), (360, 260), [("add_noise", True), ("noise_seed", 7), ("control_after_generate", "fixed"), ("cfg", 1.0)],
+                  what="redraws the shot")
+    dec = g.node("VAEDecode", (x3, y + 570), (360, 50), [], what="latent → frames")
+    out = g.node("CreateVideo", (x3, y + 660), (360, 100), [("fps", 24.0)], what="the result video")
+    stitch = g.node("ImageStitch", (x3, y + 800), (360, 160), [("direction", "right"), ("match_image_size", True), ("spacing_width", 0), ("spacing_color", "white")],
+                    what="before | after")
+    cmp = g.node("CreateVideo", (x3, y + 1000), (360, 100), [("fps", 24.0)], what="compare video")
+    g.link(gets["SCAIL_QUALITY"], 0, msw, "on_false")
+    g.link(gets["SCAIL_FAST"], 0, msw, "on_true")
     g.link(gets["FAST"], 0, msw, "switch", "BOOLEAN")
     g.link(msw, 0, shift, "model")
-    g.link(clip, 0, pos, "clip")
-    g.link(gets["PROMPT"], 0, pos, "text", "STRING")
-    g.link(clip, 0, neg, "clip")
-    g.link(cv, 0, cve, "clip_vision")
+    g.link(gets["WAN_CLIP"], 0, pos, "clip")
+    g.link(gets["FINAL_PROMPT"], 0, pos, "text", "STRING")
+    g.link(gets["WAN_CLIP"], 0, neg, "clip")
+    g.link(gets["WAN_VISION"], 0, cve, "clip_vision")
     g.link(gets["CHARACTER"], 0, cve, "image")
-
-    x2 = x + 680
-    size2 = g.node("GetImageSize", (x2, HY), (340, 100), [])
-    scail = g.node("WanSCAILToVideo", (x2, HY + 140), (340, 470), [("width", 768), ("height", 512), ("length", 81), ("batch_size", 1), ("pose_strength", 1.0),
-                                                                  ("pose_start", 0.0), ("pose_end", 1.0), ("video_frame_offset", 0), ("previous_frame_count", 5),
-                                                                  ("replacement_mode", True)], title="SCAIL-2 conditioning")
-    steps_q = g.node("PrimitiveInt", (x2, HY + 650), (160, 80), [("value", 40)], title="steps (quality)")
-    steps_f = g.node("PrimitiveInt", (x2 + 180, HY + 650), (160, 80), [("value", 6)], title="steps (fast)")
-    cfg_q = g.node("PrimitiveFloat", (x2, HY + 770), (160, 80), [("value", 5.0)], title="cfg (quality)")
-    cfg_f = g.node("PrimitiveFloat", (x2 + 180, HY + 770), (160, 80), [("value", 1.0)], title="cfg (fast)")
-    ssw = g.node("ComfySwitchNode", (x2, HY + 890), (340, 100), [("switch", True)], title="FAST? 6 : 40 steps")
-    csw = g.node("ComfySwitchNode", (x2, HY + 1030), (340, 100), [("switch", True)], title="FAST? cfg 1 : 5")
     g.link(gets["FRAMES"], 0, size2, "image")
     g.link(pos, 0, scail, "positive")
     g.link(neg, 0, scail, "negative")
-    g.link(vae, 0, scail, "vae")
+    g.link(gets["WAN_VAE"], 0, scail, "vae")
     g.link(gets["FRAMES"], 0, scail, "pose_video")
     g.link(gets["POSE_MASK"], 0, scail, "pose_video_mask")
     g.link(gets["CHARACTER"], 0, scail, "reference_image")
@@ -319,17 +239,6 @@ SCAIL-2 tracks the person in both (SAM 3.1), colours each body part so it knows 
     g.link(cfg_q, 0, csw, "on_false")
     g.link(cfg_f, 0, csw, "on_true")
     g.link(gets["FAST"], 0, csw, "switch", "BOOLEAN")
-
-    x3 = x2 + 380
-    sched = g.node("BasicScheduler", (x3, HY), (340, 130), [("scheduler", "simple"), ("steps", 6), ("denoise", 1.0)])
-    sel = g.node("KSamplerSelect", (x3, HY + 170), (340, 60), [("sampler_name", "euler")])
-    samp = g.node("SamplerCustom", (x3, HY + 270), (340, 260), [("add_noise", True), ("noise_seed", 7), ("control_after_generate", "fixed"), ("cfg", 1.0)])
-    dec = g.node("VAEDecode", (x3, HY + 570), (340, 50), [])
-    out = g.node("CreateVideo", (x3, HY + 660), (340, 100), [("fps", 24.0)], title="Result video")
-    gfps2 = g.get("FPS", (x3, HY + 800))
-    stitch = g.node("ImageStitch", (x3, HY + 850), (340, 160), [("direction", "right"), ("match_image_size", True), ("spacing_width", 0), ("spacing_color", "white")],
-                    title="Before | after")
-    cmp = g.node("CreateVideo", (x3, HY + 1050), (340, 100), [("fps", 24.0)], title="Compare video")
     g.link(shift, 0, sched, "model")
     g.link(ssw, 0, sched, "steps", "INT")
     g.link(shift, 0, samp, "model")
@@ -341,50 +250,91 @@ SCAIL-2 tracks the person in both (SAM 3.1), colours each body part so it knows 
     g.link(gets["SEED"], 0, samp, "noise_seed", "INT")
     g.link(csw, 0, samp, "cfg", "FLOAT")
     g.link(samp, 0, dec, "samples")
-    g.link(vae, 0, dec, "vae")
+    g.link(gets["WAN_VAE"], 0, dec, "vae")
     g.link(dec, 0, out, "images")
-    g.link(gfps2, 0, out, "fps", "FLOAT")
+    g.link(gets["FPS"], 0, out, "fps", "FLOAT")
     g.link(gets["FRAMES"], 0, stitch, "image1")
     g.link(dec, 0, stitch, "image2")
     g.link(stitch, 0, cmp, "images")
-    g.link(gfps2, 0, cmp, "fps", "FLOAT")
-    rs = [g.set_("RESULT", out, 0, (x3, HY + 1190)), g.set_("COMPARE", cmp, 0, (x3, HY + 1240))]
-    g.group("Model · SCAIL-2 (Wan 2.1 14B)", list(gets.values()) + [unet, dpo, lx, msw, shift, clip, pos, neg, cv, cve, vae, size2, scail, steps_q, steps_f, cfg_q, cfg_f,
-                                                                   ssw, csw, sched, sel, samp, dec, out, gfps2, stitch, cmp] + rs, G_HOOD)
+    g.link(gets["FPS"], 0, cmp, "fps", "FLOAT")
+    return [msw, shift, pos, neg, cve, size2, scail, steps_q, steps_f, cfg_q, cfg_f, ssw, csw, sched, sel, samp, dec, out, stitch, cmp,
+            g.set_("RESULT", out, 0, (x3, y + 1140)), g.set_("COMPARE", cmp, 0, (x3 + 200, y + 1140))]
 
-    RX = 1100
-    r1, r2 = g.get("RESULT", (RX, 0)), g.get("COMPARE", (RX, 700))
-    sv1 = g.node("SaveVideo", (RX + 260, 0), (900, 640), [("filename_prefix", "face/replaced"), ("format", "auto"), ("format.codec", "auto")], title="RESULT (saved)")
-    sv2 = g.node("SaveVideo", (RX + 260, 700), (900, 400), [("filename_prefix", "face/replaced_compare"), ("format", "auto"), ("format.codec", "auto")],
-                 title="BEFORE | AFTER (saved)")
-    g.link(r1, 0, sv1, "video")
-    g.link(r2, 0, sv2, "video")
-    g.group("⑤ Result", [r1, r2, sv1, sv2], G_RESULT)
 
-    g.note((-660, HY - 60), (600, 600), """## Under the hood
+def two_video_result(prefix_a, what_a, prefix_b, what_b, a="RESULT", b="COMPARE"):
+    def step(g, x, y, num):
+        gets = [g.get(a, (x, 0)), g.get(b, (x, 700))]
+        s1 = g.node("SaveVideo", (x + 270, 0), (900, 640), [("filename_prefix", prefix_a), ("format", "auto"), ("format.codec", "auto")], what=what_a)
+        s2 = g.node("SaveVideo", (x + 270, 700), (900, 420), [("filename_prefix", prefix_b), ("format", "auto"), ("format.codec", "auto")], what=what_b)
+        g.link(gets[0], 0, s1, "video")
+        g.link(gets[1], 0, s2, "video")
+        members = gets + [s1, s2]
+        g.group(f"{num} Result", members, G_RESULT)
+        return members
+    return step
 
-- **Frames**: the first 81 frames, resized to HEIGHT with the video's shape (multiples of 32).
-- **Track**: SAM 3.1 finds the performer in every frame and the character in the picture. **SCAIL-2 Coloured Mask** paints each identity's body parts in matching colours: that's how the model knows which part of the character goes where. In REPLACE the video's background is white (keep it); in animate it's black (use the picture's world).
-- **Model**: Wan 2.1 14B fine-tuned as SCAIL-2, with a DPO LoRA (quality) and, when FAST, the Lightx2v LoRA (6 steps, no CFG). It's conditioned on the prompt, the frames (pose), the masks and the character (pixels + CLIP vision).
-- One sampling pass → decode → video, and a before | after video side by side.""", title="Under the hood")
-    add_teaching_notes(g, {
-        "license": "Apache 2.0 (SCAIL-2, Wan 2.1), SAM License (SAM 3.1).",
-        "built_note": """## How this was built
 
-ComfyUI's template **SCAIL-2 Character Replacement (int8)**, unpacked from its two subgraphs: this is the *Base* one (segment 1). The template's *Extend* subgraph continues a clip in 76-frame steps from the last 5 frames (`previous_frames`, `video_frame_offset`): for longer shots, open the template and chain extends.
+def replace_character():
+    rows = [("Motion", """**MOTION VIDEO**: the performance. One person, whole body or waist up, clearly visible. The first **81 frames** are used (3.4 s at 24 fps). The example is Ada speaking in the Waystation hall.
 
-Changed: the size follows the video's shape, REPLACE drives both the mask colours and the model, FAST switches LoRA + steps + cfg together, and there's a before | after video.
+**WHO (video)**: the word SAM uses to find them: *person*, *woman*, *the man in the coat*.""", 640,
+             [("MOTION_VIDEO", "LoadVideo", 420, [("file", FACE_CLIP), ("upload", "image")], "the performance", [("VIDEO", 0)]),
+              ("WHO_VIDEO", "PrimitiveStringMultiline", 80, [("value", "woman")], "who to replace", None)]),
+            ("Character", """**CHARACTER**: who you want to see. A full-body picture on a plain background is easiest: a frame of a **5-sheets** character sheet works well. The example is the Warden, the young keeper of the Waystation.
 
-**Try this**: REPLACE off with the same prompt rewritten for the picture's setting (a grey studio); WHO *umbrella* to see what happens when the word finds the wrong thing; HEIGHT 720.""",
-        "next_note": """## Next →
+**WHO (picture)**: the word SAM uses to find them in this picture (usually *person*).""", 640,
+             [("CHARACTER", "LoadImage", 420, [("image", "replace_warden.jpg"), ("upload", "image")], "who you want to see", None),
+              ("WHO_PICTURE", "PrimitiveStringMultiline", 80, [("value", "person")], "usually person", None)]),
+            ("Mode and prompt", """**REPLACE**: on = swap the person in the video for your character (keeps the video's world). Off = animate the character's own picture with the video's motion.
 
-- **Matte the new character**: **6-mattes**.
+**PROMPT**: the *result*: the character's look and what happens, in the setting. The masks decide *where*; the prompt and picture decide *what it looks like*. With the **PROMPT HELPER** on, an idea is enough.""", 520,
+             [("REPLACE", "PrimitiveBoolean", 70, [("value", True)], "off = animate the picture", None),
+              ("PROMPT", "PrimitiveStringMultiline", 200, [("value", REPLACE_PROMPT)], "the result (an idea is enough with the helper)", None)]),
+            helper_row("Type what should happen and it **looks at the video's first frame and your character** and writes the full description: the character's exact look, the action, the place. For REPLACE off, write the prompt yourself (helper Off)."),
+            ("Quality", """**HEIGHT**: output height in pixels; the width follows the video's shape. 512 is the model's home (fast, ~4 min); 720 is sharper and about twice as slow.
+
+**FAST** (default on): Lightx2v distill LoRA, 6 steps. Off = 40 steps with real CFG: ~7× slower.
+
+**SEED**: a different take.""", 440,
+             [("HEIGHT", "PrimitiveInt", 90, [("value", 512)], "pixels", None), ("FAST", "PrimitiveBoolean", 70, [("value", True)], "6 steps", None),
+              ("SEED", "PrimitiveInt", 100, [("value", 7), ("control_after_generate", "randomize")], "another take", None)])]
+    return house_workflow(
+        rows, shot_hood(replace_loaders, helper=helper_text("replace_helper"), finish=False),
+        [body_step("Frames", "The first **81 frames**, resized to HEIGHT with the video's shape (multiples of 32). The first frame goes to the helper.",
+                   ("VIDEO", "HEIGHT"), sized_frames(32), w=650),
+         lambda g, x, y, n: prompt_step(g, x, y, title=f"{n} Write the prompt", canvas=False, stack=("FIRST_FRAME", "CHARACTER"), what_for="the shot"),
+         body_step("Track the people (SAM 3.1)", """**SAM 3.1** finds the performer in every frame and the character in the picture. **SCAIL-2 Coloured Mask** paints each one's body parts in matching colours: that's how the model knows which part of the character goes where. REPLACE keeps the video's background; animate uses the picture's.""",
+                   ("FRAMES", "CHARACTER", "WHO_VIDEO", "WHO_PICTURE", "REPLACE", "SAM_MODEL", "SAM_CLIP"), rp_track_body, w=650),
+         body_step("Make the shot (SCAIL-2)", """**Wan 2.1 14B** fine-tuned as **SCAIL-2**, with a DPO LoRA (quality) and, when FAST, the Lightx2v LoRA (6 steps, no CFG). It's conditioned on the prompt, the frames (the pose), the masks and the character (pixels + CLIP vision). One pass, then a before | after video side by side.""",
+                   ("FRAMES", "CHARACTER", "POSE_MASK", "REF_MASK", "FINAL_PROMPT", "REPLACE", "FAST", "SEED", "FPS",
+                    "SCAIL_QUALITY", "SCAIL_FAST", "WAN_CLIP", "WAN_VISION", "WAN_VAE"), rp_model_body),
+         two_video_result("face/replaced", "the result (saved)", "face/replaced_compare", "before | after (saved)")],
+        """# Replace / animate a character · SCAIL-2
+
+Give it a **video** (the motion) and a **picture of a character** (who you want to see).
+
+- **REPLACE** on (default): the person in the video **becomes your character**. The background, the camera and the other people stay: character (or face) replacement.
+- **REPLACE** off: **your character's picture comes to life** and moves the way the person in the video moves: motion transfer.
+
+## Read it left to right
+1. **CONTROL PANEL**: the video, the character, REPLACE, PROMPT (an idea is enough with the helper), quality.
+2. **① Frames → ② Write the prompt → ③ Track the people → ④ Make the shot → ⑤ Result** (`output/face/`).
+
+About 3.4 s of video (81 frames) per run, ~4 min at 512 with FAST (RTX 3090).""",
+        next_note="""## Next →
+
+- **Matte the new character**: **6-mattes/draw-and-track**.
 - **Upscale the result**: **7-finish/upscale-video**.
-- **Change details** (a bruise, blood): **8-face-body/wounds**.
+- **A bruise or a cut**: **8-face-body/wounds**.
+- **A new line of dialogue**: **8-face-body/lipsync**.""",
+        built="""## How this was built
 
-Results: `output/face/`.""",
-    }, hood_y=HY, right_x=RX + 1240)
-    return g
+ComfyUI's template **SCAIL-2 Character Replacement (int8)**, unpacked into the house layout: the *Base* subgraph (segment 1). The template's *Extend* subgraph continues a clip in 76-frame steps from the last 5 frames: for longer shots, open the template and chain extends.
+
+Changed: the size follows the video's shape, REPLACE drives both the mask colours and the model, FAST switches LoRA + steps + CFG together, a before | after video, and the **prompt helper** writes the description from the first frame and the character.
+
+**Try this**: REPLACE off with a prompt for the picture's setting (a grey studio); HEIGHT 720.""",
+        license_="Apache 2.0 (SCAIL-2, Wan 2.1), SAM License (SAM 3.1).")
 
 
 WAN_NEGATIVE = ("色调艳丽，过曝，静态，细节模糊不清，字幕，风格，作品，画作，画面，静止，整体发灰，最差质量，低质量，JPEG压缩残留，丑陋的，残缺的，多余的手指，画得不好的手部，"
@@ -394,543 +344,457 @@ TASKS = [("Edit", "You are a helpful assistant specialized in video editing."),
          ("Change the action", "You are a helpful assistant for editing. You may need to adjust the subject's action or position."),
          ("Change the style", "You are a helpful assistant for editing. You might need to adjust the video's style, lighting, colors, textures, "
                               "and the subject's pose or action.")]
-WOUND_PROMPT = ("Give the woman a realistic swollen dark purple and blue bruise on her left cheekbone, like she was punched, and a small bleeding cut "
-                "through her right eyebrow with a little dried blood. Realistic skin, natural injury makeup. Keep her face, expression, hair, clothes, umbrella, "
-                "motion, the background and the lighting exactly the same.")
+WOUND_PROMPT = ("she has a two-day-old bruise on her left cheekbone: slightly swollen skin with a muted blue-grey and yellowish tint, "
+                "and a small dark scab on the cheekbone, subtle and realistic, her skin texture still visible")
+TASK_LIBRARY = "\n".join(f"TASK · {n}:: {s}" for n, s in TASKS)
 
 
-def wounds():
-    g = Graph()
-    g.note((-660, -60), (600, 1250), """# Wounds, bruises, blood · a prompted edit on video
+def sized_frames(mult, length=81, w0=768, h0=512):
+    """Video → the first `length` frames at HEIGHT with the video's shape (multiples of mult). Sets FRAMES, FPS, AUDIO, FIRST_FRAME."""
+    def body(g, x, y, gets):
+        comps = g.node("GetVideoComponents", (x, y), (380, 140), [], what="video → frames")
+        take = g.node("ImageFromBatch", (x, y + 180), (380, 100), [("batch_index", 0), ("length", length)], what=f"the first {length} frames")
+        size = g.node("GetImageSize", (x, y + 320), (380, 100), [], what="their size")
+        wexp = g.node("ComfyMathExpression", (x + 420, y), (360, 120), [("expression", f"round(a / b * c / {mult}) * {mult}")], what="width (keeps the shape)",
+                      sockets=M3)
+        hexp = g.node("ComfyMathExpression", (x + 420, y + 160), (360, 120), [("expression", f"(a // {mult}) * {mult}")], what=f"height (multiple of {mult})",
+                      sockets=M1)
+        resize = g.node("ResizeImageMaskNode", (x + 420, y + 320), (360, 160), [("resize_type", "scale dimensions"), ("resize_type.width", w0),
+                                                                                ("resize_type.height", h0), ("resize_type.crop", "center"), ("scale_method", "area")],
+                        what="frames at the work size")
+        first = g.node("ImageFromBatch", (x + 420, y + 520), (360, 100), [("batch_index", 0), ("length", 1)], what="the first frame (for the helper)")
+        g.link(gets["VIDEO"], 0, comps, "video")
+        g.link(comps, 0, take, "image")
+        g.link(take, 0, size, "image")
+        g.link(size, 0, wexp, "values.a", "INT")
+        g.link(size, 1, wexp, "values.b", "INT")
+        g.link(gets["HEIGHT"], 0, wexp, "values.c", "INT")
+        g.link(gets["HEIGHT"], 0, hexp, "values.a", "INT")
+        g.link(take, 0, resize, "input")
+        g.link(wexp, 1, resize, "resize_type.width", "INT")
+        g.link(hexp, 1, resize, "resize_type.height", "INT")
+        g.link(resize, 0, first, "image")
+        return [comps, take, size, wexp, hexp, resize, first, g.set_("FRAMES", resize, 0, (x + 420, y + 660)), g.set_("FPS", comps, 2, (x + 620, y + 660)),
+                g.set_("FIRST_FRAME", first, 0, (x + 420, y + 710)), g.set_("AUDIO", comps, 1, (x + 620, y + 710))]
+    return body
 
-Describe a change and Bernini-R makes it **through the whole clip**, following the face as it moves: bruises, cuts, blood, dirt, sweat, makeup, scars.
 
-**ONLY CHANGE THE FACE** (default on) pastes the edit back **inside a tracked face mask** (MediaPipe, like **face-track**), so nothing else in the shot can drift: the background, hair and clothes stay the original pixels.
-
-## How to use it
-1. **① Video**: a clip with a face. The first 81 frames (3.4 s) are used.
-2. **② The edit**: say what to add *and* what to keep.
-3. **③ Limit and quality**: face-only on/off, size, FAST, seed.
-4. **Run**: about 3–4 minutes. Saved to `output/face/`.
-
-For a **still image**, use **2-edit/edit** with a painted mask: same idea, seconds instead of minutes.""", title="START HERE")
-    n1 = g.note((0, 0), (400, 300), """**The clip.** Faces that stay fairly visible edit best. A result from **4-video** or **8-face-body/replace** works too.""", title="Your video")
-    vid = g.node("LoadVideo", (CX, 0), (560, 420), [("file", FACE_CLIP), ("upload", "image")], title="VIDEO", style=USER)
-    s_vid = g.set_("VIDEO", vid, 0, (CX, 450))
-    g.group("① Video", [n1, vid, s_vid], G_STEP)
-
-    y = 600
-    n2 = g.note((0, y), (400, 560), """**EDIT**: what to add, *where* (left cheek, above the right eyebrow: the person's left/right) and **what must stay the same**. Bernini follows the instruction literally, so say "keep … the same".
-
-**TASK** tells the model which kind of edit it is:
-- **Edit**: add, remove or change something.
-- **Edit from the first frame** (default): the change is decided on frame 1 and carried through: the steadiest for marks on skin.
-- **Change the action** / **Change the style**: moves or restyles the subject (not for wounds).
-
-The tasks are the lines of **TASKS** on the right: add your own line and option to experiment.""", title="The edit")
-    task = g.node("CustomCombo", (CX, y), (560, 150), [("choice", TASKS[1][0]), ("index", 1)] + [(f"option{i + 1}", n) for i, (n, _) in enumerate(TASKS)]
-                  + [(f"option{len(TASKS) + 1}", "")], title="TASK", style=USER)
-    edit = g.node("PrimitiveStringMultiline", (CX, y + 190), (560, 240), [("value", WOUND_PROMPT)], title="EDIT", style=USER)
-    lib = g.node("PrimitiveStringMultiline", (CX + 600, y), (420, 430), [("value", "\n".join(f"{n}:: {s}" for n, s in TASKS))], title="TASKS (name:: system prompt)")
-    sets2 = [g.set_("TASK", task, 0, (CX, y + 460)), g.set_("EDIT", edit, 0, (CX + 280, y + 460)), g.set_("TASKS", lib, 0, (CX + 600, y + 460))]
-    g.group("② The edit", [n2, task, edit, lib] + sets2, G_STEP)
-
-    y = 1320
-    n3 = g.note((0, y), (400, 420), """**ONLY CHANGE THE FACE**: on = the edit is kept only inside the tracked face (grown by FACE MARGIN pixels, soft edge). Off = the whole frame is Bernini's output (for edits on clothes, hands, the scene).
-
-**HEIGHT**: 480 (fast) to 720; the width follows the video.
-
-**FAST** (default on): Lightx2v LoRA, 6 steps, no CFG, ~6 min on a 3090. Off = 40 steps with CFG 5: tested at 73 min for this clip with no visible gain, so leave it on.""", title="Limit and quality")
-    only = g.node("PrimitiveBoolean", (CX, y), (560, 70), [("value", True)], title="ONLY CHANGE THE FACE", style=USER)
-    margin = g.node("PrimitiveInt", (CX, y + 110), (560, 80), [("value", 24)], title="FACE MARGIN (pixels)", style=USER)
-    height = g.node("PrimitiveInt", (CX, y + 230), (560, 80), [("value", 480)], title="HEIGHT", style=USER)
-    fast = g.node("PrimitiveBoolean", (CX, y + 350), (560, 70), [("value", True)], title="FAST (6 steps)", style=USER)
-    seed = g.node("PrimitiveInt", (CX, y + 460), (560, 90), [("value", 7), ("control_after_generate", "randomize")], title="SEED", style=USER)
-    sets3 = [g.set_("ONLY_FACE", only, 0, (CX, y + 590)), g.set_("MARGIN", margin, 0, (CX + 280, y + 590)), g.set_("HEIGHT", height, 0, (CX, y + 640)),
-             g.set_("FAST", fast, 0, (CX + 280, y + 640)), g.set_("SEED", seed, 0, (CX, y + 690))]
-    g.group("③ Limit and quality", [n3, only, margin, height, fast, seed] + sets3, G_STEP)
-
-    HY = 2160
-    gv, gh = g.get("VIDEO", (0, HY)), g.get("HEIGHT", (0, HY + 50))
-    comps = g.node("GetVideoComponents", (0, HY + 100), (340, 140), [], title="Video → frames")
-    take = g.node("ImageFromBatch", (0, HY + 280), (340, 100), [("batch_index", 0), ("length", 81)], title="First 81 frames")
-    size = g.node("GetImageSize", (0, HY + 420), (340, 100), [])
-    wexp = g.node("ComfyMathExpression", (0, HY + 560), (340, 120), [("expression", "round(a / b * c / 16) * 16")], title="width (keeps the shape)", sockets=M3)
-    hexp = g.node("ComfyMathExpression", (0, HY + 720), (340, 120), [("expression", "(a // 16) * 16")], title="height (multiple of 16)", sockets=M1)
-    resize = g.node("ResizeImageMaskNode", (0, HY + 880), (340, 160), [("resize_type", "scale dimensions"), ("resize_type.width", 720), ("resize_type.height", 480),
-                                                                      ("resize_type.crop", "center"), ("scale_method", "area")], title="Frames at the work size")
-    g.link(gv, 0, comps, "video")
-    g.link(comps, 0, take, "image")
-    g.link(take, 0, size, "image")
-    g.link(size, 0, wexp, "values.a", "INT")
-    g.link(size, 1, wexp, "values.b", "INT")
-    g.link(gh, 0, wexp, "values.c", "INT")
-    g.link(gh, 0, hexp, "values.a", "INT")
-    g.link(take, 0, resize, "input")
-    g.link(wexp, 1, resize, "resize_type.width", "INT")
-    g.link(hexp, 1, resize, "resize_type.height", "INT")
-    hs = [g.set_("FRAMES", resize, 0, (0, HY + 1080)), g.set_("AUDIO", comps, 1, (240, HY + 1080)), g.set_("FPS", comps, 2, (0, HY + 1130))]
-    g.group("Frames", [gv, gh, comps, take, size, wexp, hexp, resize] + hs, G_HOOD)
-
-    x = 520
-    gt, ge, gl = (g.get(n, (x, HY + i * 50)) for i, n in enumerate(("TASK", "EDIT", "TASKS")))
-    pat = g.node("StringReplace", (x + 260, HY), (360, 160), [("string", "^NAME:: (.*)$"), ("find", "NAME"), ("replace", "")], title="Pattern for the chosen task")
-    pick = g.node("RegexExtract", (x + 260, HY + 200), (360, 250), [("string", ""), ("regex_pattern", ""), ("mode", "First Group"), ("case_insensitive", False),
-                                                                     ("multiline", True), ("dotall", False), ("group_index", 1)], title="Its system prompt")
-    full = g.node("StringConcatenate", (x + 260, HY + 490), (360, 160), [("string_a", ""), ("string_b", ""), ("delimiter", " ")], title="System prompt + your edit")
-    g.link(gt, 0, pat, "replace", "STRING")
-    g.link(gl, 0, pick, "string", "STRING")
-    g.link(pat, 0, pick, "regex_pattern", "STRING")
-    g.link(pick, 0, full, "string_a", "STRING")
-    g.link(ge, 0, full, "string_b", "STRING")
-    s_full = g.set_("FULL_PROMPT", full, 0, (x + 260, HY + 690))
-    g.group("Prompt", [gt, ge, gl, pat, pick, full, s_full], G_HOOD)
-
-    x = 1220
-    gets = {n: g.get(n, (x, HY + i * 50)) for i, n in enumerate(("FRAMES", "FULL_PROMPT", "FAST", "SEED"))}
-    hi = g.node("UNETLoader", (x + 260, HY), (400, 90), [("unet_name", "wan2.2_bernini_r_high_noise_fp8_scaled.safetensors"), ("weight_dtype", "default")],
-                title="Bernini-R high noise (layout)", models=hf("Comfy-Org/Bernini-R", "diffusion_models/wan2.2_bernini_r_high_noise_fp8_scaled.safetensors", "diffusion_models"))
-    lo = g.node("UNETLoader", (x + 260, HY + 130), (400, 90), [("unet_name", "wan2.2_bernini_r_low_noise_fp8_scaled.safetensors"), ("weight_dtype", "default")],
-                title="Bernini-R low noise (detail)", models=hf("Comfy-Org/Bernini-R", "diffusion_models/wan2.2_bernini_r_low_noise_fp8_scaled.safetensors", "diffusion_models"))
+def wounds_loaders(g, x, y):
+    R = "Comfy-Org/Bernini-R"
     LX = "lightx2v_T2V_14B_cfg_step_distill_v2_lora_rank64_bf16.safetensors"
-    lhi = g.node("LoraLoaderModelOnly", (x + 260, HY + 260), (400, 90), [("lora_name", LX), ("strength_model", 3.0)], title="Lightx2v on high (3.0)",
+    hi = g.node("UNETLoader", (x, y), (440, 90), [("unet_name", "wan2.2_bernini_r_high_noise_fp8_scaled.safetensors"), ("weight_dtype", "default")],
+                what="loads Bernini-R high noise (the layout)", models=hf(R, "diffusion_models/wan2.2_bernini_r_high_noise_fp8_scaled.safetensors", "diffusion_models"))
+    lo = g.node("UNETLoader", (x, y + 140), (440, 90), [("unet_name", "wan2.2_bernini_r_low_noise_fp8_scaled.safetensors"), ("weight_dtype", "default")],
+                what="loads Bernini-R low noise (the detail)", models=hf(R, "diffusion_models/wan2.2_bernini_r_low_noise_fp8_scaled.safetensors", "diffusion_models"))
+    lhi = g.node("LoraLoaderModelOnly", (x, y + 280), (440, 90), [("lora_name", LX), ("strength_model", 3.0)], what="Lightx2v on high, 3.0 (FAST)",
                  models=hf("Kijai/WanVideo_comfy", f"Lightx2v/{LX}", "loras"))
-    llo = g.node("LoraLoaderModelOnly", (x + 260, HY + 390), (400, 90), [("lora_name", LX), ("strength_model", 1.5)], title="Lightx2v on low (1.5)")
-    shi = g.node("ComfySwitchNode", (x + 260, HY + 520), (400, 100), [("switch", True)], title="FAST? high + LoRA : high")
-    slo = g.node("ComfySwitchNode", (x + 260, HY + 660), (400, 100), [("switch", True)], title="FAST? low + LoRA : low")
-    clip = g.node("CLIPLoader", (x + 260, HY + 800), (400, 110), [("clip_name", "umt5_xxl_fp8_e4m3fn_scaled.safetensors"), ("type", "wan"), ("device", "default")],
+    llo = g.node("LoraLoaderModelOnly", (x, y + 420), (440, 90), [("lora_name", LX), ("strength_model", 1.5)], what="Lightx2v on low, 1.5 (FAST)")
+    clip = g.node("CLIPLoader", (x, y + 560), (440, 110), [("clip_name", "umt5_xxl_fp8_e4m3fn_scaled.safetensors"), ("type", "wan"), ("device", "default")],
+                  what="loads the text encoder (umT5)",
                   models=hf("Comfy-Org/Wan_2.1_ComfyUI_repackaged", "split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors", "text_encoders"))
-    pos = g.node("CLIPTextEncode", (x + 260, HY + 950), (400, 90), [("text", "")], title="Prompt")
-    neg = g.node("CLIPTextEncode", (x + 260, HY + 1080), (400, 120), [("text", WAN_NEGATIVE)], title="Negative (Wan's standard list)")
-    vae = g.node("VAELoader", (x + 260, HY + 1240), (400, 60), [("vae_name", "Wan2_1_VAE_bf16.safetensors")],
+    vae = g.node("VAELoader", (x, y + 720), (440, 60), [("vae_name", "Wan2_1_VAE_bf16.safetensors")], what="loads the Wan VAE",
                  models=hf("Kijai/WanVideo_comfy", "Wan2_1_VAE_bf16.safetensors", "vae"))
-    for a, b in ((hi, lhi), (lo, llo)):
-        g.link(a, 0, b, "model")
-    g.link(hi, 0, shi, "on_false")
-    g.link(lhi, 0, shi, "on_true")
-    g.link(lo, 0, slo, "on_false")
-    g.link(llo, 0, slo, "on_true")
-    g.link(gets["FAST"], 0, shi, "switch", "BOOLEAN")
-    g.link(gets["FAST"], 0, slo, "switch", "BOOLEAN")
-    g.link(clip, 0, pos, "clip")
-    g.link(gets["FULL_PROMPT"], 0, pos, "text", "STRING")
-    g.link(clip, 0, neg, "clip")
+    g.link(hi, 0, lhi, "model")
+    g.link(lo, 0, llo, "model")
+    m = [hi, lo, lhi, llo, clip, vae, g.set_("HIGH", hi, 0, (x + 470, y + 10)), g.set_("LOW", lo, 0, (x + 470, y + 150)),
+         g.set_("HIGH_FAST", lhi, 0, (x + 470, y + 290)), g.set_("LOW_FAST", llo, 0, (x + 470, y + 430)), g.set_("WAN_CLIP", clip, 0, (x + 470, y + 570)),
+         g.set_("WAN_VAE", vae, 0, (x + 470, y + 730))]
+    return m + mediapipe_loader(g, x, g.bottom(m) + 80)
 
-    x2 = x + 700
-    size2 = g.node("GetImageSize", (x2, HY), (340, 100), [])
+
+def wd_task_body(g, x, y, gets):
+    nodes, words = lookup(g, x, y, "TASK", gets["TASK"], gets["TASK_LIBRARY"], "its system prompt")
+    full = g.node("StringFormat", (x, y + 280), (710, 150), [("f_string", "{a} {b}")], what="system prompt + your edit", sockets=str_sockets(2))
+    g.link(words, 0, full, "values.a")
+    g.link(gets["FINAL_EDIT"], 0, full, "values.b")
+    return [*nodes, full, g.set_("FULL_PROMPT", full, 0, (x, y + 470))]
+
+
+def wd_model_body(g, x, y, gets):
+    shi = g.node("ComfySwitchNode", (x, y), (380, 100), [("switch", True)], what="FAST? high + LoRA : high")
+    slo = g.node("ComfySwitchNode", (x, y + 140), (380, 100), [("switch", True)], what="FAST? low + LoRA : low")
+    pos = g.node("CLIPTextEncode", (x, y + 280), (380, 90), [("text", "")], what="the prompt")
+    neg = g.node("CLIPTextEncode", (x, y + 410), (380, 120), [("text", WAN_NEGATIVE)], what="negative (Wan's standard list)")
+    x2 = x + 420
+    size2 = g.node("GetImageSize", (x2, y), (360, 100), [], what="size and length")
     BC = [("width", 720), ("height", 480), ("length", 81), ("batch_size", 1), ("ref_max_size", 848)]
     BS = [{"name": "positive", "type": "CONDITIONING"}, {"name": "negative", "type": "CONDITIONING"}, {"name": "vae", "type": "VAE"},
           {"name": "source_video", "type": "IMAGE", "shape": 7}, {"name": "reference_video", "type": "IMAGE", "shape": 7},
           {"name": "reference_images.reference_image_0", "type": "IMAGE", "shape": 7, "label": "reference_image_0"}]
-    cond = g.node("BerniniConditioning", (x2, HY + 140), (340, 260), BC, title="Bernini conditioning (source video)", sockets=BS)
+    cond = g.node("BerniniConditioning", (x2, y + 140), (360, 260), BC, what="your clip as in-context frames", sockets=BS)
     st = {}
     for i, (k, v, ty) in enumerate((("steps (quality)", 40, "PrimitiveInt"), ("steps (fast)", 6, "PrimitiveInt"), ("split at (quality)", 20, "PrimitiveInt"),
                                     ("split at (fast)", 3, "PrimitiveInt"), ("cfg (quality)", 5.0, "PrimitiveFloat"), ("cfg (fast)", 1.0, "PrimitiveFloat"))):
-        st[k] = g.node(ty, (x2 + (i % 2) * 180, HY + 440 + (i // 2) * 110), (160, 80), [("value", v)], title=k)
+        st[k] = g.node(ty, (x2 + (i % 2) * 190, y + 440 + (i // 2) * 110), (170, 80), [("value", v)], what=k)
     sw = {}
     for j, (name, a, b) in enumerate((("FAST? 6 : 40 steps", "steps (quality)", "steps (fast)"), ("FAST? split 3 : 20", "split at (quality)", "split at (fast)"),
                                       ("FAST? cfg 1 : 5", "cfg (quality)", "cfg (fast)"))):
-        sw[name] = g.node("ComfySwitchNode", (x2, HY + 790 + j * 140), (340, 100), [("switch", True)], title=name)
+        sw[name] = g.node("ComfySwitchNode", (x2, y + 790 + j * 140), (360, 100), [("switch", True)], what=name)
         g.link(st[a], 0, sw[name], "on_false")
         g.link(st[b], 0, sw[name], "on_true")
         g.link(gets["FAST"], 0, sw[name], "switch", "BOOLEAN")
+    x3 = x2 + 400
+    sched = g.node("BasicScheduler", (x3, y), (360, 130), [("scheduler", "simple"), ("steps", 6), ("denoise", 1.0)], what="the steps")
+    split = g.node("SplitSigmas", (x3, y + 170), (360, 80), [("step", 3)], what="high steps | low steps")
+    sel = g.node("KSamplerSelect", (x3, y + 290), (360, 60), [("sampler_name", "res_multistep")], what="res_multistep")
+    s1 = g.node("SamplerCustom", (x3, y + 390), (360, 260), [("add_noise", True), ("noise_seed", 7), ("control_after_generate", "fixed"), ("cfg", 1.0)],
+                what="1 · high noise: the layout")
+    s2 = g.node("SamplerCustom", (x3, y + 690), (360, 260), [("add_noise", False), ("noise_seed", 0), ("control_after_generate", "fixed"), ("cfg", 1.0)],
+                what="2 · low noise: the detail")
+    dec = g.node("VAEDecode", (x3, y + 990), (360, 50), [], what="latent → frames")
+    g.link(gets["HIGH"], 0, shi, "on_false")
+    g.link(gets["HIGH_FAST"], 0, shi, "on_true")
+    g.link(gets["LOW"], 0, slo, "on_false")
+    g.link(gets["LOW_FAST"], 0, slo, "on_true")
+    g.link(gets["FAST"], 0, shi, "switch", "BOOLEAN")
+    g.link(gets["FAST"], 0, slo, "switch", "BOOLEAN")
+    g.link(gets["WAN_CLIP"], 0, pos, "clip")
+    g.link(gets["FULL_PROMPT"], 0, pos, "text", "STRING")
+    g.link(gets["WAN_CLIP"], 0, neg, "clip")
     g.link(gets["FRAMES"], 0, size2, "image")
     g.link(pos, 0, cond, "positive")
     g.link(neg, 0, cond, "negative")
-    g.link(vae, 0, cond, "vae")
+    g.link(gets["WAN_VAE"], 0, cond, "vae")
     g.link(gets["FRAMES"], 0, cond, "source_video")
     g.link(size2, 0, cond, "width", "INT")
     g.link(size2, 1, cond, "height", "INT")
     g.link(size2, 2, cond, "length", "INT")
-
-    x3 = x2 + 380
-    sched = g.node("BasicScheduler", (x3, HY), (340, 130), [("scheduler", "simple"), ("steps", 6), ("denoise", 1.0)])
-    split = g.node("SplitSigmas", (x3, HY + 170), (340, 80), [("step", 3)], title="High steps | low steps")
-    sel = g.node("KSamplerSelect", (x3, HY + 290), (340, 60), [("sampler_name", "res_multistep")])
-    s1 = g.node("SamplerCustom", (x3, HY + 390), (340, 260), [("add_noise", True), ("noise_seed", 7), ("control_after_generate", "fixed"), ("cfg", 1.0)],
-                title="1 · high noise: the layout")
-    s2 = g.node("SamplerCustom", (x3, HY + 690), (340, 260), [("add_noise", False), ("noise_seed", 0), ("control_after_generate", "fixed"), ("cfg", 1.0)],
-                title="2 · low noise: the detail")
-    dec = g.node("VAEDecode", (x3, HY + 990), (340, 50), [])
-    g.link(lo, 0, sched, "model")
+    g.link(gets["LOW"], 0, sched, "model")
     g.link(sw["FAST? 6 : 40 steps"], 0, sched, "steps", "INT")
     g.link(sched, 0, split, "sigmas")
     g.link(sw["FAST? split 3 : 20"], 0, split, "step", "INT")
-    for s, model, sig in ((s1, shi, 0), (s2, slo, 1)):
-        g.link(model, 0, s, "model")
-        g.link(cond, 0, s, "positive")
-        g.link(cond, 1, s, "negative")
-        g.link(sel, 0, s, "sampler")
-        g.link(split, sig, s, "sigmas")
-        g.link(sw["FAST? cfg 1 : 5"], 0, s, "cfg", "FLOAT")
+    for smp, model, sig in ((s1, shi, 0), (s2, slo, 1)):
+        g.link(model, 0, smp, "model")
+        g.link(cond, 0, smp, "positive")
+        g.link(cond, 1, smp, "negative")
+        g.link(sel, 0, smp, "sampler")
+        g.link(split, sig, smp, "sigmas")
+        g.link(sw["FAST? cfg 1 : 5"], 0, smp, "cfg", "FLOAT")
     g.link(cond, 2, s1, "latent_image")
     g.link(gets["SEED"], 0, s1, "noise_seed", "INT")
     g.link(s1, 0, s2, "latent_image")
     g.link(s2, 0, dec, "samples")
-    g.link(vae, 0, dec, "vae")
-    s_ed = g.set_("EDITED", dec, 0, (x3, HY + 1080))
-    g.group("Model · Bernini-R (Wan 2.2, two experts)", list(gets.values()) + [hi, lo, lhi, llo, shi, slo, clip, pos, neg, vae, size2, cond] + list(st.values())
-            + list(sw.values()) + [sched, split, sel, s1, s2, dec, s_ed], G_HOOD)
+    g.link(gets["WAN_VAE"], 0, dec, "vae")
+    return [shi, slo, pos, neg, size2, cond, *st.values(), *sw.values(), sched, split, sel, s1, s2, dec, g.set_("EDITED", dec, 0, (x3, y + 1080))]
 
-    x4 = x3 + 420
-    gf, ged, go, gm, ga, gfps = (g.get(n, (x4, HY + i * 50)) for i, n in enumerate(("FRAMES", "EDITED", "ONLY_FACE", "MARGIN", "AUDIO", "FPS")))
-    det = g.node("LoadMediaPipeFaceLandmarker", (x4 + 260, HY), (360, 70), [("model_name", "mediapipe_face_fp32.safetensors")],
-                 models=hf("Comfy-Org/mediapipe", "detection/mediapipe_face_fp32.safetensors", "detection"))
-    lm = g.node("MediaPipeFaceLandmarker", (x4 + 260, HY + 110), (360, 200), [("detector_variant", "short"), ("num_faces", 1), ("min_confidence", 0.5),
-                                                                             ("missing_frame_fallback", "interpolate")], title="Track the face")
-    fm = g.node("MediaPipeFaceMask", (x4 + 260, HY + 350), (360, 90), [("regions", "all")], title="Face mask")
-    grow = g.node("GrowMaskWithBlur", (x4 + 260, HY + 480), (360, 300), [("expand", 24), ("incremental_expandrate", 0.0), ("tapered_corners", True), ("flip_input", False),
-                                                                         ("blur_radius", 8.0), ("lerp_alpha", 1.0), ("decay_factor", 1.0), ("fill_holes", False)],
-                   title="Grow + soften")
-    paste = g.node("ImageCompositeMasked", (x4 + 260, HY + 820), (360, 160), [("x", 0), ("y", 0), ("resize_source", False)], title="Edit inside the face only")
-    osw = g.node("ComfySwitchNode", (x4 + 660, HY), (340, 100), [("switch", True)], title="ONLY FACE? pasted : whole frame")
-    out = g.node("CreateVideo", (x4 + 660, HY + 140), (340, 100), [("fps", 24.0)], title="Result video")
-    stitch = g.node("ImageStitch", (x4 + 660, HY + 280), (340, 160), [("direction", "right"), ("match_image_size", True), ("spacing_width", 0), ("spacing_color", "white")],
-                    title="Before | after")
-    cmp = g.node("CreateVideo", (x4 + 660, HY + 480), (340, 100), [("fps", 24.0)], title="Compare video")
-    g.link(det, 0, lm, "face_detection_model")
-    g.link(gf, 0, lm, "image")
+
+def wd_face_body(g, x, y, gets):
+    lm = g.node("MediaPipeFaceLandmarker", (x, y), (380, 200), [("detector_variant", "full"), ("num_faces", 1), ("min_confidence", 0.5),
+                                                                ("missing_frame_fallback", "interpolate")], what="tracks the face (original frames)")
+    fm = g.node("MediaPipeFaceMask", (x, y + 240), (380, 90), [("regions", "all")], what="the face mask")
+    grow = g.node("GrowMaskWithBlur", (x, y + 370), (380, 300), [("expand", 24), ("incremental_expandrate", 0.0), ("tapered_corners", True), ("flip_input", False),
+                                                                 ("blur_radius", 8.0), ("lerp_alpha", 1.0), ("decay_factor", 1.0), ("fill_holes", False)],
+                   what="grown by FACE MARGIN, soft edge")
+    paste = g.node("ImageCompositeMasked", (x, y + 710), (380, 160), [("x", 0), ("y", 0), ("resize_source", False)], what="the edit inside the face only")
+    osw = g.node("ComfySwitchNode", (x + 420, y), (360, 100), [("switch", True)], what="ONLY FACE? pasted : whole frame")
+    out = g.node("CreateVideo", (x + 420, y + 140), (360, 100), [("fps", 24.0)], what="the result video")
+    stitch = g.node("ImageStitch", (x + 420, y + 280), (360, 160), [("direction", "right"), ("match_image_size", True), ("spacing_width", 0), ("spacing_color", "white")],
+                    what="before | after")
+    cmp = g.node("CreateVideo", (x + 420, y + 480), (360, 100), [("fps", 24.0)], what="compare video")
+    g.link(gets["DETECTOR"], 0, lm, "face_detection_model")
+    g.link(gets["FRAMES"], 0, lm, "image")
     g.link(lm, 0, fm, "face_landmarks")
     g.link(fm, 0, grow, "mask")
-    g.link(gm, 0, grow, "expand", "INT")
-    g.link(gf, 0, paste, "destination")
-    g.link(ged, 0, paste, "source")
+    g.link(gets["MARGIN"], 0, grow, "expand", "INT")
+    g.link(gets["FRAMES"], 0, paste, "destination")
+    g.link(gets["EDITED"], 0, paste, "source")
     g.link(grow, 0, paste, "mask")
-    g.link(ged, 0, osw, "on_false")
+    g.link(gets["EDITED"], 0, osw, "on_false")
     g.link(paste, 0, osw, "on_true")
-    g.link(go, 0, osw, "switch", "BOOLEAN")
+    g.link(gets["ONLY_FACE"], 0, osw, "switch", "BOOLEAN")
     g.link(osw, 0, out, "images")
-    g.link(gfps, 0, out, "fps", "FLOAT")
-    g.link(gf, 0, stitch, "image1")
+    g.link(gets["FPS"], 0, out, "fps", "FLOAT")
+    g.link(gets["FRAMES"], 0, stitch, "image1")
     g.link(osw, 0, stitch, "image2")
     g.link(stitch, 0, cmp, "images")
-    g.link(gfps, 0, cmp, "fps", "FLOAT")
-    rs = [g.set_("RESULT", out, 0, (x4 + 660, HY + 620)), g.set_("COMPARE", cmp, 0, (x4 + 660, HY + 670))]
-    g.group("Keep it on the face", [gf, ged, go, gm, ga, gfps, det, lm, fm, grow, paste, osw, out, stitch, cmp] + rs, G_HOOD)
+    g.link(gets["FPS"], 0, cmp, "fps", "FLOAT")
+    return [lm, fm, grow, paste, osw, out, stitch, cmp, g.set_("RESULT", out, 0, (x + 420, y + 620)), g.set_("COMPARE", cmp, 0, (x + 420, y + 670))]
 
-    RX = 1700
-    r1, r2 = g.get("RESULT", (RX, 0)), g.get("COMPARE", (RX, 700))
-    sv1 = g.node("SaveVideo", (RX + 260, 0), (900, 640), [("filename_prefix", "face/wounds"), ("format", "auto"), ("format.codec", "auto")], title="RESULT (saved)")
-    sv2 = g.node("SaveVideo", (RX + 260, 700), (900, 400), [("filename_prefix", "face/wounds_compare"), ("format", "auto"), ("format.codec", "auto")],
-                 title="BEFORE | AFTER (saved)")
-    g.link(r1, 0, sv1, "video")
-    g.link(r2, 0, sv2, "video")
-    g.group("④ Result", [r1, r2, sv1, sv2], G_RESULT)
 
-    g.note((-660, HY - 60), (600, 600), """## Under the hood
+def wounds():
+    rows = [("Your video", VIDEO_ROW_NOTE + " The first 81 frames (3.4 s) are used. Pick a clip where the face is **big in frame** (a close-up): on a medium shot the face is a few hundred pixels and the bruise barely reads.", 520,
+             [("VIDEO", "LoadVideo", 420, [("file", "wounds_ada.mp4"), ("upload", "image")], "a clip with a face", None)]),
+            ("The edit", """**EDIT**: what to add and where (on the person's own left or right). With the **PROMPT HELPER** on, an idea is enough: it looks at the first frame and writes the full instruction, including **what must stay the same** (Bernini follows instructions literally). With the helper Off, write that part yourself: *keep her face, hair, clothes, motion and the background exactly the same*.
 
-- **Frames**: the first 81, at HEIGHT with the video's shape (multiples of 16).
-- **Prompt**: the TASK's system prompt (picked from the TASKS list with a regex) + your EDIT. Bernini-R was trained with these task lines in front of the instruction.
-- **Model**: Wan 2.2 has two experts: **high noise** decides the layout in the first steps, **low noise** paints the detail in the rest (SplitSigmas cuts the schedule between them). The source video enters as in-context frames through **Bernini Conditioning**.
-- **Keep it on the face**: MediaPipe tracks the face in the original frames; the edited frames are pasted back only inside that mask.""", title="Under the hood")
-    add_teaching_notes(g, {
-        "license": "Apache 2.0 (Bernini-R, Wan 2.2), Apache 2.0 (MediaPipe).",
-        "built_note": """## How this was built
+**TASK**: the kind of edit.
+- **Edit** (default): add, remove or change something, on every frame from the first.
+- **Edit from the first frame**: Bernini's *content propagation*: frame 1 stays as it is and the change spreads in from it, so a wound appears partway through. Use it when the first frame is already edited.
+- **Change the action** / **Change the style**: moves or restyles the subject (not for wounds).""", 760,
+             [("EDIT", "PrimitiveStringMultiline", 200, [("value", WOUND_PROMPT)], "what to add (an idea is enough with the helper)", None),
+              ("TASK", "CustomCombo", 110, combo([n for n, _ in TASKS], 0), "the kind of edit", [("TASK", 0)])]),
+            helper_row("Type the wound (*a black eye and a split lip*) and it **looks at the first frame** and writes the precise instruction: colour, size, which side, and everything that must stay the same."),
+            ("Limit and quality", """**ONLY CHANGE THE FACE**: on = the edit is kept only inside the tracked face (grown by FACE MARGIN, soft edge), so the background, hair and clothes stay the original pixels. Off = the whole frame is Bernini's output (for edits on clothes, hands, the scene).
 
-ComfyUI's template **Bernini-R Video Editing**, unpacked: the two-expert Wan 2.2 sampler, the turbo switches and the task-line picker (the template does it by line number; here by name, so you can add tasks). Reference images and reference video (outfit swaps, inserting a clip) are left out to keep it about edits; open the template for those.
+**HEIGHT**: 480 (fast) to 720; the width follows the video.
 
-Added: the face-only paste-back with the **face-track** nodes, so a local edit can't change the rest of the shot.
+**FAST** (default on): Lightx2v LoRA, 6 steps, ~6 min on a 3090. Off = 40 steps with CFG 5: tested at 73 min with no visible gain.""", 560,
+             [("ONLY_CHANGE_THE_FACE", "PrimitiveBoolean", 70, [("value", True)], "keep everything else", [("ONLY_FACE", 0)]),
+              ("FACE_MARGIN", "PrimitiveInt", 90, [("value", 24)], "pixels", [("MARGIN", 0)]),
+              ("HEIGHT", "PrimitiveInt", 90, [("value", 480)], "pixels", None),
+              ("FAST", "PrimitiveBoolean", 70, [("value", True)], "6 steps", None),
+              ("SEED", "PrimitiveInt", 100, [("value", 7), ("control_after_generate", "randomize")], "another take", None)])]
+    return house_workflow(
+        rows, shot_hood(wounds_loaders, helper=helper_text("wound_helper"), finish=False,
+                        texts=[("TASK_LIBRARY", TASK_LIBRARY, "TASK LIBRARY: TASK · Name:: the system prompt Bernini was trained with")]),
+        [body_step("Frames", "The first **81 frames**, at HEIGHT with the video's shape (multiples of 16). The first frame goes to the helper.",
+                   ("VIDEO", "HEIGHT"), sized_frames(16, w0=720, h0=480), w=650),
+         lambda g, x, y, n: prompt_step(g, x, y, title=f"{n} Write the edit", image="FIRST_FRAME", canvas=False, prompt="EDIT", out="FINAL_EDIT",
+                                        what_for="the edit"),
+         body_step("Add the task line", "The **TASK**'s system prompt (from **TASK LIBRARY**) goes in front of your edit: Bernini-R was trained with these lines.",
+                   ("TASK", "TASK_LIBRARY", "FINAL_EDIT"), wd_task_body, w=650),
+         body_step("Edit the clip (Bernini-R)", """**Wan 2.2** has two experts: **high noise** decides the layout in the first steps, **low noise** paints the detail (SplitSigmas cuts the schedule between them). Your clip enters as in-context frames through **Bernini Conditioning**. FAST switches the LoRAs, steps and CFG together.""",
+                   ("FRAMES", "FULL_PROMPT", "FAST", "SEED", "HIGH", "LOW", "HIGH_FAST", "LOW_FAST", "WAN_CLIP", "WAN_VAE"), wd_model_body),
+         body_step("Keep it on the face", "**MediaPipe** tracks the face in the original frames (like **face-track**); with ONLY CHANGE THE FACE on, the edited frames are pasted back only inside that mask, so nothing else in the shot can drift.",
+                   ("FRAMES", "EDITED", "ONLY_FACE", "MARGIN", "FPS", "DETECTOR"), wd_face_body, w=650),
+         two_video_result("face/wounds", "the result (saved)", "face/wounds_compare", "before | after (saved)")],
+        """# Wounds, bruises, blood · a prompted edit on video
 
-**Try this**: EDIT "add light stubble and a black eye"; ONLY CHANGE THE FACE off and compare the background; TASK *Edit from the first frame*.""",
-        "next_note": """## Next →
+Describe a change and **Bernini-R** makes it **through the whole clip**, following the face as it moves: bruises, cuts, blood, dirt, sweat, makeup, scars.
+
+**ONLY CHANGE THE FACE** (default on) pastes the edit back **inside a tracked face mask**, so the background, hair and clothes stay the original pixels.
+
+## Read it left to right
+1. **CONTROL PANEL**: VIDEO, the EDIT (an idea is enough with the helper), TASK, limit and quality.
+2. **① Frames → ② Write the edit → ③ Add the task line → ④ Edit the clip → ⑤ Keep it on the face → ⑥ Result** (`output/face/`).
+
+About 7½ minutes for 81 frames with FAST on (RTX 3090). For a **still**, use **2-edit/edit** with a painted mask: same idea, seconds instead of minutes.""",
+        next_note="""## Next →
 
 - **Upscale it**: **7-finish/upscale-video**.
-- **A still version**: **2-edit/edit** with a painted mask.
-- **Masks for compositing the effect by hand**: **8-face-body/face-track** (skin mask).
+- **The lens and film look**: **7-finish/lens-film-finish (video)**.
+- **Masks to comp the effect by hand**: **8-face-body/face-track** (skin mask).""",
+        built="""## How this was built
 
-Results: `output/face/`.""",
-    }, hood_y=HY, right_x=RX + 1240)
-    return g
+ComfyUI's template **Bernini-R Video Editing**, unpacked into the house layout: the two-expert Wan 2.2 sampler, the turbo switches and the task-line picker (by name, so you can add tasks to **TASK LIBRARY**). Reference images and reference video (outfit swaps) are left out to keep it about edits; open the template for those.
+
+Added: the face-only paste-back with the **face-track** nodes, and the **prompt helper**, which sees the first frame and writes Bernini's literal instruction.
+
+**Try this**: EDIT *light stubble and a black eye*; ONLY CHANGE THE FACE off and compare the background.""",
+        license_="Apache 2.0 (Bernini-R, Wan 2.2, MediaPipe).")
+
+
+def body_loaders(g, x, y):
+    sam = g.node("CheckpointLoaderSimple", (x, y), (440, 110), [("ckpt_name", "sam3.1_multiplex_fp16.safetensors")], what="loads SAM 3.1, follows WHO",
+                 models=hf("Comfy-Org/sam3.1", "checkpoints/sam3.1_multiplex_fp16.safetensors", "checkpoints"))
+    det = g.node("UNETLoader", (x, y + 160), (440, 90), [("unet_name", "rt_detr_v4-x-hgnet_fp16.safetensors"), ("weight_dtype", "default")],
+                 what="loads RT-DETR, finds people", models=hf("Comfy-Org/SDPose", "diffusion_models/rt_detr_v4-x-hgnet_fp16.safetensors", "diffusion_models"))
+    moge = g.node("LoadMoGeModel", (x, y + 300), (440, 60), [("model_name", "moge_3_vitg_fp16.safetensors")], what="loads MoGe 3, measures the lens",
+                  models=hf("Comfy-Org/MoGe", "geometry_estimation/moge_3_vitg_fp16.safetensors", "geometry_estimation"))
+    body = g.node("SAM3DBody_Loader", (x, y + 410), (440, 60), [("model_file", "sam_3d_body_dinov3_int8_convrot.safetensors")], what="loads SAM 3D Body",
+                  models=hf("Comfy-Org/sam-3d-body", "detection/sam_3d_body_dinov3_int8_convrot.safetensors", "detection"))
+    return [sam, det, moge, body, g.set_("SAM_MODEL", sam, 0, (x + 470, y + 10)), g.set_("SAM_CLIP", sam, 1, (x + 470, y + 60)),
+            g.set_("PERSON_FINDER", det, 0, (x + 470, y + 170)), g.set_("MOGE_MODEL", moge, 0, (x + 470, y + 310)), g.set_("BODY_MODEL", body, 0, (x + 470, y + 420))]
+
+
+def bc_find_body(g, x, y, gets):
+    comps = g.node("GetVideoComponents", (x, y), (380, 140), [], what="video → frames, fps")
+    txt = g.node("CLIPTextEncode", (x, y + 180), (380, 100), [("text", "")], what="WHO, for SAM")
+    trk = g.node("SAM3_VideoTrack", (x, y + 320), (380, 160), [("detection_threshold", 0.5), ("max_objects", 1), ("detect_interval", 1)], what="tracks the person")
+    box = g.node("RTDETR_detect", (x + 420, y), (380, 130), [("threshold", 0.5), ("class_name", "person"), ("max_detections", 100)], what="boxes around people")
+    mg = g.node("MoGeInference", (x + 420, y + 170), (380, 230), [("resolution_level", 9), ("fov_x_degrees", 0.0), ("batch_size", 4), ("force_projection", True),
+                                                                  ("apply_mask", True), ("refine_steps", 3)], what="the scene's geometry")
+    fov = g.node("MoGeGeometryToFOV", (x + 420, y + 440), (380, 100), [("axis", "vertical"), ("unit", "degrees")], what="→ the lens's field of view")
+    g.link(gets["VIDEO"], 0, comps, "video")
+    g.link(gets["SAM_CLIP"], 0, txt, "clip")
+    g.link(gets["WHO"], 0, txt, "text", "STRING")
+    g.link(comps, 0, trk, "images")
+    g.link(gets["SAM_MODEL"], 0, trk, "model")
+    g.link(txt, 0, trk, "conditioning")
+    g.link(gets["PERSON_FINDER"], 0, box, "model")
+    g.link(comps, 0, box, "image")
+    g.link(gets["MOGE_MODEL"], 0, mg, "moge_model")
+    g.link(comps, 0, mg, "image")
+    g.link(mg, 0, fov, "moge_geometry")
+    return [comps, txt, trk, box, mg, fov, g.set_("FRAMES", comps, 0, (x, y + 520)), g.set_("FPS", comps, 2, (x + 200, y + 520)),
+            g.set_("TRACK", trk, 0, (x, y + 570)), g.set_("BOXES", box, 0, (x + 420, y + 580)), g.set_("FOV", fov, 0, (x + 620, y + 580))]
+
+
+def bc_capture_body(g, x, y, gets):
+    pred = g.node("SAM3DBody_Predict", (x, y), (380, 150), [("run_hand_refinement", True), ("fov", 0.0), ("batch_size", 64)], what="body + hands, every frame")
+    face = g.node("SAM3DBody_FaceExpression", (x, y + 190), (380, 250), [("strength", 1.0), ("mouth_strength", 1.0), ("eye_strength", 2.0), ("brow_strength", 2.0),
+                                                                         ("input_threshold", 0.02), ("blendshape_smooth_window", 7)], what="+ the face shapes (MediaPipe)")
+    sm = g.node("SAM3DBody_Smooth", (x, y + 480), (380, 160), [("strength", 1.0), ("method", "gaussian"), ("window", 7), ("rotation_threshold_degrees", 15.0)],
+                what="smooths the motion (SMOOTHING)")
+    g.link(gets["BODY_MODEL"], 0, pred, "sam3d_body_model")
+    g.link(gets["FRAMES"], 0, pred, "image")
+    g.link(gets["FOV"], 0, pred, "fov", "FLOAT")
+    g.link(gets["TRACK"], 0, pred, "track_data")
+    g.link(gets["BOXES"], 0, pred, "bboxes")
+    g.link(gets["BODY_MODEL"], 0, face, "sam3d_body_model")
+    g.link(pred, 0, face, "mhr_pose_data")
+    g.link(gets["FRAMES"], 0, face, "image")
+    g.link(gets["EXPRESSION"], 0, face, "strength", "FLOAT")
+    g.link(face, 0, sm, "mhr_pose_data")
+    g.link(gets["SMOOTHING"], 0, sm, "strength", "FLOAT")
+    return [pred, face, sm, g.set_("POSE", sm, 0, (x, y + 680))]
+
+
+def bc_files_body(g, x, y, gets):
+    over = g.node("SAM3DBody_Render", (x, y), (380, 230), [("width", 0), ("height", 0), ("render_style", "mesh"), ("render_style.shader", "default"),
+                  ("render_style.opacity", 0.6), ("render_style.person_palette_falloff", 0.6), ("render_style.region", "full_body")], what="the mesh over the clip")
+    ov_v = g.node("CreateVideo", (x, y + 270), (380, 100), [("fps", 24.0)], what="check video")
+    fr = g.node("SAM3DBody_Render", (x, y + 410), (380, 280), [("width", 0), ("height", 0), ("render_style", "mesh"), ("render_style.shader", "rainbow_face_semantic"),
+                ("render_style.shader.rainbow_tilt_z", -35.0), ("render_style.shader.rainbow_tilt_x", 0.0), ("render_style.opacity", 1.0),
+                ("render_style.person_palette_falloff", 0.6), ("render_style.region", "full_body")], what="the mesh alone, face regions coloured")
+    fr_v = g.node("CreateVideo", (x, y + 730), (380, 100), [("fps", 24.0)], what="face render video")
+    glb = g.node("BuildPoseFile", (x + 420, y), (380, 230), [("format", "glb"), ("format.mesh_style", "body_mesh"), ("format.mesh_style.bone_vis", "off"),
+                 ("format.mesh_style.shader", "default"), ("format.bone_smooth_window", 0), ("fps", 24.0), ("camera_translation", "off"), ("track_index", -1)],
+                 what="animated body (GLB)")
+    bvh = g.node("BuildPoseFile", (x + 420, y + 270), (380, 170), [("format", "bvh"), ("format.units", "cm"), ("fps", 24.0), ("camera_translation", "off"),
+                 ("track_index", -1)], what="skeleton mocap (BVH)")
+    g.link(gets["POSE"], 0, over, "pose_data")
+    g.link(gets["FRAMES"], 0, over, "background")
+    g.link(over, 0, ov_v, "images")
+    g.link(gets["FPS"], 0, ov_v, "fps", "FLOAT")
+    g.link(gets["POSE"], 0, fr, "pose_data")
+    g.link(fr, 0, fr_v, "images")
+    g.link(gets["FPS"], 0, fr_v, "fps", "FLOAT")
+    for n in (glb, bvh):
+        g.link(gets["POSE"], 0, n, "pose_data")
+        g.link(gets["BODY_MODEL"], 0, n, "sam3d_body_model")
+        g.link(gets["FPS"], 0, n, "fps", "FLOAT")
+    return [over, ov_v, fr, fr_v, glb, bvh, g.set_("CHECK_VIDEO", ov_v, 0, (x + 420, y + 480)), g.set_("FACE_VIDEO", fr_v, 0, (x + 420, y + 530)),
+            g.set_("GLB", glb, 0, (x + 420, y + 580)), g.set_("BVH", bvh, 0, (x + 420, y + 630))]
+
+
+def bc_result(g, x, y, num):
+    gets = [g.get(n, (x, yy)) for n, yy in (("CHECK_VIDEO", 0), ("FACE_VIDEO", 560), ("GLB", 1120), ("BVH", 1170))]
+    sv1 = g.node("SaveVideo", (x + 270, 0), (800, 520), [("filename_prefix", "body/check"), ("format", "auto"), ("format.codec", "auto")],
+                 what="CHECK: the mesh over the clip (saved)")
+    sv2 = g.node("SaveVideo", (x + 270, 560), (800, 520), [("filename_prefix", "body/face_render"), ("format", "auto"), ("format.codec", "auto")],
+                 what="FACE: the expressions on the mesh (saved)")
+    s3d = g.node("Save3DAdvanced", (x + 1110, 0), (640, 520), [("filename_prefix", "body/body"), ("viewport_state", ""), ("width", 1024), ("height", 1024)],
+                 what="3D body, GLB (saved; drag to orbit)")
+    sbv = g.node("Save3DAdvanced", (x + 1110, 560), (640, 300), [("filename_prefix", "body/mocap"), ("viewport_state", ""), ("width", 1024), ("height", 1024)],
+                 what="mocap, BVH (saved)")
+    g.link(gets[0], 0, sv1, "video")
+    g.link(gets[1], 0, sv2, "video")
+    g.link(gets[2], 0, s3d, "model_3d")
+    g.link(gets[3], 0, sbv, "model_3d")
+    members = gets + [sv1, sv2, s3d, sbv]
+    g.group(f"{num} Result (files in output/body/)", members, G_RESULT)
+    return members
 
 
 def body_capture():
-    g = Graph()
-    g.note((-660, -60), (600, 1250), """# Body and face capture · SAM 3D Body
+    rows = [("Your video", """**VIDEO**: one person moving is the easy case. Keep it short (5–10 s); hands and face must be visible for fingers and expressions. Full body is best; half body works. The example is Ada speaking in the Waystation hall, from our sample film *The Cartographer*.""", 520,
+             [("VIDEO", "LoadVideo", 420, [("file", FACE_CLIP), ("upload", "image")], "a clip with a person", None)]),
+            ("Who and how", """**WHO**: a word for the person to capture (*woman*, *man in a suit*, *child*). SAM 3.1 follows them through the clip so other people don't get mixed in.
 
-Motion capture from an ordinary clip, no suit, no markers. For one person it gives:
+**EXPRESSION**: how strongly the face shapes follow the face. **1** = as measured; **1.5** for readable acting on a stylised character; **0** = a neutral face.
 
-- an animated **3D body (GLB)**: a skinned mesh with 127 bones and **72 face shapes** (smile, blink, jaw, brows) keyed on every frame. Open it in Blender, Maya, Houdini, Unreal;
-- **BVH** mocap: the skeleton only, the standard file for retargeting onto any character;
-- a **check video**: the mesh over the clip, to see how well it fits;
-- a **face render**: the mesh with face regions coloured, to check the expressions.
+**SMOOTHING**: removes jitter from the body motion. **1** = default; **0** = raw; higher = calmer but softer.""", 520,
+             [("WHO", "PrimitiveString", 70, [("value", "woman")], "who to capture", None),
+              ("EXPRESSION", "PrimitiveFloat", 90, [("value", 1.0)], "0 neutral … 1.5 strong", None),
+              ("SMOOTHING", "PrimitiveFloat", 90, [("value", 1.0)], "0 raw … 2 calm", None)])]
+    return house_workflow(
+        rows, models_hood(body_loaders),
+        [body_step("Find the person and the lens", """**SAM 3.1** follows WHO through the clip; **RT-DETR** draws boxes around people; **MoGe 3** measures the scene to get the lens's **field of view**, so the 3D body sits at the right scale and perspective.""",
+                   ("VIDEO", "WHO", "SAM_MODEL", "SAM_CLIP", "PERSON_FINDER", "MOGE_MODEL"), bc_find_body),
+         body_step("Capture (SAM 3D Body)", """**SAM 3D Body** (Meta) fits a full parametric body (MHR: 127 bones, hands included) to every frame. It doesn't read faces, so MediaPipe's face landmarks become **72 face shapes**. A Gaussian filter over time smooths the motion.""",
+                   ("FRAMES", "TRACK", "BOXES", "FOV", "EXPRESSION", "SMOOTHING", "BODY_MODEL"), bc_capture_body, w=650),
+         body_step("Renders and files", """Two check renders (the mesh over the clip; the mesh alone with face regions coloured) and two files: an animated **GLB** (mesh + bones + face shapes) for 3D apps and a **BVH** (bones only) for retargeting.""",
+                   ("POSE", "FRAMES", "FPS", "BODY_MODEL"), bc_files_body),
+         bc_result],
+        """# Body and face capture · SAM 3D Body
 
-## How to use it
-1. **① Video**: a clip with the person visible (full body is best; half body works).
-2. **② Who and how**: the word for who to follow, and how strong the face expressions are.
-3. **Run**. ~80 s for 5 s at 24 fps (RTX 3090). Files in `output/body/`.""", title="START HERE")
-    n1 = g.note((0, 0), (400, 320), """**The clip.** One person moving is the easy case. Keep it short (5-10 s); hands and face must be visible for fingers and expressions.
+Motion capture from an ordinary clip: no suit, no markers. For one person it gives:
 
-Use your own footage, or results from **4-video**.""", title="Your video")
-    vid = g.node("LoadVideo", (CX, 0), (560, 420), [("file", FACE_CLIP), ("upload", "image")], title="VIDEO", style=USER)
-    s_vid = g.set_("VIDEO", vid, 0, (CX, 450))
-    g.group("① Video", [n1, vid, s_vid], G_STEP)
+- an animated **3D body (GLB)**: a skinned mesh with 127 bones and **72 face shapes** (smile, blink, jaw, brows) keyed on every frame, for Blender, Maya, Houdini, Unreal;
+- **BVH** mocap: the skeleton only, for retargeting onto any character;
+- a **check video** (the mesh over the clip) and a **face render** (expressions on the mesh).
 
-    y = 600
-    n2 = g.note((0, y), (400, 520), """**WHO**: a word for the person to capture (*woman*, *man in a suit*, *child*). SAM 3.1 tracks them through the clip so other people don't get mixed in.
+## Read it left to right
+1. **CONTROL PANEL**: VIDEO, WHO, EXPRESSION, SMOOTHING.
+2. **① Find the person and the lens → ② Capture → ③ Renders and files → ④ Result** (`output/body/`).
 
-**EXPRESSION**: how strongly the face shapes follow the face. **1** = as measured; **1.5** for more readable acting on a stylised character; **0** = neutral face.
+About 2½ minutes for 5 s at 24 fps (RTX 3090, loading MoGe 3 included).""",
+        next_note="""## Next →
 
-**SMOOTHING**: removes jitter from the body motion. **1** = default; **0** = raw; higher = calmer but softer motion.""", title="Who and how")
-    who = g.node("PrimitiveString", (CX, y), (560, 70), [("value", "woman")], title="WHO", style=USER)
-    expr = g.node("PrimitiveFloat", (CX, y + 110), (560, 80), [("value", 1.0)], title="EXPRESSION", style=USER)
-    smooth = g.node("PrimitiveFloat", (CX, y + 230), (560, 80), [("value", 1.0)], title="SMOOTHING", style=USER)
-    sets2 = [g.set_("WHO", who, 0, (CX, y + 350)), g.set_("EXPRESSION", expr, 0, (CX + 280, y + 350)), g.set_("SMOOTHING", smooth, 0, (CX, y + 400))]
-    g.group("② Who and how", [n2, who, expr, smooth] + sets2, G_STEP)
+- **Blender**: *File → Import → glTF* for the body (face shapes under *Shape Keys*), or *Import → BVH* and retarget to your rig.
+- **Drive another character with this motion**: **8-face-body/replace** (REPLACE off).
+- **Face masks for compositing**: **8-face-body/face-track**.""",
+        built="""## How this was built
 
-    HY = 1340
-    gv, gw = g.get("VIDEO", (0, HY)), g.get("WHO", (0, HY + 50))
-    comps = g.node("GetVideoComponents", (260, HY), (340, 140), [], title="Video → frames, fps")
-    ckpt = g.node("CheckpointLoaderSimple", (260, HY + 180), (340, 100), [("ckpt_name", "sam3.1_multiplex_fp16.safetensors")],
-                  models=hf("Comfy-Org/sam3.1", "checkpoints/sam3.1_multiplex_fp16.safetensors", "checkpoints"))
-    txt = g.node("CLIPTextEncode", (260, HY + 320), (340, 110), [("text", "")], title="The word (SAM's text model)")
-    trk = g.node("SAM3_VideoTrack", (260, HY + 470), (340, 160), [("detection_threshold", 0.5), ("max_objects", 1), ("detect_interval", 1)], title="Track the person")
-    det = g.node("UNETLoader", (640, HY), (380, 90), [("unet_name", "rt_detr_v4-x-hgnet_fp16.safetensors"), ("weight_dtype", "default")], title="Person detector (RT-DETR)",
-                 models=hf("Comfy-Org/SDPose", "diffusion_models/rt_detr_v4-x-hgnet_fp16.safetensors", "diffusion_models"))
-    box = g.node("RTDETR_detect", (640, HY + 130), (380, 130), [("threshold", 0.5), ("class_name", "person"), ("max_detections", 100)], title="Boxes around people")
-    moge = g.node("LoadMoGeModel", (640, HY + 300), (380, 60), [("model_name", "moge_2_vitl_normal_fp16.safetensors")],
-                  models=hf("Comfy-Org/MoGe", "geometry_estimation/moge_2_vitl_normal_fp16.safetensors", "geometry_estimation"))
-    mg = g.node("MoGeInference", (640, HY + 400), (380, 230), [("resolution_level", 9), ("fov_x_degrees", 0.0), ("batch_size", 4), ("force_projection", True),
-                                                             ("apply_mask", True), ("refine_steps", 3)], title="Scene geometry (MoGe 2)")
-    fov = g.node("MoGeGeometryToFOV", (640, HY + 670), (380, 100), [("axis", "vertical"), ("unit", "degrees")], title="→ the lens's field of view")
-    g.link(gv, 0, comps, "video")
-    g.link(ckpt, 1, txt, "clip")
-    g.link(gw, 0, txt, "text", "STRING")
-    g.link(comps, 0, trk, "images")
-    g.link(ckpt, 0, trk, "model")
-    g.link(txt, 0, trk, "conditioning")
-    g.link(det, 0, box, "model")
-    g.link(comps, 0, box, "image")
-    g.link(moge, 0, mg, "moge_model")
-    g.link(comps, 0, mg, "image")
-    g.link(mg, 0, fov, "moge_geometry")
-    hsets = [g.set_("FRAMES", comps, 0, (260, HY + 670)), g.set_("FPS", comps, 2, (260, HY + 720)), g.set_("TRACK", trk, 0, (260, HY + 770)),
-             g.set_("BOXES", box, 0, (640, HY + 810)), g.set_("FOV", fov, 0, (640, HY + 860))]
-    g.group("Find the person and the lens", [gv, gw, comps, ckpt, txt, trk, det, box, moge, mg, fov] + hsets, G_HOOD)
+ComfyUI's template **SAM 3D Body**, unpacked into the house layout. Changed: the int8 body model (2 GB instead of 2.8), **one** person tracked by word, **MoGe 3** for the field of view (the same geometry model as **3-passes**), and two exports: the **body mesh GLB with face shapes** and **BVH**.
 
-    x = 1160
-    gf, gt, gb, gfo, ge, gsm = (g.get(n, (x, HY + i * 50)) for i, n in enumerate(("FRAMES", "TRACK", "BOXES", "FOV", "EXPRESSION", "SMOOTHING")))
-    body = g.node("SAM3DBody_Loader", (x + 260, HY), (380, 60), [("model_file", "sam_3d_body_dinov3_int8_convrot.safetensors")], title="SAM 3D Body",
-                  models=hf("Comfy-Org/sam-3d-body", "detection/sam_3d_body_dinov3_int8_convrot.safetensors", "detection"))
-    pred = g.node("SAM3DBody_Predict", (x + 260, HY + 100), (380, 150), [("run_hand_refinement", True), ("fov", 0.0), ("batch_size", 64)], title="Body + hands, every frame")
-    face = g.node("SAM3DBody_FaceExpression", (x + 260, HY + 290), (380, 250), [("strength", 1.0), ("mouth_strength", 1.0), ("eye_strength", 2.0), ("brow_strength", 2.0),
-                                                                              ("input_threshold", 0.02), ("blendshape_smooth_window", 7)], title="+ face expressions (MediaPipe)")
-    sm = g.node("SAM3DBody_Smooth", (x + 260, HY + 580), (380, 160), [("strength", 1.0), ("method", "gaussian"), ("window", 7), ("rotation_threshold_degrees", 15.0)],
-                title="Smooth the motion")
-    g.link(body, 0, pred, "sam3d_body_model")
-    g.link(gf, 0, pred, "image")
-    g.link(gfo, 0, pred, "fov", "FLOAT")
-    g.link(gt, 0, pred, "track_data")
-    g.link(gb, 0, pred, "bboxes")
-    g.link(body, 0, face, "sam3d_body_model")
-    g.link(pred, 0, face, "mhr_pose_data")
-    g.link(gf, 0, face, "image")
-    g.link(ge, 0, face, "strength", "FLOAT")
-    g.link(face, 0, sm, "mhr_pose_data")
-    g.link(gsm, 0, sm, "strength", "FLOAT")
-    psets = [g.set_("POSE", sm, 0, (x + 260, HY + 780)), g.set_("BODY_MODEL", body, 0, (x + 260, HY + 830))]
-    g.group("Capture · SAM 3D Body", [gf, gt, gb, gfo, ge, gsm, body, pred, face, sm] + psets, G_HOOD)
+**Save 3D (Advanced)** shows the GLB in a 3D viewer right in the node: drag to orbit, scroll to zoom.
 
-    x2 = 1900
-    gp, gbm, gf2, gfps = (g.get(n, (x2, HY + i * 50)) for i, n in enumerate(("POSE", "BODY_MODEL", "FRAMES", "FPS")))
-    over = g.node("SAM3DBody_Render", (x2 + 260, HY), (380, 230), [("width", 0), ("height", 0), ("render_style", "mesh"), ("render_style.shader", "default"),
-                  ("render_style.opacity", 0.6), ("render_style.person_palette_falloff", 0.6), ("render_style.region", "full_body")], title="Mesh over the clip")
-    ov_v = g.node("CreateVideo", (x2 + 260, HY + 270), (380, 100), [("fps", 24.0)], title="Check video")
-    fr = g.node("SAM3DBody_Render", (x2 + 260, HY + 410), (380, 280), [("width", 0), ("height", 0), ("render_style", "mesh"), ("render_style.shader", "rainbow_face_semantic"),
-                ("render_style.shader.rainbow_tilt_z", -35.0), ("render_style.shader.rainbow_tilt_x", 0.0), ("render_style.opacity", 1.0),
-                ("render_style.person_palette_falloff", 0.6), ("render_style.region", "full_body")], title="Mesh alone, face regions coloured")
-    fr_v = g.node("CreateVideo", (x2 + 260, HY + 730), (380, 100), [("fps", 24.0)], title="Face render video")
-    glb = g.node("BuildPoseFile", (x2 + 680, HY), (380, 230), [("format", "glb"), ("format.mesh_style", "body_mesh"), ("format.mesh_style.bone_vis", "off"),
-                 ("format.mesh_style.shader", "default"), ("format.bone_smooth_window", 0), ("fps", 24.0), ("camera_translation", "off"), ("track_index", -1)],
-                 title="Animated body (GLB)")
-    bvh = g.node("BuildPoseFile", (x2 + 680, HY + 270), (380, 170), [("format", "bvh"), ("format.units", "cm"), ("fps", 24.0), ("camera_translation", "off"),
-                 ("track_index", -1)], title="Skeleton mocap (BVH)")
-    g.link(gp, 0, over, "pose_data")
-    g.link(gf2, 0, over, "background")
-    g.link(over, 0, ov_v, "images")
-    g.link(gfps, 0, ov_v, "fps", "FLOAT")
-    g.link(gp, 0, fr, "pose_data")
-    g.link(fr, 0, fr_v, "images")
-    g.link(gfps, 0, fr_v, "fps", "FLOAT")
-    for n in (glb, bvh):
-        g.link(gp, 0, n, "pose_data")
-        g.link(gbm, 0, n, "sam3d_body_model")
-        g.link(gfps, 0, n, "fps", "FLOAT")
-    osets = [g.set_("CHECK_VIDEO", ov_v, 0, (x2 + 680, HY + 480)), g.set_("FACE_VIDEO", fr_v, 0, (x2 + 680, HY + 530)),
-             g.set_("GLB", glb, 0, (x2 + 680, HY + 580)), g.set_("BVH", bvh, 0, (x2 + 680, HY + 630))]
-    g.group("Renders and files", [gp, gbm, gf2, gfps, over, ov_v, fr, fr_v, glb, bvh] + osets, G_HOOD)
-
-    RX = 1100
-    r1, r2 = g.get("CHECK_VIDEO", (RX, 0)), g.get("FACE_VIDEO", (RX, 560))
-    r3, r4 = g.get("GLB", (RX + 1120, 0)), g.get("BVH", (RX + 1120, 560))
-    sv1 = g.node("SaveVideo", (RX + 260, 0), (800, 520), [("filename_prefix", "body/check"), ("format", "auto"), ("format.codec", "auto")], title="CHECK: mesh over the clip (saved)")
-    sv2 = g.node("SaveVideo", (RX + 260, 560), (800, 520), [("filename_prefix", "body/face_render"), ("format", "auto"), ("format.codec", "auto")],
-                 title="FACE: expressions on the mesh (saved)")
-    s3d = g.node("Save3DAdvanced", (RX + 1380, 0), (640, 520), [("filename_prefix", "body/body"), ("viewport_state", ""), ("width", 1024), ("height", 1024)],
-                 title="3D BODY (GLB, saved; drag to orbit)")
-    sbv = g.node("Save3DAdvanced", (RX + 1380, 560), (640, 300), [("filename_prefix", "body/mocap"), ("viewport_state", ""), ("width", 1024), ("height", 1024)],
-                 title="MOCAP (BVH, saved)")
-    g.link(r1, 0, sv1, "video")
-    g.link(r2, 0, sv2, "video")
-    g.link(r3, 0, s3d, "model_3d")
-    g.link(r4, 0, sbv, "model_3d")
-    g.group("③ Results", [r1, r2, r3, r4, sv1, sv2, s3d, sbv], G_RESULT)
-
-    g.note((-660, HY - 60), (600, 600), """## Under the hood
-
-- **Find the person**: SAM 3.1 tracks WHO through the clip; RT-DETR draws boxes around people; MoGe 2 measures the scene to get the lens's **field of view**, so the 3D body sits at the right scale and perspective.
-- **SAM 3D Body** (Meta) fits a full parametric body (MHR: 127 bones, hands included) to every frame.
-- **Face expression**: SAM 3D Body doesn't read faces, so MediaPipe's face landmarks are turned into the 72 face shapes.
-- **Smooth**: a Gaussian filter over time, so the motion doesn't jitter.
-- **Build Pose File** writes the result as an animated GLB (mesh + bones + face shapes) or a BVH (bones only).""", title="Under the hood")
-    add_teaching_notes(g, {
-        "license": "SAM License (SAM 3D Body, SAM 3.1), MIT (MoGe), Apache 2.0 (MediaPipe, RT-DETR).",
-        "built_note": """## How this was built
-
-ComfyUI's template **SAM 3D Body** in the house layout. Changed: the int8 body model (2 GB instead of 2.8), **one** tracked person by word, two exports instead of SCAIL sticks: the **body mesh GLB with face shapes** (for 3D apps) and **BVH** (for retargeting), and the check renders.
-
-**Save 3D (Advanced)** also shows the GLB in a 3D viewer right in the node: drag to orbit, scroll to zoom.
-
-**Try this**: EXPRESSION 1.5; SMOOTHING 0 vs 2 (watch the hands); in *Mesh over the clip* set shader *normals*; in *Animated body* set *camera_translation* to *absolute* to keep the walk through space.""",
-        "next_note": """## Next →
-
-- **Blender**: *File → Import → glTF* for the body (face shapes are under *Shape Keys*), or *Import → BVH* and retarget to your rig.
-- **Drive a generated character with this motion**: **8-face-body/replace** (animate mode).
-- **Face masks for compositing**: **8-face-body/face-track**.
-
-Results: `output/body/`.""",
-    }, hood_y=HY, right_x=RX + 2060)
-    return g
+**Try this**: EXPRESSION 1.5; SMOOTHING 0 vs 2 (watch the hands); *camera_translation* *absolute* in the GLB node to keep a walk through space.""",
+        license_="SAM License (SAM 3D Body, SAM 3.1), MIT (MoGe), Apache 2.0 (MediaPipe, RT-DETR).")
 
 
-LIPSYNC_PROMPT = ('A woman with short grey hair in a dark green blazer sits at her desk in a bright home office, looking at the camera, '
-                  'speaking in English saying: "Hello all, great to see you here. Now let me walk you through our brand new studio."')
+LIPSYNC_PROMPT = ('A woman in her late forties with a grey-streaked dark braid, an ochre expedition coat and a dark green scarf stands in a vast sandstone hall at night, looking at the camera, '
+                  'speaking in English saying: "Nobody leaves this hall tonight until I find that map."')
 LTX_SIGMAS_1 = "1.0, 0.99375, 0.9875, 0.98125, 0.975, 0.909375, 0.725, 0.421875, 0.0"
 LTX_SIGMAS_2 = "0.909375, 0.725, 0.421875, 0.0"
 
 
-def lipsync():
-    g = Graph()
-    g.note((-660, -60), (600, 1500), """# LipSync · make an actor say a new line
-
-Takes a clip of someone talking and makes them say **something else**: new lip movement **and** new audio, with the voice **cloned from the clip**. Same person, same shot, new words. Rephrase a line, fix a fluffed take, or **dub** into another language.
-
-Two ways to give the new line:
-- **Text** (default): write the words; the model speaks them in the actor's voice.
-- **Recorded audio**: your recording is kept exactly as is; only the lips are redrawn to match it.
-
-## How to use it
-1. **① Actor clip**: one person talking, face visible, 3-8 s.
-2. **② New line**: the scene, then *speaking in <language> saying: "<the words>"*.
-3. **③ Recorded voice** (optional): switch on and load the recording.
-4. **④ Face crop** (optional): for wide shots, so the model's pixels go to the mouth.
-5. **⑤ Quality**, then **Run**. ~5 min for 5 s on the RTX 3090; ~8 min for a 4 MP ultrawide with face crop. Saved to `output/lipsync/`.
-
-It's generative: the whole frame is re-rendered, so tiny details shift. Check the before | after.""", title="START HERE")
-    n1 = g.note((0, 0), (400, 420), """**The actor clip.** What works best:
-
-- **One speaker**, face clearly visible, mouth not covered, near-frontal.
-- **One steady shot**, 3-8 s (memory grows with length).
-- **Clean dialogue**: the clip's own sound is the voice to clone, so no music bed.
-
-LTX needs 8n + 1 frames: it renders a few extra and they're cut off. The fps comes from the clip.""", title="Actor clip")
-    vid = g.node("LoadVideo", (CX, 0), (560, 420), [("file", "lipsync_actor.mp4"), ("upload", "image")], title="ACTOR CLIP", style=USER)
-    s_vid = g.set_("VIDEO", vid, 0, (CX, 450))
-    g.group("① Actor clip", [n1, vid, s_vid], G_STEP)
-
-    y = 600
-    n2 = g.note((0, y), (400, 560), """**Format**: the scene as it is, then **speaking in <language> saying: "<exact words>"**.
-
-- Write the words **yourself**: it doesn't translate. Use the language's own script (Cyrillic, 中文, العربية…).
-- Keep it **about as long as the original line**: longer and words get skipped, shorter and the speech drags.
-- Describe the actor and the scene as they are: it helps keep the identity.
-- **Dub** example: *…speaking in Portuguese saying: "Olá a todos, obrigada por virem."*
-- In **recorded** mode, write the transcript of the recording here.""", title="New line")
-    line = g.node("PrimitiveStringMultiline", (CX, y), (560, 300), [("value", LIPSYNC_PROMPT)], title="NEW LINE", style=USER)
-    s_line = g.set_("LINE", line, 0, (CX, y + 330))
-    g.group("② New line", [n2, line, s_line], G_STEP)
-
-    y = 1320
-    n3 = g.note((0, y), (400, 420), """**USE RECORDED AUDIO**: off = the text is spoken in the cloned voice. On = **RECORDING** is the soundtrack exactly as recorded, and only the lips are generated to match it.
-
-- Any audio file (wav, mp3, m4a) or a video's sound.
-- It's used from 0 s for the length of the clip: line it up before uploading.
-- Leave it on *no_audio.wav* in text mode (the node needs a file even when it's off). *lipsync_voiceover.wav* is a sample to try.""", title="Recorded voice")
-    use_rec = g.node("PrimitiveBoolean", (CX, y), (560, 70), [("value", False)], title="USE RECORDED AUDIO", style=USER)
-    rec = g.node("LoadAudio", (CX, y + 110), (560, 160), [("audio", "no_audio.wav"), ("audioUI", None), ("upload", "")], title="RECORDING", style=USER)
-    sets3 = [g.set_("USE_REC", use_rec, 0, (CX, y + 310)), g.set_("RECORDING", rec, 0, (CX + 280, y + 310))]
-    g.group("③ Recorded voice (optional)", [n3, use_rec, rec] + sets3, G_STEP)
-
-    y = 1880
-    n4 = g.note((0, y), (400, 420), """**CROP TO FACE**: for wide shots. The face is tracked, the model works on a box around it (so the lips get the resolution), and the result is pasted back into the full frame with a soft border.
-
-**FACE ZOOM**: the box size as a multiple of the face (1.8 keeps the chin and some hair).
-
-**TRACKING SMOOTHING**: 0-1; lower = a steadier box.
-
-A faint edge where the box is pasted back? Raise *border_blending* in **Paste the face back** (0.25 → 0.4).""", title="Face crop")
-    crop = g.node("PrimitiveBoolean", (CX, y), (560, 70), [("value", False)], title="CROP TO FACE", style=USER)
-    zoom = g.node("PrimitiveFloat", (CX, y + 110), (560, 80), [("value", 1.8)], title="FACE ZOOM", style=USER)
-    smooth = g.node("PrimitiveFloat", (CX, y + 230), (560, 80), [("value", 0.3)], title="TRACKING SMOOTHING", style=USER)
-    sets4 = [g.set_("CROP", crop, 0, (CX, y + 350)), g.set_("ZOOM", zoom, 0, (CX + 280, y + 350)), g.set_("SMOOTH", smooth, 0, (CX, y + 400))]
-    g.group("④ Face crop (optional)", [n4, crop, zoom, smooth] + sets4, G_STEP)
-
-    y = 2460
-    n5 = g.note((0, y), (400, 380), """**SIZE**: megapixels of the first pass; the second pass doubles each side, so the output is about **4×** this (0.52 → ~2 MP). **0.34** if you run out of memory, **0.22** for quick previews.
-
-**SEED**: another take of the same line (delivery, small gestures).""", title="Quality")
-    size = g.node("PrimitiveFloat", (CX, y), (560, 80), [("value", 0.52)], title="SIZE (megapixels, first pass)", style=USER)
-    seed = g.node("PrimitiveInt", (CX, y + 120), (560, 80), [("value", 43), ("control_after_generate", "fixed")], title="SEED", style=USER)
-    sets5 = [g.set_("SIZE", size, 0, (CX, y + 240)), g.set_("SEED", seed, 0, (CX + 280, y + 240))]
-    g.group("⑤ Quality", [n5, size, seed] + sets5, G_STEP)
-
-    HY = 3020
+def lipsync_loaders(g, x, y):
     R = "Lightricks/LTX-2.5"
-    # Frames, face crop, sizes
-    gv, gcr, gz, gsm, gsz = (g.get(n, (0, HY + i * 50)) for i, n in enumerate(("VIDEO", "CROP", "ZOOM", "SMOOTH", "SIZE")))
-    comps = g.node("GetVideoComponents", (260, HY), (360, 140), [], title="Video → frames, sound, fps")
-    allc = g.node("GetImageSize", (660, HY + 1160), (340, 100), [], title="Frames in the clip")
-    n8 = g.node("ComfyMathExpression", (660, HY + 1300), (340, 110), [("expression", "int((a + 6) / 8) * 8 + 1")], title="→ 8n + 1, rounded up (LTX's rule)", sockets=M1)
-    det = g.node("LoadMediaPipeFaceLandmarker", (260, HY + 180), (360, 70), [("model_name", "mediapipe_face_fp32.safetensors")],
-                 models=hf("Comfy-Org/mediapipe", "detection/mediapipe_face_fp32.safetensors", "detection"))
-    lm = g.node("MediaPipeFaceLandmarker", (260, HY + 290), (360, 200), [("detector_variant", "full"), ("num_faces", 1), ("min_confidence", 0.5),
-                                                                      ("missing_frame_fallback", "interpolate")], title="Find the face")
-    fm = g.node("MediaPipeFaceMask", (260, HY + 530), (360, 250), [("regions", "custom"), ("regions.face_oval", True), ("regions.lips", False),
-                                                                ("regions.left_eye", False), ("regions.right_eye", False), ("regions.irises", False)], title="Face oval")
-    mult = g.node("ComfyMathExpression", (260, HY + 820), (360, 120), [("expression", "a / b")], title="Box size (zoom ÷ smoothing)", sockets=M3[:2])
-    bc = g.node("BatchCropFromMask", (260, HY + 980), (360, 160), [("crop_size_mult", 1.0), ("bbox_smooth_alpha", 0.3)], title="Crop around the face")
-    pick = g.node("ComfySwitchNode", (260, HY + 1180), (360, 100), [("switch", False)], title="CROP TO FACE? face box : full frame")
-    g.link(gv, 0, comps, "video")
+    unet = g.node("UNETLoader", (x, y), (440, 90), [("unet_name", "ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors"), ("weight_dtype", "default")],
+                  what="loads LTX-2.5 (distilled, int8)", models=hf(R, "diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors", "diffusion_models"))
+    dub = g.node("LTXICLoRALoaderModelOnly", (x, y + 140), (440, 100), [("lora_name", "ltx-2.3-22b-ic-lora-dubit-0.9.safetensors"), ("strength_model", 1.0)],
+                 what="adds the Dub-It IC-LoRA", models=hf("Lightricks/LTX-2.3-22b-IC-LoRA-DubIt", "ltx-2.3-22b-ic-lora-dubit-0.9.safetensors", "loras"))
+    clip = g.node("CLIPLoader", (x, y + 290), (440, 110), [("clip_name", "gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors"), ("type", "ltxv"), ("device", "default")],
+                  what="loads the text model (Gemma 4 12B)", models=hf(R, "text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors", "text_encoders"))
+    vvae = g.node("VAELoader", (x, y + 450), (440, 60), [("vae_name", "ltx-2.5-video-vae-bf16.safetensors")], what="loads the video VAE",
+                  models=hf(R, "vae/ltx-2.5-video-vae-bf16.safetensors", "vae"))
+    avae = g.node("VAELoader", (x, y + 560), (440, 60), [("vae_name", "ltx-2.5-audio-vae-bf16.safetensors")], what="loads the audio VAE",
+                  models=hf(R, "vae/ltx-2.5-audio-vae-bf16.safetensors", "vae"))
+    upm = g.node("LatentUpscaleModelLoader", (x, y + 670), (440, 60), [("model_name", "ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors")],
+                 what="loads the 2× latent upscaler", models=hf(R, "latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors", "latent_upscale_models"))
+    g.link(unet, 0, dub, "model")
+    m = [unet, dub, clip, vvae, avae, upm] + [g.set_(n, src, 0, (x + 470, y + yy)) for n, src, yy in
+                                              (("MODEL", dub, 150), ("CLIP", clip, 300), ("VAE", vvae, 460), ("AUDIO_VAE", avae, 570), ("UPSCALER", upm, 680))]
+    return m + mediapipe_loader(g, x, g.bottom(m) + 80)
+
+
+def ls_frames_body(g, x, y, gets):
+    c1, c2, c3 = x, x + 400, x + 800
+    comps = g.node("GetVideoComponents", (c1, y), (360, 140), [], what="frames, sound, fps")
+    first = g.node("ImageFromBatch", (c1, y + 180), (360, 100), [("batch_index", 0), ("length", 1)], what="the first frame (for the helper)")
+    lm = g.node("MediaPipeFaceLandmarker", (c1, y + 320), (360, 200), [("detector_variant", "full"), ("num_faces", 1), ("min_confidence", 0.5),
+                                                                      ("missing_frame_fallback", "interpolate")], what="finds the face")
+    fm = g.node("MediaPipeFaceMask", (c1, y + 560), (360, 250), [("regions", "custom"), ("regions.face_oval", True), ("regions.lips", False),
+                                                               ("regions.left_eye", False), ("regions.right_eye", False), ("regions.irises", False)], what="the face oval")
+    mult = g.node("ComfyMathExpression", (c1, y + 850), (360, 120), [("expression", "a / b")], what="box size (zoom ÷ smoothing)", sockets=M3[:2])
+    bc = g.node("BatchCropFromMask", (c1, y + 1010), (360, 160), [("crop_size_mult", 1.0), ("bbox_smooth_alpha", 0.3)], what="crops around the face")
+    pick = g.node("ComfySwitchNode", (c1, y + 1210), (360, 100), [("switch", False)], what="CROP TO FACE? face box : full frame")
+    fsize = g.node("GetImageSize", (c2, y), (360, 100), [], what="work frames: size")
+    w1 = g.node("ComfyMathExpression", (c2, y + 140), (360, 120), [("expression", "round(sqrt(c * 1000000 * a / b) / 32) * 32")], what="pass 1 width", sockets=M3)
+    h1 = g.node("ComfyMathExpression", (c2, y + 300), (360, 120), [("expression", "round(sqrt(c * 1000000 * b / a) / 32) * 32")], what="pass 1 height", sockets=M3)
+    w2 = g.node("ComfyMathExpression", (c2, y + 460), (360, 110), [("expression", "a * 2")], what="pass 2 width", sockets=M1)
+    h2 = g.node("ComfyMathExpression", (c2, y + 610), (360, 110), [("expression", "a * 2")], what="pass 2 height", sockets=M1)
+    r1 = g.node("ResizeImageMaskNode", (c2, y + 760), (360, 160), [("resize_type", "scale dimensions"), ("resize_type.width", 896), ("resize_type.height", 576),
+                                                                  ("resize_type.crop", "disabled"), ("scale_method", "area")], what="frames at pass 1 size")
+    r2 = g.node("ResizeImageMaskNode", (c2, y + 960), (360, 160), [("resize_type", "scale dimensions"), ("resize_type.width", 1792), ("resize_type.height", 1152),
+                                                                  ("resize_type.crop", "disabled"), ("scale_method", "area")], what="frames at pass 2 size")
+    allc = g.node("GetImageSize", (c3, y), (360, 100), [], what="frames in the clip")
+    n8 = g.node("ComfyMathExpression", (c3, y + 140), (360, 110), [("expression", "int((a + 6) / 8) * 8 + 1")], what="→ 8n + 1, rounded up (LTX's rule)", sockets=M1)
+    secs = g.node("ComfyMathExpression", (c3, y + 290), (360, 120), [("expression", "a / b")], what="clip seconds", sockets=M3[:2])
+    fint = g.node("LTXFloatToInt", (c3, y + 450), (360, 60), [("a", 24.0)], what="fps as a whole number")
+    g.link(gets["VIDEO"], 0, comps, "video")
+    g.link(comps, 0, first, "image")
     g.link(comps, 0, allc, "image")
     g.link(allc, 2, n8, "values.a", "INT")
-    g.link(det, 0, lm, "face_detection_model")
+    g.link(gets["DETECTOR"], 0, lm, "face_detection_model")
     g.link(comps, 0, lm, "image")
     g.link(lm, 0, fm, "face_landmarks")
-    g.link(gz, 0, mult, "values.a", "FLOAT")
-    g.link(gsm, 0, mult, "values.b", "FLOAT")
+    g.link(gets["ZOOM"], 0, mult, "values.a", "FLOAT")
+    g.link(gets["SMOOTH"], 0, mult, "values.b", "FLOAT")
     g.link(comps, 0, bc, "original_images")
     g.link(fm, 0, bc, "masks")
     g.link(mult, 0, bc, "crop_size_mult", "FLOAT")
-    g.link(gsm, 0, bc, "bbox_smooth_alpha", "FLOAT")
+    g.link(gets["SMOOTH"], 0, bc, "bbox_smooth_alpha", "FLOAT")
     g.link(comps, 0, pick, "on_false")
     g.link(bc, 1, pick, "on_true")
-    g.link(gcr, 0, pick, "switch", "BOOLEAN")
-
-    fsize = g.node("GetImageSize", (660, HY), (360, 100), [], title="Work frames: size")
-    w1 = g.node("ComfyMathExpression", (660, HY + 140), (360, 120), [("expression", "round(sqrt(c * 1000000 * a / b) / 32) * 32")], title="Pass 1 width", sockets=M3)
-    h1 = g.node("ComfyMathExpression", (660, HY + 300), (360, 120), [("expression", "round(sqrt(c * 1000000 * b / a) / 32) * 32")], title="Pass 1 height", sockets=M3)
-    w2 = g.node("ComfyMathExpression", (660, HY + 460), (360, 110), [("expression", "a * 2")], title="Pass 2 width", sockets=M1)
-    h2 = g.node("ComfyMathExpression", (660, HY + 610), (360, 110), [("expression", "a * 2")], title="Pass 2 height", sockets=M1)
-    r1 = g.node("ResizeImageMaskNode", (660, HY + 760), (360, 160), [("resize_type", "scale dimensions"), ("resize_type.width", 896), ("resize_type.height", 576),
-                                                                    ("resize_type.crop", "disabled"), ("scale_method", "area")], title="Frames at pass 1 size")
-    r2 = g.node("ResizeImageMaskNode", (660, HY + 960), (360, 160), [("resize_type", "scale dimensions"), ("resize_type.width", 1792), ("resize_type.height", 1152),
-                                                                    ("resize_type.crop", "disabled"), ("scale_method", "area")], title="Frames at pass 2 size")
-    secs = g.node("ComfyMathExpression", (660, HY + 1450), (360, 120), [("expression", "a / b")], title="Clip seconds", sockets=M3[:2])
-    fint = g.node("LTXFloatToInt", (660, HY + 1610), (360, 60), [("a", 24.0)], title="fps as a whole number")
+    g.link(gets["CROP"], 0, pick, "switch", "BOOLEAN")
     g.link(pick, 0, fsize, "image")
     for e in (w1, h1):
         g.link(fsize, 0, e, "values.a", "INT")
         g.link(fsize, 1, e, "values.b", "INT")
-        g.link(gsz, 0, e, "values.c", "FLOAT")
+        g.link(gets["SIZE"], 0, e, "values.c", "FLOAT")
     g.link(w1, 1, w2, "values.a", "INT")
     g.link(h1, 1, h2, "values.a", "INT")
     g.link(pick, 0, r1, "input")
@@ -942,97 +806,75 @@ A faint edge where the box is pasted back? Raise *border_blending* in **Paste th
     g.link(n8, 1, secs, "values.a", "INT")
     g.link(comps, 2, secs, "values.b", "FLOAT")
     g.link(comps, 2, fint, "a", "FLOAT")
-    fsets = [g.set_("F1", r1, 0, (260, HY + 1460)), g.set_("F2", r2, 0, (260, HY + 1510)), g.set_("W1", w1, 1, (260, HY + 1560)), g.set_("H1", h1, 1, (260, HY + 1610)),
-             g.set_("LENGTH", n8, 1, (260, HY + 1660)), g.set_("SECONDS", secs, 0, (260, HY + 1710)), g.set_("FPS", comps, 2, (260, HY + 1760)),
-             g.set_("FPS_INT", fint, 0, (260, HY + 1810)), g.set_("SRC_AUDIO", comps, 1, (660, HY + 1710)), g.set_("ORIGINALS", comps, 0, (660, HY + 1760)), g.set_("N_FRAMES", allc, 2, (660, HY + 1910)),
-             g.set_("BBOXES", bc, 2, (660, HY + 1810)), g.set_("FACE_MASKS", fm, 0, (660, HY + 1860))]
-    g.group("Frames · face crop · sizes", [gv, gcr, gz, gsm, gsz, comps, allc, n8, det, lm, fm, mult, bc, pick, fsize, w1, h1, w2, h2, r1, r2, secs, fint] + fsets, G_HOOD)
+    sets = [g.set_(n, src, slot, (c3 + (i % 2) * 200, y + 560 + (i // 2) * 50)) for i, (n, src, slot) in enumerate((
+        ("F1", r1, 0), ("F2", r2, 0), ("W1", w1, 1), ("H1", h1, 1), ("LENGTH", n8, 1), ("SECONDS", secs, 0), ("FPS", comps, 2), ("FPS_INT", fint, 0),
+        ("SRC_AUDIO", comps, 1), ("ORIGINALS", comps, 0), ("N_FRAMES", allc, 2), ("BBOXES", bc, 2), ("FACE_MASKS", fm, 0), ("FIRST_FRAME", first, 0)))]
+    return [comps, first, lm, fm, mult, bc, pick, fsize, w1, h1, w2, h2, r1, r2, allc, n8, secs, fint, *sets]
 
-    # Voice source
-    x = 1080
-    gur, grec, gsec, gsa = (g.get(n, (x, HY + i * 50)) for i, n in enumerate(("USE_REC", "RECORDING", "SECONDS", "SRC_AUDIO")))
-    trim = g.node("TrimAudioDuration", (x + 260, HY), (360, 120), [("start_index", 0.0), ("duration", 5.0)], title="Recording, trimmed to the clip")
-    asrc = g.node("ComfySwitchNode", (x + 260, HY + 160), (360, 100), [("switch", False)], title="RECORDED? recording : clip's own sound")
-    g.link(grec, 0, trim, "audio")
-    g.link(gsec, 0, trim, "duration", "FLOAT")
-    g.link(gsa, 0, asrc, "on_false")
+
+def ls_voice_body(g, x, y, gets):
+    trim = g.node("TrimAudioDuration", (x, y), (380, 120), [("start_index", 0.0), ("duration", 5.0)], what="the recording, trimmed to the clip")
+    asrc = g.node("ComfySwitchNode", (x, y + 160), (380, 100), [("switch", False)], what="RECORDED? recording : the clip's own sound")
+    g.link(gets["RECORDING"], 0, trim, "audio")
+    g.link(gets["SECONDS"], 0, trim, "duration", "FLOAT")
+    g.link(gets["SRC_AUDIO"], 0, asrc, "on_false")
     g.link(trim, 0, asrc, "on_true")
-    g.link(gur, 0, asrc, "switch", "BOOLEAN")
-    vsets = [g.set_("VOICE", asrc, 0, (x + 260, HY + 300))]
-    g.group("Voice source", [gur, grec, gsec, gsa, trim, asrc] + vsets, G_HOOD)
+    g.link(gets["USE_REC"], 0, asrc, "switch", "BOOLEAN")
+    return [trim, asrc, g.set_("VOICE", asrc, 0, (x, y + 300))]
 
-    # Models
-    y2 = HY + 480
-    unet = g.node("UNETLoader", (x, y2), (420, 90), [("unet_name", "ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors"), ("weight_dtype", "default")],
-                  models=hf(R, "diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors", "diffusion_models"))
-    dub = g.node("LTXICLoRALoaderModelOnly", (x, y2 + 130), (420, 100), [("lora_name", "ltx-2.3-22b-ic-lora-dubit-0.9.safetensors"), ("strength_model", 1.0)],
-                 title="Dub-It IC-LoRA", models=hf("Lightricks/LTX-2.3-22b-IC-LoRA-DubIt", "ltx-2.3-22b-ic-lora-dubit-0.9.safetensors", "loras"))
-    clip = g.node("CLIPLoader", (x, y2 + 270), (420, 110), [("clip_name", "gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors"), ("type", "ltxv"), ("device", "default")],
-                  title="Text model (Gemma 4 12B)", models=hf(R, "text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors", "text_encoders"))
-    vvae = g.node("VAELoader", (x, y2 + 420), (420, 60), [("vae_name", "ltx-2.5-video-vae-bf16.safetensors")], title="Video VAE",
-                  models=hf(R, "vae/ltx-2.5-video-vae-bf16.safetensors", "vae"))
-    avae = g.node("VAELoader", (x, y2 + 520), (420, 60), [("vae_name", "ltx-2.5-audio-vae-bf16.safetensors")], title="Audio VAE",
-                  models=hf(R, "vae/ltx-2.5-audio-vae-bf16.safetensors", "vae"))
-    upm = g.node("LatentUpscaleModelLoader", (x, y2 + 620), (420, 60), [("model_name", "ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors")], title="2× latent upscaler",
-                 models=hf(R, "latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors", "latent_upscale_models"))
-    g.link(unet, 0, dub, "model")
-    msets = [g.set_(n, src, 0, (x, y2 + 720 + i * 50)) for i, (n, src) in enumerate((("MODEL", dub), ("CLIP", clip), ("VAE", vvae), ("AUDIO_VAE", avae), ("UPSCALER", upm)))]
-    g.group("Model · LTX-2.5 + Dub-It IC-LoRA", [unet, dub, clip, vvae, avae, upm] + msets, G_HOOD)
 
-    # Pass 1
-    x = 1780
-    gets1 = {n: g.get(n, (x, HY + i * 50)) for i, n in enumerate(("LINE", "CLIP", "MODEL", "VAE", "AUDIO_VAE", "F1", "W1", "H1", "LENGTH", "FPS", "FPS_INT", "VOICE", "USE_REC", "SEED"))}
-    pos = g.node("CLIPTextEncode", (x + 260, HY), (360, 120), [("text", "")], title="New line")
-    neg = g.node("CLIPTextEncode", (x + 260, HY + 160), (360, 120), [("text", "pc game, console game, video game, cartoon, childish, ugly")], title="Negative")
-    cond = g.node("LTXVConditioning", (x + 260, HY + 320), (360, 100), [("frame_rate", 24.0)])
-    empty = g.node("EmptyLTXVLatentVideo", (x + 260, HY + 460), (360, 150), [("width", 896), ("height", 576), ("length", 121), ("batch_size", 1)], title="Empty video (pass 1 size)")
-    guide1 = g.node("LTXAddVideoICLoRAGuide", (x + 260, HY + 650), (360, 340), [("frame_idx", 0), ("strength", 1.0), ("latent_downscale_factor", 1.0), ("crop", "disabled"),
-                    ("use_tiled_encode", True), ("tile_size", 256), ("tile_overlap", 64), ("use_streaming", False), ("tile_frames", 97)], title="The clip as the guide")
-    aenc = g.node("LTXVAudioVAEEncode", (x + 260, HY + 1030), (360, 70), [], title="Encode the voice")
-    ref1 = g.node("LTXVSetAudioRefTokens", (x + 260, HY + 1140), (360, 100), [], title="Voice to clone")
-    eaud = g.node("LTXVEmptyLatentAudio", (x + 260, HY + 1280), (360, 130), [("frames_number", 121), ("frame_rate", 24), ("batch_size", 1)], title="Empty audio (new speech)")
-    asw = g.node("ComfySwitchNode", (x + 260, HY + 1450), (360, 100), [("switch", False)], title="RECORDED? keep recording : new speech")
-    g.link(gets1["CLIP"], 0, pos, "clip")
-    g.link(gets1["LINE"], 0, pos, "text", "STRING")
-    g.link(gets1["CLIP"], 0, neg, "clip")
+def ls_pass1_body(g, x, y, gets):
+    pos = g.node("CLIPTextEncode", (x, y), (380, 120), [("text", "")], what="the new line")
+    neg = g.node("CLIPTextEncode", (x, y + 160), (380, 120), [("text", "pc game, console game, video game, cartoon, childish, ugly")], what="negative")
+    cond = g.node("LTXVConditioning", (x, y + 320), (380, 100), [("frame_rate", 24.0)], what="+ the fps")
+    empty = g.node("EmptyLTXVLatentVideo", (x, y + 460), (380, 150), [("width", 896), ("height", 576), ("length", 121), ("batch_size", 1)], what="empty video (pass 1 size)")
+    guide1 = g.node("LTXAddVideoICLoRAGuide", (x, y + 650), (380, 340), [("frame_idx", 0), ("strength", 1.0), ("latent_downscale_factor", 1.0), ("crop", "disabled"),
+                    ("use_tiled_encode", True), ("tile_size", 256), ("tile_overlap", 64), ("use_streaming", False), ("tile_frames", 97)], what="the clip as the guide")
+    x1 = x + 420
+    aenc = g.node("LTXVAudioVAEEncode", (x1, y), (360, 70), [], what="encodes the voice")
+    ref1 = g.node("LTXVSetAudioRefTokens", (x1, y + 110), (360, 100), [], what="the voice to clone")
+    eaud = g.node("LTXVEmptyLatentAudio", (x1, y + 250), (360, 130), [("frames_number", 121), ("frame_rate", 24), ("batch_size", 1)], what="empty audio (new speech)")
+    asw = g.node("ComfySwitchNode", (x1, y + 420), (360, 100), [("switch", False)], what="RECORDED? keep the recording : new speech")
+    cat1 = g.node("LTXVConcatAVLatent", (x1, y + 560), (360, 70), [], what="video + audio latent")
+    x2 = x1 + 400
+    cfg1 = g.node("CFGGuider", (x2, y), (360, 130), [("cfg", 1.0)], what="CFG 1")
+    noise1 = g.node("RandomNoise", (x2, y + 170), (360, 90), [("noise_seed", 43), ("control_after_generate", "fixed")], what="noise (SEED)")
+    samp1 = g.node("KSamplerSelect", (x2, y + 300), (360, 60), [("sampler_name", "euler")], what="euler")
+    sig1 = g.node("ManualSigmas", (x2, y + 400), (360, 100), [("sigmas", LTX_SIGMAS_1)], what="8 distilled steps")
+    sca1 = g.node("SamplerCustomAdvanced", (x2, y + 540), (360, 140), [], what="pass 1: lips + speech")
+    sep1 = g.node("LTXVSeparateAVLatent", (x2, y + 720), (360, 70), [], what="video / audio")
+    crop1 = g.node("LTXVCropGuides", (x2, y + 830), (360, 100), [], what="removes the guide frames")
+    g.link(gets["CLIP"], 0, pos, "clip")
+    g.link(gets["FINAL_LINE"], 0, pos, "text", "STRING")
+    g.link(gets["CLIP"], 0, neg, "clip")
     g.link(pos, 0, cond, "positive")
     g.link(neg, 0, cond, "negative")
-    g.link(gets1["FPS"], 0, cond, "frame_rate", "FLOAT")
-    g.link(gets1["W1"], 0, empty, "width", "INT")
-    g.link(gets1["H1"], 0, empty, "height", "INT")
-    g.link(gets1["LENGTH"], 0, empty, "length", "INT")
+    g.link(gets["FPS"], 0, cond, "frame_rate", "FLOAT")
+    g.link(gets["W1"], 0, empty, "width", "INT")
+    g.link(gets["H1"], 0, empty, "height", "INT")
+    g.link(gets["LENGTH"], 0, empty, "length", "INT")
     g.link(cond, 0, guide1, "positive")
     g.link(cond, 1, guide1, "negative")
-    g.link(gets1["VAE"], 0, guide1, "vae")
+    g.link(gets["VAE"], 0, guide1, "vae")
     g.link(empty, 0, guide1, "latent")
-    g.link(gets1["F1"], 0, guide1, "image")
-    g.link(gets1["VOICE"], 0, aenc, "audio")
-    g.link(gets1["AUDIO_VAE"], 0, aenc, "audio_vae")
+    g.link(gets["F1"], 0, guide1, "image")
+    g.link(gets["VOICE"], 0, aenc, "audio")
+    g.link(gets["AUDIO_VAE"], 0, aenc, "audio_vae")
     g.link(guide1, 0, ref1, "positive")
     g.link(guide1, 1, ref1, "negative")
     g.link(aenc, 0, ref1, "audio_latent")
-    g.link(gets1["AUDIO_VAE"], 0, eaud, "audio_vae")
-    g.link(gets1["LENGTH"], 0, eaud, "frames_number", "INT")
-    g.link(gets1["FPS_INT"], 0, eaud, "frame_rate", "INT")
+    g.link(gets["AUDIO_VAE"], 0, eaud, "audio_vae")
+    g.link(gets["LENGTH"], 0, eaud, "frames_number", "INT")
+    g.link(gets["FPS_INT"], 0, eaud, "frame_rate", "INT")
     g.link(eaud, 0, asw, "on_false")
     g.link(ref1, 2, asw, "on_true")
-    g.link(gets1["USE_REC"], 0, asw, "switch", "BOOLEAN")
-
-    x1 = x + 660
-    cat1 = g.node("LTXVConcatAVLatent", (x1, HY), (340, 70), [])
-    cfg1 = g.node("CFGGuider", (x1, HY + 110), (340, 130), [("cfg", 1.0)])
-    noise1 = g.node("RandomNoise", (x1, HY + 280), (340, 90), [("noise_seed", 43), ("control_after_generate", "fixed")])
-    samp1 = g.node("KSamplerSelect", (x1, HY + 410), (340, 60), [("sampler_name", "euler")])
-    sig1 = g.node("ManualSigmas", (x1, HY + 510), (340, 100), [("sigmas", LTX_SIGMAS_1)], title="8 distilled steps")
-    sca1 = g.node("SamplerCustomAdvanced", (x1, HY + 650), (340, 140), [], title="Pass 1 (lips + speech)")
-    sep1 = g.node("LTXVSeparateAVLatent", (x1, HY + 830), (340, 70), [])
-    crop1 = g.node("LTXVCropGuides", (x1, HY + 940), (340, 100), [], title="Remove the guide frames")
+    g.link(gets["USE_REC"], 0, asw, "switch", "BOOLEAN")
     g.link(guide1, 2, cat1, "video_latent")
     g.link(asw, 0, cat1, "audio_latent")
-    g.link(gets1["MODEL"], 0, cfg1, "model")
+    g.link(gets["MODEL"], 0, cfg1, "model")
     g.link(ref1, 0, cfg1, "positive")
     g.link(ref1, 1, cfg1, "negative")
-    g.link(gets1["SEED"], 0, noise1, "noise_seed", "INT")
+    g.link(gets["SEED"], 0, noise1, "noise_seed", "INT")
     g.link(noise1, 0, sca1, "noise")
     g.link(cfg1, 0, sca1, "guider")
     g.link(samp1, 0, sca1, "sampler")
@@ -1042,46 +884,44 @@ A faint edge where the box is pasted back? Raise *border_blending* in **Paste th
     g.link(guide1, 0, crop1, "positive")
     g.link(guide1, 1, crop1, "negative")
     g.link(sep1, 0, crop1, "latent")
-    p1sets = [g.set_("P1_POS", crop1, 0, (x1, HY + 1080)), g.set_("P1_NEG", crop1, 1, (x1, HY + 1130)), g.set_("P1_VIDEO", crop1, 2, (x1, HY + 1180)),
-              g.set_("P1_AUDIO", sep1, 1, (x1, HY + 1230))]
-    g.group("Pass 1 · lips and speech at low resolution (8 steps)", list(gets1.values()) + [pos, neg, cond, empty, guide1, aenc, ref1, eaud, asw,
-                                                                                         cat1, cfg1, noise1, samp1, sig1, sca1, sep1, crop1] + p1sets, G_HOOD)
+    return [pos, neg, cond, empty, guide1, aenc, ref1, eaud, asw, cat1, cfg1, noise1, samp1, sig1, sca1, sep1, crop1,
+            g.set_("P1_POS", crop1, 0, (x2, y + 970)), g.set_("P1_NEG", crop1, 1, (x2 + 200, y + 970)), g.set_("P1_VIDEO", crop1, 2, (x2, y + 1020)),
+            g.set_("P1_AUDIO", sep1, 1, (x2 + 200, y + 1020))]
 
-    # Pass 2
-    x = 2860
-    gets2 = {n: g.get(n, (x, HY + i * 50)) for i, n in enumerate(("P1_POS", "P1_NEG", "P1_VIDEO", "P1_AUDIO", "UPSCALER", "VAE", "MODEL", "F2", "SEED", "AUDIO_VAE"))}
-    ups = g.node("LTXVLatentUpsampler", (x + 260, HY), (360, 100), [], title="2× (in latent space)")
-    ref2 = g.node("LTXVSetAudioRefTokens", (x + 260, HY + 140), (360, 100), [], title="Pass 1's speech as the voice")
-    guide2 = g.node("LTXAddVideoICLoRAGuide", (x + 260, HY + 280), (360, 340), [("frame_idx", 0), ("strength", 1.0), ("latent_downscale_factor", 1.0), ("crop", "disabled"),
-                    ("use_tiled_encode", True), ("tile_size", 256), ("tile_overlap", 64), ("use_streaming", False), ("tile_frames", 97)], title="The clip again, at pass 2 size")
-    cat2 = g.node("LTXVConcatAVLatent", (x + 260, HY + 660), (360, 70), [])
-    g.link(gets2["P1_VIDEO"], 0, ups, "samples")
-    g.link(gets2["UPSCALER"], 0, ups, "upscale_model")
-    g.link(gets2["VAE"], 0, ups, "vae")
-    g.link(gets2["P1_POS"], 0, ref2, "positive")
-    g.link(gets2["P1_NEG"], 0, ref2, "negative")
-    g.link(gets2["P1_AUDIO"], 0, ref2, "audio_latent")
+
+def ls_pass2_body(g, x, y, gets):
+    ups = g.node("LTXVLatentUpsampler", (x, y), (380, 100), [], what="2× (in latent space)")
+    ref2 = g.node("LTXVSetAudioRefTokens", (x, y + 140), (380, 100), [], what="pass 1's speech as the voice")
+    guide2 = g.node("LTXAddVideoICLoRAGuide", (x, y + 280), (380, 340), [("frame_idx", 0), ("strength", 1.0), ("latent_downscale_factor", 1.0), ("crop", "disabled"),
+                    ("use_tiled_encode", True), ("tile_size", 256), ("tile_overlap", 64), ("use_streaming", False), ("tile_frames", 97)], what="the clip again, at pass 2 size")
+    cat2 = g.node("LTXVConcatAVLatent", (x, y + 660), (380, 70), [], what="video + audio latent")
+    x2 = x + 420
+    cfg2 = g.node("CFGGuider", (x2, y), (360, 130), [("cfg", 1.0)], what="CFG 1")
+    noise2 = g.node("RandomNoise", (x2, y + 170), (360, 90), [("noise_seed", 43), ("control_after_generate", "fixed")], what="noise (SEED)")
+    samp2 = g.node("KSamplerSelect", (x2, y + 300), (360, 60), [("sampler_name", "euler")], what="euler")
+    sig2 = g.node("ManualSigmas", (x2, y + 400), (360, 100), [("sigmas", LTX_SIGMAS_2)], what="3 refine steps")
+    sca2 = g.node("SamplerCustomAdvanced", (x2, y + 540), (360, 140), [], what="pass 2: detail")
+    sep2 = g.node("LTXVSeparateAVLatent", (x2, y + 720), (360, 70), [], what="video / audio")
+    crop2 = g.node("LTXVCropGuides", (x2, y + 830), (360, 100), [], what="removes the guide frames")
+    vdec = g.node("VAEDecodeTiled", (x2, y + 970), (360, 150), [("tile_size", 512), ("overlap", 64), ("temporal_size", 64), ("temporal_overlap", 8)], what="decodes the frames (tiled)")
+    adec = g.node("LTXVAudioVAEDecode", (x2, y + 1160), (360, 70), [], what="decodes the speech")
+    g.link(gets["P1_VIDEO"], 0, ups, "samples")
+    g.link(gets["UPSCALER"], 0, ups, "upscale_model")
+    g.link(gets["VAE"], 0, ups, "vae")
+    g.link(gets["P1_POS"], 0, ref2, "positive")
+    g.link(gets["P1_NEG"], 0, ref2, "negative")
+    g.link(gets["P1_AUDIO"], 0, ref2, "audio_latent")
     g.link(ref2, 0, guide2, "positive")
     g.link(ref2, 1, guide2, "negative")
-    g.link(gets2["VAE"], 0, guide2, "vae")
+    g.link(gets["VAE"], 0, guide2, "vae")
     g.link(ups, 0, guide2, "latent")
-    g.link(gets2["F2"], 0, guide2, "image")
+    g.link(gets["F2"], 0, guide2, "image")
     g.link(guide2, 2, cat2, "video_latent")
     g.link(ref2, 2, cat2, "audio_latent")
-    x2 = x + 660
-    cfg2 = g.node("CFGGuider", (x2, HY), (340, 130), [("cfg", 1.0)])
-    noise2 = g.node("RandomNoise", (x2, HY + 170), (340, 90), [("noise_seed", 43), ("control_after_generate", "fixed")])
-    samp2 = g.node("KSamplerSelect", (x2, HY + 300), (340, 60), [("sampler_name", "euler")])
-    sig2 = g.node("ManualSigmas", (x2, HY + 400), (340, 100), [("sigmas", LTX_SIGMAS_2)], title="3 refine steps")
-    sca2 = g.node("SamplerCustomAdvanced", (x2, HY + 540), (340, 140), [], title="Pass 2 (detail)")
-    sep2 = g.node("LTXVSeparateAVLatent", (x2, HY + 720), (340, 70), [])
-    crop2 = g.node("LTXVCropGuides", (x2, HY + 830), (340, 100), [], title="Remove the guide frames")
-    vdec = g.node("VAEDecodeTiled", (x2, HY + 970), (340, 150), [("tile_size", 512), ("overlap", 64), ("temporal_size", 64), ("temporal_overlap", 8)], title="Decode frames (tiled)")
-    adec = g.node("LTXVAudioVAEDecode", (x2, HY + 1160), (340, 70), [], title="Decode speech")
-    g.link(gets2["MODEL"], 0, cfg2, "model")
+    g.link(gets["MODEL"], 0, cfg2, "model")
     g.link(guide2, 0, cfg2, "positive")
     g.link(guide2, 1, cfg2, "negative")
-    g.link(gets2["SEED"], 0, noise2, "noise_seed", "INT")
+    g.link(gets["SEED"], 0, noise2, "noise_seed", "INT")
     g.link(noise2, 0, sca2, "noise")
     g.link(cfg2, 0, sca2, "guider")
     g.link(samp2, 0, sca2, "sampler")
@@ -1092,107 +932,155 @@ A faint edge where the box is pasted back? Raise *border_blending* in **Paste th
     g.link(guide2, 1, crop2, "negative")
     g.link(sep2, 0, crop2, "latent")
     g.link(crop2, 2, vdec, "samples")
-    g.link(gets2["VAE"], 0, vdec, "vae")
+    g.link(gets["VAE"], 0, vdec, "vae")
     g.link(sep2, 1, adec, "samples")
-    g.link(gets2["AUDIO_VAE"], 0, adec, "audio_vae")
-    p2sets = [g.set_("NEW_FRAMES", vdec, 0, (x2, HY + 1270)), g.set_("NEW_SPEECH", adec, 0, (x2, HY + 1320))]
-    g.group("Pass 2 · 2× upscale and refine (3 steps)", list(gets2.values()) + [ups, ref2, guide2, cat2, cfg2, noise2, samp2, sig2, sca2, sep2, crop2, vdec, adec] + p2sets, G_HOOD)
+    g.link(gets["AUDIO_VAE"], 0, adec, "audio_vae")
+    return [ups, ref2, guide2, cat2, cfg2, noise2, samp2, sig2, sca2, sep2, crop2, vdec, adec,
+            g.set_("NEW_FRAMES", vdec, 0, (x2, y + 1270)), g.set_("NEW_SPEECH", adec, 0, (x2 + 200, y + 1270))]
 
-    # Paste back, soundtrack, outputs
-    x = 3940
-    gets3 = {n: g.get(n, (x, HY + i * 50)) for i, n in enumerate(("NEW_FRAMES", "NEW_SPEECH", "VOICE", "USE_REC", "CROP", "ORIGINALS", "BBOXES", "FPS", "FACE_MASKS", "N_FRAMES"))}
-    cut = g.node("ImageFromBatch", (x + 260, HY - 140), (360, 100), [("batch_index", 0), ("length", 121)], title="Generated frames, cut to the clip's count")
-    g.link(gets3["NEW_FRAMES"], 0, cut, "image")
-    g.link(gets3["N_FRAMES"], 0, cut, "length", "INT")
-    unc = g.node("BatchUncrop", (x + 260, HY + 140), (360, 270), [("border_blending", 0.25), ("crop_rescale", 1.0), ("border_top", True), ("border_bottom", True),
-                                                                 ("border_left", True), ("border_right", True)], title="Paste the face back (soft border)")
-    fsw = g.node("ComfySwitchNode", (x + 260, HY + 450), (360, 100), [("switch", False)], title="CROP TO FACE? pasted back : as generated")
-    snd = g.node("ComfySwitchNode", (x + 260, HY + 590), (360, 100), [("switch", False)], title="RECORDED? recording : new speech")
-    vid_ = g.node("CreateVideo", (x + 260, HY + 730), (360, 100), [("fps", 24.0)], title="Result video")
-    sb = g.node("ResizeImageMaskNode", (x + 660, HY), (360, 130), [("resize_type", "scale height"), ("resize_type.height", 540), ("scale_method", "area")], title="Before, 540 high")
-    sa = g.node("ResizeImageMaskNode", (x + 660, HY + 170), (360, 130), [("resize_type", "scale height"), ("resize_type.height", 540), ("scale_method", "area")], title="After, 540 high")
-    cmpf = g.node("ImageStitch", (x + 660, HY + 340), (360, 170), [("direction", "right"), ("match_image_size", True), ("spacing_width", 0), ("spacing_color", "white")],
-                  title="Before | after")
-    cmpv = g.node("CreateVideo", (x + 660, HY + 550), (360, 100), [("fps", 24.0)], title="Comparison (new sound)")
-    f_img = g.node("ImageFromBatch", (x + 1060, HY), (360, 100), [("batch_index", 0), ("length", 1)], title="Frame 1")
-    m_img = g.node("MaskToImage", (x + 1060, HY + 140), (360, 50), [], title="face masks → image")
-    m_one = g.node("ImageFromBatch", (x + 1060, HY + 230), (360, 100), [("batch_index", 0), ("length", 1)], title="Mask of frame 1")
-    m_msk = g.node("ImageToMask", (x + 1060, HY + 370), (360, 80), [("channel", "red")], title="→ mask")
-    ov = g.node("ImageAndMaskPreview", (x + 1060, HY + 490), (360, 160), [("mask_opacity", 0.35), ("mask_color", "0, 255, 0"), ("pass_through", True)], title="Face in green")
-    box = g.node("BboxVisualize", (x + 1060, HY + 690), (360, 100), [("line_width", 6), ("bbox_format", "xywh")], title="+ the crop box")
-    first = g.node("ComfySwitchNode", (x + 1060, HY + 830), (360, 100), [("switch", False)], title="CROP TO FACE? box check : plain frame 1")
-    g.link(gets3["ORIGINALS"], 0, unc, "original_images")
+
+def ls_paste_body(g, x, y, gets):
+    cut = g.node("ImageFromBatch", (x, y), (380, 100), [("batch_index", 0), ("length", 121)], what="generated frames, cut to the clip's count")
+    unc = g.node("BatchUncrop", (x, y + 140), (380, 270), [("border_blending", 0.25), ("crop_rescale", 1.0), ("border_top", True), ("border_bottom", True),
+                                                          ("border_left", True), ("border_right", True)], what="pastes the face back (soft border)")
+    fsw = g.node("ComfySwitchNode", (x, y + 450), (380, 100), [("switch", False)], what="CROP TO FACE? pasted back : as generated")
+    snd = g.node("ComfySwitchNode", (x, y + 590), (380, 100), [("switch", False)], what="RECORDED? recording : new speech")
+    vid_ = g.node("CreateVideo", (x, y + 730), (380, 100), [("fps", 24.0)], what="the result video")
+    x1 = x + 420
+    sb = g.node("ResizeImageMaskNode", (x1, y), (360, 130), [("resize_type", "scale height"), ("resize_type.height", 540), ("scale_method", "area")], what="before, 540 high")
+    sa = g.node("ResizeImageMaskNode", (x1, y + 170), (360, 130), [("resize_type", "scale height"), ("resize_type.height", 540), ("scale_method", "area")], what="after, 540 high")
+    cmpf = g.node("ImageStitch", (x1, y + 340), (360, 170), [("direction", "right"), ("match_image_size", True), ("spacing_width", 0), ("spacing_color", "white")],
+                  what="before | after")
+    cmpv = g.node("CreateVideo", (x1, y + 550), (360, 100), [("fps", 24.0)], what="comparison (new sound)")
+    x2 = x1 + 400
+    f_img = g.node("ImageFromBatch", (x2, y), (360, 100), [("batch_index", 0), ("length", 1)], what="frame 1")
+    m_img = g.node("MaskToImage", (x2, y + 140), (360, 50), [], what="face masks → images")
+    m_one = g.node("ImageFromBatch", (x2, y + 230), (360, 100), [("batch_index", 0), ("length", 1)], what="the mask of frame 1")
+    m_msk = g.node("ImageToMask", (x2, y + 370), (360, 80), [("channel", "red")], what="→ mask")
+    ov = g.node("ImageAndMaskPreview", (x2, y + 490), (360, 160), [("mask_opacity", 0.35), ("mask_color", "0, 255, 0"), ("pass_through", True)], what="the face in green")
+    box = g.node("BboxVisualize", (x2, y + 690), (360, 100), [("line_width", 6), ("bbox_format", "xywh")], what="+ the crop box")
+    first = g.node("ComfySwitchNode", (x2, y + 830), (360, 100), [("switch", False)], what="CROP TO FACE? box check : plain frame 1")
+    g.link(gets["NEW_FRAMES"], 0, cut, "image")
+    g.link(gets["N_FRAMES"], 0, cut, "length", "INT")
+    g.link(gets["ORIGINALS"], 0, unc, "original_images")
     g.link(cut, 0, unc, "cropped_images")
-    g.link(gets3["BBOXES"], 0, unc, "bboxes")
+    g.link(gets["BBOXES"], 0, unc, "bboxes")
     g.link(cut, 0, fsw, "on_false")
     g.link(unc, 0, fsw, "on_true")
-    g.link(gets3["CROP"], 0, fsw, "switch", "BOOLEAN")
-    g.link(gets3["NEW_SPEECH"], 0, snd, "on_false")
-    g.link(gets3["VOICE"], 0, snd, "on_true")
-    g.link(gets3["USE_REC"], 0, snd, "switch", "BOOLEAN")
+    g.link(gets["CROP"], 0, fsw, "switch", "BOOLEAN")
+    g.link(gets["NEW_SPEECH"], 0, snd, "on_false")
+    g.link(gets["VOICE"], 0, snd, "on_true")
+    g.link(gets["USE_REC"], 0, snd, "switch", "BOOLEAN")
     g.link(fsw, 0, vid_, "images")
     g.link(snd, 0, vid_, "audio")
-    g.link(gets3["FPS"], 0, vid_, "fps", "FLOAT")
-    g.link(gets3["ORIGINALS"], 0, sb, "input")
+    g.link(gets["FPS"], 0, vid_, "fps", "FLOAT")
+    g.link(gets["ORIGINALS"], 0, sb, "input")
     g.link(fsw, 0, sa, "input")
     g.link(sb, 0, cmpf, "image1")
     g.link(sa, 0, cmpf, "image2")
     g.link(cmpf, 0, cmpv, "images")
     g.link(snd, 0, cmpv, "audio")
-    g.link(gets3["FPS"], 0, cmpv, "fps", "FLOAT")
-    g.link(gets3["ORIGINALS"], 0, f_img, "image")
-    g.link(gets3["FACE_MASKS"], 0, m_img, "mask")
+    g.link(gets["FPS"], 0, cmpv, "fps", "FLOAT")
+    g.link(gets["ORIGINALS"], 0, f_img, "image")
+    g.link(gets["FACE_MASKS"], 0, m_img, "mask")
     g.link(m_img, 0, m_one, "image")
     g.link(m_one, 0, m_msk, "image")
     g.link(f_img, 0, ov, "image")
     g.link(m_msk, 0, ov, "mask")
     g.link(ov, 0, box, "images")
-    g.link(gets3["BBOXES"], 0, box, "bboxes")
+    g.link(gets["BBOXES"], 0, box, "bboxes")
     g.link(f_img, 0, first, "on_false")
     g.link(box, 0, first, "on_true")
-    g.link(gets3["CROP"], 0, first, "switch", "BOOLEAN")
-    osets = [g.set_("RESULT", vid_, 0, (x + 260, HY + 870)), g.set_("COMPARE", cmpv, 0, (x + 660, HY + 690)), g.set_("CROP_CHECK", first, 0, (x + 1060, HY + 970))]
-    g.group("Paste back · soundtrack · videos", list(gets3.values()) + [cut, unc, fsw, snd, vid_, sb, sa, cmpf, cmpv, f_img, m_img, m_one, m_msk, ov, box, first] + osets, G_HOOD)
+    g.link(gets["CROP"], 0, first, "switch", "BOOLEAN")
+    return [cut, unc, fsw, snd, vid_, sb, sa, cmpf, cmpv, f_img, m_img, m_one, m_msk, ov, box, first,
+            g.set_("RESULT", vid_, 0, (x, y + 870)), g.set_("COMPARE", cmpv, 0, (x1, y + 690)), g.set_("CROP_CHECK", first, 0, (x2, y + 970))]
 
-    RX = 1100
-    rr, rc, rk = g.get("RESULT", (RX, 0)), g.get("COMPARE", (RX, 660)), g.get("CROP_CHECK", (RX + 1220, 660))
-    sres = g.node("SaveVideo", (RX + 260, 0), (900, 600), [("filename_prefix", "lipsync/dub"), ("format", "auto"), ("format.codec", "auto")], title="RESULT (saved)")
-    scmp = g.node("SaveVideo", (RX + 260, 660), (900, 460), [("filename_prefix", "lipsync/compare"), ("format", "auto"), ("format.codec", "auto")],
-                  title="BEFORE | AFTER (saved)")
-    pchk = g.node("PreviewImage", (RX + 1480, 660), (520, 420), [], title="Face crop box (frame 1; with CROP TO FACE)", mode=0)
-    g.link(rr, 0, sres, "video")
-    g.link(rc, 0, scmp, "video")
-    g.link(rk, 0, pchk, "images")
-    g.group("⑥ Result", [rr, rc, rk, sres, scmp, pchk], G_RESULT)
 
-    g.note((-660, HY - 60), (600, 600), """## Under the hood
+def ls_result(g, x, y, num):
+    gets = [g.get("RESULT", (x, 0)), g.get("COMPARE", (x, 660)), g.get("CROP_CHECK", (x, 1180))]
+    sres = g.node("SaveVideo", (x + 270, 0), (900, 600), [("filename_prefix", "lipsync/dub"), ("format", "auto"), ("format.codec", "auto")], what="the result (saved)")
+    scmp = g.node("SaveVideo", (x + 270, 660), (900, 460), [("filename_prefix", "lipsync/compare"), ("format", "auto"), ("format.codec", "auto")],
+                  what="before | after (saved)")
+    pchk = g.node("PreviewImage", (x + 270, 1180), (520, 420), [], what="the face crop box (frame 1; CROP TO FACE)")
+    g.link(gets[0], 0, sres, "video")
+    g.link(gets[1], 0, scmp, "video")
+    g.link(gets[2], 0, pchk, "images")
+    members = gets + [sres, scmp, pchk]
+    g.group(f"{num} Result", members, G_RESULT)
+    return members
 
-- **Frames**: the clip (or the face box) is sized for two passes; LTX renders the next 8n + 1 frame count up, and the extras are cut off at the end (cheaper than copying every full-size frame).
-- **Guide + voice**: the original frames are attached as the **IC-LoRA guide** (identity, motion, background); the clip's sound (or your recording) is encoded as **voice reference tokens**.
-- **Pass 1**: lips and a brand-new speech track are generated together at low resolution (8 distilled steps). In recorded mode the speech track is your recording, **frozen**, so only the lips move to it.
-- **Pass 2**: the video is upscaled 2× in latent space and refined (3 steps), with pass 1's speech as the voice.
-- **Paste back** (face crop only): the generated face box goes back into the original frames with a soft border.
-- Big clips use a lot of **system RAM** (every frame is held as 32-bit float): keep them to ~4 MP and ~5 s; the before | after is made at 540 px high to save memory.""", title="Under the hood")
-    add_teaching_notes(g, {
-        "license": "LTX-2.x Community License (LTX-2.5, Dub-It IC-LoRA): free commercial use under $10M yearly revenue. Apache 2.0 (MediaPipe).",
-        "built_note": """## How this was built
 
-Lightricks' example **LTX-2.3 IC-LoRA Dub-It (two stages, distilled)** from the ComfyUI-LTXVideo pack, which this library first had as a hand-built workflow, rebuilt in the house layout and moved to **LTX-2.5**: the int8 transformer, Gemma 4 text model and VAEs shared with **4-video** and the other LTX workflows. The Dub-It LoRA is from LTX-2.3; Lightricks run their 2.3 IC-LoRAs on 2.5 in their own examples.
+def lipsync():
+    rows = [("Actor clip", """**ACTOR CLIP**: one person talking, face visible and near-frontal, mouth not covered; one steady shot, 3–8 s; clean dialogue (the clip's sound is the voice to clone, so no music bed). The example is Ada in the Waystation hall, from our sample film *The Cartographer*.
 
-**The A/B** (same clip, same new line, RTX 3090): LTX-2.3 fp8 and LTX-2.5 int8 both said the new line word for word (checked with a speech-to-text model) and looked the same; the voice was equally close. 2.5 was faster and needs ~40 GB less on disk.
+LTX needs 8n + 1 frames: it renders a few extra and they're cut off. The fps comes from the clip.""", 560,
+             [("ACTOR_CLIP", "LoadVideo", 420, [("file", "lipsync_ada.mp4"), ("upload", "image")], "one person talking", [("VIDEO", 0)])]),
+            ("New line", """**NEW LINE**: the scene as it is, then **speaking in <language> saying: "<exact words>"**.
 
-Kept from the hand-built version: text / recorded modes, face crop with smoothing, sizes from the frame's shape. New: the result is **saved pasted back** in face-crop mode, and a before | after video.
+- Write the words **yourself**: it doesn't translate. Use the language's own script.
+- About **as long as the original line**: longer and words get skipped, shorter and the speech drags.
+- **Dub** example: *…speaking in French saying: "Personne ne quitte cette salle ce soir."*
+- In **recorded** mode, write the transcript of the recording here.
 
-**Try this**: a Portuguese or Spanish dub of the same line; SEED for another delivery; CROP TO FACE on a wide shot.""",
-        "next_note": """## Next →
+With the **PROMPT HELPER** on, type just the words (and the language): it looks at the first frame, writes the scene, and keeps your words exactly.""", 760,
+             [("NEW_LINE", "PrimitiveStringMultiline", 240, [("value", LIPSYNC_PROMPT)], "the scene + the words", [("LINE", 0)])]),
+            helper_row("Type just the words in quotes (*in French: \"Personne ne quitte cette salle ce soir.\"*) and it **looks at the first frame**, describes the actor and the place, and keeps your words letter for letter. Off by default: the example line is already written.", default="Off"),
+            ("Recorded voice", """**USE RECORDED AUDIO**: off = the text is spoken in the cloned voice. On = **RECORDING** is the soundtrack exactly as recorded, and only the lips are redrawn to match it. Any audio file; used from 0 s for the length of the clip.
+
+Leave it on *no_audio.wav* in text mode (the node needs a file). *lipsync_ada_voice.wav* is a sample: Ada saying *"Nobody leaves the Waystation until the storm has passed."*""", 560,
+             [("USE_RECORDED_AUDIO", "PrimitiveBoolean", 70, [("value", False)], "off = text, on = your recording", [("USE_REC", 0)]),
+              ("RECORDING", "LoadAudio", 160, [("audio", "no_audio.wav"), ("audioUI", None), ("upload", "")], "your recording", None)]),
+            ("Face crop and quality", """**CROP TO FACE**: for wide shots: the model works on a box around the face (so the lips get the resolution) and the result is pasted back with a soft border. **FACE ZOOM**: the box as a multiple of the face (1.8 keeps the chin and some hair). **TRACKING SMOOTHING**: lower = a steadier box.
+
+**SIZE**: megapixels of the first pass; the output is about 4× this. **0.34** if you run out of memory, **0.22** for previews. **SEED**: another delivery.""", 620,
+             [("CROP_TO_FACE", "PrimitiveBoolean", 70, [("value", False)], "for wide shots", [("CROP", 0)]),
+              ("FACE_ZOOM", "PrimitiveFloat", 90, [("value", 1.8)], "× the face", [("ZOOM", 0)]),
+              ("TRACKING_SMOOTHING", "PrimitiveFloat", 90, [("value", 0.3)], "0–1", [("SMOOTH", 0)]),
+              ("SIZE", "PrimitiveFloat", 90, [("value", 0.52)], "megapixels, pass 1", None),
+              ("SEED", "PrimitiveInt", 90, [("value", 43), ("control_after_generate", "fixed")], "another take", None)])]
+    return house_workflow(
+        rows, shot_hood(lipsync_loaders, helper=helper_text("lipsync_helper"), finish=False),
+        [body_step("Frames, face crop, sizes", """The clip (or, with CROP TO FACE, a tracked box around the face) is sized for two passes from SIZE and its shape; LTX renders the next 8n + 1 frame count up, and the extras are cut off at the end.""",
+                   ("VIDEO", "CROP", "ZOOM", "SMOOTH", "SIZE", "DETECTOR"), ls_frames_body),
+         lambda g, x, y, n: prompt_step(g, x, y, title=f"{n} Write the line", image="FIRST_FRAME", canvas=False, prompt="LINE", out="FINAL_LINE",
+                                        what_for="the line"),
+         body_step("Voice source", "The voice to clone: the clip's own sound, or (USE RECORDED AUDIO on) your recording, trimmed to the clip.",
+                   ("USE_REC", "RECORDING", "SECONDS", "SRC_AUDIO"), ls_voice_body, w=650),
+         body_step("Pass 1: lips and speech (8 steps)", """The original frames are the **IC-LoRA guide** (identity, motion, background); the voice is encoded as **reference tokens**. Lips and a brand-new speech track are generated together at low resolution. In recorded mode the speech track is your recording, **frozen**, so only the lips move to it.""",
+                   ("FINAL_LINE", "CLIP", "MODEL", "VAE", "AUDIO_VAE", "F1", "W1", "H1", "LENGTH", "FPS", "FPS_INT", "VOICE", "USE_REC", "SEED"), ls_pass1_body),
+         body_step("Pass 2: 2× and refine (3 steps)", "The video is upscaled 2× in latent space and refined, with pass 1's speech as the voice; then frames and speech are decoded.",
+                   ("P1_POS", "P1_NEG", "P1_VIDEO", "P1_AUDIO", "UPSCALER", "VAE", "MODEL", "F2", "SEED", "AUDIO_VAE"), ls_pass2_body, w=650),
+         body_step("Paste back, soundtrack, videos", """With CROP TO FACE, the generated box goes back into the original frames with a soft border (a faint edge? raise *border_blending*). The soundtrack is the new speech or your recording; the before | after is made at 540 px high to save memory.""",
+                   ("NEW_FRAMES", "NEW_SPEECH", "VOICE", "USE_REC", "CROP", "ORIGINALS", "BBOXES", "FPS", "FACE_MASKS", "N_FRAMES"), ls_paste_body),
+         ls_result],
+        """# LipSync · make an actor say a new line
+
+Takes a clip of someone talking and makes them say **something else**: new lip movement **and** new audio, with the voice **cloned from the clip**. Same person, same shot, new words: rephrase a line, fix a fluffed take, or **dub** into another language.
+
+Two ways to give the new line:
+- **Text** (default): write the words; the model speaks them in the actor's voice.
+- **Recorded audio**: your recording is kept exactly as is; only the lips are redrawn to match it.
+
+## Read it left to right
+1. **CONTROL PANEL**: the actor clip, the new line, the helper, a recording (optional), face crop and quality.
+2. **① Frames → ② Write the line → ③ Voice source → ④ Pass 1 → ⑤ Pass 2 → ⑥ Paste back → ⑦ Result** (`output/lipsync/`).
+
+About 5 min for 5 s (RTX 3090). It's generative: the whole frame is re-rendered, so tiny details shift. Check the before | after.""",
+        next_note="""## Next →
 
 - **Mix the room sound back**: the result has only the new speech; lay the original background under it in your editor.
 - **Upscale**: **7-finish/upscale-video**.
-- **Face masks for compositing the mouth area only**: **8-face-body/face-track**.
+- **Face masks for compositing the mouth area only**: **8-face-body/face-track**.""",
+        built="""## How this was built
 
-Results: `output/lipsync/`.""",
-    }, hood_y=HY, right_x=RX + 2060)
-    return g
+Lightricks' example **LTX-2.3 IC-LoRA Dub-It (two stages, distilled)** from the ComfyUI-LTXVideo pack, in the house layout and on **LTX-2.5** (the int8 transformer, Gemma 4 and VAEs shared with **4-video**). The Dub-It LoRA is from LTX-2.3; Lightricks run their 2.3 IC-LoRAs on 2.5 in their own examples.
+
+**The A/B** (same clip, same line, RTX 3090): LTX-2.3 fp8 and LTX-2.5 int8 both said the new line word for word (checked with speech-to-text) and looked the same; 2.5 was faster and ~40 GB smaller on disk.
+
+New here: the **prompt helper** (sees the first frame, keeps your words exactly), the result saved pasted back in face-crop mode, and a before | after video.
+
+**Try this**: a French dub of the same line; SEED for another delivery; CROP TO FACE on a wide shot.""",
+        license_="LTX-2.x Community License (LTX-2.5, Dub-It IC-LoRA): free commercial use under $10M yearly revenue. Apache 2.0 (MediaPipe).")
 
 
 def build():

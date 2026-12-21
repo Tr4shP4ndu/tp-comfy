@@ -1,117 +1,80 @@
-"""4-video: image to video with sound (LTX-2.5, MiniMax H3)."""
-from wf import G_HOOD, G_RESULT, G_STEP, USER, WORKFLOWS, Graph, add_teaching_notes, hf
+"""4-video, in the house layout: image to video with sound (MiniMax H3, LTX-2.5), each with the optional lens and film finish."""
+from blocks import (CAMERA_MOVES, FINISH_LICENSES_NOTE, FINISH_PANEL, G_FLOW, MATH1, finish_rows, finish_steps, flow_note, helper_row, helper_text,
+                    house_workflow, library_text, ltx_i2v_step, ltx_loaders, picker_rows, prompt_step, shot_hood, video_result_step)
+from wf import WORKFLOWS, hf
 
-CX = 430
-M = [{"name": "values.a", "type": "FLOAT,INT,BOOLEAN", "shape": 7, "label": "a"}, {"name": "values.b", "type": "FLOAT,INT,BOOLEAN", "label": "b"}]
-PROMPT = ("The colossal airship drifts slowly across the sky, its searchlights sweeping through the falling rain. The woman's long coat "
-          "flutters in the wind as she watches it pass, holding her red umbrella. The camera slowly pushes in from behind her. "
-          "Sound: steady rain on the rooftop, a deep engine hum from the airship, distant thunder.")
+PROMPT = "she lifts the lantern and looks up the alley as an airship's searchlight sweeps across the wet stones"
+PICKERS = [("CAMERA", CAMERA_MOVES, 0)]
+
+START_NOTE = """**START FRAME**: the video starts exactly on this picture: a result from **1-create**, an edit from **2-edit**, a photo. Its shape (16:9, 9:16, square) becomes the video's shape. Pick one with room to move: a subject that can turn or walk, a camera that can travel."""
+
+PROMPT_NOTE = """**PROMPT**: what happens in the shot. With the **PROMPT HELPER** on, an idea is enough (*she lifts the lantern and looks up the alley*): the helper **looks at the start frame** and writes the motion, the camera and the sound the way the video model understands.
+
+With the helper **Off**, write it yourself, in the order it happens:
+- **Action**: *she turns towards the camera*, *smoke curls up*.
+- **Camera**: or pick one in **CAMERA**.
+- **Sound**: *rain on the stone steps, distant thunder*, or dialogue in quotes: *she says "You're late."*
+- One or two actions per clip: five seconds goes fast."""
+
+CAMERA_NOTE = """**CAMERA** adds a camera move to the prompt, in film language (the words are in **PROMPT LIBRARY**, bottom row: edit them or add your own). **None** = only what you wrote."""
+
+HELPER_EXAMPLE = "Type an idea (*she looks up, slow push-in*) and it **looks at the start frame** and writes the action, the secondary motion, the camera and the sound, in the order they happen."
+
+FINISH_START = """
+
+## The finish (optional)
+The **FINISH PANEL** puts the lens and film look on the clip: FINISH (a preset: lens, glow, flare, grain), DEFOCUS (background blur from depth), CINEMA CROP. **Off by default**: depth and defocus on 5 seconds add about a minute. The same finish as **7-finish/lens-film-finish**, where you can also finish a clip later."""
+
+WHAT_HAPPENS = [("What happens", PROMPT_NOTE, 620, [("PROMPT", "PrimitiveStringMultiline", 260, [("value", PROMPT)], "what happens (an idea is enough with the helper)", None)]),
+                helper_row(HELPER_EXAMPLE)] + picker_rows("The camera", CAMERA_NOTE, PICKERS)
 
 
-def controls(g, start_note, prompt_note, extra_first=None):
-    """① Start frame, ② Prompt; returns the y where the next group can start."""
-    g.note((-660, -60), (600, 1250), start_note, title="START HERE")
-    n1 = g.note((0, 0), (400, 420), """**The first frame of the video.** The video starts exactly on this picture.
-
-- Any image: a result from **1-create**, an edit from **2-edit**, a photo.
-- Its shape (16:9, 9:16, square) becomes the video's shape.
-- Use one with room to move: a subject that can turn, walk, or a camera that can travel.""", title="Start frame")
-    first = g.node("LoadImage", (CX, 0), (560, 420), [("image", "video_start.jpg"), ("upload", "image")], title="START FRAME", style=USER)
-    s_first = g.set_("START_FRAME", first, 0, (CX, 450))
-    members = [n1, first, s_first]
-    if extra_first:
-        members += extra_first(g)
-    g.group("① Start frame", members, G_STEP)
-    y = 620 if not extra_first else 1180
-    n2 = g.note((0, y), (400, 460), prompt_note, title="How to write a video prompt")
-    prompt = g.node("PrimitiveStringMultiline", (CX, y), (560, 300), [("value", PROMPT)], title="PROMPT", style=USER)
-    s_p = g.set_("PROMPT", prompt, 0, (CX, y + 330))
-    g.group("② What happens", [n2, prompt, s_p], G_STEP)
-    return y + 640
+def write_step(g, x, y, num):
+    return prompt_step(g, x, y, pickers=["CAMERA"], title=f"{num} Write the prompt", image="START_FRAME", canvas=False, what_for="the video")
 
 
-PROMPT_NOTE = """Describe **what moves**, **how the camera moves**, and **what we hear**, in the order it happens.
-
-- **Action**: *she turns towards the camera and smiles*, *the airship drifts left*.
-- **Camera**: *slow push-in*, *orbit to the left*, *handheld*, *static shot*.
-- **Sound**: *rain on the roof, distant thunder*, or dialogue in quotes: *she says "We're late."*
-- One or two actions per clip. Five seconds goes fast.
-
-The image already shows what everything looks like, so spend the words on motion."""
-
+def video_hood(loaders):
+    return shot_hood(loaders, helper=helper_text("video_helper"),
+                     texts=[("PROMPT_LIBRARY", library_text(PICKERS), "PROMPT LIBRARY: one line per choice, KEY · Name:: words")])
 
 # ============================================================================
 # MiniMax H3
 # ============================================================================
 
-def h3_workflow():
-    g = Graph()
+H3 = "Comfy-Org/MiniMax-H3"
 
-    def last_frame(g):
-        use_last = g.node("PrimitiveBoolean", (CX, 520), (560, 70), [("value", False)], title="USE LAST FRAME", style=USER)
-        last = g.node("LoadImage", (CX + 600, 0), (420, 420), [("image", "video_last.jpg"), ("upload", "image")], title="LAST FRAME (optional)", style=USER)
-        s_u = g.set_("USE_LAST", use_last, 0, (CX, 630))
-        s_l = g.set_("LAST_FRAME", last, 0, (CX + 600, 450))
-        n = g.note((CX + 600, 520), (420, 320), """**USE LAST FRAME** on: the video also **ends** on this picture, and H3 invents the motion in between. Great for transitions (night → golden hour), reveals, and joining shots.
 
-Off: only the start frame is used.""", title="Keyframes")
-        return [use_last, last, s_u, s_l, n]
-
-    y = controls(g, """# Image to Video · MiniMax H3
-
-Turn a still into a **video with sound**: motion, camera moves, ambience, even dialogue. **MiniMax H3** is one of the strongest open video models (2026).
-
-Optional **last frame**: give it the shot's ending too, and it animates from one to the other.
-
-## How to use it
-1. **① Start frame** (and optionally a **last frame**).
-2. **② What happens**: motion, camera, sound.
-3. **③ Length and quality**: seconds, size, FAST.
-4. **Run**. The video with sound appears in **RESULT** and is saved to `output/video/`.
-
-On the RTX 3090 its 32B text model and 21 GB video model don't fit together, so ComfyUI swaps them: the first run of a session is slow while they load.""",
-                 PROMPT_NOTE, extra_first=last_frame)
-
-    n3 = g.note((0, y), (400, 420), """**DURATION**: seconds (2–10). Longer = slower and more VRAM.
-
-**SIZE**: megapixels of the video. **0.4** (≈ 848 × 480) is quick for tests; **0.9** (≈ 1280 × 720) is the model's normal size.
-
-**FAST** (default on): the 8-step Turbo LoRA. Off = the full 20 steps: a little better, 2.5× slower.
-
-**SEED**: randomize for a new take.""", title="Length and quality")
-    dur = g.node("PrimitiveFloat", (CX, y), (560, 80), [("value", 5.0)], title="DURATION (seconds)", style=USER)
-    size = g.node("PrimitiveFloat", (CX, y + 120), (560, 80), [("value", 0.4)], title="SIZE (megapixels)", style=USER)
-    fast = g.node("PrimitiveBoolean", (CX, y + 240), (560, 70), [("value", True)], title="FAST (8-step Turbo LoRA)", style=USER)
-    seed = g.node("PrimitiveInt", (CX, y + 350), (560, 90), [("value", 7), ("control_after_generate", "randomize")], title="SEED", style=USER)
-    sets = [g.set_("DURATION", dur, 0, (CX, y + 480)), g.set_("SIZE", size, 0, (CX + 280, y + 480)),
-            g.set_("FAST", fast, 0, (CX, y + 530)), g.set_("SEED", seed, 0, (CX + 280, y + 530))]
-    g.group("③ Length and quality", [n3, dur, size, fast, seed] + sets, G_STEP)
-
-    HY = y + 720
-    unet = g.node("UNETLoader", (0, HY), (420, 90), [("unet_name", "minimax_h3_fl2va_pruned_int8_convrot.safetensors"), ("weight_dtype", "default")],
-                  models=hf("Comfy-Org/MiniMax-H3", "diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors", "diffusion_models"))
-    lora = g.node("LoraLoaderModelOnly", (0, HY + 130), (420, 90), [("lora_name", "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors"), ("strength_model", 1.0)],
-                  title="Turbo LoRA (8 steps)", models=[{"name": "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors", "directory": "loras",
-                                                          "url": "https://huggingface.co/lightx2v/Minimax-h3-Turbo/resolve/main/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors"}])
-    clip = g.node("CLIPLoader", (0, HY + 260), (420, 110), [("clip_name", "qwen3vl_32b_minimax_h3_int8_convrot.safetensors"), ("type", "minimax"), ("device", "default")],
-                  title="Text model (Qwen3-VL 32B, int8)",
-                  models=hf("Comfy-Org/MiniMax-H3", "text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors", "text_encoders"))
-    vvae = g.node("VAELoader", (0, HY + 410), (420, 60), [("vae_name", "minimax_h3_video_vae_int8_convrot.safetensors")], title="Video VAE",
-                  models=hf("Comfy-Org/MiniMax-H3", "vae/minimax_h3_video_vae_int8_convrot.safetensors", "vae"))
-    avae = g.node("VAELoader", (0, HY + 510), (420, 60), [("vae_name", "minimax_h3_audio_vae_fp32.safetensors")], title="Audio VAE",
-                  models=hf("Comfy-Org/MiniMax-H3", "vae/minimax_h3_audio_vae_fp32.safetensors", "vae"))
+def h3_loaders(g, x, y):
+    unet = g.node("UNETLoader", (x, y), (440, 90), [("unet_name", "minimax_h3_fl2va_pruned_int8_convrot.safetensors"), ("weight_dtype", "default")],
+                  what="loads MiniMax H3 image-to-video (int8)", models=hf(H3, "diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors", "diffusion_models"))
+    lora = g.node("LoraLoaderModelOnly", (x, y + 140), (440, 110), [("lora_name", "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors"), ("strength_model", 1.0)],
+                  what="adds the Turbo LoRA (FAST: 8 steps)",
+                  models=[{"name": "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors", "directory": "loras",
+                           "url": "https://huggingface.co/lightx2v/Minimax-h3-Turbo/resolve/main/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors"}])
+    clip = g.node("CLIPLoader", (x, y + 300), (440, 110), [("clip_name", "qwen3vl_32b_minimax_h3_int8_convrot.safetensors"), ("type", "minimax"), ("device", "default")],
+                  what="loads the text model (Qwen3-VL 32B, int8)", models=hf(H3, "text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors", "text_encoders"))
+    vvae = g.node("VAELoader", (x, y + 460), (440, 60), [("vae_name", "minimax_h3_video_vae_int8_convrot.safetensors")], what="the video VAE",
+                  models=hf(H3, "vae/minimax_h3_video_vae_int8_convrot.safetensors", "vae"))
+    avae = g.node("VAELoader", (x, y + 570), (440, 60), [("vae_name", "minimax_h3_audio_vae_fp32.safetensors")], what="the audio VAE",
+                  models=hf(H3, "vae/minimax_h3_audio_vae_fp32.safetensors", "vae"))
     g.link(unet, 0, lora, "model")
+    return [unet, lora, clip, vvae, avae, g.set_("H3_BASE", unet, 0, (x + 470, y + 10)), g.set_("H3_FAST", lora, 0, (x + 470, y + 150)),
+            g.set_("H3_CLIP", clip, 0, (x + 470, y + 310)), g.set_("H3_VVAE", vvae, 0, (x + 470, y + 470)), g.set_("H3_AVAE", avae, 0, (x + 470, y + 580))]
 
-    x = 470
-    gets = {n: g.get(n, (x, HY + i * 50)) for i, n in enumerate(("START_FRAME", "LAST_FRAME", "USE_LAST", "PROMPT", "DURATION", "SIZE", "FAST", "SEED"))}
-    x = 730
-    scale = g.node("ImageScaleToTotalPixels", (x, HY), (340, 160), [("upscale_method", "lanczos"), ("megapixels", 0.4), ("resolution_steps", 32)],
-                   title="Start frame → SIZE")
-    isize = g.node("GetImageSize", (x, HY + 200), (340, 90), [])
-    last_fit = g.node("ImageScale", (x, HY + 330), (340, 150), [("upscale_method", "lanczos"), ("width", 848), ("height", 480), ("crop", "center")],
-                      title="Last frame → same size")
-    frames = g.node("ComfyMathExpression", (x, HY + 520), (340, 120), [("expression", "max(5, round(a * 24)) + (5 - (max(5, round(a * 24)) % 17)) % 17")],
-                    title="Seconds → frames (24 fps)", sockets=M)
+
+def h3_step(g, x, y, num):
+    y0 = y + 270
+    gets = {n: g.get(n, (x, y0 + i * 50)) for i, n in
+            enumerate(("START_FRAME", "LAST_FRAME", "USE_LAST", "FINAL_PROMPT", "DURATION", "SIZE", "FAST", "SEED",
+                       "H3_BASE", "H3_FAST", "H3_CLIP", "H3_VVAE", "H3_AVAE"))}
+    c1, c2, c3, c4 = (x + 270 + 420 * i for i in range(4))
+    scale = g.node("ImageScaleToTotalPixels", (c1, y0), (380, 160), [("upscale_method", "lanczos"), ("megapixels", 0.4), ("resolution_steps", 32)],
+                   what="start frame → SIZE")
+    isize = g.node("GetImageSize", (c1, y0 + 200), (380, 100), [], what="its size = the video's size")
+    last_fit = g.node("ImageScale", (c1, y0 + 340), (380, 150), [("upscale_method", "lanczos"), ("width", 848), ("height", 480), ("crop", "center")],
+                      what="last frame → the same size")
+    frames = g.node("ComfyMathExpression", (c1, y0 + 530), (380, 130), [("expression", "max(5, round(a * 24)) + (5 - (max(5, round(a * 24)) % 17)) % 17")],
+                    what="seconds → frames (24 fps)", sockets=MATH1)
     g.link(gets["START_FRAME"], 0, scale, "image")
     g.link(gets["SIZE"], 0, scale, "megapixels", "FLOAT")
     g.link(scale, 0, isize, "image")
@@ -122,100 +85,110 @@ On the RTX 3090 its 32B text model and 21 GB video model don't fit together, so 
 
     sock = [{"name": "clip", "type": "CLIP"}, {"name": "vae", "type": "VAE"}, {"name": "first_frame", "type": "IMAGE", "shape": 7},
             {"name": "last_frame", "type": "IMAGE", "shape": 7}]
-    x2 = 1110
     encs = []
-    for k, title in enumerate(("Start frame only", "Start + last frame")):
-        e = g.node("MiniMaxH3ImageToVideo", (x2, HY + k * 300), (360, 260), [("prompt", ""), ("width", 848), ("height", 480), ("length", 121)],
-                   title=title, sockets=sock if k else sock[:3])
-        g.link(clip, 0, e, "clip")
-        g.link(vvae, 0, e, "vae")
+    for k, what in enumerate(("start frame only", "start + last frame")):
+        e = g.node("MiniMaxH3ImageToVideo", (c2, y0 + k * 300), (380, 260), [("prompt", ""), ("width", 848), ("height", 480), ("length", 121)],
+                   what=what, sockets=sock if k else sock[:3])
+        g.link(gets["H3_CLIP"], 0, e, "clip")
+        g.link(gets["H3_VVAE"], 0, e, "vae")
         g.link(scale, 0, e, "first_frame")
-        g.link(gets["PROMPT"], 0, e, "prompt", "STRING")
+        g.link(gets["FINAL_PROMPT"], 0, e, "prompt", "STRING")
         g.link(isize, 0, e, "width", "INT")
         g.link(isize, 1, e, "height", "INT")
         g.link(frames, 1, e, "length", "INT")
         encs.append(e)
     g.link(last_fit, 0, encs[1], "last_frame")
-    sw = [g.node("ComfySwitchNode", (x2 + 400, HY + k * 130), (320, 100), [("switch", False)], title=f"USE LAST FRAME? · {part}")
+    sw = [g.node("ComfySwitchNode", (c2, y0 + 620 + k * 140), (380, 100), [("switch", False)], what=f"USE LAST FRAME on = the keyframe {part}")
           for k, part in enumerate(("conditioning", "latent"))]
     for k, s in enumerate(sw):
         g.link(encs[0], k, s, "on_false")
         g.link(encs[1], k, s, "on_true")
         g.link(gets["USE_LAST"], 0, s, "switch", "BOOLEAN")
-    model_sw = g.node("ComfySwitchNode", (x2 + 400, HY + 280), (320, 100), [("switch", True)], title="FAST? Turbo LoRA : base")
-    full = g.node("PrimitiveInt", (x2 + 400, HY + 420), (320, 90), [("value", 20), ("control_after_generate", "fixed")], title="Steps (full)")
-    quick = g.node("PrimitiveInt", (x2 + 400, HY + 550), (320, 90), [("value", 8), ("control_after_generate", "fixed")], title="Steps (FAST)")
-    steps_sw = g.node("ComfySwitchNode", (x2 + 400, HY + 680), (320, 100), [("switch", True)], title="FAST? 8 : 20 steps")
-    g.link(unet, 0, model_sw, "on_false")
-    g.link(lora, 0, model_sw, "on_true")
+
+    model_sw = g.node("ComfySwitchNode", (c3, y0), (380, 100), [("switch", True)], what="FAST on = the Turbo LoRA")
+    full = g.node("PrimitiveInt", (c3, y0 + 140), (380, 90), [("value", 20), ("control_after_generate", "fixed")], what="steps without FAST")
+    quick = g.node("PrimitiveInt", (c3, y0 + 270), (380, 90), [("value", 8), ("control_after_generate", "fixed")], what="steps with FAST")
+    steps_sw = g.node("ComfySwitchNode", (c3, y0 + 400), (380, 100), [("switch", True)], what="FAST on = 8 steps")
+    sched = g.node("BasicScheduler", (c3, y0 + 540), (380, 130), [("scheduler", "simple"), ("steps", 8), ("denoise", 1.0)], what="the noise schedule")
+    guider = g.node("BasicGuider", (c3, y0 + 710), (380, 70), [], what="follows the prompt (no CFG)")
+    g.link(gets["H3_BASE"], 0, model_sw, "on_false")
+    g.link(gets["H3_FAST"], 0, model_sw, "on_true")
     g.link(gets["FAST"], 0, model_sw, "switch", "BOOLEAN")
     g.link(full, 0, steps_sw, "on_false")
     g.link(quick, 0, steps_sw, "on_true")
     g.link(gets["FAST"], 0, steps_sw, "switch", "BOOLEAN")
-
-    x3 = 1870
-    sched = g.node("BasicScheduler", (x3, HY), (340, 130), [("scheduler", "simple"), ("steps", 8), ("denoise", 1.0)])
-    guider = g.node("BasicGuider", (x3, HY + 170), (340, 70), [])
-    sampler = g.node("KSamplerSelect", (x3, HY + 280), (340, 60), [("sampler_name", "res_multistep")])
-    noise = g.node("RandomNoise", (x3, HY + 380), (340, 90), [("noise_seed", 7), ("control_after_generate", "fixed")])
-    sca = g.node("SamplerCustomAdvanced", (x3 + 380, HY), (320, 140), [], title="Sample video + audio")
-    vdec = g.node("VAEDecode", (x3 + 380, HY + 180), (320, 50), [], title="Decode frames")
-    adec = g.node("VAEDecodeAudio", (x3 + 380, HY + 270), (320, 50), [], title="Decode sound")
-    video = g.node("CreateVideo", (x3 + 380, HY + 360), (320, 100), [("fps", 24.0)], title="Frames + sound → video (24 fps)")
     g.link(model_sw, 0, sched, "model")
     g.link(steps_sw, 0, sched, "steps", "INT")
     g.link(model_sw, 0, guider, "model")
     g.link(sw[0], 0, guider, "conditioning")
+
+    noise = g.node("RandomNoise", (c4, y0), (380, 90), [("noise_seed", 7), ("control_after_generate", "fixed")], what="starting noise (SEED)")
+    sampler = g.node("KSamplerSelect", (c4, y0 + 130), (380, 60), [("sampler_name", "res_multistep")], what="res_multistep")
+    sca = g.node("SamplerCustomAdvanced", (c4, y0 + 230), (380, 140), [], what="makes picture and sound together")
+    vdec = g.node("VAEDecode", (c4, y0 + 410), (380, 60), [], what="the frames")
+    adec = g.node("VAEDecodeAudio", (c4, y0 + 510), (380, 60), [], what="the sound")
     g.link(gets["SEED"], 0, noise, "noise_seed", "INT")
-    g.link(noise, 0, sca, "noise")
-    g.link(guider, 0, sca, "guider")
-    g.link(sampler, 0, sca, "sampler")
-    g.link(sched, 0, sca, "sigmas")
+    for a, b in ((noise, "noise"), (guider, "guider"), (sampler, "sampler"), (sched, "sigmas")):
+        g.link(a, 0, sca, b)
     g.link(sw[1], 0, sca, "latent_image")
     g.link(sca, 0, vdec, "samples")
-    g.link(vvae, 0, vdec, "vae")
+    g.link(gets["H3_VVAE"], 0, vdec, "vae")
     g.link(sca, 0, adec, "samples")
-    g.link(avae, 0, adec, "vae")
-    g.link(vdec, 0, video, "images")
-    g.link(adec, 0, video, "audio")
-    s_v = g.set_("VIDEO", video, 0, (x3 + 380, HY + 500))
-    g.group("Model · MiniMax H3 (video + audio)", [unet, lora, clip, vvae, avae] + list(gets.values())
-            + [scale, isize, last_fit, frames] + encs + sw + [model_sw, full, quick, steps_sw, sched, guider, sampler, noise, sca, vdec, adec, video, s_v], G_HOOD)
+    g.link(gets["H3_AVAE"], 0, adec, "vae")
+    note = flow_note(g, x, y, c4 + 380 - x, """**MiniMax H3**: the start frame is scaled to SIZE (its size becomes the video's), seconds become a frame count the model accepts, and *MiniMax H3 Image To Video* turns prompt + frame(s) into conditioning and an empty video latent. There are two copies, with and without the last frame, and USE LAST FRAME picks one (the other never runs). **FAST** switches to the Turbo LoRA and 8 steps. Picture and sound are sampled together and decoded apart.""")
+    members = [note, *gets.values(), scale, isize, last_fit, frames, *encs, *sw, model_sw, full, quick, steps_sw, sched, guider, noise, sampler, sca, vdec, adec,
+               g.set_("FRAMES", vdec, 0, (c4, y0 + 610)), g.set_("AUDIO", adec, 0, (c4, y0 + 660))]
+    g.group(f"{num} Make it move (MiniMax H3)", members, G_FLOW)
+    return members
 
-    RX = 1600
-    gv = g.get("VIDEO", (RX, 0))
-    save = g.node("SaveVideo", (RX + 260, 0), (900, 700), [("filename_prefix", "video/h3"), ("format", "auto"), ("format.codec", "auto")],
-                  title="RESULT (saved to output/video/)")
-    g.link(gv, 0, save, "video")
-    g.group("④ Result", [gv, save], G_RESULT)
 
-    g.note((-660, HY - 60), (600, 560), """## Under the hood
+def h3_workflow():
+    rows = [("Your shot", START_NOTE + """
 
-- **Models**: the H3 video model (optionally with the **Turbo LoRA** for 8 steps), a 32B vision-language **text model** that reads your prompt *and* the frames, and two VAEs: one for pictures, one for **sound**.
-- **MiniMaxH3ImageToVideo** turns prompt + start frame (+ last frame) into conditioning and an empty video latent of the right size and length. Two copies (with/without last frame) and switches pick one; the other never runs.
-- **SamplerCustomAdvanced** samples video and audio together, then two decoders split them and **Create Video** joins frames and sound at 24 fps.""", title="Under the hood")
-    add_teaching_notes(g, {
-        "license": "MiniMax H3 Community License: free commercial use under $20M yearly revenue; show \"MiniMax H3\" in commercial products built on it.",
-        "built_note": """## How this was built
+**USE LAST FRAME** on: the video also **ends** on LAST FRAME, and H3 invents the motion in between: transitions (night → golden hour), reveals, joining shots. Off: only the start frame is used.""", 1040,
+             [("START_FRAME", "LoadImage", 420, [("image", "video_alley.jpg"), ("upload", "image")], "the first frame", None),
+              ("USE_LAST_FRAME", "PrimitiveBoolean", 70, [("value", False)], "on = end on LAST FRAME too", [("USE_LAST", 0)]),
+              ("LAST_FRAME", "LoadImage", 420, [("image", "video_alley_last.jpg"), ("upload", "image")], "the last frame (optional)", None)]),
+            *WHAT_HAPPENS,
+            ("Length and quality", """**DURATION**: seconds (2–10). Longer = slower and more VRAM.
 
-Started from ComfyUI's template **MiniMax H3: Image to Video**, unpacked:
+**SIZE**: megapixels. **0.4** (≈ 848 × 480) is quick for tests; **0.9** (≈ 1280 × 720) is the model's normal size.
+
+**FAST** (on): the 8-step Turbo LoRA. Off = the full 20 steps: a little better, 2.5× slower.
+
+**SEED**: another take.""", 620,
+             [("DURATION", "PrimitiveFloat", 90, [("value", 5.0)], "seconds", None),
+              ("SIZE", "PrimitiveFloat", 90, [("value", 0.4)], "megapixels", None),
+              ("FAST", "PrimitiveBoolean", 70, [("value", True)], "on = 8-step Turbo LoRA", None),
+              ("SEED", "PrimitiveInt", 100, [("value", 7), ("control_after_generate", "randomize")], "same number = same take", None)])]
+    return house_workflow(
+        rows, video_hood(h3_loaders), [write_step, h3_step, *finish_steps("FRAMES", True), video_result_step("video/h3")],
+        """# Image to Video · MiniMax H3
+
+Turn a still into a **video with sound**: motion, camera moves, ambience, even dialogue. **MiniMax H3** is one of the strongest open video models (2026). Optional **last frame**: give it the shot's ending too, and it animates from one to the other.
+
+## Read it left to right
+1. **CONTROL PANEL**: START FRAME (and LAST FRAME), PROMPT (an idea is enough), CAMERA, length and quality.
+2. **① Write the prompt** (the helper looks at your frame) → **② Make it move** → **③ Defocus** → **④ Film look** → **⑤ Result** (`output/video/`).
+
+On the RTX 3090 its 32B text model and 21 GB video model don't fit together, so ComfyUI swaps them: the first run of a session is slow while they load. After that, about 1 minute for 5 s at 0.4 MP with FAST.""" + FINISH_START,
+        next_note="""## Next →
+
+- **Upscale the video**: **7-finish/upscale-video** (with FINISH Off here, then finish after upscaling so the grain stays fine).
+- **A matte of the subject**: **6-mattes**.
+- **Compare with LTX-2.5**: *Image to Video (LTX-2.5)* in this folder.""",
+        built="""## How this was built
+
+ComfyUI's template **MiniMax H3: Image to Video**, in the house layout:
 
 - Text model swapped from the NVFP4 file (made for RTX 50-series cards) to the **int8** one, which suits the RTX 3090.
 - **Seconds → frames**: the template's formula, rounding to a length the model accepts.
-- **Start frame → SIZE**: ImageScaleToTotalPixels at multiples of 32; its size drives the video size.
-- **FAST**: the template's Lightning switch, on by default here.
-- Added: the optional last frame (two encoders + switches).
+- **FAST**: the template's Lightning switch, on by default.
+- Added: the prompt helper that reads the start frame (Local or Qwen), the CAMERA picker, the optional last frame (two encoders + switches) and the library's lens and film finish.
 
-**Try this**: DURATION 3 vs 8; SIZE 0.9 for a final; a prompt with dialogue in quotes; USE LAST FRAME with the golden-hour frame.""",
-        "next_note": """## Next →
-
-- **Upscale the video**: **7-finish** (SeedVR2 video).
-- **A matte of the subject**: **6-mattes**.
-- **Compare with LTX-2.5**: *Image to Video (LTX-2.5)* in this folder.
-
-Results: `output/video/`.""",
-    }, hood_y=HY, right_x=RX + 1200)
-    return g
+**Try this**: DURATION 3 vs 8; SIZE 0.9 for a final; dialogue in quotes; USE LAST FRAME with a second frame of the same shot (she turns to the camera: make it from the start frame in **2-edit/edit**).""",
+        extra_panels=[(FINISH_PANEL, finish_rows(finish="Off", defocus=0, crop=0))],
+        license_=f"MiniMax H3 Community License: free commercial use under $20M yearly revenue; show \"MiniMax H3\" in commercial products built on it. {FINISH_LICENSES_NOTE}")
 
 
 # ============================================================================
@@ -223,183 +196,43 @@ Results: `output/video/`.""",
 # ============================================================================
 
 def ltx_workflow():
-    g = Graph()
-    y = controls(g, """# Image to Video · LTX-2.5
-
-Turn a still into a **video with sound** with Lightricks' **LTX-2.5**: fast, sharp, and good at camera moves. It renders in two passes: a quick half-size pass, then a 2× upscale and refine for detail.
-
-## How to use it
-1. **① Start frame**: the video begins on it.
-2. **② What happens**: motion, camera, sound.
-3. **③ Length and size**.
-4. **Run**. Saved to `output/video/`.""", PROMPT_NOTE)
-
-    n3 = g.note((0, y), (400, 360), """**DURATION**: whole seconds (2–10).
+    rows = [("Your shot", START_NOTE, 560, [("START_FRAME", "LoadImage", 420, [("image", "video_alley.jpg"), ("upload", "image")], "the first frame", None)]),
+            *WHAT_HAPPENS,
+            ("Length and size", """**DURATION**: whole seconds (2–10).
 
 **SIZE**: megapixels of the *final* video (the first pass runs at half). **0.4** (≈ 848 × 480) for tests, **0.9** (≈ 1280 × 720) for finals.
 
-**SEED**: randomize for a new take.""", title="Length and size")
-    dur = g.node("PrimitiveInt", (CX, y), (560, 90), [("value", 5), ("control_after_generate", "fixed")], title="DURATION (seconds)", style=USER)
-    size = g.node("PrimitiveFloat", (CX, y + 130), (560, 80), [("value", 0.4)], title="SIZE (megapixels)", style=USER)
-    seed = g.node("PrimitiveInt", (CX, y + 250), (560, 90), [("value", 7), ("control_after_generate", "randomize")], title="SEED", style=USER)
-    sets = [g.set_("DURATION", dur, 0, (CX, y + 380)), g.set_("SIZE", size, 0, (CX + 280, y + 380)), g.set_("SEED", seed, 0, (CX, y + 430))]
-    g.group("③ Length and size", [n3, dur, size, seed] + sets, G_STEP)
+**SEED**: another take.""", 460,
+             [("DURATION", "PrimitiveInt", 100, [("value", 5), ("control_after_generate", "fixed")], "seconds", None),
+              ("SIZE", "PrimitiveFloat", 90, [("value", 0.4)], "megapixels of the final video", None),
+              ("SEED", "PrimitiveInt", 100, [("value", 7), ("control_after_generate", "randomize")], "same number = same take", None)])]
+    step = lambda g, x, y, n: ltx_i2v_step(g, x, y, n, src="START_FRAME", prompt="FINAL_PROMPT", note="""**LTX-2.5** in two passes (ComfyUI's template recipe): an empty video at **half** size with the start frame placed in its first frames (0.7) and an empty sound track, 8 steps; then a **2× upscale in latent space**, the start frame again at full strength, and 3 refine steps from noise 0.85, which add detail without changing the motion. The steps are **ManualSigmas** lists: the noise levels the distilled model was trained on.""")
+    return house_workflow(
+        rows, video_hood(ltx_loaders), [write_step, step, *finish_steps("FRAMES", True), video_result_step("video/ltx")],
+        """# Image to Video · LTX-2.5
 
-    HY = y + 620
-    R = "Lightricks/LTX-2.5"
-    unet = g.node("UNETLoader", (0, HY), (420, 90), [("unet_name", "ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors"), ("weight_dtype", "default")],
-                  models=hf(R, "diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors", "diffusion_models"))
-    clip = g.node("CLIPLoader", (0, HY + 130), (420, 110), [("clip_name", "gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors"), ("type", "ltxv"), ("device", "default")],
-                  title="Text model (Gemma 4 12B)", models=hf(R, "text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors", "text_encoders"))
-    vvae = g.node("VAELoader", (0, HY + 280), (420, 60), [("vae_name", "ltx-2.5-video-vae-bf16.safetensors")], title="Video VAE",
-                  models=hf(R, "vae/ltx-2.5-video-vae-bf16.safetensors", "vae"))
-    avae = g.node("VAELoader", (0, HY + 380), (420, 60), [("vae_name", "ltx-2.5-audio-vae-bf16.safetensors")], title="Audio VAE",
-                  models=hf(R, "vae/ltx-2.5-audio-vae-bf16.safetensors", "vae"))
-    up_m = g.node("LatentUpscaleModelLoader", (0, HY + 480), (420, 60), [("model_name", "ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors")],
-                  title="2× latent upscaler", models=hf(R, "latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors", "latent_upscale_models"))
+Turn a still into a **video with sound** with Lightricks' **LTX-2.5**: fast, sharp, and good at camera moves. It renders in two passes: a quick half-size pass, then a 2× upscale and refine for detail.
 
-    x = 470
-    gets = {n: g.get(n, (x, HY + i * 50)) for i, n in enumerate(("START_FRAME", "PROMPT", "DURATION", "SIZE", "SEED"))}
-    x = 730
-    scale = g.node("ImageScaleToTotalPixels", (x, HY), (340, 160), [("upscale_method", "lanczos"), ("megapixels", 0.4), ("resolution_steps", 64)], title="Start frame → SIZE")
-    pre = g.node("LTXVPreprocess", (x, HY + 200), (340, 80), [("img_compression", 18)], title="Prep (light compression, like video)")
-    isize = g.node("GetImageSize", (x, HY + 320), (340, 90), [])
-    half_w = g.node("ComfyMathExpression", (x, HY + 450), (340, 110), [("expression", "a / 2")], title="half width", sockets=M)
-    half_h = g.node("ComfyMathExpression", (x, HY + 600), (340, 110), [("expression", "a / 2")], title="half height", sockets=M)
-    length = g.node("ComfyMathExpression", (x, HY + 750), (340, 110), [("expression", "a * 24 + 1")], title="frames = seconds × 24 + 1",
-                    sockets=M)
-    g.link(gets["START_FRAME"], 0, scale, "image")
-    g.link(gets["SIZE"], 0, scale, "megapixels", "FLOAT")
-    g.link(scale, 0, pre, "image")
-    g.link(scale, 0, isize, "image")
-    g.link(isize, 0, half_w, "values.a")
-    g.link(isize, 1, half_h, "values.a")
-    g.link(gets["DURATION"], 0, length, "values.a")
+## Read it left to right
+1. **CONTROL PANEL**: START FRAME, PROMPT (an idea is enough), CAMERA, DURATION, SIZE.
+2. **① Write the prompt** (the helper looks at your frame) → **② Make it move** → **③ Defocus** → **④ Film look** → **⑤ Result** (`output/video/`).""" + FINISH_START,
+        next_note="""## Next →
 
-    x = 1110
-    pos = g.node("CLIPTextEncode", (x, HY), (360, 120), [("text", "")], title="Encode prompt")
-    neg = g.node("CLIPTextEncode", (x, HY + 160), (360, 120), [("text", "pc game, console game, video game, cartoon, childish, ugly")], title="Negative prompt")
-    cond = g.node("LTXVConditioning", (x, HY + 320), (360, 100), [("frame_rate", 24.0)])
-    empty = g.node("EmptyLTXVLatentVideo", (x, HY + 460), (360, 150), [("width", 768), ("height", 512), ("length", 121), ("batch_size", 1)], title="Empty video (half size)")
-    i2v1 = g.node("LTXVImgToVideoInplace", (x, HY + 650), (360, 130), [("strength", 0.7), ("bypass", False)], title="Put the start frame in (0.7)")
-    aud = g.node("LTXVEmptyLatentAudio", (x, HY + 820), (360, 130), [("frames_number", 121), ("batch_size", 1)], title="Empty audio")
-    fps = g.node("PrimitiveFloat", (x, HY + 990), (360, 80), [("value", 24.0)], title="FPS")
-    g.link(clip, 0, pos, "clip")
-    g.link(gets["PROMPT"], 0, pos, "text", "STRING")
-    g.link(clip, 0, neg, "clip")
-    g.link(pos, 0, cond, "positive")
-    g.link(neg, 0, cond, "negative")
-    g.link(half_w, 1, empty, "width", "INT")
-    g.link(half_h, 1, empty, "height", "INT")
-    g.link(length, 1, empty, "length", "INT")
-    g.link(vvae, 0, i2v1, "vae")
-    g.link(pre, 0, i2v1, "image")
-    g.link(empty, 0, i2v1, "latent")
-    g.link(avae, 0, aud, "audio_vae")
-    g.link(length, 1, aud, "frames_number", "INT")
-    g.link(fps, 0, aud, "frame_rate")
+- **Upscale the video**: **7-finish/upscale-video**. **HDR**: **7-finish/hdr-video-ltx**.
+- **A matte of the subject**: **6-mattes**.
+- **Compare with MiniMax H3**: *Image to Video (MiniMax H3)* in this folder (it can also take a last frame).""",
+        built="""## How this was built
 
-    x = 1510
-    cat1 = g.node("LTXVConcatAVLatent", (x, HY), (340, 70), [])
-    guide1 = g.node("LTXVDualCFGGuider", (x, HY + 110), (340, 130), [("video_cfg", 1.0), ("audio_cfg", 1.0)])
-    noise1 = g.node("RandomNoise", (x, HY + 280), (340, 90), [("noise_seed", 7), ("control_after_generate", "fixed")])
-    samp1 = g.node("KSamplerSelect", (x, HY + 410), (340, 60), [("sampler_name", "euler_ancestral")])
-    sig1 = g.node("ManualSigmas", (x, HY + 510), (340, 100), [("sigmas", "1.0, 0.99375, 0.9875, 0.98125, 0.975, 0.909375, 0.725, 0.421875, 0.0")], title="Pass 1: 8 steps")
-    sca1 = g.node("SamplerCustomAdvanced", (x, HY + 650), (340, 140), [], title="Pass 1 (half size)")
-    sep1 = g.node("LTXVSeparateAVLatent", (x, HY + 830), (340, 70), [])
-    g.link(i2v1, 0, cat1, "video_latent")
-    g.link(aud, 0, cat1, "audio_latent")
-    g.link(unet, 0, guide1, "model")
-    g.link(cond, 0, guide1, "positive")
-    g.link(cond, 1, guide1, "negative")
-    g.link(gets["SEED"], 0, noise1, "noise_seed", "INT")
-    g.link(noise1, 0, sca1, "noise")
-    g.link(guide1, 0, sca1, "guider")
-    g.link(samp1, 0, sca1, "sampler")
-    g.link(sig1, 0, sca1, "sigmas")
-    g.link(cat1, 0, sca1, "latent_image")
-    g.link(sca1, 0, sep1, "av_latent")
-
-    x = 1890
-    ups = g.node("LTXVLatentUpsampler", (x, HY), (340, 100), [], title="2× upscale (in latent space)")
-    i2v2 = g.node("LTXVImgToVideoInplace", (x, HY + 140), (340, 130), [("strength", 1.0), ("bypass", False)], title="Start frame again (1.0)")
-    cat2 = g.node("LTXVConcatAVLatent", (x, HY + 310), (340, 70), [])
-    guide2 = g.node("LTXVDualCFGGuider", (x, HY + 420), (340, 130), [("video_cfg", 1.0), ("audio_cfg", 1.0)])
-    noise2 = g.node("RandomNoise", (x, HY + 590), (340, 90), [("noise_seed", 42), ("control_after_generate", "fixed")])
-    samp2 = g.node("KSamplerSelect", (x, HY + 720), (340, 60), [("sampler_name", "euler_ancestral")])
-    sig2 = g.node("ManualSigmas", (x, HY + 820), (340, 100), [("sigmas", "0.85, 0.7250, 0.4219, 0.0")], title="Pass 2: 3 refine steps")
-    g.link(sep1, 0, ups, "samples")
-    g.link(up_m, 0, ups, "upscale_model")
-    g.link(vvae, 0, ups, "vae")
-    g.link(vvae, 0, i2v2, "vae")
-    g.link(pre, 0, i2v2, "image")
-    g.link(ups, 0, i2v2, "latent")
-    g.link(i2v2, 0, cat2, "video_latent")
-    g.link(sep1, 1, cat2, "audio_latent")
-    g.link(unet, 0, guide2, "model")
-    g.link(cond, 0, guide2, "positive")
-    g.link(cond, 1, guide2, "negative")
-
-    x = 2270
-    sca2 = g.node("SamplerCustomAdvanced", (x, HY), (340, 140), [], title="Pass 2 (full size)")
-    sep2 = g.node("LTXVSeparateAVLatent", (x, HY + 180), (340, 70), [])
-    vdec = g.node("VAEDecodeTiled", (x, HY + 290), (340, 150), [("tile_size", 512), ("overlap", 64), ("temporal_size", 64), ("temporal_overlap", 16)], title="Decode frames (tiled)")
-    adec = g.node("LTXVAudioVAEDecode", (x, HY + 480), (340, 70), [], title="Decode sound")
-    video = g.node("CreateVideo", (x, HY + 590), (340, 100), [("fps", 24.0)], title="Frames + sound → video (24 fps)")
-    g.link(noise2, 0, sca2, "noise")
-    g.link(guide2, 0, sca2, "guider")
-    g.link(samp2, 0, sca2, "sampler")
-    g.link(sig2, 0, sca2, "sigmas")
-    g.link(cat2, 0, sca2, "latent_image")
-    g.link(sca2, 0, sep2, "av_latent")
-    g.link(sep2, 0, vdec, "samples")
-    g.link(vvae, 0, vdec, "vae")
-    g.link(sep2, 1, adec, "samples")
-    g.link(avae, 0, adec, "audio_vae")
-    g.link(vdec, 0, video, "images")
-    g.link(adec, 0, video, "audio")
-    s_v = g.set_("VIDEO", video, 0, (x, HY + 730))
-    g.group("Model · LTX-2.5 (two passes: half size, then 2× refine)",
-            [unet, clip, vvae, avae, up_m] + list(gets.values()) + [scale, pre, isize, half_w, half_h, length, pos, neg, cond, empty, i2v1, aud, fps,
-                                                                     cat1, guide1, noise1, samp1, sig1, sca1, sep1, ups, i2v2, cat2, guide2, noise2, samp2, sig2,
-                                                                     sca2, sep2, vdec, adec, video, s_v], G_HOOD)
-
-    RX = 1600
-    gv = g.get("VIDEO", (RX, 0))
-    save = g.node("SaveVideo", (RX + 260, 0), (900, 700), [("filename_prefix", "video/ltx"), ("format", "auto"), ("format.codec", "auto")],
-                  title="RESULT (saved to output/video/)")
-    g.link(gv, 0, save, "video")
-    g.group("④ Result", [gv, save], G_RESULT)
-
-    g.note((-660, HY - 60), (600, 620), """## Under the hood
-
-- **Models**: LTX-2.5 (22B, int8), a Gemma 4 12B **text model**, video and audio VAEs, and a **2× latent upscaler**.
-- **Pass 1**: an empty video at **half** size, the start frame placed into its first frames (strength 0.7), an empty audio track; 8 sampling steps on both together.
-- **Upscale**: the video latent is enlarged 2× *in latent space* (no decoding), the start frame is placed again at full strength.
-- **Pass 2**: 3 refine steps at full size, starting from noise level 0.85, so it adds detail without changing the motion.
-- **Decode**: frames (tiled, to fit in VRAM) and sound, joined at 24 fps.
-
-The steps are **ManualSigmas** lists: the exact noise levels the distilled model was trained on.""", title="Under the hood")
-    add_teaching_notes(g, {
-        "license": "LTX-2.x Community License: free commercial use under $10M yearly revenue.",
-        "built_note": """## How this was built
-
-Started from ComfyUI's template **LTX-2.5: Image to Video**, unpacked:
+ComfyUI's template **LTX-2.5: Image to Video**, in the house layout:
 
 - Same two-pass recipe and sigma lists as the template.
-- Left out: its **prompt enhancer** (a small Gemma model that rewrites your prompt from the image), and its text-to-video switch.
-- Size now follows the start frame's shape (SIZE in megapixels) instead of fixed 1280 × 720.
+- Left out: its **prompt enhancer** (replaced by the library's helper, which also offers Qwen 3.5 9B) and its text-to-video switch.
+- Size follows the start frame's shape (SIZE in megapixels) instead of a fixed 1280 × 720.
+- Added: the prompt helper that reads the start frame (instead of the template's enhancer), the CAMERA picker and the library's lens and film finish.
 
-**Try this**: SIZE 0.9; DURATION 8; compare with *Image to Video (MiniMax H3)* on the same frame and prompt.""",
-        "next_note": """## Next →
-
-- **Upscale the video**: **7-finish**.
-- **A matte of the subject**: **6-mattes**.
-- **Compare with MiniMax H3**: *Image to Video (MiniMax H3)* in this folder (it can also take a last frame).
-
-Results: `output/video/`.""",
-    }, hood_y=HY, right_x=RX + 1200)
-    return g
+**Try this**: SIZE 0.9; DURATION 8; FINISH Anamorphic 35mm with DEFOCUS Oval; compare with MiniMax H3 on the same frame and prompt.""",
+        extra_panels=[(FINISH_PANEL, finish_rows(finish="Off", defocus=0, crop=0))],
+        license_=f"LTX-2.x Community License: free commercial use under $10M yearly revenue. {FINISH_LICENSES_NOTE}")
 
 
 def build():

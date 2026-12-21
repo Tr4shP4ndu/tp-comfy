@@ -1,0 +1,41 @@
+# FLUX 3 Image Klein at full precision (bf16): the distilled checkpoint BFL serves on its own API, its bf16 text encoder
+# and bf16 prompt upsampler, SeedVR2 7B fp16, the lens and film finish. ~60 GB.
+# FLUX 3 Klein is gated: accept its license on Hugging Face and put HF_TOKEN in .env.
+
+gated:
+  - https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy
+
+nodes:
+  - https://github.com/kijai/ComfyUI-KJNodes
+  # Depth Pro 2: depth for the defocus (downloads its weights on first use)
+  - https://github.com/StanShumsky/ComfyUI-DepthPro2
+  # Realistic Bokeh: depth-driven defocus, round or anamorphic (MIT)
+  - https://github.com/marcsole96/ComfyUI-RealisticBokeh
+  # ER VFX Nodepack: lens effects, glow, flares, film grain (MIT)
+  - https://github.com/esperandoelrender/ComfyUI-ER-VFX-Nodepack
+
+models:
+  diffusion_models:
+    - url: https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3-image-klein-bf16.safetensors
+      name: flux/flux3-image-klein-bf16.safetensors
+    # SeedVR2 7B (full fp16): UPSCALE on
+    - url: https://huggingface.co/Comfy-Org/SeedVR2/resolve/main/diffusion_models/seedvr2_7b_fp16.safetensors
+      name: seedvr2/seedvr2_7b_fp16.safetensors
+  text_encoders:
+    # The Qwen prompt helper (PROMPT HELPER = Qwen): Qwen 3.5 9B, bf16
+    - url: https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_bf16.safetensors
+      name: qwen3.5/qwen3.5_9b_bf16.safetensors
+    - url: https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3vl_4b_bf16.safetensors
+      name: qwen3-vl/qwen3vl_4b_bf16.safetensors
+    # FLUX 3's own prompt upsampler (PROMPT HELPER = Local)
+    - url: https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3.5_9b_flux3_prompt_upsampler_bf16.safetensors
+      name: flux/qwen3.5_9b_flux3_prompt_upsampler_bf16.safetensors
+  vae:
+    - url: https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/vae/flux2-vae.safetensors
+      name: flux/flux2-vae.safetensors
+    - url: https://huggingface.co/Comfy-Org/SeedVR2/resolve/main/vae/seedvr2_ema_vae_fp16.safetensors
+      name: seedvr2/seedvr2_ema_vae_fp16.safetensors
+  background_removal:
+    # BiRefNet v2: finds the main subject (FOCUS Main subject)
+    - url: https://huggingface.co/Comfy-Org/BiRefNet-v2/resolve/main/background_removal/birefnet_v2_dis5k_bf16.safetensors
+      name: birefnet_v2_dis5k_bf16.safetensors

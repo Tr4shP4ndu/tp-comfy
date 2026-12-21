@@ -1,19 +1,19 @@
 {
  "id": "149a62ca-16ab-53c2-a74c-a39f86e4fef4",
  "revision": 0,
- "last_node_id": 17,
- "last_link_id": 16,
+ "last_node_id": 21,
+ "last_link_id": 15,
  "nodes": [
   {
    "id": 1,
    "type": "MarkdownNote",
    "pos": [
-    -660,
-    -60
+    -936,
+    -78
    ],
    "size": [
-    600,
-    1040
+    640,
+    1300
    ],
    "flags": {},
    "order": 1,
@@ -22,7 +22,7 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "# Lesson 5 · Image to image\n\n**Goal:** start from an existing image instead of noise, and control how much of it changes.\n\n## How it works\n1. **Load Image** reads a picture (here a café photo from the library).\n2. **Scale to 1 megapixel**: models work best near the size they were trained on.\n3. **VAE Encode**: pixels → latent (the opposite of VAE Decode).\n4. **KSampler** with **denoise below 1**: it adds only *part* of the noise and redraws from there, so the original's composition survives.\n\n## DENOISE\n| denoise | result (Z-Image-Turbo) |\n|---|---|\n| 0.3–0.5 | same picture, cleaner or new finish |\n| 0.6–0.7 | the style starts to change |\n| **0.75** (default) | new style, same layout |\n| 0.85–0.95 | loosely inspired by the original |\n| 1.0 | the original is ignored |\n\nTurbo models only take 8 steps, so they need more denoise to restyle than classic 20–30 step models (where 0.5–0.6 is typical).\n\n## Your own images\nClick **choose file to upload** on Load Image, or right-click → **Open Image**. To reuse a result from another workflow, swap in **Load Image (from Outputs)**: it lists everything in `output/`."
+    "# Lesson 5 · Image to image\n\n**Goal:** start from an existing image instead of noise, and control how much of it changes. Here a tea-shop photo becomes **anime concept art**: same layout, new medium.\n\n## How it works (left → right)\n1. **Load Image** reads a picture (here a tea-shop photo from the library).\n2. **Scale Image to Total Pixels**: models work best near the size they were trained on (1 megapixel).\n3. **VAE Encode**: pixels → latent (the opposite of VAE Decode).\n4. **KSampler** with **denoise below 1**: it adds only *part* of the noise and redraws from there, so the original's composition survives.\n\n## DENOISE\n| denoise | result (FLUX 3 Klein, 15 steps) |\n|---|---|\n| 0.3–0.5 | same picture, cleaner or a new finish |\n| 0.6–0.7 | the new style creeps in from the edges |\n| **0.75** (default) | new style, same layout |\n| 0.85–0.95 | loosely inspired by the original |\n| 1.0 | the original is ignored |\n\n## Your own images\nClick **choose file to upload** on Load Image, or right-click → **Open Image**. To reuse a result from another workflow, swap in **Load Image (from Outputs)**: it lists everything in `output/`."
    ],
    "title": "START HERE",
    "color": "#432",
@@ -30,14 +30,14 @@
   },
   {
    "id": 2,
-   "type": "UNETLoader",
+   "type": "LoadImage",
    "pos": [
     0,
     0
    ],
    "size": [
-    400,
-    90
+    460,
+    460
    ],
    "flags": {},
    "order": 2,
@@ -45,171 +45,10 @@
    "inputs": [],
    "outputs": [
     {
-     "name": "MODEL",
-     "type": "MODEL",
-     "links": [
-      1
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "UNETLoader",
-    "cnr_id": "comfy-core",
-    "models": [
-     {
-      "name": "z_image_turbo_int8_convrot.safetensors",
-      "url": "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/diffusion_models/z_image_turbo_int8_convrot.safetensors",
-      "directory": "diffusion_models"
-     }
-    ]
-   },
-   "widgets_values": [
-    "z_image_turbo_int8_convrot.safetensors",
-    "default"
-   ]
-  },
-  {
-   "id": 3,
-   "type": "CLIPLoader",
-   "pos": [
-    0,
-    130
-   ],
-   "size": [
-    400,
-    110
-   ],
-   "flags": {},
-   "order": 3,
-   "mode": 0,
-   "inputs": [],
-   "outputs": [
-    {
-     "name": "CLIP",
-     "type": "CLIP",
-     "links": [
-      5
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "CLIPLoader",
-    "cnr_id": "comfy-core",
-    "models": [
-     {
-      "name": "qwen_3_4b_fp8_mixed.safetensors",
-      "url": "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/text_encoders/qwen_3_4b_fp8_mixed.safetensors",
-      "directory": "text_encoders"
-     }
-    ]
-   },
-   "widgets_values": [
-    "qwen_3_4b_fp8_mixed.safetensors",
-    "lumina2",
-    "default"
-   ]
-  },
-  {
-   "id": 4,
-   "type": "VAELoader",
-   "pos": [
-    0,
-    280
-   ],
-   "size": [
-    400,
-    60
-   ],
-   "flags": {},
-   "order": 4,
-   "mode": 0,
-   "inputs": [],
-   "outputs": [
-    {
-     "name": "VAE",
-     "type": "VAE",
-     "links": [
-      4,
-      13
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "VAELoader",
-    "cnr_id": "comfy-core",
-    "models": [
-     {
-      "name": "ae.safetensors",
-      "url": "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/vae/ae.safetensors",
-      "directory": "vae"
-     }
-    ]
-   },
-   "widgets_values": [
-    "ae.safetensors"
-   ]
-  },
-  {
-   "id": 5,
-   "type": "ModelSamplingAuraFlow",
-   "pos": [
-    0,
-    380
-   ],
-   "size": [
-    400,
-    80
-   ],
-   "flags": {},
-   "order": 5,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "model",
-     "type": "MODEL",
-     "link": 1
-    }
-   ],
-   "outputs": [
-    {
-     "name": "MODEL",
-     "type": "MODEL",
-     "links": [
-      7
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "ModelSamplingAuraFlow",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    3.0,
-    "flow"
-   ],
-   "title": "Model sampling (shift 3)"
-  },
-  {
-   "id": 6,
-   "type": "LoadImage",
-   "pos": [
-    480,
-    0
-   ],
-   "size": [
-    400,
-    420
-   ],
-   "flags": {},
-   "order": 6,
-   "mode": 0,
-   "inputs": [],
-   "outputs": [
-    {
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      2
+      1
      ]
     },
     {
@@ -223,26 +62,26 @@
     "cnr_id": "comfy-core"
    },
    "widgets_values": [
-    "tutorial_cafe.jpg",
+    "tutorial_teashop.jpg",
     "image"
    ],
-   "title": "Load Image",
+   "title": "Load Image - your picture",
    "color": "#223322",
    "bgcolor": "#335533"
   },
   {
-   "id": 7,
+   "id": 3,
    "type": "PrimitiveFloat",
    "pos": [
-    480,
-    470
+    0,
+    676
    ],
    "size": [
-    400,
-    80
+    460,
+    90
    ],
    "flags": {},
-   "order": 7,
+   "order": 3,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -250,40 +89,41 @@
      "name": "FLOAT",
      "type": "FLOAT",
      "links": [
-      11
+      12
      ]
     }
    ],
    "properties": {
     "Node name for S&R": "PrimitiveFloat",
-    "cnr_id": "comfy-core"
+    "cnr_id": "comfy-core",
+    "tp_key": "DENOISE"
    },
    "widgets_values": [
     0.75
    ],
-   "title": "DENOISE",
+   "title": "Float - DENOISE: how much changes",
    "color": "#223322",
    "bgcolor": "#335533"
   },
   {
-   "id": 8,
+   "id": 4,
    "type": "CLIPTextEncode",
    "pos": [
-    480,
-    600
+    0,
+    871
    ],
    "size": [
-    400,
-    200
+    460,
+    220
    ],
    "flags": {},
-   "order": 8,
+   "order": 4,
    "mode": 0,
    "inputs": [
     {
      "name": "clip",
      "type": "CLIP",
-     "link": 5
+     "link": 4
     }
    ],
    "outputs": [
@@ -291,41 +131,42 @@
      "name": "CONDITIONING",
      "type": "CONDITIONING",
      "links": [
-      6,
-      8
+      5,
+      7
      ]
     }
    ],
    "properties": {
     "Node name for S&R": "CLIPTextEncode",
-    "cnr_id": "comfy-core"
+    "cnr_id": "comfy-core",
+    "tp_key": "PROMPT"
    },
    "widgets_values": [
-    "A watercolor painting of a barista pouring coffee behind a café window, loose washes of color, paper texture, hand-painted chalkboard sign."
+    "A 1990s cel-animated anime film still of a cosy tea shop behind a big window, hand-painted background art, soft watercolor clouds of steam, warm evening light, clean ink lines, flat cel shading."
    ],
-   "title": "Prompt: the new style",
+   "title": "CLIP Text Encode (Prompt) - PROMPT: the new style",
    "color": "#223322",
    "bgcolor": "#335533"
   },
   {
-   "id": 9,
+   "id": 5,
    "type": "ImageScaleToTotalPixels",
    "pos": [
-    960,
+    910,
     0
    ],
    "size": [
-    380,
+    440,
     160
    ],
    "flags": {},
-   "order": 9,
+   "order": 5,
    "mode": 0,
    "inputs": [
     {
      "name": "image",
      "type": "IMAGE",
-     "link": 2
+     "link": 1
     }
    ],
    "outputs": [
@@ -333,8 +174,8 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      3,
-      15
+      2,
+      14
      ]
     }
    ],
@@ -347,32 +188,129 @@
     1.0,
     16
    ],
-   "title": "Scale to 1 megapixel"
+   "title": "Scale Image to Total Pixels - to 1 megapixel"
   },
   {
-   "id": 10,
+   "id": 6,
    "type": "VAEEncode",
    "pos": [
-    960,
-    210
+    910,
+    273
    ],
    "size": [
-    380,
-    50
+    440,
+    60
    ],
    "flags": {},
-   "order": 10,
+   "order": 6,
    "mode": 0,
    "inputs": [
     {
      "name": "pixels",
      "type": "IMAGE",
-     "link": 3
+     "link": 2
     },
     {
      "name": "vae",
      "type": "VAE",
-     "link": 4
+     "link": 3
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      9
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAEEncode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "VAE Encode - pixels → latent"
+  },
+  {
+   "id": 7,
+   "type": "ConditioningZeroOut",
+   "pos": [
+    1820,
+    0
+   ],
+   "size": [
+    440,
+    60
+   ],
+   "flags": {},
+   "order": 7,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "conditioning",
+     "type": "CONDITIONING",
+     "link": 5
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      8
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ConditioningZeroOut",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Conditioning Zero Out - empty negative (FLUX 3 runs at CFG 1)"
+  },
+  {
+   "id": 8,
+   "type": "KSampler",
+   "pos": [
+    1820,
+    143
+   ],
+   "size": [
+    440,
+    300
+   ],
+   "flags": {},
+   "order": 8,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 6
+    },
+    {
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 7
+    },
+    {
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 8
+    },
+    {
+     "name": "latent_image",
+     "type": "LATENT",
+     "link": 9
+    },
+    {
+     "name": "denoise",
+     "type": "FLOAT",
+     "widget": {
+      "name": "denoise"
+     },
+     "link": 12
     }
    ],
    "outputs": [
@@ -385,140 +323,44 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "VAEEncode",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [],
-   "title": "VAE Encode (pixels → latent)"
-  },
-  {
-   "id": 11,
-   "type": "ConditioningZeroOut",
-   "pos": [
-    960,
-    310
-   ],
-   "size": [
-    380,
-    50
-   ],
-   "flags": {},
-   "order": 11,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "conditioning",
-     "type": "CONDITIONING",
-     "link": 6
-    }
-   ],
-   "outputs": [
-    {
-     "name": "CONDITIONING",
-     "type": "CONDITIONING",
-     "links": [
-      9
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "ConditioningZeroOut",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": []
-  },
-  {
-   "id": 12,
-   "type": "KSampler",
-   "pos": [
-    960,
-    410
-   ],
-   "size": [
-    380,
-    300
-   ],
-   "flags": {},
-   "order": 12,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "model",
-     "type": "MODEL",
-     "link": 7
-    },
-    {
-     "name": "positive",
-     "type": "CONDITIONING",
-     "link": 8
-    },
-    {
-     "name": "negative",
-     "type": "CONDITIONING",
-     "link": 9
-    },
-    {
-     "name": "latent_image",
-     "type": "LATENT",
-     "link": 10
-    },
-    {
-     "name": "denoise",
-     "type": "FLOAT",
-     "widget": {
-      "name": "denoise"
-     },
-     "link": 11
-    }
-   ],
-   "outputs": [
-    {
-     "name": "LATENT",
-     "type": "LATENT",
-     "links": [
-      12
-     ]
-    }
-   ],
-   "properties": {
     "Node name for S&R": "KSampler",
     "cnr_id": "comfy-core"
    },
    "widgets_values": [
     42,
     "randomize",
-    8,
+    15,
     1.0,
-    "res_multistep",
+    "er_sde",
     "simple",
-    0.75
+    1.0
    ],
-   "title": "KSampler (denoise from DENOISE)"
+   "title": "KSampler - redraws it (denoise from DENOISE)"
   },
   {
-   "id": 13,
+   "id": 9,
    "type": "VAEDecode",
    "pos": [
-    960,
-    760
+    1820,
+    598
    ],
    "size": [
-    380,
-    50
+    440,
+    60
    ],
    "flags": {},
-   "order": 13,
+   "order": 9,
    "mode": 0,
    "inputs": [
     {
      "name": "samples",
      "type": "LATENT",
-     "link": 12
+     "link": 10
     },
     {
      "name": "vae",
      "type": "VAE",
-     "link": 13
+     "link": 11
     }
    ],
    "outputs": [
@@ -526,8 +368,8 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      14,
-      16
+      13,
+      15
      ]
     }
    ],
@@ -535,27 +377,28 @@
     "Node name for S&R": "VAEDecode",
     "cnr_id": "comfy-core"
    },
-   "widgets_values": []
+   "widgets_values": [],
+   "title": "VAE Decode - latent → pixels"
   },
   {
-   "id": 14,
+   "id": 10,
    "type": "SaveImage",
    "pos": [
-    1420,
+    2730,
     0
    ],
    "size": [
-    560,
-    600
+    620,
+    620
    ],
    "flags": {},
-   "order": 14,
+   "order": 10,
    "mode": 0,
    "inputs": [
     {
      "name": "images",
      "type": "IMAGE",
-     "link": 14
+     "link": 13
     }
    ],
    "outputs": [
@@ -571,33 +414,34 @@
    },
    "widgets_values": [
     "tutorials/05_img2img"
-   ]
+   ],
+   "title": "Save Image - saves to output/tutorials/"
   },
   {
-   "id": 15,
+   "id": 11,
    "type": "ImageCompare",
    "pos": [
-    1420,
-    650
+    2730,
+    884
    ],
    "size": [
-    560,
-    560
+    620,
+    600
    ],
    "flags": {},
-   "order": 15,
+   "order": 11,
    "mode": 0,
    "inputs": [
     {
      "name": "image_a",
      "type": "IMAGE",
-     "link": 15,
+     "link": 14,
      "shape": 7
     },
     {
      "name": "image_b",
      "type": "IMAGE",
-     "link": 16,
+     "link": 15,
      "shape": 7
     }
    ],
@@ -607,38 +451,162 @@
     "cnr_id": "comfy-core"
    },
    "widgets_values": [],
-   "title": "Before / after (drag)"
+   "title": "Compare Images - before / after (drag)"
   },
   {
-   "id": 16,
+   "id": 12,
+   "type": "UNETLoader",
+   "pos": [
+    0,
+    2002
+   ],
+   "size": [
+    440,
+    90
+   ],
+   "flags": {},
+   "order": 12,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      6
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "UNETLoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "flux/flux3-image-klein-bf16.safetensors",
+      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3-image-klein-bf16.safetensors",
+      "directory": "diffusion_models"
+     }
+    ]
+   },
+   "widgets_values": [
+    "flux/flux3-image-klein-bf16.safetensors",
+    "default"
+   ],
+   "title": "Load Diffusion Model - loads FLUX 3 Klein (the model that draws)"
+  },
+  {
+   "id": 13,
+   "type": "CLIPLoader",
+   "pos": [
+    0,
+    2184
+   ],
+   "size": [
+    440,
+    110
+   ],
+   "flags": {},
+   "order": 13,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": [
+      4
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CLIPLoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "qwen3-vl/qwen3vl_4b_bf16.safetensors",
+      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3vl_4b_bf16.safetensors",
+      "directory": "text_encoders"
+     }
+    ]
+   },
+   "widgets_values": [
+    "qwen3-vl/qwen3vl_4b_bf16.safetensors",
+    "flux3",
+    "default"
+   ],
+   "title": "Load CLIP - loads the text encoder (reads the prompt)"
+  },
+  {
+   "id": 14,
+   "type": "VAELoader",
+   "pos": [
+    0,
+    2392
+   ],
+   "size": [
+    440,
+    60
+   ],
+   "flags": {},
+   "order": 14,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": [
+      3,
+      11
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAELoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "flux/flux2-vae.safetensors",
+      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/vae/flux2-vae.safetensors",
+      "directory": "vae"
+     }
+    ]
+   },
+   "widgets_values": [
+    "flux/flux2-vae.safetensors"
+   ],
+   "title": "Load VAE - loads the VAE (latent ↔ pixels)"
+  },
+  {
+   "id": 15,
    "type": "MarkdownNote",
    "pos": [
-    2060,
+    3718,
     0
    ],
    "size": [
     520,
-    380
+    400
    ],
    "flags": {},
-   "order": 16,
+   "order": 15,
    "mode": 0,
    "inputs": [],
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "## Your turn\n\n1. Run with DENOISE **0.4**, **0.75** and **0.9** (set the KSampler seed to fixed). Watch the layout dissolve.\n2. Change the prompt to *a 1980s anime still* or *a pencil sketch*.\n3. Load one of your own images from Lesson 1: swap Load Image for **Load Image (from Outputs)** (double-click → search)."
+    "## Your turn\n\n1. Run with DENOISE **0.4**, **0.75** and **0.9** (set the KSampler seed to fixed). Watch the layout dissolve.\n2. Change the prompt to *a matte painting for a film, photoreal* or *a pencil storyboard frame*.\n3. Load one of your own images from Lesson 1: swap Load Image for **Load Image (from Outputs)** (double-click → search)."
    ],
    "title": "Your turn",
    "color": "#432",
    "bgcolor": "#653"
   },
   {
-   "id": 17,
+   "id": 16,
    "type": "MarkdownNote",
    "pos": [
-    2060,
-    420
+    3718,
+    572
    ],
    "size": [
     520,
@@ -647,17 +615,137 @@
    "flags": {
     "collapsed": true
    },
+   "order": 16,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**1.** Denoise is \"how far back into the noise do we go\". The less noise added, the more of the original structure is left for the model to follow.\n\nThe library's **2-edit/edit** goes further: an edit model that *understands* an instruction (*make it night*, *remove the sign*) instead of redrawing everything. For anime from scratch, **1-create/anime** uses **Anima**, a model made for it (Lesson 12)."
+   ],
+   "title": "Solution (expand me)",
+   "color": "#233",
+   "bgcolor": "#355"
+  },
+  {
+   "id": 17,
+   "type": "MarkdownNote",
+   "pos": [
+    4602,
+    0
+   ],
+   "size": [
+    480,
+    300
+   ],
+   "flags": {},
    "order": 17,
    "mode": 0,
    "inputs": [],
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "**1.** Denoise is \"how far back into the noise do we go\". The less noise added, the more of the original structure is left for the model to follow.\n\nThis is also how the library's upscaler *Best* works: SeedVR2 re-draws an enlarged image at a low effective denoise."
+    "## Next →\n\n- Next lesson: **0-tutorials/06 Masks - change one part only**.\n- Every node here is explained in the library's **Nodes in this step** notes, and in `docs/NODES.md`."
    ],
-   "title": "Solution (expand me)",
-   "color": "#233",
-   "bgcolor": "#355"
+   "title": "Next →",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 18,
+   "type": "MarkdownNote",
+   "pos": [
+    910,
+    383
+   ],
+   "size": [
+    560,
+    228
+   ],
+   "flags": {},
+   "order": 18,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Scale Image to Total Pixels**: Resizes so the picture has a set number of megapixels, keeping its shape. *Change:* *megapixels*. *Here:* megapixels 1.\n- **VAE Encode**: Turns a picture into latent space, so a model can work on it."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 19,
+   "type": "MarkdownNote",
+   "pos": [
+    1820,
+    708
+   ],
+   "size": [
+    560,
+    312
+   ],
+   "flags": {},
+   "order": 19,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Conditioning Zero Out**: An empty, neutral prompt. Distilled models run at CFG 1 and don't need a real negative.\n- **KSampler**: Draws: starts from noise and removes it in *steps*, steered by the prompt. The heart of every image model. *Change:* *steps*: more = finer detail, slower (distilled models are tuned for few). *cfg*: how strictly to follow the prompt (distilled models want 1). *seed*: another variation. *denoise* below 1 keeps part of an input image. *Here:* steps 15 · cfg 1 · sampler name er_sde · scheduler simple.\n- **VAE Decode**: Turns the finished latent back into pixels."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 20,
+   "type": "MarkdownNote",
+   "pos": [
+    2730,
+    1534
+   ],
+   "size": [
+    620,
+    228
+   ],
+   "flags": {},
+   "order": 20,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Save Image**: Saves the picture to ComfyUI's output folder, with the whole workflow inside the PNG (drag it back in to reload). *Change:* *filename_prefix*: the subfolder/name. *Here:* filename prefix tutorials/05_img2img.\n- **Compare Images**: Before / after: drag across the node to compare two pictures."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 21,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    2502
+   ],
+   "size": [
+    560,
+    417
+   ],
+   "flags": {},
+   "order": 21,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "These load the model files once. Folders follow the model family (`flux/…`, `ltx/…`), like `data/models/diffusion_models/flux/` on disk.\n\n- **Load Diffusion Model**: Loads the diffusion model: the network that actually draws, by removing noise step by step. *Change:* Only to try another model or precision. *weight_dtype* default keeps the file's own precision (bf16 = full quality). *Here:* unet name flux/flux3-image-klein-bf16.\n- **Load CLIP**: Loads the text encoder: the language model that turns your words into numbers the diffusion model understands. *type* must match the model family. *Change:* Nothing, unless you change the model: each model needs its own encoder and *type*. *Here:* clip name qwen3-vl/qwen3vl_4b_bf16 · type flux3.\n- **Load VAE**: Loads the VAE, the translator between pixels and the model's compressed *latent* space (about 8 to 16 times smaller per side). *Change:* Nothing: each model family has one VAE that matches it. *Here:* vae name flux/flux2-vae."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
   }
  ],
  "links": [
@@ -667,109 +755,109 @@
    0,
    5,
    0,
-   "MODEL"
+   "IMAGE"
   ],
   [
    2,
-   6,
+   5,
    0,
-   9,
+   6,
    0,
    "IMAGE"
   ],
   [
    3,
-   9,
+   14,
    0,
-   10,
-   0,
-   "IMAGE"
-  ],
-  [
-   4,
-   4,
-   0,
-   10,
+   6,
    1,
    "VAE"
   ],
   [
-   5,
-   3,
+   4,
+   13,
    0,
-   8,
+   4,
    0,
    "CLIP"
   ],
   [
-   6,
-   8,
+   5,
+   4,
    0,
-   11,
+   7,
    0,
    "CONDITIONING"
   ],
   [
-   7,
-   5,
-   0,
+   6,
    12,
+   0,
+   8,
    0,
    "MODEL"
   ],
   [
-   8,
-   8,
+   7,
+   4,
    0,
-   12,
+   8,
    1,
    "CONDITIONING"
   ],
   [
-   9,
-   11,
+   8,
+   7,
    0,
-   12,
+   8,
    2,
    "CONDITIONING"
   ],
   [
-   10,
-   10,
+   9,
+   6,
    0,
-   12,
+   8,
    3,
    "LATENT"
   ],
   [
-   11,
-   7,
+   10,
+   8,
    0,
-   12,
-   4,
-   "FLOAT"
-  ],
-  [
-   12,
-   12,
-   0,
-   13,
+   9,
    0,
    "LATENT"
   ],
   [
-   13,
-   4,
+   11,
+   14,
    0,
-   13,
+   9,
    1,
    "VAE"
   ],
   [
-   14,
-   13,
+   12,
+   3,
    0,
+   8,
+   4,
+   "FLOAT"
+  ],
+  [
+   13,
+   9,
+   0,
+   10,
+   0,
+   "IMAGE"
+  ],
+  [
    14,
+   5,
+   0,
+   11,
    0,
    "IMAGE"
   ],
@@ -777,15 +865,7 @@
    15,
    9,
    0,
-   15,
-   0,
-   "IMAGE"
-  ],
-  [
-   16,
-   13,
-   0,
-   15,
+   11,
    1,
    "IMAGE"
   ]
@@ -793,53 +873,66 @@
  "groups": [
   {
    "id": 1,
-   "title": "Models",
+   "title": "CONTROL PANEL",
    "bounding": [
     -30,
     -90,
-    460,
-    580
+    520,
+    1211
    ],
-   "color": "#444",
+   "color": "#3f789e",
    "font_size": 28,
    "flags": {}
   },
   {
    "id": 2,
-   "title": "Your image and settings",
+   "title": "① Prepare the picture",
    "bounding": [
-    450,
+    880,
     -90,
-    460,
-    920
+    620,
+    731
    ],
-   "color": "#3f789e",
+   "color": "#2e6b6b",
    "font_size": 28,
    "flags": {}
   },
   {
    "id": 3,
-   "title": "Image to image",
+   "title": "② Redraw it",
    "bounding": [
-    930,
+    1790,
     -90,
-    440,
-    930
+    620,
+    1140
    ],
-   "color": "#3f789e",
+   "color": "#2e6b6b",
    "font_size": 28,
    "flags": {}
   },
   {
    "id": 4,
-   "title": "Result",
+   "title": "③ Result",
    "bounding": [
-    1390,
+    2700,
     -90,
-    620,
-    1330
+    680,
+    1882
    ],
    "color": "#8A8",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 5,
+   "title": "Models · loaded once, nothing to change",
+   "bounding": [
+    -30,
+    1912,
+    620,
+    1037
+   ],
+   "color": "#444",
    "font_size": 28,
    "flags": {}
   }

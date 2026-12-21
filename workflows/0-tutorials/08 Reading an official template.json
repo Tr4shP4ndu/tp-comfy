@@ -1,19 +1,19 @@
 {
  "id": "4dd4a40c-f563-50b9-9278-abddb8db8130",
  "revision": 0,
- "last_node_id": 3,
+ "last_node_id": 4,
  "last_link_id": 0,
  "nodes": [
   {
    "id": 1,
    "type": "MarkdownNote",
    "pos": [
-    -660,
-    -60
+    -936,
+    -78
    ],
    "size": [
-    600,
-    1020
+    640,
+    1300
    ],
    "flags": {},
    "order": 1,
@@ -22,7 +22,7 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "# Lesson 8 · Reading an official template\n\n**Goal:** take any of ComfyUI's built-in templates and turn it into a workflow you understand and control. Every workflow in this library was made this way.\n\n## 1 · Find one\n**Workflow → Browse Templates** (or the Templates icon on the left). Categories: Image, Image Tools, Video, Video Tools, Audio, 3D. Each card names the model.\n\n## 2 · Get its models\nOpening a template whose models are missing shows a **missing models** dialog with download links and the folder each file goes in. In this setup: add them to a `deps.yaml` and `make install W=...`, or let the dialog download them.\n\n## 3 · Look inside\nMany templates are one big **subgraph** node. Double-click to enter, or right-click → **Unpack Subgraph** to flatten it.\n\n## 4 · Find the controls\nWhich widgets would you actually change? Prompt, size, seed, steps, strength. Pull those out into Primitive nodes (Lesson 4) with clear titles.\n\n## 5 · Organise\nGroup the machinery, add notes, connect controls with named links (Lesson 3).\n\n## 6 · Test\nRun with defaults, then each option. Keep the seed fixed when comparing."
+    "# Lesson 8 · Reading an official template\n\n**Goal:** take any of ComfyUI's built-in templates and turn it into a workflow you understand and control. Every workflow in this library was made this way.\n\n## 1 · Find one\n**Workflow → Browse Templates** (or the Templates icon on the left). Categories: Image, Image Tools, Video, Audio, 3D, LLM. Each card names the model.\n\n## 2 · Get its models\nA template whose models are missing shows a **missing models** dialog with download links and folders. In this setup: add them to a `deps.yaml` and `make install W=...`, or let the dialog download them.\n\n## 3 · Look inside\nMany templates are one big **subgraph** node. Double-click to enter, or right-click → **Unpack Subgraph** to flatten it.\n\n## 4 · Find the controls\nWhich widgets would you actually change? Prompt, size, seed, steps, strength. Pull those out into Primitive nodes in a **CONTROL PANEL** (Lesson 4).\n\n## 5 · Organise\nSteps left → right, models at the bottom, notes, named links, titles as *Name - what it does* (Lesson 3).\n\n## 6 · Test\nRun with defaults, then each option. Keep the seed fixed when comparing."
    ],
    "title": "START HERE",
    "color": "#432",
@@ -36,8 +36,8 @@
     0
    ],
    "size": [
-    640,
-    1020
+    700,
+    1150
    ],
    "flags": {},
    "order": 2,
@@ -46,7 +46,7 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "## Example: the Z-Image template → *Image Generation (Z-Image-Turbo)*\n\n**The template** (*Z-Image-Turbo Int8: Text to Image*) is one subgraph node with: UNETLoader, CLIPLoader, VAELoader, ModelSamplingAuraFlow (shift 3), CLIPTextEncode, ConditioningZeroOut, EmptySD3LatentImage, KSampler (8 steps, cfg 1, res_multistep), VAEDecode, SaveImage.\n\n**What the library version added**\n\n| Added | Why |\n|---|---|\n| PROMPT, IMAGE SIZE, SEED as green controls with notes | the things you change, in one place |\n| LOOK + a library of style words (Format Text → Extract Text → Concatenate) | a cinematic look without rewriting the prompt |\n| Resolution Selector (aspect + megapixels) | sizes the model likes, without maths |\n| UPSCALE / BEST QUALITY toggles → RealESRGAN or SeedVR2, lazy switches | bigger final images; the unused upscaler never runs |\n| Set/Get named links, grey machinery groups | readable at a glance |\n| Before/after compare, \"Prompt sent to the model\" | see what happened |\n\n**Same models, same sampler settings**: nothing about how the image is made changed, only how you control and read it."
+    "## Example: the FLUX 3 Klein template → *1-create/film-still · Film still (FLUX 3 Klein)*\n\n**The template** (*FLUX.3 [klein] distilled: Text to Image*) is one subgraph node. Inside: Load Diffusion Model, Load CLIP (Qwen3-VL 4B), Load VAE, CLIP Text Encode, Empty Flux 2 Latent, KSampler (15 steps), VAE Decode, and a **prompt upsampler**: a second Load CLIP (Qwen 3.5 9B) + *Generate Text* with a long system prompt that rewrites short prompts into full captions, behind an *If/Else Switch*.\n\n**What the library version added**\n\n| Added | Why |\n|---|---|\n| CONTROL PANEL: PROMPT, PROMPT HELPER, SHOT, LENS, LOOK, IMAGE SIZE, SEED, UPSCALE | the things you change, in one place |\n| PROMPT HELPER as Off / **Local** / **Qwen** | the template's upsampler, plus a general Qwen 3.5 9B writer |\n| SHOT, LENS, LOOK + a library of words | film grammar without rewriting the prompt |\n| Resolution Selector (aspect + megapixels) | sizes the model likes, without maths (21:9 by default) |\n| UPSCALE → SeedVR2 7B, lazy switch | bigger final images; off = never runs |\n| FINISH PANEL → Depth Pro 2, Realistic Bokeh, ER VFX | anamorphic defocus, halation, flares, grain, cinema crop (Lesson 10) |\n| ① ② ③ ④ left → right, models at the bottom, Set/Get links | readable at a glance |\n\n**Same model, same sampler settings**: nothing about how the image is made changed, only how you control and read it."
    ],
    "title": "Worked example",
    "color": "#432",
@@ -56,12 +56,12 @@
    "id": 3,
    "type": "MarkdownNote",
    "pos": [
-    700,
+    1040,
     0
    ],
    "size": [
-    560,
-    1020
+    600,
+    1150
    ],
    "flags": {},
    "order": 3,
@@ -70,9 +70,33 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "## Your turn\n\n1. Open **Browse Templates → Image Tools → Depth Estimation: Depth Anything 3**.\n2. Unpack its subgraph. Find: the model loader, the depth node, the output.\n3. Which widget would you make a green control? (Hint: the input image.)\n4. Save it as your own (**Workflow → Save As** → `my/depth`), add a group and a note.\n\nWhen you're done, compare with this library's **3-passes/passes**, which started from that same template.\n\n## Where to go next\n- **1-create**: Z-Image (fast, cinematic), Krea 2 (realistic photos), Ming (design and text).\n- **2-edit**: change, add or replace things in an image.\n- **3-passes**: depth, normals, lines, pose and masks for VFX."
+    "## Your turn\n\n1. Open **Browse Templates → Image Tools → Depth Estimation: Depth Anything 3**.\n2. Unpack its subgraph. Find: the model loader, the depth node, the output.\n3. Which widget would you make a green control? (Hint: the input image.)\n4. Save it as your own (**Workflow → Save As** → `my/depth`), lay it out left → right, add a group and a note.\n\nWhen you're done, compare with this library's **3-passes/passes**, which started from that same template.\n\n## Where to go next\n- **Lesson 9**: let a language model write your prompts. **10–12**: the film look, VFX elements, the right model.\n- **1-create**: film stills, architecture and environments, products (FLUX 3 Klein), anime (Anima), design and exact text (Ming).\n- **2-edit**: change, add or replace things in an image.\n- **3-passes**: depth, normals, lines, pose and masks for VFX."
    ],
    "title": "Your turn",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 4,
+   "type": "MarkdownNote",
+   "pos": [
+    2028,
+    0
+   ],
+   "size": [
+    480,
+    300
+   ],
+   "flags": {},
+   "order": 4,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## Next →\n\n- Next lesson: **0-tutorials/09 Better prompts with a helper**.\n- Every node here is explained in the library's **Nodes in this step** notes, and in `docs/NODES.md`."
+   ],
+   "title": "Next →",
    "color": "#432",
    "bgcolor": "#653"
   }

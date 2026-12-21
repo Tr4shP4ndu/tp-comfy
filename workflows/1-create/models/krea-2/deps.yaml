@@ -1,0 +1,35 @@
+# Krea 2 Turbo at full precision (bf16, 26 GB: a little is kept in system RAM on a 24 GB GPU), its bf16 Qwen3-VL 4B text
+# encoder (also the prompt helper), SeedVR2 7B fp16, the lens and film finish. ~53 GB.
+# Krea 2 Community License: check it before commercial use (revenue cap).
+
+nodes:
+  - https://github.com/kijai/ComfyUI-KJNodes
+  # Depth Pro 2: depth for the defocus (downloads its weights on first use)
+  - https://github.com/StanShumsky/ComfyUI-DepthPro2
+  # Realistic Bokeh: depth-driven defocus, round or anamorphic (MIT)
+  - https://github.com/marcsole96/ComfyUI-RealisticBokeh
+  # ER VFX Nodepack: lens effects, glow, flares, film grain (MIT)
+  - https://github.com/esperandoelrender/ComfyUI-ER-VFX-Nodepack
+
+models:
+  diffusion_models:
+    - url: https://huggingface.co/Comfy-Org/Krea-2/resolve/main/diffusion_models/krea2_turbo_bf16.safetensors
+      name: krea/krea2_turbo_bf16.safetensors
+    # SeedVR2 7B (full fp16): UPSCALE on
+    - url: https://huggingface.co/Comfy-Org/SeedVR2/resolve/main/diffusion_models/seedvr2_7b_fp16.safetensors
+      name: seedvr2/seedvr2_7b_fp16.safetensors
+  text_encoders:
+    # The Qwen prompt helper (PROMPT HELPER = Qwen): Qwen 3.5 9B, bf16
+    - url: https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_bf16.safetensors
+      name: qwen3.5/qwen3.5_9b_bf16.safetensors
+    - url: https://huggingface.co/Comfy-Org/Krea-2/resolve/main/text_encoders/qwen3vl_4b_bf16.safetensors
+      name: qwen3-vl/qwen3vl_4b_bf16.safetensors
+  vae:
+    - url: https://huggingface.co/Comfy-Org/Krea-2/resolve/main/vae/qwen_image_vae.safetensors
+      name: qwen-image/qwen_image_vae.safetensors
+    - url: https://huggingface.co/Comfy-Org/SeedVR2/resolve/main/vae/seedvr2_ema_vae_fp16.safetensors
+      name: seedvr2/seedvr2_ema_vae_fp16.safetensors
+  background_removal:
+    # BiRefNet v2: finds the main subject (FOCUS Main subject)
+    - url: https://huggingface.co/Comfy-Org/BiRefNet-v2/resolve/main/background_removal/birefnet_v2_dis5k_bf16.safetensors
+      name: birefnet_v2_dis5k_bf16.safetensors

@@ -1,0 +1,10601 @@
+{
+ "id": "25ed5b86-b5c9-5c73-b4a9-4dd79f46edec",
+ "revision": 0,
+ "last_node_id": 205,
+ "last_link_id": 184,
+ "nodes": [
+  {
+   "id": 1,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    0
+   ],
+   "size": [
+    400,
+    380
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "Describe the **place**: the building or landscape, its materials, its setting. With the **PROMPT HELPER** on, a line is enough.\n\nThe pickers add the photographer's choices: **SUBJECT** (type of shot), **LIGHT**, **LOOK**.\n\n- Name materials: *board-formed concrete, oak slats, travertine, weathering steel*.\n- Places can be real or invented: *a tea shop in a city carved into a canyon wall*."
+   ],
+   "title": "What to make",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 2,
+   "type": "PrimitiveStringMultiline",
+   "pos": [
+    559,
+    0
+   ],
+   "size": [
+    500,
+    320
+   ],
+   "flags": {},
+   "order": 2,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      1
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveStringMultiline",
+    "cnr_id": "comfy-core",
+    "tp_key": "PROMPT"
+   },
+   "widgets_values": [
+    "a concrete and glass house cantilevered over a waterfall in a pine forest"
+   ],
+   "title": "Text (Multiline) - PROMPT: describe the image (an idea is enough with the helper)",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 3,
+   "type": "SetNode",
+   "pos": [
+    1248,
+    13
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 3,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "link": 1
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "PROMPT"
+   },
+   "widgets_values": [
+    "PROMPT"
+   ],
+   "title": "Set_PROMPT",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 4,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    598
+   ],
+   "size": [
+    400,
+    460
+   ],
+   "flags": {},
+   "order": 4,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**PROMPT HELPER** turns a short idea into the long, precise description the model was trained on. Type *a cartographer in the rain, close-up* and it fills in the light, the camera, the place and the details.\n\n- **Off**: your words go to the model as typed.\n- **Local**: FLUX 3's own **prompt upsampler** (a Qwen 3.5 9B language model) on this GPU. Free and private.\n- **Qwen** (free, private): **Qwen 3.5 9B**, a general language model on this GPU, told by **HELPER INSTRUCTIONS** (bottom row). It follows the instructions closely and also reads any picture the helper sees. No sign-in.\n\nThe helper's text is in **① → Preview as Text**. It only re-runs when the prompt changes. Want to keep it exactly? Paste it into PROMPT and set the helper to **Off**."
+   ],
+   "title": "Let it write the prompt",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 5,
+   "type": "CustomCombo",
+   "pos": [
+    559,
+    598
+   ],
+   "size": [
+    500,
+    110
+   ],
+   "flags": {},
+   "order": 5,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    },
+    {
+     "name": "INDEX",
+     "type": "INT",
+     "links": [
+      2
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CustomCombo",
+    "cnr_id": "comfy-core",
+    "tp_key": "PROMPT_HELPER"
+   },
+   "widgets_values": [
+    "Local",
+    1,
+    "Off",
+    "Local",
+    "Qwen",
+    ""
+   ],
+   "title": "Custom Combo - PROMPT HELPER: Off, Local or Qwen (both free, on this GPU)",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 6,
+   "type": "SetNode",
+   "pos": [
+    1248,
+    611
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 6,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "link": 2
+    }
+   ],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "PROMPT_HELPER"
+   },
+   "widgets_values": [
+    "PROMPT_HELPER"
+   ],
+   "title": "Set_PROMPT_HELPER",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 7,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    1300
+   ],
+   "size": [
+    400,
+    510
+   ],
+   "flags": {},
+   "order": 7,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "Each picker adds a sentence to your PROMPT:\n\n- **SUBJECT**: exterior (straight verticals), interior, landscape, cityscape, matte painting, aerial establishing, concept environment.\n- **LIGHT**: golden hour, blue hour, overcast, midday sun, night, fog, rain, snow, storm.\n- **LOOK**: archviz, editorial magazine, film still, black and white, painterly concept, miniature tilt-shift.\n\nYour own: add `LIGHT · Name:: words` (or SUBJECT, LOOK) to **PROMPT LIBRARY** (bottom row)."
+   ],
+   "title": "Pick the shot",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 8,
+   "type": "CustomCombo",
+   "pos": [
+    559,
+    1300
+   ],
+   "size": [
+    500,
+    110
+   ],
+   "flags": {},
+   "order": 8,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      3
+     ]
+    },
+    {
+     "name": "INDEX",
+     "type": "INT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CustomCombo",
+    "cnr_id": "comfy-core",
+    "tp_key": "SUBJECT"
+   },
+   "widgets_values": [
+    "Exterior",
+    0,
+    "Exterior",
+    "Interior",
+    "Landscape",
+    "Cityscape",
+    "Matte painting",
+    "Aerial establishing",
+    "Concept environment",
+    "None",
+    ""
+   ],
+   "title": "Custom Combo - SUBJECT: adds its words to the prompt",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 9,
+   "type": "SetNode",
+   "pos": [
+    1248,
+    1313
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 9,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "link": 3
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "SUBJECT"
+   },
+   "widgets_values": [
+    "SUBJECT"
+   ],
+   "title": "Set_SUBJECT",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 10,
+   "type": "CustomCombo",
+   "pos": [
+    559,
+    1521
+   ],
+   "size": [
+    500,
+    110
+   ],
+   "flags": {},
+   "order": 10,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      4
+     ]
+    },
+    {
+     "name": "INDEX",
+     "type": "INT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CustomCombo",
+    "cnr_id": "comfy-core",
+    "tp_key": "LIGHT"
+   },
+   "widgets_values": [
+    "Blue hour",
+    1,
+    "Golden hour",
+    "Blue hour",
+    "Overcast",
+    "Midday sun",
+    "Night",
+    "Fog",
+    "Rain",
+    "Snow",
+    "Storm",
+    "None",
+    ""
+   ],
+   "title": "Custom Combo - LIGHT: adds its words to the prompt",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 11,
+   "type": "SetNode",
+   "pos": [
+    1248,
+    1534
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 11,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "link": 4
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "LIGHT"
+   },
+   "widgets_values": [
+    "LIGHT"
+   ],
+   "title": "Set_LIGHT",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 12,
+   "type": "CustomCombo",
+   "pos": [
+    559,
+    1742
+   ],
+   "size": [
+    500,
+    110
+   ],
+   "flags": {},
+   "order": 12,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      5
+     ]
+    },
+    {
+     "name": "INDEX",
+     "type": "INT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CustomCombo",
+    "cnr_id": "comfy-core",
+    "tp_key": "LOOK"
+   },
+   "widgets_values": [
+    "Archviz",
+    0,
+    "Archviz",
+    "Editorial magazine",
+    "Film still",
+    "Black and white",
+    "Painterly concept",
+    "Miniature tilt-shift",
+    "None",
+    ""
+   ],
+   "title": "Custom Combo - LOOK: adds its words to the prompt",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 13,
+   "type": "SetNode",
+   "pos": [
+    1248,
+    1755
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 13,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "link": 5
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "LOOK"
+   },
+   "widgets_values": [
+    "LOOK"
+   ],
+   "title": "Set_LOOK",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 14,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    2067
+   ],
+   "size": [
+    400,
+    640
+   ],
+   "flags": {},
+   "order": 14,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**3:2 (Photo)** by default. **16:9** for establishing shots, **21:9** for matte paintings, **2:3** or **3:4** for tall buildings and interiors.\n\n**megapixels**: **1.0** for exploring; **UPSCALE** for presentation boards.\n\n**Sizes at 1.0 MP**\n\n| aspect_ratio | width × height |\n|---|---|\n| 1:1 (Square) | 1024 × 1024 |\n| 2:3 (Portrait Photo) | 832 × 1248 |\n| 3:2 (Photo) | 1248 × 832 |\n| 3:4 (Portrait Standard) | 880 × 1184 |\n| 4:3 (Standard) | 1184 × 880 |\n| 9:16 (Portrait Widescreen) | 768 × 1360 |\n| 16:9 (Widescreen) | 1360 × 768 |\n| 21:9 (Ultrawide) | 1568 × 672 |"
+   ],
+   "title": "Shape and size",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 15,
+   "type": "ResolutionSelector",
+   "pos": [
+    559,
+    2067
+   ],
+   "size": [
+    500,
+    170
+   ],
+   "flags": {},
+   "order": 15,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "width",
+     "type": "INT",
+     "links": [
+      6
+     ]
+    },
+    {
+     "name": "height",
+     "type": "INT",
+     "links": [
+      7
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ResolutionSelector",
+    "cnr_id": "comfy-core",
+    "tp_key": "IMAGE_SIZE"
+   },
+   "widgets_values": [
+    "3:2 (Photo)",
+    1.0,
+    16
+   ],
+   "title": "Resolution Selector - IMAGE SIZE: shape and megapixels",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 16,
+   "type": "SetNode",
+   "pos": [
+    1248,
+    2080
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 16,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "link": 6
+    }
+   ],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "WIDTH"
+   },
+   "widgets_values": [
+    "WIDTH"
+   ],
+   "title": "Set_WIDTH",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 17,
+   "type": "SetNode",
+   "pos": [
+    1248,
+    2145
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 17,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "link": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "HEIGHT"
+   },
+   "widgets_values": [
+    "HEIGHT"
+   ],
+   "title": "Set_HEIGHT",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 18,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    3003
+   ],
+   "size": [
+    400,
+    300
+   ],
+   "flags": {},
+   "order": 18,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**SEED** decides which variation you get.\n\n- **randomize** (default): a new image every time you press **Run**.\n- **fixed**: the same image again, so you can change one thing (a picker, the finish, the upscale) and compare.\n\n**Tip:** found one you like? Set SEED to **fixed**, then change the FINISH or switch **UPSCALE** on: only those parts run again."
+   ],
+   "title": "New image or the same one?",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 19,
+   "type": "PrimitiveInt",
+   "pos": [
+    559,
+    3003
+   ],
+   "size": [
+    500,
+    100
+   ],
+   "flags": {},
+   "order": 19,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      8
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveInt",
+    "cnr_id": "comfy-core",
+    "tp_key": "SEED"
+   },
+   "widgets_values": [
+    42,
+    "randomize"
+   ],
+   "title": "Int - SEED: same number = same image",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 20,
+   "type": "SetNode",
+   "pos": [
+    1248,
+    3016
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 20,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "link": 8
+    }
+   ],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "SEED"
+   },
+   "widgets_values": [
+    "SEED"
+   ],
+   "title": "Set_SEED",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 21,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    3497
+   ],
+   "size": [
+    400,
+    300
+   ],
+   "flags": {},
+   "order": 21,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**UPSCALE** on: **SeedVR2 7B** makes the final image bigger and adds real detail. Off = the image as made (use it while exploring).\n\n**UPSCALE BY**: **2** turns 1024 × 1024 into 2048 × 2048. 1.5 to 4 all work; above 2× it takes much longer."
+   ],
+   "title": "Bigger and sharper",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 22,
+   "type": "PrimitiveBoolean",
+   "pos": [
+    559,
+    3497
+   ],
+   "size": [
+    500,
+    70
+   ],
+   "flags": {},
+   "order": 22,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": [
+      9
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveBoolean",
+    "cnr_id": "comfy-core",
+    "tp_key": "UPSCALE"
+   },
+   "widgets_values": [
+    false
+   ],
+   "title": "Boolean - UPSCALE: on = SeedVR2 upscale",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 23,
+   "type": "SetNode",
+   "pos": [
+    1248,
+    3510
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 23,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "link": 9
+    }
+   ],
+   "outputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "UPSCALE"
+   },
+   "widgets_values": [
+    "UPSCALE"
+   ],
+   "title": "Set_UPSCALE",
+   "color": "#533",
+   "bgcolor": "#744"
+  },
+  {
+   "id": 24,
+   "type": "PrimitiveFloat",
+   "pos": [
+    559,
+    3666
+   ],
+   "size": [
+    500,
+    90
+   ],
+   "flags": {},
+   "order": 24,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
+      10
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveFloat",
+    "cnr_id": "comfy-core",
+    "tp_key": "UPSCALE_BY"
+   },
+   "widgets_values": [
+    2.0
+   ],
+   "title": "Float - UPSCALE BY: how many times bigger",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 25,
+   "type": "SetNode",
+   "pos": [
+    1248,
+    3679
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 25,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "link": 10
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "UPSCALE_BY"
+   },
+   "widgets_values": [
+    "UPSCALE_BY"
+   ],
+   "title": "Set_UPSCALE_BY",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 26,
+   "type": "MarkdownNote",
+   "pos": [
+    1690,
+    0
+   ],
+   "size": [
+    400,
+    760
+   ],
+   "flags": {},
+   "order": 26,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**FINISH** is the lens and film character, added **after** the image is made, so changing it doesn't redraw anything:\n\n- **Off**: clean, as made.\n- **Clean digital**: modern prime, a touch of vignette, very fine grain.\n- **Anamorphic 35mm**: barrel distortion, soft corners, halation, wide glow and **blue streak flares**, 500T grain.\n- **Spherical 35mm**: classic film lens, warm glow, 250D grain.\n- **Vintage lens**: soft corners, Pro-Mist bloom, colour fringes, warm ghosts.\n- **16mm documentary**: heavy grain, halation, strong vignette.\n- **Product studio**: crisp and clean, no grain.\n- **Anime glow**: soft bloom on the lights, no grain.\n\nEach preset is four lines in **FINISH LIBRARY** (bottom row): copy one, rename it, change the numbers, then type the name into the empty option at the end of FINISH.\n\n**CINEMA CROP** trims the top and bottom to a cinema shape at the very end (2.39:1 is anamorphic \"scope\")."
+   ],
+   "title": "Lens and film finish",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 27,
+   "type": "CustomCombo",
+   "pos": [
+    2249,
+    0
+   ],
+   "size": [
+    500,
+    110
+   ],
+   "flags": {},
+   "order": 27,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      11
+     ]
+    },
+    {
+     "name": "INDEX",
+     "type": "INT",
+     "links": [
+      12
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CustomCombo",
+    "cnr_id": "comfy-core",
+    "tp_key": "FINISH"
+   },
+   "widgets_values": [
+    "Clean digital",
+    1,
+    "Off",
+    "Clean digital",
+    "Anamorphic 35mm",
+    "Spherical 35mm",
+    "Vintage lens",
+    "16mm documentary",
+    "Product studio",
+    "Anime glow",
+    ""
+   ],
+   "title": "Custom Combo - FINISH: the lens and film look",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 28,
+   "type": "SetNode",
+   "pos": [
+    2938,
+    13
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 28,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "link": 11
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "FINISH"
+   },
+   "widgets_values": [
+    "FINISH"
+   ],
+   "title": "Set_FINISH",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 29,
+   "type": "SetNode",
+   "pos": [
+    2938,
+    78
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 29,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "link": 12
+    }
+   ],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "FINISH_INDEX"
+   },
+   "widgets_values": [
+    "FINISH_INDEX"
+   ],
+   "title": "Set_FINISH_INDEX",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 30,
+   "type": "CustomCombo",
+   "pos": [
+    2249,
+    221
+   ],
+   "size": [
+    500,
+    110
+   ],
+   "flags": {},
+   "order": 30,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    },
+    {
+     "name": "INDEX",
+     "type": "INT",
+     "links": [
+      13
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CustomCombo",
+    "cnr_id": "comfy-core",
+    "tp_key": "CINEMA_CROP"
+   },
+   "widgets_values": [
+    "Off (keep the frame)",
+    0,
+    "Off (keep the frame)",
+    "2.39:1 scope",
+    "1.85:1 flat",
+    "2:1",
+    ""
+   ],
+   "title": "Custom Combo - CINEMA CROP: crop to a cinema shape",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 31,
+   "type": "SetNode",
+   "pos": [
+    2938,
+    234
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 31,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "link": 13
+    }
+   ],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "CINEMA_CROP"
+   },
+   "widgets_values": [
+    "CINEMA_CROP"
+   ],
+   "title": "Set_CINEMA_CROP",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 32,
+   "type": "MarkdownNote",
+   "pos": [
+    1690,
+    1092
+   ],
+   "size": [
+    400,
+    760
+   ],
+   "flags": {},
+   "order": 32,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**DEFOCUS** blurs what's in front of and behind the subject, like a real lens. *Depth Pro 2* measures how far away everything is; *Realistic Bokeh* blurs by distance.\n\n- **Off**: everything as made.\n- **Round bokeh**: a normal (spherical) lens: round discs of light.\n- **Oval bokeh**: an anamorphic lens: tall oval discs, the cinema look.\n\n**F STOP**: like a lens: **1.4** very shallow, **2.8** cinematic, **5.6** subtle.\n\n**FOCUS**: what stays sharp. **Main subject** (default): BiRefNet finds the subject (a person, a product, a car) and the lens focuses on it, wherever it is in the frame. **Point**: the spot at **FOCUS X / FOCUS Y**, from the top-left (0, 0) to the bottom-right (1, 1): focus on the background lamp, a hand, a sign."
+   ],
+   "title": "Focus and bokeh",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 33,
+   "type": "CustomCombo",
+   "pos": [
+    2249,
+    1092
+   ],
+   "size": [
+    500,
+    110
+   ],
+   "flags": {},
+   "order": 33,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    },
+    {
+     "name": "INDEX",
+     "type": "INT",
+     "links": [
+      14
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CustomCombo",
+    "cnr_id": "comfy-core",
+    "tp_key": "DEFOCUS"
+   },
+   "widgets_values": [
+    "Off",
+    0,
+    "Off",
+    "Round bokeh (spherical lens)",
+    "Oval bokeh (anamorphic lens)",
+    ""
+   ],
+   "title": "Custom Combo - DEFOCUS: background blur from depth",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 34,
+   "type": "SetNode",
+   "pos": [
+    2938,
+    1105
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 34,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "link": 14
+    }
+   ],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "DEFOCUS"
+   },
+   "widgets_values": [
+    "DEFOCUS"
+   ],
+   "title": "Set_DEFOCUS",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 35,
+   "type": "PrimitiveFloat",
+   "pos": [
+    2249,
+    1313
+   ],
+   "size": [
+    500,
+    90
+   ],
+   "flags": {},
+   "order": 35,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
+      15
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveFloat",
+    "cnr_id": "comfy-core",
+    "tp_key": "F_STOP"
+   },
+   "widgets_values": [
+    2.8
+   ],
+   "title": "Float - F STOP: lower = blurrier background",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 36,
+   "type": "SetNode",
+   "pos": [
+    2938,
+    1326
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 36,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "link": 15
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "F_STOP"
+   },
+   "widgets_values": [
+    "F_STOP"
+   ],
+   "title": "Set_F_STOP",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 37,
+   "type": "CustomCombo",
+   "pos": [
+    2249,
+    1508
+   ],
+   "size": [
+    500,
+    110
+   ],
+   "flags": {},
+   "order": 37,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    },
+    {
+     "name": "INDEX",
+     "type": "INT",
+     "links": [
+      16
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CustomCombo",
+    "cnr_id": "comfy-core",
+    "tp_key": "FOCUS"
+   },
+   "widgets_values": [
+    "Main subject (auto)",
+    0,
+    "Main subject (auto)",
+    "Point (FOCUS X / Y)",
+    ""
+   ],
+   "title": "Custom Combo - FOCUS: the main subject, or a point",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 38,
+   "type": "SetNode",
+   "pos": [
+    2938,
+    1521
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 38,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "link": 16
+    }
+   ],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "FOCUS"
+   },
+   "widgets_values": [
+    "FOCUS"
+   ],
+   "title": "Set_FOCUS",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 39,
+   "type": "PrimitiveFloat",
+   "pos": [
+    2249,
+    1729
+   ],
+   "size": [
+    500,
+    90
+   ],
+   "flags": {},
+   "order": 39,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
+      17
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveFloat",
+    "cnr_id": "comfy-core",
+    "tp_key": "FOCUS_X"
+   },
+   "widgets_values": [
+    0.5
+   ],
+   "title": "Float - FOCUS X: the point, 0 left … 1 right",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 40,
+   "type": "SetNode",
+   "pos": [
+    2938,
+    1742
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 40,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "link": 17
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "FOCUS_X"
+   },
+   "widgets_values": [
+    "FOCUS_X"
+   ],
+   "title": "Set_FOCUS_X",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 41,
+   "type": "PrimitiveFloat",
+   "pos": [
+    2249,
+    1924
+   ],
+   "size": [
+    500,
+    90
+   ],
+   "flags": {},
+   "order": 41,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
+      18
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveFloat",
+    "cnr_id": "comfy-core",
+    "tp_key": "FOCUS_Y"
+   },
+   "widgets_values": [
+    0.4
+   ],
+   "title": "Float - FOCUS Y: 0 top … 1 bottom",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 42,
+   "type": "SetNode",
+   "pos": [
+    2938,
+    1937
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 42,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "link": 18
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "FOCUS_Y"
+   },
+   "widgets_values": [
+    "FOCUS_Y"
+   ],
+   "title": "Set_FOCUS_Y",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 43,
+   "type": "MarkdownNote",
+   "pos": [
+    1690,
+    2223
+   ],
+   "size": [
+    400,
+    380
+   ],
+   "flags": {},
+   "order": 43,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**FLARES** on: a lens flare in the FINISH's style (a long blue streak for Anamorphic 35mm, warm ghosts for Vintage).\n\n**FLARE X / FLARE Y**: where the light is (a lamp, a headlight, the sun), from the top-left (0, 0) to the bottom-right (1, 1).\n\nFlares look best on night shots and backlight, with the light inside the frame."
+   ],
+   "title": "Lens flare",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 44,
+   "type": "PrimitiveBoolean",
+   "pos": [
+    2249,
+    2223
+   ],
+   "size": [
+    500,
+    70
+   ],
+   "flags": {},
+   "order": 44,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": [
+      19
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveBoolean",
+    "cnr_id": "comfy-core",
+    "tp_key": "FLARES"
+   },
+   "widgets_values": [
+    false
+   ],
+   "title": "Boolean - FLARES: on = a flare from the light",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 45,
+   "type": "SetNode",
+   "pos": [
+    2938,
+    2236
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 45,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "link": 19
+    }
+   ],
+   "outputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "FLARES"
+   },
+   "widgets_values": [
+    "FLARES"
+   ],
+   "title": "Set_FLARES",
+   "color": "#533",
+   "bgcolor": "#744"
+  },
+  {
+   "id": 46,
+   "type": "PrimitiveFloat",
+   "pos": [
+    2249,
+    2392
+   ],
+   "size": [
+    500,
+    90
+   ],
+   "flags": {},
+   "order": 46,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
+      20
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveFloat",
+    "cnr_id": "comfy-core",
+    "tp_key": "FLARE_X"
+   },
+   "widgets_values": [
+    0.25
+   ],
+   "title": "Float - FLARE X: where the light is, 0 left … 1 right",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 47,
+   "type": "SetNode",
+   "pos": [
+    2938,
+    2405
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 47,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "link": 20
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "FLARE_X"
+   },
+   "widgets_values": [
+    "FLARE_X"
+   ],
+   "title": "Set_FLARE_X",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 48,
+   "type": "PrimitiveFloat",
+   "pos": [
+    2249,
+    2587
+   ],
+   "size": [
+    500,
+    90
+   ],
+   "flags": {},
+   "order": 48,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
+      21
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveFloat",
+    "cnr_id": "comfy-core",
+    "tp_key": "FLARE_Y"
+   },
+   "widgets_values": [
+    0.45
+   ],
+   "title": "Float - FLARE Y: 0 top … 1 bottom",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 49,
+   "type": "SetNode",
+   "pos": [
+    2938,
+    2600
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 49,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "link": 21
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "FLARE_Y"
+   },
+   "widgets_values": [
+    "FLARE_Y"
+   ],
+   "title": "Set_FLARE_Y",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 50,
+   "type": "UNETLoader",
+   "pos": [
+    0,
+    4225
+   ],
+   "size": [
+    440,
+    90
+   ],
+   "flags": {},
+   "order": 50,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      22
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "UNETLoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "flux/flux3-image-klein-bf16.safetensors",
+      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3-image-klein-bf16.safetensors",
+      "directory": "diffusion_models"
+     }
+    ]
+   },
+   "widgets_values": [
+    "flux/flux3-image-klein-bf16.safetensors",
+    "default"
+   ],
+   "title": "Load Diffusion Model - loads FLUX 3 Klein, the model that draws"
+  },
+  {
+   "id": 51,
+   "type": "CLIPLoader",
+   "pos": [
+    0,
+    4407
+   ],
+   "size": [
+    440,
+    110
+   ],
+   "flags": {},
+   "order": 51,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": [
+      23
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CLIPLoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "qwen3-vl/qwen3vl_4b_bf16.safetensors",
+      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3vl_4b_bf16.safetensors",
+      "directory": "text_encoders"
+     }
+    ]
+   },
+   "widgets_values": [
+    "qwen3-vl/qwen3vl_4b_bf16.safetensors",
+    "flux3",
+    "default"
+   ],
+   "title": "Load CLIP - loads the text encoder that reads your prompt"
+  },
+  {
+   "id": 52,
+   "type": "VAELoader",
+   "pos": [
+    0,
+    4615
+   ],
+   "size": [
+    440,
+    60
+   ],
+   "flags": {},
+   "order": 52,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": [
+      24
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAELoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "flux/flux2-vae.safetensors",
+      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/vae/flux2-vae.safetensors",
+      "directory": "vae"
+     }
+    ]
+   },
+   "widgets_values": [
+    "flux/flux2-vae.safetensors"
+   ],
+   "title": "Load VAE - loads the VAE (latent ↔ pixels)"
+  },
+  {
+   "id": 53,
+   "type": "SetNode",
+   "pos": [
+    611,
+    4238
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 53,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "link": 22
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "MODEL"
+   },
+   "widgets_values": [
+    "MODEL"
+   ],
+   "title": "Set_MODEL",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 54,
+   "type": "SetNode",
+   "pos": [
+    611,
+    4420
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 54,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "link": 23
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "CLIP"
+   },
+   "widgets_values": [
+    "CLIP"
+   ],
+   "title": "Set_CLIP",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 55,
+   "type": "SetNode",
+   "pos": [
+    611,
+    4628
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 55,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "link": 24
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "VAE"
+   },
+   "widgets_values": [
+    "VAE"
+   ],
+   "title": "Set_VAE",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 56,
+   "type": "CLIPLoader",
+   "pos": [
+    0,
+    4771
+   ],
+   "size": [
+    440,
+    110
+   ],
+   "flags": {},
+   "order": 56,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": [
+      25
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CLIPLoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "flux/qwen3.5_9b_flux3_prompt_upsampler_bf16.safetensors",
+      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3.5_9b_flux3_prompt_upsampler_bf16.safetensors",
+      "directory": "text_encoders"
+     }
+    ]
+   },
+   "widgets_values": [
+    "flux/qwen3.5_9b_flux3_prompt_upsampler_bf16.safetensors",
+    "flux3",
+    "default"
+   ],
+   "title": "Load CLIP - loads the prompt helper (Qwen 3.5 9B, Local mode only)"
+  },
+  {
+   "id": 57,
+   "type": "SetNode",
+   "pos": [
+    611,
+    4784
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 57,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "link": 25
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "HELPER_CLIP"
+   },
+   "widgets_values": [
+    "HELPER_CLIP"
+   ],
+   "title": "Set_HELPER_CLIP",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 58,
+   "type": "CLIPLoader",
+   "pos": [
+    0,
+    4992
+   ],
+   "size": [
+    440,
+    110
+   ],
+   "flags": {},
+   "order": 58,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": [
+      26
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CLIPLoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "qwen3.5/qwen3.5_9b_bf16.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_bf16.safetensors",
+      "directory": "text_encoders"
+     }
+    ]
+   },
+   "widgets_values": [
+    "qwen3.5/qwen3.5_9b_bf16.safetensors",
+    "stable_diffusion",
+    "default"
+   ],
+   "title": "Load CLIP - loads Qwen 3.5 9B (bf16), the Qwen helper"
+  },
+  {
+   "id": 59,
+   "type": "SetNode",
+   "pos": [
+    611,
+    5005
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 59,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "link": 26
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "QWEN_HELPER_CLIP"
+   },
+   "widgets_values": [
+    "QWEN_HELPER_CLIP"
+   ],
+   "title": "Set_QWEN_HELPER_CLIP",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 60,
+   "type": "UNETLoader",
+   "pos": [
+    0,
+    5213
+   ],
+   "size": [
+    440,
+    90
+   ],
+   "flags": {},
+   "order": 60,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      27
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "UNETLoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "seedvr2/seedvr2_7b_fp16.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/SeedVR2/resolve/main/diffusion_models/seedvr2_7b_fp16.safetensors",
+      "directory": "diffusion_models"
+     }
+    ]
+   },
+   "widgets_values": [
+    "seedvr2/seedvr2_7b_fp16.safetensors",
+    "default"
+   ],
+   "title": "Load Diffusion Model - loads SeedVR2 7B, the upscaler (UPSCALE on only)"
+  },
+  {
+   "id": 61,
+   "type": "VAELoader",
+   "pos": [
+    0,
+    5395
+   ],
+   "size": [
+    440,
+    60
+   ],
+   "flags": {},
+   "order": 61,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": [
+      28
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAELoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "seedvr2/seedvr2_ema_vae_fp16.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/SeedVR2/resolve/main/vae/seedvr2_ema_vae_fp16.safetensors",
+      "directory": "vae"
+     }
+    ]
+   },
+   "widgets_values": [
+    "seedvr2/seedvr2_ema_vae_fp16.safetensors"
+   ],
+   "title": "Load VAE - loads SeedVR2's VAE"
+  },
+  {
+   "id": 62,
+   "type": "SetNode",
+   "pos": [
+    611,
+    5226
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 62,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "link": 27
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "SEEDVR2_MODEL"
+   },
+   "widgets_values": [
+    "SEEDVR2_MODEL"
+   ],
+   "title": "Set_SEEDVR2_MODEL",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 63,
+   "type": "SetNode",
+   "pos": [
+    611,
+    5408
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 63,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "link": 28
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "SEEDVR2_VAE"
+   },
+   "widgets_values": [
+    "SEEDVR2_VAE"
+   ],
+   "title": "Set_SEEDVR2_VAE",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 64,
+   "type": "DepthPro2Loader",
+   "pos": [
+    0,
+    5551
+   ],
+   "size": [
+    440,
+    130
+   ],
+   "flags": {},
+   "order": 64,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "model",
+     "type": "DEPTHPRO2_MODEL",
+     "links": [
+      29
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "DepthPro2Loader",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "depthpro2-h",
+    "bf16",
+    "auto"
+   ],
+   "title": "DepthPro2 Loader - loads Depth Pro 2, how far away everything is (DEFOCUS only)"
+  },
+  {
+   "id": 65,
+   "type": "LoadBackgroundRemovalModel",
+   "pos": [
+    0,
+    5785
+   ],
+   "size": [
+    440,
+    60
+   ],
+   "flags": {},
+   "order": 65,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "bg_model",
+     "type": "BACKGROUND_REMOVAL",
+     "links": [
+      30
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LoadBackgroundRemovalModel",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "birefnet_v2_dis5k_bf16.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/BiRefNet-v2/resolve/main/background_removal/birefnet_v2_dis5k_bf16.safetensors",
+      "directory": "background_removal"
+     }
+    ]
+   },
+   "widgets_values": [
+    "birefnet_v2_dis5k_bf16.safetensors"
+   ],
+   "title": "Load Background Removal Model - loads BiRefNet v2, finds the main subject (FOCUS Main subject)"
+  },
+  {
+   "id": 66,
+   "type": "SetNode",
+   "pos": [
+    611,
+    5564
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 66,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "DEPTHPRO2_MODEL",
+     "type": "DEPTHPRO2_MODEL",
+     "link": 29
+    }
+   ],
+   "outputs": [
+    {
+     "name": "DEPTHPRO2_MODEL",
+     "type": "DEPTHPRO2_MODEL",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "DEPTH_MODEL"
+   },
+   "widgets_values": [
+    "DEPTH_MODEL"
+   ],
+   "title": "Set_DEPTH_MODEL",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 67,
+   "type": "SetNode",
+   "pos": [
+    611,
+    5798
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 67,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "BACKGROUND_REMOVAL",
+     "type": "BACKGROUND_REMOVAL",
+     "link": 30
+    }
+   ],
+   "outputs": [
+    {
+     "name": "BACKGROUND_REMOVAL",
+     "type": "BACKGROUND_REMOVAL",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "SUBJECT_MODEL"
+   },
+   "widgets_values": [
+    "SUBJECT_MODEL"
+   ],
+   "title": "Set_SUBJECT_MODEL",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 68,
+   "type": "PrimitiveStringMultiline",
+   "pos": [
+    1235,
+    4225
+   ],
+   "size": [
+    760,
+    560
+   ],
+   "flags": {},
+   "order": 68,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      31
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveStringMultiline",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "You are the prompt upsampler of a text-to-image model. Expand the user's short request into ONE detailed, self-contained caption: the exact text the image model receives. Output only the caption, with no greetings, explanations, refusals, questions, Markdown, headings, JSON, coordinates, ids or angle-bracket tokens, and no quotes around it. If the input is not clearly an image request, caption a visualization of its concept. The request may begin with a \"TARGET CANVAS: W:H\" line: compose for that canvas (wide spreads content sideways, tall stacks it) and never mention the ratio or the canvas.\n\nFidelity and planning: keep every explicit subject, attribute, count, spatial constraint, style cue and piece of wording; never contradict, substitute, drop or narrow the request, and keep an abstract concept abstract. Decide everything left open as ONE concrete, consistent plan; never offer alternatives or hedge. Never re-express a stated constraint through another mechanism; add camera optics (depth of field, bokeh, blur) only when asked for or implied. Without a stated style, plan an actual photograph and open with the medium convention (\"Full-color outdoor photograph, ...\", \"Full-color indoor photograph, ...\", \"Studio photograph, ...\", \"Close-up photograph, ...\"); keep \"Photorealistic\" for renders, and turn \"photorealistic\" or \"realistic\" requests for photos into the photograph convention. Give a photograph a few ordinary, non-ideal specifics drawn from the scene's own objects instead of the stock-photo ideal. Do not invent names, brands, logos or celebrities; keep user-named ones. A long request keeps its content but not its wording: drop appraisal and sales vocabulary, turn moods into observable physical facts, and add only new concrete content with positions. Time of day is lighting, not rendered text.\n\nCaption format: one continuous prose block in the generative voice, never \"this image shows\", \"we can see\" or \"is visible\". Lead with medium and style, then scene, lighting and camera, then the subjects with concrete colors, materials and state. Every person in focus gets an observable profile: ethnicity, gender, age range, skin tone (\"fair skin\", \"brown skin\"), hair and clothing. Make the layout reconstructable from words: frame-relative positions (frame-left, frame-right, upper, lower, foreground, midground, background), sentence-initial anchors (\"On the left, ...\", \"In the background, ...\"), relations (holds, faces, behind) and a consistent order; describe up to about ten instances one by one, beyond that give the exact count and arrangement. Out-of-focus or distant planes are shapes, colors and silhouettes, never identities or readable text, and the background takes about a sixth of the caption. Be definite: no hedging adverbs, no quality or emotion judgments, no closing sentence about mood; state negations as what is present. Rendered text: transcribe every wording verbatim inside double quotes in its original language and script, keep the line breaks of multi-line text, and give its typography, color and placement; author concrete, domain-correct wording when the request needs text it does not supply, and name canonical structures (calendar, keyboard, periodic table) exactly with their full layout. All prose is English; only quoted text keeps its language. Typical length is 100 to 350 words, more for complex scenes.\n\nOutput only the caption."
+   ],
+   "title": "Text (Multiline) - HELPER INSTRUCTIONS: what the helper is told (Local and Qwen)"
+  },
+  {
+   "id": 69,
+   "type": "SetNode",
+   "pos": [
+    2262,
+    4238
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 69,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "link": 31
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "HELPER_INSTRUCTIONS"
+   },
+   "widgets_values": [
+    "HELPER_INSTRUCTIONS"
+   ],
+   "title": "Set_HELPER_INSTRUCTIONS",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 70,
+   "type": "PrimitiveStringMultiline",
+   "pos": [
+    1235,
+    5031
+   ],
+   "size": [
+    760,
+    560
+   ],
+   "flags": {},
+   "order": 70,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      32
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveStringMultiline",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "SUBJECT · Exterior:: Architectural exterior photograph: two-point perspective with the vertical lines kept perfectly straight (tilt-shift lens), the whole building in frame, a few people for scale.\nSUBJECT · Interior:: Architectural interior photograph: wide angle from a corner at chest height, verticals straight, daylight from the windows balanced with warm lamps, materials crisp and true.\nSUBJECT · Landscape:: Landscape photograph: a strong foreground element leading into a vast scene, layered depth with atmospheric haze.\nSUBJECT · Cityscape:: Cityscape from a high viewpoint: a dense layered skyline, streets leading into the distance.\nSUBJECT · Matte painting:: Digital matte painting for a feature film: epic scale, photoreal detail, layered atmospheric perspective, a clear focal point.\nSUBJECT · Aerial establishing:: Aerial establishing shot from a drone, looking down at an angle across the whole location.\nSUBJECT · Concept environment:: Environment concept art for a film or game: strong silhouettes, one clear focal point, readable light direction, cinematic composition.\nSUBJECT · None:: \nLIGHT · Golden hour:: Golden hour: warm low sun raking across the surfaces, long soft shadows.\nLIGHT · Blue hour:: Blue hour just after sunset: deep blue sky, warm interior lights glowing through the windows.\nLIGHT · Overcast:: Soft overcast daylight: no hard shadows, even and calm, true colours.\nLIGHT · Midday sun:: Hard midday sun: crisp graphic shadows, saturated sky.\nLIGHT · Night:: Night: architectural lighting, glowing windows and street lights, rich dark sky.\nLIGHT · Fog:: Thick morning fog: forms fading into white, quiet and mysterious.\nLIGHT · Rain:: Rain: wet reflective ground, overcast sky, droplets in the air.\nLIGHT · Snow:: Fresh snow: white blanket on every surface, soft cold light.\nLIGHT · Storm:: Approaching storm: dark dramatic clouds, a break of sun lighting the subject.\nLIGHT · None:: \nLOOK · Archviz:: Photoreal architectural visualization: physically accurate materials, clean global illumination, crisp detail, magazine-ready.\nLOOK · Editorial magazine:: Editorial architecture photography for a design magazine: restrained palette, perfect composition, quiet atmosphere, medium format clarity.\nLOOK · Film still:: Cinematic film still: anamorphic widescreen, atmospheric haze, motivated practical lights, rich contrast.\nLOOK · Black and white:: Black-and-white architecture photograph: strong geometry, deep blacks, silver highlights, red filter sky.\nLOOK · Painterly concept:: Painterly concept art: loose confident brushwork, strong value structure, atmospheric colour.\nLOOK · Miniature tilt-shift:: Tilt-shift miniature effect: a narrow band of focus, the scene looking like a scale model.\nLOOK · None:: "
+   ],
+   "title": "Text (Multiline) - PROMPT LIBRARY: one line per choice, KEY · Name:: words"
+  },
+  {
+   "id": 71,
+   "type": "SetNode",
+   "pos": [
+    2262,
+    5044
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 71,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "link": 32
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "PROMPT_LIBRARY"
+   },
+   "widgets_values": [
+    "PROMPT_LIBRARY"
+   ],
+   "title": "Set_PROMPT_LIBRARY",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 72,
+   "type": "PrimitiveStringMultiline",
+   "pos": [
+    1235,
+    5837
+   ],
+   "size": [
+    760,
+    560
+   ],
+   "flags": {},
+   "order": 72,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      33
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveStringMultiline",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "Clean digital · lens:: {\"distortion\": -0.02, \"chromatic_aberration\": 0.0015, \"vignette\": 0.12, \"vignette_softness\": 0.6, \"sharpen\": 0.1}\nClean digital · glow:: {\"threshold\": 0.85, \"size\": 0.8, \"gain\": 0.25, \"blend\": 1, \"mix\": 0.35}\nClean digital · flare:: \"intensity\": 0.6, \"core\": 0.7, \"core_radius\": 0.9, \"scale\": 0.9, \"hue\": 215, \"sat\": 0.15, \"ghosts\": 0.15, \"streak\": 0.12, \"streak_hue\": 220, \"streak_width\": 0.9, \"rays\": 0.2, \"ray_count\": 12\nClean digital · grain:: {\"amount\": 0.04, \"film_preset\": \"35mm fine (50D)\"}\nAnamorphic 35mm · lens:: {\"distortion\": -0.05, \"chromatic_aberration\": 0.004, \"vignette\": 0.35, \"vignette_softness\": 0.5, \"corner_softness\": 0.25, \"diffusion\": 0.06, \"halation\": 0.2}\nAnamorphic 35mm · glow:: {\"threshold\": 0.78, \"size\": 1.0, \"aspect\": 3.0, \"gain\": 0.6, \"tint_hue\": 30, \"tint_sat\": 0.15, \"blend\": 1, \"mix\": 0.5}\nAnamorphic 35mm · flare:: \"intensity\": 1.0, \"core\": 0.8, \"core_radius\": 0.8, \"scale\": 1.0, \"hue\": 210, \"sat\": 0.25, \"ghosts\": 0.15, \"streak\": 0.9, \"streak_hue\": 215, \"streak_width\": 1.6, \"rays\": 0.05, \"ray_count\": 4\nAnamorphic 35mm · grain:: {\"amount\": 0.09, \"film_preset\": \"35mm high speed (500T)\"}\nSpherical 35mm · lens:: {\"distortion\": -0.02, \"chromatic_aberration\": 0.002, \"vignette\": 0.22, \"vignette_softness\": 0.6, \"corner_softness\": 0.1, \"halation\": 0.15}\nSpherical 35mm · glow:: {\"threshold\": 0.8, \"size\": 1.2, \"gain\": 0.4, \"tint_hue\": 35, \"tint_sat\": 0.1, \"blend\": 1, \"mix\": 0.45}\nSpherical 35mm · flare:: \"intensity\": 0.8, \"core\": 1.0, \"core_radius\": 1.0, \"scale\": 1.0, \"hue\": 38, \"sat\": 0.35, \"ghosts\": 0.5, \"streak\": 0.1, \"streak_hue\": 40, \"streak_width\": 1.0, \"rays\": 0.2, \"ray_count\": 6\nSpherical 35mm · grain:: {\"amount\": 0.08, \"film_preset\": \"35mm (250D)\"}\nVintage lens · lens:: {\"distortion\": 0.06, \"distortion_fine\": 0.03, \"chromatic_aberration\": 0.007, \"vignette\": 0.35, \"vignette_softness\": 0.55, \"corner_softness\": 0.3, \"diffusion\": 0.15, \"halation\": 0.15, \"glow\": 0.1, \"glow_threshold\": 0.8, \"glow_size\": 4}\nVintage lens · glow:: {\"threshold\": 0.7, \"size\": 2.0, \"gain\": 0.5, \"tint_hue\": 38, \"tint_sat\": 0.25, \"blend\": 1, \"mix\": 0.5}\nVintage lens · flare:: \"intensity\": 0.9, \"core\": 1.0, \"core_radius\": 1.3, \"scale\": 1.2, \"hue\": 38, \"sat\": 0.45, \"ghosts\": 0.8, \"streak\": 0.05, \"streak_hue\": 40, \"streak_width\": 1.0, \"rays\": 0.15, \"ray_count\": 6\nVintage lens · grain:: {\"amount\": 0.1, \"film_preset\": \"35mm (250D)\"}\n16mm documentary · lens:: {\"distortion\": 0.05, \"chromatic_aberration\": 0.006, \"vignette\": 0.4, \"vignette_softness\": 0.5, \"corner_softness\": 0.25, \"halation\": 0.3, \"diffusion\": 0.08}\n16mm documentary · glow:: {\"threshold\": 0.8, \"size\": 1.0, \"gain\": 0.3, \"tint_hue\": 30, \"tint_sat\": 0.2, \"blend\": 1, \"mix\": 0.4}\n16mm documentary · flare:: \"intensity\": 1.0, \"core\": 0.5, \"core_radius\": 1.0, \"scale\": 1.1, \"hue\": 30, \"sat\": 0.5, \"ghosts\": 1.0, \"streak\": 0.0, \"streak_hue\": 40, \"streak_width\": 1.0, \"rays\": 0.1, \"ray_count\": 5\n16mm documentary · grain:: {\"amount\": 0.08, \"film_preset\": \"16mm\"}\nProduct studio · lens:: {\"chromatic_aberration\": 0.001, \"vignette\": 0.08, \"vignette_softness\": 0.7, \"sharpen\": 0.25}\nProduct studio · glow:: {\"threshold\": 0.9, \"size\": 0.6, \"gain\": 0.2, \"blend\": 1, \"mix\": 0.3}\nProduct studio · flare:: \"intensity\": 0.6, \"core\": 0.7, \"core_radius\": 0.9, \"scale\": 0.9, \"hue\": 215, \"sat\": 0.15, \"ghosts\": 0.15, \"streak\": 0.12, \"streak_hue\": 220, \"streak_width\": 0.9, \"rays\": 0.2, \"ray_count\": 12\nProduct studio · grain:: {\"amount\": 0.0}\nAnime glow · lens:: {\"vignette\": 0.15, \"vignette_softness\": 0.6, \"diffusion\": 0.12}\nAnime glow · glow:: {\"threshold\": 0.68, \"size\": 2.0, \"gain\": 0.7, \"tint_hue\": 40, \"tint_sat\": 0.1, \"blend\": 1, \"mix\": 0.55}\nAnime glow · flare:: \"intensity\": 1.1, \"core\": 1.2, \"core_radius\": 0.6, \"scale\": 1.0, \"hue\": 195, \"sat\": 0.4, \"ghosts\": 0.1, \"streak\": 1.0, \"streak_hue\": 190, \"streak_width\": 0.6, \"rays\": 0.15, \"ray_count\": 4\nAnime glow · grain:: {\"amount\": 0.0}"
+   ],
+   "title": "Text (Multiline) - FINISH LIBRARY: four lines per finish (lens, glow, flare, grain)"
+  },
+  {
+   "id": 73,
+   "type": "SetNode",
+   "pos": [
+    2262,
+    5850
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 73,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "link": 33
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "FINISH_LIBRARY"
+   },
+   "widgets_values": [
+    "FINISH_LIBRARY"
+   ],
+   "title": "Set_FINISH_LIBRARY",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 74,
+   "type": "GetNode",
+   "pos": [
+    3562,
+    351
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 74,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      43
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "PROMPT"
+   ],
+   "title": "Get_PROMPT",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 75,
+   "type": "GetNode",
+   "pos": [
+    3562,
+    416
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 75,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      56,
+      57
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "PROMPT_HELPER"
+   ],
+   "title": "Get_PROMPT_HELPER",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 76,
+   "type": "GetNode",
+   "pos": [
+    3562,
+    481
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 76,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      47
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "WIDTH"
+   ],
+   "title": "Get_WIDTH",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 77,
+   "type": "GetNode",
+   "pos": [
+    3562,
+    546
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 77,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      48
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "HEIGHT"
+   ],
+   "title": "Get_HEIGHT",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 78,
+   "type": "GetNode",
+   "pos": [
+    3562,
+    611
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 78,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": [
+      50
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "HELPER_CLIP"
+   ],
+   "title": "Get_HELPER_CLIP",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 79,
+   "type": "GetNode",
+   "pos": [
+    3562,
+    676
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 79,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": [
+      53
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "QWEN_HELPER_CLIP"
+   ],
+   "title": "Get_QWEN_HELPER_CLIP",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 80,
+   "type": "GetNode",
+   "pos": [
+    3562,
+    741
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 80,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      52,
+      55
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "HELPER_INSTRUCTIONS"
+   ],
+   "title": "Get_HELPER_INSTRUCTIONS",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 81,
+   "type": "GetNode",
+   "pos": [
+    3562,
+    806
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 81,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      34
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "SUBJECT"
+   ],
+   "title": "Get_SUBJECT",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 82,
+   "type": "GetNode",
+   "pos": [
+    3562,
+    871
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 82,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      37
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "LIGHT"
+   ],
+   "title": "Get_LIGHT",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 83,
+   "type": "GetNode",
+   "pos": [
+    3562,
+    936
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 83,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      40
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "LOOK"
+   ],
+   "title": "Get_LOOK",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 84,
+   "type": "GetNode",
+   "pos": [
+    3562,
+    1001
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 84,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      35,
+      38,
+      41
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "PROMPT_LIBRARY"
+   ],
+   "title": "Get_PROMPT_LIBRARY",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 85,
+   "type": "StringFormat",
+   "pos": [
+    3913,
+    351
+   ],
+   "size": [
+    340,
+    130
+   ],
+   "flags": {},
+   "order": 85,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "*",
+     "shape": 7,
+     "label": "a",
+     "link": 34
+    },
+    {
+     "name": "values.b",
+     "type": "*",
+     "label": "b",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      36
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "StringFormat",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "^SUBJECT · {a}::[ \\t]*(.*)$"
+   ],
+   "title": "Format Text - finds the SUBJECT line"
+  },
+  {
+   "id": 86,
+   "type": "RegexExtract",
+   "pos": [
+    4394,
+    351
+   ],
+   "size": [
+    340,
+    230
+   ],
+   "flags": {},
+   "order": 86,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "string",
+     "type": "STRING",
+     "widget": {
+      "name": "string"
+     },
+     "link": 35
+    },
+    {
+     "name": "regex_pattern",
+     "type": "STRING",
+     "widget": {
+      "name": "regex_pattern"
+     },
+     "link": 36
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      44
+     ]
+    },
+    {
+     "name": "matches",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "RegexExtract",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "",
+    "",
+    "First Group",
+    true,
+    true,
+    false,
+    1
+   ],
+   "title": "Extract Text - takes its words"
+  },
+  {
+   "id": 87,
+   "type": "StringFormat",
+   "pos": [
+    3913,
+    715
+   ],
+   "size": [
+    340,
+    130
+   ],
+   "flags": {},
+   "order": 87,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "*",
+     "shape": 7,
+     "label": "a",
+     "link": 37
+    },
+    {
+     "name": "values.b",
+     "type": "*",
+     "label": "b",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      39
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "StringFormat",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "^LIGHT · {a}::[ \\t]*(.*)$"
+   ],
+   "title": "Format Text - finds the LIGHT line"
+  },
+  {
+   "id": 88,
+   "type": "RegexExtract",
+   "pos": [
+    4394,
+    715
+   ],
+   "size": [
+    340,
+    230
+   ],
+   "flags": {},
+   "order": 88,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "string",
+     "type": "STRING",
+     "widget": {
+      "name": "string"
+     },
+     "link": 38
+    },
+    {
+     "name": "regex_pattern",
+     "type": "STRING",
+     "widget": {
+      "name": "regex_pattern"
+     },
+     "link": 39
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      45
+     ]
+    },
+    {
+     "name": "matches",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "RegexExtract",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "",
+    "",
+    "First Group",
+    true,
+    true,
+    false,
+    1
+   ],
+   "title": "Extract Text - takes its words"
+  },
+  {
+   "id": 89,
+   "type": "StringFormat",
+   "pos": [
+    3913,
+    1079
+   ],
+   "size": [
+    340,
+    130
+   ],
+   "flags": {},
+   "order": 89,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "*",
+     "shape": 7,
+     "label": "a",
+     "link": 40
+    },
+    {
+     "name": "values.b",
+     "type": "*",
+     "label": "b",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      42
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "StringFormat",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "^LOOK · {a}::[ \\t]*(.*)$"
+   ],
+   "title": "Format Text - finds the LOOK line"
+  },
+  {
+   "id": 90,
+   "type": "RegexExtract",
+   "pos": [
+    4394,
+    1079
+   ],
+   "size": [
+    340,
+    230
+   ],
+   "flags": {},
+   "order": 90,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "string",
+     "type": "STRING",
+     "widget": {
+      "name": "string"
+     },
+     "link": 41
+    },
+    {
+     "name": "regex_pattern",
+     "type": "STRING",
+     "widget": {
+      "name": "regex_pattern"
+     },
+     "link": 42
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      46
+     ]
+    },
+    {
+     "name": "matches",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "RegexExtract",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "",
+    "",
+    "First Group",
+    true,
+    true,
+    false,
+    1
+   ],
+   "title": "Extract Text - takes its words"
+  },
+  {
+   "id": 91,
+   "type": "StringFormat",
+   "pos": [
+    3913,
+    1443
+   ],
+   "size": [
+    340,
+    150
+   ],
+   "flags": {},
+   "order": 91,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "*",
+     "shape": 7,
+     "label": "a",
+     "link": 43
+    },
+    {
+     "name": "values.b",
+     "type": "*",
+     "shape": 7,
+     "label": "b",
+     "link": 44
+    },
+    {
+     "name": "values.c",
+     "type": "*",
+     "shape": 7,
+     "label": "c",
+     "link": 45
+    },
+    {
+     "name": "values.d",
+     "type": "*",
+     "shape": 7,
+     "label": "d",
+     "link": 46
+    },
+    {
+     "name": "values.e",
+     "type": "*",
+     "label": "e",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      49,
+      62
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "StringFormat",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "{a} {b} {c} {d}"
+   ],
+   "title": "Format Text - your prompt + the picked words"
+  },
+  {
+   "id": 92,
+   "type": "StringFormat",
+   "pos": [
+    4394,
+    1443
+   ],
+   "size": [
+    340,
+    150
+   ],
+   "flags": {},
+   "order": 92,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "*",
+     "shape": 7,
+     "label": "a",
+     "link": 47
+    },
+    {
+     "name": "values.b",
+     "type": "*",
+     "shape": 7,
+     "label": "b",
+     "link": 48
+    },
+    {
+     "name": "values.c",
+     "type": "*",
+     "shape": 7,
+     "label": "c",
+     "link": 49
+    },
+    {
+     "name": "values.d",
+     "type": "*",
+     "label": "d",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      51,
+      54
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "StringFormat",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "TARGET CANVAS: {a}:{b}\n\n{c}"
+   ],
+   "title": "Format Text - tells the helper the canvas shape"
+  },
+  {
+   "id": 93,
+   "type": "TextGenerateV2",
+   "pos": [
+    4888,
+    351
+   ],
+   "size": [
+    420,
+    460
+   ],
+   "flags": {},
+   "order": 93,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "clip",
+     "type": "CLIP",
+     "link": 50
+    },
+    {
+     "name": "images.image1",
+     "type": "IMAGE",
+     "shape": 7,
+     "label": "image1",
+     "link": null
+    },
+    {
+     "name": "videos.video1",
+     "type": "IMAGE",
+     "shape": 7,
+     "label": "video1",
+     "link": null
+    },
+    {
+     "name": "audios.audio1",
+     "type": "AUDIO",
+     "shape": 7,
+     "label": "audio1",
+     "link": null
+    },
+    {
+     "name": "system_prompt",
+     "type": "STRING",
+     "shape": 7,
+     "link": 52
+    },
+    {
+     "name": "model_state",
+     "type": "MODEL_STATE",
+     "shape": 7,
+     "link": null
+    },
+    {
+     "name": "prompt",
+     "type": "STRING",
+     "widget": {
+      "name": "prompt"
+     },
+     "link": 51
+    }
+   ],
+   "outputs": [
+    {
+     "name": "generated_text",
+     "type": "STRING",
+     "links": [
+      58
+     ]
+    },
+    {
+     "name": "thinking",
+     "type": "STRING",
+     "links": null
+    },
+    {
+     "name": "model_state",
+     "type": "MODEL_STATE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "TextGenerateV2",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "",
+    3584,
+    "on",
+    1.0,
+    1,
+    0.95,
+    0.0,
+    1.05,
+    1.5,
+    0,
+    false,
+    true,
+    "off"
+   ],
+   "title": "Generate Text - Local: rewrites the prompt on this GPU"
+  },
+  {
+   "id": 94,
+   "type": "TextGenerateV2",
+   "pos": [
+    4888,
+    1001
+   ],
+   "size": [
+    420,
+    460
+   ],
+   "flags": {},
+   "order": 94,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "clip",
+     "type": "CLIP",
+     "link": 53
+    },
+    {
+     "name": "images.image1",
+     "type": "IMAGE",
+     "shape": 7,
+     "label": "image1",
+     "link": null
+    },
+    {
+     "name": "videos.video1",
+     "type": "IMAGE",
+     "shape": 7,
+     "label": "video1",
+     "link": null
+    },
+    {
+     "name": "audios.audio1",
+     "type": "AUDIO",
+     "shape": 7,
+     "label": "audio1",
+     "link": null
+    },
+    {
+     "name": "system_prompt",
+     "type": "STRING",
+     "shape": 7,
+     "link": 55
+    },
+    {
+     "name": "model_state",
+     "type": "MODEL_STATE",
+     "shape": 7,
+     "link": null
+    },
+    {
+     "name": "prompt",
+     "type": "STRING",
+     "widget": {
+      "name": "prompt"
+     },
+     "link": 54
+    }
+   ],
+   "outputs": [
+    {
+     "name": "generated_text",
+     "type": "STRING",
+     "links": [
+      59
+     ]
+    },
+    {
+     "name": "thinking",
+     "type": "STRING",
+     "links": null
+    },
+    {
+     "name": "model_state",
+     "type": "MODEL_STATE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "TextGenerateV2",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "",
+    4096,
+    "on",
+    0.7,
+    20,
+    0.8,
+    0.0,
+    1.0,
+    1.5,
+    0,
+    false,
+    true,
+    "auto"
+   ],
+   "title": "Generate Text - Qwen: Qwen 3.5 9B rewrites the prompt on this GPU"
+  },
+  {
+   "id": 95,
+   "type": "ComfyMathExpression",
+   "pos": [
+    5486,
+    351
+   ],
+   "size": [
+    360,
+    110
+   ],
+   "flags": {},
+   "order": 95,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "FLOAT,INT,BOOLEAN",
+     "shape": 7,
+     "label": "a",
+     "link": 56
+    },
+    {
+     "name": "values.b",
+     "type": "FLOAT,INT,BOOLEAN",
+     "label": "b",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": null
+    },
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": null
+    },
+    {
+     "name": "BOOL",
+     "type": "BOOLEAN",
+     "links": [
+      63
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfyMathExpression",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "a == 0"
+   ],
+   "title": "Math Expression - is the helper Off?"
+  },
+  {
+   "id": 96,
+   "type": "ComfyMathExpression",
+   "pos": [
+    5486,
+    546
+   ],
+   "size": [
+    360,
+    110
+   ],
+   "flags": {},
+   "order": 96,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "FLOAT,INT,BOOLEAN",
+     "shape": 7,
+     "label": "a",
+     "link": 57
+    },
+    {
+     "name": "values.b",
+     "type": "FLOAT,INT,BOOLEAN",
+     "label": "b",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": null
+    },
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": null
+    },
+    {
+     "name": "BOOL",
+     "type": "BOOLEAN",
+     "links": [
+      60
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfyMathExpression",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "a == 2"
+   ],
+   "title": "Math Expression - is it Qwen?"
+  },
+  {
+   "id": 97,
+   "type": "ComfySwitchNode",
+   "pos": [
+    5486,
+    741
+   ],
+   "size": [
+    360,
+    100
+   ],
+   "flags": {},
+   "order": 97,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "on_false",
+     "type": "*",
+     "link": 58,
+     "shape": 7
+    },
+    {
+     "name": "on_true",
+     "type": "*",
+     "link": 59,
+     "shape": 7
+    },
+    {
+     "name": "switch",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "switch"
+     },
+     "link": 60
+    }
+   ],
+   "outputs": [
+    {
+     "name": "output",
+     "type": "*",
+     "links": [
+      61
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfySwitchNode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    false
+   ],
+   "title": "If/Else Switch - Qwen or Local"
+  },
+  {
+   "id": 98,
+   "type": "ComfySwitchNode",
+   "pos": [
+    5486,
+    923
+   ],
+   "size": [
+    360,
+    100
+   ],
+   "flags": {},
+   "order": 98,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "on_false",
+     "type": "*",
+     "link": 61,
+     "shape": 7
+    },
+    {
+     "name": "on_true",
+     "type": "*",
+     "link": 62,
+     "shape": 7
+    },
+    {
+     "name": "switch",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "switch"
+     },
+     "link": 63
+    }
+   ],
+   "outputs": [
+    {
+     "name": "output",
+     "type": "*",
+     "links": [
+      64,
+      65
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfySwitchNode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    true
+   ],
+   "title": "If/Else Switch - Off = your words as typed"
+  },
+  {
+   "id": 99,
+   "type": "PreviewAny",
+   "pos": [
+    5486,
+    1105
+   ],
+   "size": [
+    360,
+    380
+   ],
+   "flags": {},
+   "order": 99,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "source",
+     "type": "*",
+     "link": 64
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PreviewAny",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Preview as Text - the prompt the model gets"
+  },
+  {
+   "id": 100,
+   "type": "SetNode",
+   "pos": [
+    5486,
+    1651
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 100,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "*",
+     "type": "*",
+     "link": 65
+    }
+   ],
+   "outputs": [
+    {
+     "name": "*",
+     "type": "*",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "FINAL_PROMPT"
+   },
+   "widgets_values": [
+    "FINAL_PROMPT"
+   ],
+   "title": "Set_FINAL_PROMPT",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 101,
+   "type": "MarkdownNote",
+   "pos": [
+    3562,
+    0
+   ],
+   "size": [
+    1840.0,
+    220
+   ],
+   "flags": {},
+   "order": 101,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "Your **PROMPT** plus the words of **SUBJECT**, **LIGHT**, **LOOK** (from **PROMPT LIBRARY**, bottom row) is turned into the text the model gets for the image.\n\n- **PROMPT HELPER = Off**: it goes as typed. **Local** (free): *Generate Text* runs a 9B language model (Qwen 3.5, FLUX 3's prompt upsampler) on this GPU, told what to write by **HELPER INSTRUCTIONS** (bottom row). **Qwen** (free): *Qwen 3.5 9B* on this GPU does the same with **HELPER INSTRUCTIONS**.\n- *Format Text* tells the helper the canvas shape (TARGET CANVAS), so it composes for wide or tall.\n- The two *If/Else Switch* nodes pick the path; the other paths **don't run**. **Preview as Text** shows what the model got."
+   ],
+   "title": "What happens here",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 102,
+   "type": "MarkdownNote",
+   "pos": [
+    6292,
+    0
+   ],
+   "size": [
+    1080,
+    220
+   ],
+   "flags": {},
+   "order": 102,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "The diffusion loop, left to right:\n\n- *CLIP Text Encode* turns the prompt into **conditioning** (instructions). The negative is zeroed: FLUX 3 Klein runs at CFG 1.\n- *Empty Flux 2 Latent* is the blank canvas of noise at your size.\n- *KSampler* removes the noise in **15 steps**, guided by the prompt; *VAE Decode* turns the result into pixels."
+   ],
+   "title": "What happens here",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 103,
+   "type": "GetNode",
+   "pos": [
+    6292,
+    351
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 103,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "*",
+     "type": "*",
+     "links": [
+      67
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FINAL_PROMPT"
+   ],
+   "title": "Get_FINAL_PROMPT",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 104,
+   "type": "GetNode",
+   "pos": [
+    6292,
+    416
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 104,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      71
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "MODEL"
+   ],
+   "title": "Get_MODEL",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 105,
+   "type": "GetNode",
+   "pos": [
+    6292,
+    481
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 105,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": [
+      66
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "CLIP"
+   ],
+   "title": "Get_CLIP",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 106,
+   "type": "GetNode",
+   "pos": [
+    6292,
+    546
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 106,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": [
+      77
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "VAE"
+   ],
+   "title": "Get_VAE",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 107,
+   "type": "GetNode",
+   "pos": [
+    6292,
+    611
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 107,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      69
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "WIDTH"
+   ],
+   "title": "Get_WIDTH",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 108,
+   "type": "GetNode",
+   "pos": [
+    6292,
+    676
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 108,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      70
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "HEIGHT"
+   ],
+   "title": "Get_HEIGHT",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 109,
+   "type": "GetNode",
+   "pos": [
+    6292,
+    741
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 109,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      75
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "SEED"
+   ],
+   "title": "Get_SEED",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 110,
+   "type": "CLIPTextEncode",
+   "pos": [
+    6643,
+    351
+   ],
+   "size": [
+    380,
+    160
+   ],
+   "flags": {},
+   "order": 110,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "clip",
+     "type": "CLIP",
+     "link": 66
+    },
+    {
+     "name": "text",
+     "type": "STRING",
+     "widget": {
+      "name": "text"
+     },
+     "link": 67
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      68,
+      72
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CLIPTextEncode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    ""
+   ],
+   "title": "CLIP Text Encode (Prompt) - reads the prompt"
+  },
+  {
+   "id": 111,
+   "type": "ConditioningZeroOut",
+   "pos": [
+    6643,
+    611
+   ],
+   "size": [
+    380,
+    60
+   ],
+   "flags": {},
+   "order": 111,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "conditioning",
+     "type": "CONDITIONING",
+     "link": 68
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      73
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ConditioningZeroOut",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Conditioning Zero Out - empty negative prompt"
+  },
+  {
+   "id": 112,
+   "type": "EmptyFlux2LatentImage",
+   "pos": [
+    6643,
+    741
+   ],
+   "size": [
+    380,
+    130
+   ],
+   "flags": {},
+   "order": 112,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "width",
+     "type": "INT",
+     "widget": {
+      "name": "width"
+     },
+     "link": 69
+    },
+    {
+     "name": "height",
+     "type": "INT",
+     "widget": {
+      "name": "height"
+     },
+     "link": 70
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      74
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "EmptyFlux2LatentImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    1024,
+    1024,
+    1
+   ],
+   "title": "Empty Flux 2 Latent - the blank canvas at your size"
+  },
+  {
+   "id": 113,
+   "type": "KSampler",
+   "pos": [
+    7189,
+    351
+   ],
+   "size": [
+    380,
+    300
+   ],
+   "flags": {},
+   "order": 113,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 71
+    },
+    {
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 72
+    },
+    {
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 73
+    },
+    {
+     "name": "latent_image",
+     "type": "LATENT",
+     "link": 74
+    },
+    {
+     "name": "seed",
+     "type": "INT",
+     "widget": {
+      "name": "seed"
+     },
+     "link": 75
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      76
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "KSampler",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    42,
+    "fixed",
+    15,
+    1.0,
+    "er_sde",
+    "simple",
+    1.0
+   ],
+   "title": "KSampler - draws it in 15 steps"
+  },
+  {
+   "id": 114,
+   "type": "VAEDecode",
+   "pos": [
+    7189,
+    793
+   ],
+   "size": [
+    380,
+    60
+   ],
+   "flags": {},
+   "order": 114,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "samples",
+     "type": "LATENT",
+     "link": 76
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 77
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      78
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAEDecode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "VAE Decode - latent → pixels"
+  },
+  {
+   "id": 115,
+   "type": "SetNode",
+   "pos": [
+    7189,
+    923
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 115,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 78
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "IMAGE"
+   },
+   "widgets_values": [
+    "IMAGE"
+   ],
+   "title": "Set_IMAGE",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 116,
+   "type": "MarkdownNote",
+   "pos": [
+    8034,
+    0
+   ],
+   "size": [
+    1480,
+    220
+   ],
+   "flags": {},
+   "order": 116,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "Only runs with **UPSCALE** on (the switch is lazy: off, nothing here runs and the image passes straight through).\n\n**SeedVR2 7B** redraws the enlarged image in one step and adds real detail (skin, hair, fabric, small text), the same way ComfyUI's SeedVR2 template does it: *Resize* → *Pre-Process* → *VAE Encode (Tiled)* → *Apply SeedVR2 Conditioning* → *KSampler* (1 step) → *VAE Decode (Tiled)* → *Post-Process* (matches the original colours)."
+   ],
+   "title": "What happens here",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 117,
+   "type": "GetNode",
+   "pos": [
+    8034,
+    351
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 117,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      79,
+      94
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "IMAGE"
+   ],
+   "title": "Get_IMAGE",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 118,
+   "type": "GetNode",
+   "pos": [
+    8034,
+    416
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 118,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
+      80
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "UPSCALE_BY"
+   ],
+   "title": "Get_UPSCALE_BY",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 119,
+   "type": "GetNode",
+   "pos": [
+    8034,
+    481
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 119,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": [
+      96
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "UPSCALE"
+   ],
+   "title": "Get_UPSCALE",
+   "color": "#533",
+   "bgcolor": "#744"
+  },
+  {
+   "id": 120,
+   "type": "GetNode",
+   "pos": [
+    8034,
+    546
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 120,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      84,
+      86
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "SEEDVR2_MODEL"
+   ],
+   "title": "Get_SEEDVR2_MODEL",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 121,
+   "type": "GetNode",
+   "pos": [
+    8034,
+    611
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 121,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": [
+      83,
+      91
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "SEEDVR2_VAE"
+   ],
+   "title": "Get_SEEDVR2_VAE",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 122,
+   "type": "ResizeImageMaskNode",
+   "pos": [
+    8385,
+    351
+   ],
+   "size": [
+    380,
+    130
+   ],
+   "flags": {},
+   "order": 122,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "input",
+     "type": "*",
+     "link": 79
+    },
+    {
+     "name": "resize_type.multiplier",
+     "type": "FLOAT",
+     "widget": {
+      "name": "resize_type.multiplier"
+     },
+     "link": 80
+    }
+   ],
+   "outputs": [
+    {
+     "name": "resized",
+     "type": "*",
+     "links": [
+      81,
+      93
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ResizeImageMaskNode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "scale by multiplier",
+    2.0,
+    "lanczos"
+   ],
+   "title": "Resize Image/Mask - enlarges by UPSCALE BY"
+  },
+  {
+   "id": 123,
+   "type": "SeedVR2Preprocess",
+   "pos": [
+    8385,
+    572
+   ],
+   "size": [
+    380,
+    60
+   ],
+   "flags": {},
+   "order": 123,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "resized_images",
+     "type": "IMAGE",
+     "link": 81
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": [
+      82
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SeedVR2Preprocess",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": []
+  },
+  {
+   "id": 124,
+   "type": "VAEEncodeTiled",
+   "pos": [
+    8385,
+    702
+   ],
+   "size": [
+    380,
+    150
+   ],
+   "flags": {},
+   "order": 124,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "pixels",
+     "type": "IMAGE",
+     "link": 82
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 83
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      85,
+      89
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAEEncodeTiled",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    512,
+    128,
+    4096,
+    8
+   ],
+   "title": "VAE Encode (Tiled) - pixels → latent, in tiles"
+  },
+  {
+   "id": 125,
+   "type": "SeedVR2Conditioning",
+   "pos": [
+    8385,
+    949
+   ],
+   "size": [
+    380,
+    70
+   ],
+   "flags": {},
+   "order": 125,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 84
+    },
+    {
+     "name": "vae_conditioning",
+     "type": "LATENT",
+     "link": 85
+    }
+   ],
+   "outputs": [
+    {
+     "name": "positive",
+     "type": "CONDITIONING",
+     "links": [
+      87
+     ]
+    },
+    {
+     "name": "negative",
+     "type": "CONDITIONING",
+     "links": [
+      88
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SeedVR2Conditioning",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": []
+  },
+  {
+   "id": 126,
+   "type": "KSampler",
+   "pos": [
+    8931,
+    351
+   ],
+   "size": [
+    380,
+    300
+   ],
+   "flags": {},
+   "order": 126,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 86
+    },
+    {
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 87
+    },
+    {
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 88
+    },
+    {
+     "name": "latent_image",
+     "type": "LATENT",
+     "link": 89
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      90
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "KSampler",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    42,
+    "fixed",
+    1,
+    1.0,
+    "euler",
+    "simple",
+    1.0
+   ],
+   "title": "KSampler - SeedVR2 redraws the detail in 1 step"
+  },
+  {
+   "id": 127,
+   "type": "VAEDecodeTiled",
+   "pos": [
+    8931,
+    793
+   ],
+   "size": [
+    380,
+    150
+   ],
+   "flags": {},
+   "order": 127,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "samples",
+     "type": "LATENT",
+     "link": 90
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 91
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      92
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAEDecodeTiled",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    512,
+    128,
+    4096,
+    8
+   ],
+   "title": "VAE Decode (Tiled) - latent → pixels, in tiles"
+  },
+  {
+   "id": 128,
+   "type": "SeedVR2PostProcessing",
+   "pos": [
+    8931,
+    1040
+   ],
+   "size": [
+    380,
+    90
+   ],
+   "flags": {},
+   "order": 128,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 92
+    },
+    {
+     "name": "original_resized_images",
+     "type": "IMAGE",
+     "link": 93
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": [
+      95
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SeedVR2PostProcessing",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "lab"
+   ],
+   "title": "Post-Process SeedVR2 Output - matches the original colours"
+  },
+  {
+   "id": 129,
+   "type": "ComfySwitchNode",
+   "pos": [
+    9477,
+    351
+   ],
+   "size": [
+    340,
+    100
+   ],
+   "flags": {},
+   "order": 129,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "on_false",
+     "type": "*",
+     "link": 94,
+     "shape": 7
+    },
+    {
+     "name": "on_true",
+     "type": "*",
+     "link": 95,
+     "shape": 7
+    },
+    {
+     "name": "switch",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "switch"
+     },
+     "link": 96
+    }
+   ],
+   "outputs": [
+    {
+     "name": "output",
+     "type": "*",
+     "links": [
+      97
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfySwitchNode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    false
+   ],
+   "title": "If/Else Switch - UPSCALE on = upscaled, off = as made"
+  },
+  {
+   "id": 130,
+   "type": "SetNode",
+   "pos": [
+    9477,
+    533
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 130,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "*",
+     "type": "*",
+     "link": 97
+    }
+   ],
+   "outputs": [
+    {
+     "name": "*",
+     "type": "*",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "FINAL_IMAGE"
+   },
+   "widgets_values": [
+    "FINAL_IMAGE"
+   ],
+   "title": "Set_FINAL_IMAGE",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 131,
+   "type": "GetNode",
+   "pos": [
+    10296,
+    351
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 131,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "*",
+     "type": "*",
+     "links": [
+      98,
+      141
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FINAL_IMAGE"
+   ],
+   "title": "Get_FINAL_IMAGE",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 132,
+   "type": "GetNode",
+   "pos": [
+    10296,
+    416
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 132,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      101,
+      102
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "DEFOCUS"
+   ],
+   "title": "Get_DEFOCUS",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 133,
+   "type": "GetNode",
+   "pos": [
+    10296,
+    481
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 133,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
+      132,
+      136
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "F_STOP"
+   ],
+   "title": "Get_F_STOP",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 134,
+   "type": "GetNode",
+   "pos": [
+    10296,
+    546
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 134,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      103
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FOCUS"
+   ],
+   "title": "Get_FOCUS",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 135,
+   "type": "GetNode",
+   "pos": [
+    10296,
+    611
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 135,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
+      108
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FOCUS_X"
+   ],
+   "title": "Get_FOCUS_X",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 136,
+   "type": "GetNode",
+   "pos": [
+    10296,
+    676
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 136,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
+      111
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FOCUS_Y"
+   ],
+   "title": "Get_FOCUS_Y",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 137,
+   "type": "GetNode",
+   "pos": [
+    10296,
+    741
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 137,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "DEPTHPRO2_MODEL",
+     "type": "DEPTHPRO2_MODEL",
+     "links": [
+      100
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "DEPTH_MODEL"
+   ],
+   "title": "Get_DEPTH_MODEL",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 138,
+   "type": "GetNode",
+   "pos": [
+    10296,
+    806
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 138,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "BACKGROUND_REMOVAL",
+     "type": "BACKGROUND_REMOVAL",
+     "links": [
+      104
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "SUBJECT_MODEL"
+   ],
+   "title": "Get_SUBJECT_MODEL",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 139,
+   "type": "VRAM_Debug",
+   "pos": [
+    10647,
+    351
+   ],
+   "size": [
+    380,
+    200
+   ],
+   "flags": {},
+   "order": 139,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "any_input",
+     "type": "*",
+     "link": null,
+     "shape": 7
+    },
+    {
+     "name": "image_pass",
+     "type": "IMAGE",
+     "link": 98,
+     "shape": 7
+    },
+    {
+     "name": "model_pass",
+     "type": "MODEL",
+     "link": null,
+     "shape": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "any_output",
+     "type": "*",
+     "links": null
+    },
+    {
+     "name": "image_pass",
+     "type": "IMAGE",
+     "links": [
+      99,
+      105,
+      106,
+      129,
+      133
+     ]
+    },
+    {
+     "name": "model_pass",
+     "type": "MODEL",
+     "links": null
+    },
+    {
+     "name": "freemem_before",
+     "type": "INT",
+     "links": null
+    },
+    {
+     "name": "freemem_after",
+     "type": "INT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VRAM_Debug",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    true,
+    true,
+    true
+   ],
+   "title": "VRAM Debug - frees the GPU for the depth model"
+  },
+  {
+   "id": 140,
+   "type": "DepthPro2Estimate",
+   "pos": [
+    11193,
+    351
+   ],
+   "size": [
+    380,
+    200
+   ],
+   "flags": {},
+   "order": 140,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "DEPTHPRO2_MODEL",
+     "link": 100
+    },
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 99
+    }
+   ],
+   "outputs": [
+    {
+     "name": "depth_image",
+     "type": "IMAGE",
+     "links": [
+      130,
+      134
+     ]
+    },
+    {
+     "name": "depth_meters",
+     "type": "DEPTHPRO2_DEPTH",
+     "links": null
+    },
+    {
+     "name": "focal_length_px",
+     "type": "FLOAT",
+     "links": null
+    },
+    {
+     "name": "sky_mask",
+     "type": "MASK",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "DepthPro2Estimate",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    true,
+    0.0,
+    0.0,
+    0
+   ],
+   "title": "DepthPro2 Estimate Depth - how far away everything is"
+  },
+  {
+   "id": 141,
+   "type": "ComfyMathExpression",
+   "pos": [
+    11193,
+    767
+   ],
+   "size": [
+    380,
+    110
+   ],
+   "flags": {},
+   "order": 141,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "FLOAT,INT,BOOLEAN",
+     "shape": 7,
+     "label": "a",
+     "link": 101
+    },
+    {
+     "name": "values.b",
+     "type": "FLOAT,INT,BOOLEAN",
+     "label": "b",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": null
+    },
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": null
+    },
+    {
+     "name": "BOOL",
+     "type": "BOOLEAN",
+     "links": [
+      142
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfyMathExpression",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "a == 0"
+   ],
+   "title": "Math Expression - is DEFOCUS Off?"
+  },
+  {
+   "id": 142,
+   "type": "ComfyMathExpression",
+   "pos": [
+    11193,
+    962
+   ],
+   "size": [
+    380,
+    110
+   ],
+   "flags": {},
+   "order": 142,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "FLOAT,INT,BOOLEAN",
+     "shape": 7,
+     "label": "a",
+     "link": 102
+    },
+    {
+     "name": "values.b",
+     "type": "FLOAT,INT,BOOLEAN",
+     "label": "b",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": null
+    },
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": null
+    },
+    {
+     "name": "BOOL",
+     "type": "BOOLEAN",
+     "links": [
+      139
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfyMathExpression",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "a == 2"
+   ],
+   "title": "Math Expression - is it oval (anamorphic)?"
+  },
+  {
+   "id": 143,
+   "type": "ComfyMathExpression",
+   "pos": [
+    11193,
+    1157
+   ],
+   "size": [
+    380,
+    110
+   ],
+   "flags": {},
+   "order": 143,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "FLOAT,INT,BOOLEAN",
+     "shape": 7,
+     "label": "a",
+     "link": 103
+    },
+    {
+     "name": "values.b",
+     "type": "FLOAT,INT,BOOLEAN",
+     "label": "b",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": null
+    },
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": null
+    },
+    {
+     "name": "BOOL",
+     "type": "BOOLEAN",
+     "links": [
+      128
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfyMathExpression",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "a == 1"
+   ],
+   "title": "Math Expression - FOCUS on a point?"
+  },
+  {
+   "id": 144,
+   "type": "RemoveBackground",
+   "pos": [
+    11193,
+    1352
+   ],
+   "size": [
+    380,
+    80
+   ],
+   "flags": {},
+   "order": 144,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "bg_removal_model",
+     "type": "BACKGROUND_REMOVAL",
+     "link": 104
+    },
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 105
+    }
+   ],
+   "outputs": [
+    {
+     "name": "mask",
+     "type": "MASK",
+     "links": [
+      127
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "RemoveBackground",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Remove Background - the main subject, as a mask"
+  },
+  {
+   "id": 145,
+   "type": "GetImageSize",
+   "pos": [
+    11739,
+    351
+   ],
+   "size": [
+    380,
+    100
+   ],
+   "flags": {},
+   "order": 145,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 106
+    }
+   ],
+   "outputs": [
+    {
+     "name": "width",
+     "type": "INT",
+     "links": [
+      107,
+      109,
+      114
+     ]
+    },
+    {
+     "name": "height",
+     "type": "INT",
+     "links": [
+      112,
+      115
+     ]
+    },
+    {
+     "name": "batch_size",
+     "type": "INT",
+     "links": [
+      124
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetImageSize",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Get Image Size - width, height, frames"
+  },
+  {
+   "id": 146,
+   "type": "ComfyMathExpression",
+   "pos": [
+    11739,
+    533
+   ],
+   "size": [
+    380,
+    110
+   ],
+   "flags": {},
+   "order": 146,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "FLOAT,INT,BOOLEAN",
+     "shape": 7,
+     "label": "a",
+     "link": 107
+    },
+    {
+     "name": "values.b",
+     "type": "FLOAT,INT,BOOLEAN",
+     "label": "b",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": null
+    },
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      110,
+      113,
+      116,
+      117
+     ]
+    },
+    {
+     "name": "BOOL",
+     "type": "BOOLEAN",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfyMathExpression",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "max(8, round(a / 40))"
+   ],
+   "title": "Math Expression - the point's size"
+  },
+  {
+   "id": 147,
+   "type": "ComfyMathExpression",
+   "pos": [
+    11739,
+    728
+   ],
+   "size": [
+    380,
+    130
+   ],
+   "flags": {},
+   "order": 147,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "FLOAT,INT,BOOLEAN",
+     "shape": 7,
+     "label": "a",
+     "link": 108
+    },
+    {
+     "name": "values.b",
+     "type": "FLOAT,INT,BOOLEAN",
+     "shape": 7,
+     "label": "b",
+     "link": 109
+    },
+    {
+     "name": "values.c",
+     "type": "FLOAT,INT,BOOLEAN",
+     "shape": 7,
+     "label": "c",
+     "link": 110
+    },
+    {
+     "name": "values.d",
+     "type": "FLOAT,INT,BOOLEAN",
+     "label": "d",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": null
+    },
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      120
+     ]
+    },
+    {
+     "name": "BOOL",
+     "type": "BOOLEAN",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfyMathExpression",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "max(0, round(a * b - c / 2))"
+   ],
+   "title": "Math Expression - the point, x in pixels"
+  },
+  {
+   "id": 148,
+   "type": "ComfyMathExpression",
+   "pos": [
+    11739,
+    949
+   ],
+   "size": [
+    380,
+    130
+   ],
+   "flags": {},
+   "order": 148,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "FLOAT,INT,BOOLEAN",
+     "shape": 7,
+     "label": "a",
+     "link": 111
+    },
+    {
+     "name": "values.b",
+     "type": "FLOAT,INT,BOOLEAN",
+     "shape": 7,
+     "label": "b",
+     "link": 112
+    },
+    {
+     "name": "values.c",
+     "type": "FLOAT,INT,BOOLEAN",
+     "shape": 7,
+     "label": "c",
+     "link": 113
+    },
+    {
+     "name": "values.d",
+     "type": "FLOAT,INT,BOOLEAN",
+     "label": "d",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": null
+    },
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      121
+     ]
+    },
+    {
+     "name": "BOOL",
+     "type": "BOOLEAN",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfyMathExpression",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "max(0, round(a * b - c / 2))"
+   ],
+   "title": "Math Expression - the point, y in pixels"
+  },
+  {
+   "id": 149,
+   "type": "SolidMask",
+   "pos": [
+    11739,
+    1170
+   ],
+   "size": [
+    380,
+    130
+   ],
+   "flags": {},
+   "order": 149,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "width",
+     "type": "INT",
+     "widget": {
+      "name": "width"
+     },
+     "link": 114
+    },
+    {
+     "name": "height",
+     "type": "INT",
+     "widget": {
+      "name": "height"
+     },
+     "link": 115
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": [
+      118
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SolidMask",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    0.0,
+    512,
+    512
+   ],
+   "title": "Create Solid Mask - an empty mask"
+  },
+  {
+   "id": 150,
+   "type": "SolidMask",
+   "pos": [
+    11739,
+    1391
+   ],
+   "size": [
+    380,
+    130
+   ],
+   "flags": {},
+   "order": 150,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "width",
+     "type": "INT",
+     "widget": {
+      "name": "width"
+     },
+     "link": 116
+    },
+    {
+     "name": "height",
+     "type": "INT",
+     "widget": {
+      "name": "height"
+     },
+     "link": 117
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": [
+      119
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SolidMask",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    1.0,
+    16,
+    16
+   ],
+   "title": "Create Solid Mask - the point"
+  },
+  {
+   "id": 151,
+   "type": "MaskComposite",
+   "pos": [
+    11739,
+    1612
+   ],
+   "size": [
+    380,
+    170
+   ],
+   "flags": {},
+   "order": 151,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "destination",
+     "type": "MASK",
+     "link": 118
+    },
+    {
+     "name": "source",
+     "type": "MASK",
+     "link": 119
+    },
+    {
+     "name": "x",
+     "type": "INT",
+     "widget": {
+      "name": "x"
+     },
+     "link": 120
+    },
+    {
+     "name": "y",
+     "type": "INT",
+     "widget": {
+      "name": "y"
+     },
+     "link": 121
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": [
+      122
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "MaskComposite",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    0,
+    0,
+    "add"
+   ],
+   "title": "Combine Masks - puts the point in place"
+  },
+  {
+   "id": 152,
+   "type": "MaskToImage",
+   "pos": [
+    11739,
+    1885
+   ],
+   "size": [
+    380,
+    60
+   ],
+   "flags": {},
+   "order": 152,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "mask",
+     "type": "MASK",
+     "link": 122
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      123
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "MaskToImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Convert Mask to Image - mask → image (to repeat it)"
+  },
+  {
+   "id": 153,
+   "type": "RepeatImageBatch",
+   "pos": [
+    11739,
+    2015
+   ],
+   "size": [
+    380,
+    90
+   ],
+   "flags": {},
+   "order": 153,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 123
+    },
+    {
+     "name": "amount",
+     "type": "INT",
+     "widget": {
+      "name": "amount"
+     },
+     "link": 124
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      125
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "RepeatImageBatch",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    1
+   ],
+   "title": "Repeat Image Batch - one per frame"
+  },
+  {
+   "id": 154,
+   "type": "ImageToMask",
+   "pos": [
+    11739,
+    2184
+   ],
+   "size": [
+    380,
+    90
+   ],
+   "flags": {},
+   "order": 154,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 125
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": [
+      126
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageToMask",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "red"
+   ],
+   "title": "Convert Image to Mask - image → mask"
+  },
+  {
+   "id": 155,
+   "type": "ComfySwitchNode",
+   "pos": [
+    12285,
+    351
+   ],
+   "size": [
+    400,
+    100
+   ],
+   "flags": {},
+   "order": 155,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "on_false",
+     "type": "*",
+     "link": 127,
+     "shape": 7
+    },
+    {
+     "name": "on_true",
+     "type": "*",
+     "link": 126,
+     "shape": 7
+    },
+    {
+     "name": "switch",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "switch"
+     },
+     "link": 128
+    }
+   ],
+   "outputs": [
+    {
+     "name": "output",
+     "type": "*",
+     "links": [
+      131,
+      135
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfySwitchNode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    false
+   ],
+   "title": "If/Else Switch - FOCUS: the subject or the point"
+  },
+  {
+   "id": 156,
+   "type": "RealisticBokehDOF",
+   "pos": [
+    12285,
+    533
+   ],
+   "size": [
+    400,
+    1150
+   ],
+   "flags": {},
+   "order": 156,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 129
+    },
+    {
+     "name": "depth_map",
+     "type": "IMAGE",
+     "link": 130
+    },
+    {
+     "name": "focus_mask",
+     "type": "MASK",
+     "shape": 7,
+     "link": 131
+    },
+    {
+     "name": "f_stop",
+     "type": "FLOAT",
+     "widget": {
+      "name": "f_stop"
+     },
+     "link": 132
+    }
+   ],
+   "outputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "links": [
+      137
+     ]
+    },
+    {
+     "name": "coc_map",
+     "type": "IMAGE",
+     "links": null
+    },
+    {
+     "name": "focus_preview",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "RealisticBokehDOF",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "disk",
+    "mask",
+    0.5,
+    0.15,
+    0.1,
+    2.8,
+    40.0,
+    36.0,
+    1.0,
+    48,
+    12,
+    "physical",
+    1.0,
+    0.5,
+    0.5,
+    false,
+    "inverse (disparity)",
+    0.3,
+    20.0,
+    true,
+    true,
+    0.75,
+    4.0,
+    0.0,
+    6,
+    0.0,
+    0.0,
+    1.6,
+    5,
+    0.45,
+    0.35,
+    false,
+    0.3,
+    true,
+    0.6,
+    4
+   ],
+   "title": "Realistic Bokeh / Depth of Field (advanced) - round bokeh (spherical lens)"
+  },
+  {
+   "id": 157,
+   "type": "RealisticBokehDOF",
+   "pos": [
+    12857,
+    351
+   ],
+   "size": [
+    400,
+    1150
+   ],
+   "flags": {},
+   "order": 157,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 133
+    },
+    {
+     "name": "depth_map",
+     "type": "IMAGE",
+     "link": 134
+    },
+    {
+     "name": "focus_mask",
+     "type": "MASK",
+     "shape": 7,
+     "link": 135
+    },
+    {
+     "name": "f_stop",
+     "type": "FLOAT",
+     "widget": {
+      "name": "f_stop"
+     },
+     "link": 136
+    }
+   ],
+   "outputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "links": [
+      138
+     ]
+    },
+    {
+     "name": "coc_map",
+     "type": "IMAGE",
+     "links": null
+    },
+    {
+     "name": "focus_preview",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "RealisticBokehDOF",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "anamorphic",
+    "mask",
+    0.5,
+    0.15,
+    0.1,
+    2.8,
+    40.0,
+    36.0,
+    1.0,
+    48,
+    12,
+    "physical",
+    1.0,
+    0.5,
+    0.5,
+    false,
+    "inverse (disparity)",
+    0.3,
+    20.0,
+    true,
+    true,
+    0.75,
+    4.0,
+    0.0,
+    6,
+    0.0,
+    0.0,
+    1.6,
+    5,
+    0.45,
+    0.35,
+    false,
+    0.3,
+    true,
+    0.6,
+    4
+   ],
+   "title": "Realistic Bokeh / Depth of Field (advanced) - oval bokeh (anamorphic lens)"
+  },
+  {
+   "id": 158,
+   "type": "ComfySwitchNode",
+   "pos": [
+    13429,
+    351
+   ],
+   "size": [
+    360,
+    100
+   ],
+   "flags": {},
+   "order": 158,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "on_false",
+     "type": "*",
+     "link": 137,
+     "shape": 7
+    },
+    {
+     "name": "on_true",
+     "type": "*",
+     "link": 138,
+     "shape": 7
+    },
+    {
+     "name": "switch",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "switch"
+     },
+     "link": 139
+    }
+   ],
+   "outputs": [
+    {
+     "name": "output",
+     "type": "*",
+     "links": [
+      140
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfySwitchNode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    false
+   ],
+   "title": "If/Else Switch - round or oval"
+  },
+  {
+   "id": 159,
+   "type": "ComfySwitchNode",
+   "pos": [
+    13429,
+    533
+   ],
+   "size": [
+    360,
+    100
+   ],
+   "flags": {},
+   "order": 159,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "on_false",
+     "type": "*",
+     "link": 140,
+     "shape": 7
+    },
+    {
+     "name": "on_true",
+     "type": "*",
+     "link": 141,
+     "shape": 7
+    },
+    {
+     "name": "switch",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "switch"
+     },
+     "link": 142
+    }
+   ],
+   "outputs": [
+    {
+     "name": "output",
+     "type": "*",
+     "links": [
+      143
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfySwitchNode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    true
+   ],
+   "title": "If/Else Switch - DEFOCUS Off = as it was"
+  },
+  {
+   "id": 160,
+   "type": "MarkdownNote",
+   "pos": [
+    10296,
+    0
+   ],
+   "size": [
+    2770.0,
+    220
+   ],
+   "flags": {},
+   "order": 160,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "Only runs with **DEFOCUS** on (the switches are lazy: off, nothing here runs).\n- *VRAM Debug* first **unloads the models used so far** (the image or video model and the prompt helper) so Depth Pro 2 fits on the card; the next run loads them again (slower start).\n\n- *Depth Pro 2* makes a **depth map**: near is bright, far is dark.\n- **FOCUS**: *Remove Background* (BiRefNet) finds the **main subject** as a mask; or the masks in the second column draw a small square at **FOCUS X / Y**. The bokeh focuses at the distance under that mask.\n- *Realistic Bokeh* blurs each pixel by how far it is from the focus distance, like a real lens at **F STOP**. Bright lights become discs (**bokeh**): round, or tall ovals for anamorphic, squeezed at the edges (*cat's eye*)."
+   ],
+   "title": "What happens here",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 161,
+   "type": "SetNode",
+   "pos": [
+    13429,
+    715
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 161,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "*",
+     "type": "*",
+     "link": 143
+    }
+   ],
+   "outputs": [
+    {
+     "name": "*",
+     "type": "*",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "DEFOCUSED"
+   },
+   "widgets_values": [
+    "DEFOCUSED"
+   ],
+   "title": "Set_DEFOCUSED",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 162,
+   "type": "GetNode",
+   "pos": [
+    14235,
+    351
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 162,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "*",
+     "type": "*",
+     "links": [
+      159,
+      172
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "DEFOCUSED"
+   ],
+   "title": "Get_DEFOCUSED",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 163,
+   "type": "GetNode",
+   "pos": [
+    14235,
+    416
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 163,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      144,
+      147,
+      150,
+      153
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FINISH"
+   ],
+   "title": "Get_FINISH",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 164,
+   "type": "GetNode",
+   "pos": [
+    14235,
+    481
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 164,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      170
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FINISH_INDEX"
+   ],
+   "title": "Get_FINISH_INDEX",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 165,
+   "type": "GetNode",
+   "pos": [
+    14235,
+    546
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 165,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      145,
+      148,
+      151,
+      154
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FINISH_LIBRARY"
+   ],
+   "title": "Get_FINISH_LIBRARY",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 166,
+   "type": "GetNode",
+   "pos": [
+    14235,
+    611
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 166,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": [
+      167
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FLARES"
+   ],
+   "title": "Get_FLARES",
+   "color": "#533",
+   "bgcolor": "#744"
+  },
+  {
+   "id": 167,
+   "type": "GetNode",
+   "pos": [
+    14235,
+    676
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 167,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
+      156
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FLARE_X"
+   ],
+   "title": "Get_FLARE_X",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 168,
+   "type": "GetNode",
+   "pos": [
+    14235,
+    741
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 168,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
+      157
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FLARE_Y"
+   ],
+   "title": "Get_FLARE_Y",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 169,
+   "type": "GetNode",
+   "pos": [
+    14235,
+    806
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 169,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      177
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "CINEMA_CROP"
+   ],
+   "title": "Get_CINEMA_CROP",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 170,
+   "type": "StringFormat",
+   "pos": [
+    14586,
+    351
+   ],
+   "size": [
+    340,
+    130
+   ],
+   "flags": {},
+   "order": 170,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "*",
+     "shape": 7,
+     "label": "a",
+     "link": 144
+    },
+    {
+     "name": "values.b",
+     "type": "*",
+     "label": "b",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      146
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "StringFormat",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "^{a} · lens::[ \\t]*(.*)$"
+   ],
+   "title": "Format Text - finds the FINISH's lens line"
+  },
+  {
+   "id": 171,
+   "type": "RegexExtract",
+   "pos": [
+    15067,
+    351
+   ],
+   "size": [
+    340,
+    230
+   ],
+   "flags": {},
+   "order": 171,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "string",
+     "type": "STRING",
+     "widget": {
+      "name": "string"
+     },
+     "link": 145
+    },
+    {
+     "name": "regex_pattern",
+     "type": "STRING",
+     "widget": {
+      "name": "regex_pattern"
+     },
+     "link": 146
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      160
+     ]
+    },
+    {
+     "name": "matches",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "RegexExtract",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "",
+    "",
+    "First Group",
+    true,
+    true,
+    false,
+    1
+   ],
+   "title": "Extract Text - its lens settings"
+  },
+  {
+   "id": 172,
+   "type": "StringFormat",
+   "pos": [
+    14586,
+    715
+   ],
+   "size": [
+    340,
+    130
+   ],
+   "flags": {},
+   "order": 172,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "*",
+     "shape": 7,
+     "label": "a",
+     "link": 147
+    },
+    {
+     "name": "values.b",
+     "type": "*",
+     "label": "b",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      149
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "StringFormat",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "^{a} · glow::[ \\t]*(.*)$"
+   ],
+   "title": "Format Text - finds the FINISH's glow line"
+  },
+  {
+   "id": 173,
+   "type": "RegexExtract",
+   "pos": [
+    15067,
+    715
+   ],
+   "size": [
+    340,
+    230
+   ],
+   "flags": {},
+   "order": 173,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "string",
+     "type": "STRING",
+     "widget": {
+      "name": "string"
+     },
+     "link": 148
+    },
+    {
+     "name": "regex_pattern",
+     "type": "STRING",
+     "widget": {
+      "name": "regex_pattern"
+     },
+     "link": 149
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      162
+     ]
+    },
+    {
+     "name": "matches",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "RegexExtract",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "",
+    "",
+    "First Group",
+    true,
+    true,
+    false,
+    1
+   ],
+   "title": "Extract Text - its glow settings"
+  },
+  {
+   "id": 174,
+   "type": "StringFormat",
+   "pos": [
+    14586,
+    1079
+   ],
+   "size": [
+    340,
+    130
+   ],
+   "flags": {},
+   "order": 174,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "*",
+     "shape": 7,
+     "label": "a",
+     "link": 150
+    },
+    {
+     "name": "values.b",
+     "type": "*",
+     "label": "b",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      152
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "StringFormat",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "^{a} · flare::[ \\t]*(.*)$"
+   ],
+   "title": "Format Text - finds the FINISH's flare line"
+  },
+  {
+   "id": 175,
+   "type": "RegexExtract",
+   "pos": [
+    15067,
+    1079
+   ],
+   "size": [
+    340,
+    230
+   ],
+   "flags": {},
+   "order": 175,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "string",
+     "type": "STRING",
+     "widget": {
+      "name": "string"
+     },
+     "link": 151
+    },
+    {
+     "name": "regex_pattern",
+     "type": "STRING",
+     "widget": {
+      "name": "regex_pattern"
+     },
+     "link": 152
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      158
+     ]
+    },
+    {
+     "name": "matches",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "RegexExtract",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "",
+    "",
+    "First Group",
+    true,
+    true,
+    false,
+    1
+   ],
+   "title": "Extract Text - its flare settings"
+  },
+  {
+   "id": 176,
+   "type": "StringFormat",
+   "pos": [
+    14586,
+    1443
+   ],
+   "size": [
+    340,
+    130
+   ],
+   "flags": {},
+   "order": 176,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "*",
+     "shape": 7,
+     "label": "a",
+     "link": 153
+    },
+    {
+     "name": "values.b",
+     "type": "*",
+     "label": "b",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      155
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "StringFormat",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "^{a} · grain::[ \\t]*(.*)$"
+   ],
+   "title": "Format Text - finds the FINISH's grain line"
+  },
+  {
+   "id": 177,
+   "type": "RegexExtract",
+   "pos": [
+    15067,
+    1443
+   ],
+   "size": [
+    340,
+    230
+   ],
+   "flags": {},
+   "order": 177,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "string",
+     "type": "STRING",
+     "widget": {
+      "name": "string"
+     },
+     "link": 154
+    },
+    {
+     "name": "regex_pattern",
+     "type": "STRING",
+     "widget": {
+      "name": "regex_pattern"
+     },
+     "link": 155
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      169
+     ]
+    },
+    {
+     "name": "matches",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "RegexExtract",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "",
+    "",
+    "First Group",
+    true,
+    true,
+    false,
+    1
+   ],
+   "title": "Extract Text - its grain settings"
+  },
+  {
+   "id": 178,
+   "type": "StringFormat",
+   "pos": [
+    14586,
+    1807
+   ],
+   "size": [
+    340,
+    150
+   ],
+   "flags": {},
+   "order": 178,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "*",
+     "shape": 7,
+     "label": "a",
+     "link": 156
+    },
+    {
+     "name": "values.b",
+     "type": "*",
+     "shape": 7,
+     "label": "b",
+     "link": 157
+    },
+    {
+     "name": "values.c",
+     "type": "*",
+     "shape": 7,
+     "label": "c",
+     "link": 158
+    },
+    {
+     "name": "values.d",
+     "type": "*",
+     "label": "d",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      164
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "StringFormat",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "[{{\"x\": {a}, \"y\": {b}, {c}}}]"
+   ],
+   "title": "Format Text - puts the flare at FLARE X / Y"
+  },
+  {
+   "id": 179,
+   "type": "ERLensEffects",
+   "pos": [
+    15561,
+    351
+   ],
+   "size": [
+    420,
+    300
+   ],
+   "flags": {},
+   "order": 179,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 159
+    },
+    {
+     "name": "params",
+     "type": "STRING",
+     "widget": {
+      "name": "params"
+     },
+     "link": 160
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": [
+      161
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ERLensEffects",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "{}"
+   ],
+   "title": "ER Lens Effects - distortion, colour fringes, vignette, halation"
+  },
+  {
+   "id": 180,
+   "type": "ERGlow",
+   "pos": [
+    15561,
+    793
+   ],
+   "size": [
+    420,
+    300
+   ],
+   "flags": {},
+   "order": 180,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 161
+    },
+    {
+     "name": "params",
+     "type": "STRING",
+     "widget": {
+      "name": "params"
+     },
+     "link": 162
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": [
+      163,
+      166
+     ]
+    },
+    {
+     "name": "glow_layer",
+     "type": "IMAGE",
+     "links": null
+    },
+    {
+     "name": "glow_layer_alpha",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ERGlow",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "{}"
+   ],
+   "title": "ER Glow - glow around the lights"
+  },
+  {
+   "id": 181,
+   "type": "ERLensFlare",
+   "pos": [
+    15561,
+    1235
+   ],
+   "size": [
+    420,
+    300
+   ],
+   "flags": {},
+   "order": 181,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 163
+    },
+    {
+     "name": "flares",
+     "type": "STRING",
+     "widget": {
+      "name": "flares"
+     },
+     "link": 164
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": [
+      165
+     ]
+    },
+    {
+     "name": "flare_layer",
+     "type": "IMAGE",
+     "links": null
+    },
+    {
+     "name": "flare_layer_alpha",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ERLensFlare",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "[]"
+   ],
+   "title": "ER Lens Flare - the flare"
+  },
+  {
+   "id": 182,
+   "type": "ComfySwitchNode",
+   "pos": [
+    15561,
+    1677
+   ],
+   "size": [
+    420,
+    100
+   ],
+   "flags": {},
+   "order": 182,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "on_false",
+     "type": "*",
+     "link": 166,
+     "shape": 7
+    },
+    {
+     "name": "on_true",
+     "type": "*",
+     "link": 165,
+     "shape": 7
+    },
+    {
+     "name": "switch",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "switch"
+     },
+     "link": 167
+    }
+   ],
+   "outputs": [
+    {
+     "name": "output",
+     "type": "*",
+     "links": [
+      168
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfySwitchNode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    false
+   ],
+   "title": "If/Else Switch - FLARES on = with the flare"
+  },
+  {
+   "id": 183,
+   "type": "ERRegrain",
+   "pos": [
+    15561,
+    1859
+   ],
+   "size": [
+    420,
+    300
+   ],
+   "flags": {},
+   "order": 183,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 168
+    },
+    {
+     "name": "params",
+     "type": "STRING",
+     "widget": {
+      "name": "params"
+     },
+     "link": 169
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": [
+      171
+     ]
+    },
+    {
+     "name": "grain_layer",
+     "type": "IMAGE",
+     "links": null
+    },
+    {
+     "name": "grain_layer_alpha",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ERRegrain",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "{}"
+   ],
+   "title": "ER Regrain - film grain (new grain every frame)"
+  },
+  {
+   "id": 184,
+   "type": "ComfyMathExpression",
+   "pos": [
+    16159,
+    351
+   ],
+   "size": [
+    380,
+    110
+   ],
+   "flags": {},
+   "order": 184,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "FLOAT,INT,BOOLEAN",
+     "shape": 7,
+     "label": "a",
+     "link": 170
+    },
+    {
+     "name": "values.b",
+     "type": "FLOAT,INT,BOOLEAN",
+     "label": "b",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": null
+    },
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": null
+    },
+    {
+     "name": "BOOL",
+     "type": "BOOLEAN",
+     "links": [
+      173
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfyMathExpression",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "a == 0"
+   ],
+   "title": "Math Expression - is FINISH Off?"
+  },
+  {
+   "id": 185,
+   "type": "ComfySwitchNode",
+   "pos": [
+    16159,
+    546
+   ],
+   "size": [
+    380,
+    100
+   ],
+   "flags": {},
+   "order": 185,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "on_false",
+     "type": "*",
+     "link": 171,
+     "shape": 7
+    },
+    {
+     "name": "on_true",
+     "type": "*",
+     "link": 172,
+     "shape": 7
+    },
+    {
+     "name": "switch",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "switch"
+     },
+     "link": 173
+    }
+   ],
+   "outputs": [
+    {
+     "name": "output",
+     "type": "*",
+     "links": [
+      174,
+      178
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfySwitchNode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    true
+   ],
+   "title": "If/Else Switch - FINISH Off = untouched"
+  },
+  {
+   "id": 186,
+   "type": "GetImageSize",
+   "pos": [
+    16159,
+    728
+   ],
+   "size": [
+    380,
+    100
+   ],
+   "flags": {},
+   "order": 186,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 174
+    }
+   ],
+   "outputs": [
+    {
+     "name": "width",
+     "type": "INT",
+     "links": [
+      175,
+      179
+     ]
+    },
+    {
+     "name": "height",
+     "type": "INT",
+     "links": [
+      176
+     ]
+    },
+    {
+     "name": "batch_size",
+     "type": "INT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetImageSize",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Get Image Size - its width and height"
+  },
+  {
+   "id": 187,
+   "type": "ComfyMathExpression",
+   "pos": [
+    16159,
+    910
+   ],
+   "size": [
+    380,
+    150
+   ],
+   "flags": {},
+   "order": 187,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "FLOAT,INT,BOOLEAN",
+     "shape": 7,
+     "label": "a",
+     "link": 175
+    },
+    {
+     "name": "values.b",
+     "type": "FLOAT,INT,BOOLEAN",
+     "shape": 7,
+     "label": "b",
+     "link": 176
+    },
+    {
+     "name": "values.c",
+     "type": "FLOAT,INT,BOOLEAN",
+     "shape": 7,
+     "label": "c",
+     "link": 177
+    },
+    {
+     "name": "values.d",
+     "type": "FLOAT,INT,BOOLEAN",
+     "label": "d",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": null
+    },
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      180
+     ]
+    },
+    {
+     "name": "BOOL",
+     "type": "BOOLEAN",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfyMathExpression",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "b if c == 0 else min(b, round(a / (2.39 if c == 1 else (1.85 if c == 2 else 2.0)) / 2) * 2)"
+   ],
+   "title": "Math Expression - the height at CINEMA CROP's shape"
+  },
+  {
+   "id": 188,
+   "type": "ImageResizeKJv2",
+   "pos": [
+    16159,
+    1157
+   ],
+   "size": [
+    380,
+    330
+   ],
+   "flags": {},
+   "order": 188,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 178
+    },
+    {
+     "name": "mask",
+     "type": "MASK",
+     "link": null,
+     "shape": 7
+    },
+    {
+     "name": "width",
+     "type": "INT",
+     "widget": {
+      "name": "width"
+     },
+     "link": 179
+    },
+    {
+     "name": "height",
+     "type": "INT",
+     "widget": {
+      "name": "height"
+     },
+     "link": 180
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      181
+     ]
+    },
+    {
+     "name": "width",
+     "type": "INT",
+     "links": null
+    },
+    {
+     "name": "height",
+     "type": "INT",
+     "links": null
+    },
+    {
+     "name": "mask",
+     "type": "MASK",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageResizeKJv2",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    512,
+    512,
+    "lanczos",
+    "crop",
+    "0, 0, 0",
+    "center",
+    2,
+    "gpu"
+   ],
+   "title": "Resize Image v2 - trims top and bottom to the cinema shape (no scaling)"
+  },
+  {
+   "id": 189,
+   "type": "SetNode",
+   "pos": [
+    16159,
+    1638
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 189,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 181
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "FINISHED"
+   },
+   "widgets_values": [
+    "FINISHED"
+   ],
+   "title": "Set_FINISHED",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 190,
+   "type": "MarkdownNote",
+   "pos": [
+    14235,
+    0
+   ],
+   "size": [
+    1860.0,
+    220
+   ],
+   "flags": {},
+   "order": 190,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "The **FINISH** preset, lens first, film last (the order light takes through a camera):\n\n- *Format Text* + *Regex Extract* find the preset's four lines in **FINISH LIBRARY** (bottom row): the settings of each node.\n- **ER Lens Effects**: barrel distortion, colour fringes, soft corners, vignette, halation (red glow around bright edges), Pro-Mist bloom. **ER Glow**: light spilling around highlights (stretched wide for anamorphic). **ER Lens Flare**: the flare (FLARES on). **ER Regrain**: film grain, new on every frame. Each ER node previews its result.\n- **FINISH Off** skips them all; *Resize Image v2* (crop mode, centred) trims to **CINEMA CROP** last."
+   ],
+   "title": "What happens here",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 191,
+   "type": "GetNode",
+   "pos": [
+    16991,
+    0
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 191,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      182
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FINISHED"
+   ],
+   "title": "Get_FINISHED",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 192,
+   "type": "GetNode",
+   "pos": [
+    16991,
+    1235
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 192,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      183
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "IMAGE"
+   ],
+   "title": "Get_IMAGE",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 193,
+   "type": "GetNode",
+   "pos": [
+    16991,
+    1300
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 193,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      184
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FINISHED"
+   ],
+   "title": "Get_FINISHED",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 194,
+   "type": "SaveImage",
+   "pos": [
+    17342,
+    0
+   ],
+   "size": [
+    900,
+    900
+   ],
+   "flags": {},
+   "order": 194,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 182
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "architecture/image"
+   ],
+   "title": "Save Image - saved to output/architecture/"
+  },
+  {
+   "id": 195,
+   "type": "ImageCompare",
+   "pos": [
+    17342,
+    1235
+   ],
+   "size": [
+    900,
+    650
+   ],
+   "flags": {},
+   "order": 195,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image_a",
+     "type": "IMAGE",
+     "link": 183,
+     "shape": 7
+    },
+    {
+     "name": "image_b",
+     "type": "IMAGE",
+     "link": 184,
+     "shape": 7
+    }
+   ],
+   "outputs": [],
+   "properties": {
+    "Node name for S&R": "ImageCompare",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Compare Images - as made / final (drag)"
+  },
+  {
+   "id": 196,
+   "type": "MarkdownNote",
+   "pos": [
+    18850,
+    0
+   ],
+   "size": [
+    560,
+    600
+   ],
+   "flags": {},
+   "order": 196,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## Next →\n\n- **Change materials or add people**: **2-edit/edit**.\n- **The same place from other angles**: **5-sheets/environment-sheet**.\n- **Make it move** (a slow push-in): **4-video/image-to-video**.\n\nResults: `output/architecture/`."
+   ],
+   "title": "Next →",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 197,
+   "type": "MarkdownNote",
+   "pos": [
+    2886,
+    4225
+   ],
+   "size": [
+    640,
+    900
+   ],
+   "flags": {},
+   "order": 197,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## How this was built\n\nSame engine as **Film still**: ComfyUI's **FLUX.3 [klein] distilled** template with its prompt upsampler, SeedVR2, then the shared lens and film finish (Depth Pro 2 + Realistic Bokeh + ER VFX).\n\n**Try this** (SEED fixed): LIGHT Blue hour → Fog → Snow; LOOK Archviz → Black and white; DEFOCUS Round with FOCUS on a detail."
+   ],
+   "title": "How this was built",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 198,
+   "type": "MarkdownNote",
+   "pos": [
+    -936,
+    -78
+   ],
+   "size": [
+    640,
+    1900
+   ],
+   "flags": {},
+   "order": 198,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "# Architecture & environment · FLUX 3 Klein\n\nBuildings, interiors, landscapes, cities, matte paintings and concept environments: for pitches, competitions, location scouting, set design and establishing shots. **FLUX 3 Klein** keeps verticals straight and materials true; the finish adds a clean lens character.\n\n## Read it left to right\n1. **CONTROL PANEL**: what to make, plus **SUBJECT** (exterior, interior, landscape, matte painting…), **LIGHT** (time and weather) and **LOOK**.\n2. **FINISH PANEL**: the lens and film look (Clean digital by default).\n3. **① Prompt** → **② Make the image** (15 steps) → **③ Upscale** → **④ Defocus** (off by default) → **⑤ Film look** → **⑥ Result** (`output/architecture/`).\n\n## A good routine\nSame building, different light: set **SEED** to **fixed** and change only **LIGHT**: golden hour, blue hour, fog, snow. For the final, **UPSCALE** 2×.\n\n**License:** FLUX.3 [klein] license (Black Forest Labs; check the model card before commercial use); Depth Pro 2 (Apple sample-code and research licences), Realistic Bokeh and ER VFX Nodepack (MIT), Apache 2.0 (SeedVR2).\n\n---\n**Your own version:** this file is rebuilt by `make build`, so use **Workflow → Save As** (e.g. into `my/`) before changing it."
+   ],
+   "title": "START HERE",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 199,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    5895
+   ],
+   "size": [
+    831,
+    375
+   ],
+   "flags": {},
+   "order": 199,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "These load the model files once. Folders follow the model family (`flux/…`, `ltx/…`), like `data/models/diffusion_models/flux/` on disk.\n\n- **Load Diffusion Model** ×2: Loads the diffusion model: the network that actually draws, by removing noise step by step. *Change:* Only to try another model or precision. *weight_dtype* default keeps the file's own precision (bf16 = full quality). *Here:* unet name flux/flux3-image-klein-bf16.\n- **Load CLIP** ×3: Loads the text encoder: the language model that turns your words into numbers the diffusion model understands. *type* must match the model family. *Change:* Nothing, unless you change the model: each model needs its own encoder and *type*. *Here:* clip name qwen3-vl/qwen3vl_4b_bf16 · type flux3.\n- **Load VAE** ×2: Loads the VAE, the translator between pixels and the model's compressed *latent* space (about 8 to 16 times smaller per side). *Change:* Nothing: each model family has one VAE that matches it. *Here:* vae name flux/flux2-vae.\n- **DepthPro2 Loader**: Loads Depth Pro 2, Apple's metric depth model: how many metres away each pixel is. *Change:* *model*: h is the best; l and s are smaller. *Here:* model depthpro2-h.\n- **Load Background Removal Model**: Loads BiRefNet, which finds the main subject and makes its matte."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 200,
+   "type": "MarkdownNote",
+   "pos": [
+    3562,
+    1701
+   ],
+   "size": [
+    1000,
+    207
+   ],
+   "flags": {},
+   "order": 200,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Generate Text** ×2: Runs a language model on this GPU to write text: here it turns your short idea into the long, precise prompt the image model was trained on. *Change:* *temperature*: higher = more inventive wording, lower = closer to what you typed. *max_length* caps how much it writes. *Here:* max length 3584.\n- *Wiring* (Format Text ×5, Extract Text ×3, Math Expression ×2, If/Else Switch ×2, Preview as Text): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 04 shows how switches work."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 201,
+   "type": "MarkdownNote",
+   "pos": [
+    6292,
+    973
+   ],
+   "size": [
+    1000,
+    312
+   ],
+   "flags": {},
+   "order": 201,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **CLIP Text Encode (Prompt)**: Turns a prompt into conditioning: the numbers that steer the drawing. *Change:* The text, when it isn't fed from the control panel.\n- **Conditioning Zero Out**: An empty, neutral prompt. Distilled models run at CFG 1 and don't need a real negative.\n- **Empty Flux 2 Latent**: The blank canvas for FLUX-family models (FLUX 3, Krea 2, MOSS, Ideogram), at the chosen size. *Change:* Size: more pixels = more detail and time; the models are trained around 1–4 megapixels.\n- **KSampler**: Draws: starts from noise and removes it in *steps*, steered by the prompt. The heart of every image model. *Change:* *steps*: more = finer detail, slower (distilled models are tuned for few). *cfg*: how strictly to follow the prompt (distilled models want 1). *seed*: another variation. *denoise* below 1 keeps part of an input image. *Here:* steps 15 · cfg 1 · sampler name er_sde · scheduler simple · denoise 1.\n- **VAE Decode**: Turns the finished latent back into pixels."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 202,
+   "type": "MarkdownNote",
+   "pos": [
+    8034,
+    1180
+   ],
+   "size": [
+    1000,
+    396
+   ],
+   "flags": {},
+   "order": 202,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Resize Image/Mask**: Resizes a picture or mask (by size, factor or megapixels).\n- **Pre-Process SeedVR2 Input**: Prepares the picture for SeedVR2 (pads it to sizes it likes).\n- **VAE Encode (Tiled)**: Turns a big picture or video into latent space in tiles, to fit in memory. *Here:* tile size 512.\n- **Apply SeedVR2 Conditioning**: SeedVR2 restores and enlarges by redrawing from the low-res picture: this feeds it that picture.\n- **KSampler**: Draws: starts from noise and removes it in *steps*, steered by the prompt. The heart of every image model. *Change:* *steps*: more = finer detail, slower (distilled models are tuned for few). *cfg*: how strictly to follow the prompt (distilled models want 1). *seed*: another variation. *denoise* below 1 keeps part of an input image. *Here:* steps 1 · cfg 1 · sampler name euler · scheduler simple · denoise 1.\n- **VAE Decode (Tiled)**: Turns the latent into pixels in tiles, so big images and videos fit in memory. *Change:* Smaller tiles if you run out of memory. *Here:* tile size 512.\n- **Post-Process SeedVR2 Output**: Crops SeedVR2's result back and matches the colour to the original. *Change:* *color_correction*: keep the original's colours.\n- *Wiring* (If/Else Switch): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 04 shows how switches work."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 203,
+   "type": "MarkdownNote",
+   "pos": [
+    10296,
+    2324
+   ],
+   "size": [
+    1000,
+    396
+   ],
+   "flags": {},
+   "order": 203,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **VRAM Debug**: Frees GPU memory before a heavy step, so the next model has the whole 24 GB.\n- **DepthPro2 Estimate Depth**: Measures depth (metres per pixel) and the camera's focal length.\n- **Remove Background**: Makes a matte of the main subject (white) against the rest (black). *Change:* *resolution*: higher = finer edges, slower.\n- **Create Solid Mask** ×2: A mask of one value (all white or all black).\n- **Combine Masks**: Combines two masks (add, subtract, multiply…). *Here:* operation add.\n- **Convert Mask to Image**: Shows a mask as a grey picture.\n- **Repeat Image Batch**: Copies a picture into a batch.\n- **Convert Image to Mask**: Takes one channel of a picture as a mask. *Here:* channel red.\n- **Realistic Bokeh / Depth of Field (advanced)** ×2: Lens blur driven by depth: things in front of and behind the focus plane blur like a real lens, with round or oval (anamorphic) bokeh. *Change:* *f_stop*: lower = shallower focus, bigger bokeh. The focus point comes from the control panel.\n- *Wiring* (Math Expression ×6, Get Image Size, If/Else Switch ×3): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 04 shows how switches work."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 204,
+   "type": "MarkdownNote",
+   "pos": [
+    14235,
+    2209
+   ],
+   "size": [
+    1000,
+    270
+   ],
+   "flags": {},
+   "order": 204,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **ER Lens Effects**: Lens character: distortion, chromatic aberration, vignette, sharpening. *Change:* Values come from the FINISH preset; edit the preset library to change them.\n- **ER Glow**: Glow and halation: bright parts bleed light, warm in film. *Change:* From the FINISH preset.\n- **ER Lens Flare**: A lens flare at a point in the frame. *Change:* From the FINISH preset; FLARE X / Y place it.\n- **ER Regrain**: Film grain that follows the picture's brightness, like real stock. *Change:* From the FINISH preset.\n- **Resize Image v2**: Resizes with crop or pad options, to a multiple of 8/16/32 the models need.\n- *Wiring* (Format Text ×5, Extract Text ×4, If/Else Switch ×2, Math Expression ×2, Get Image Size): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 04 shows how switches work."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 205,
+   "type": "MarkdownNote",
+   "pos": [
+    16991,
+    1935
+   ],
+   "size": [
+    1000,
+    165
+   ],
+   "flags": {},
+   "order": 205,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Save Image**: Saves the picture to ComfyUI's output folder, with the whole workflow inside the PNG (drag it back in to reload). *Change:* *filename_prefix*: the subfolder/name. *Here:* filename prefix architecture/image.\n- **Compare Images**: Before / after: drag across the node to compare two pictures."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  }
+ ],
+ "links": [
+  [
+   1,
+   2,
+   0,
+   3,
+   0,
+   "STRING"
+  ],
+  [
+   2,
+   5,
+   1,
+   6,
+   0,
+   "INT"
+  ],
+  [
+   3,
+   8,
+   0,
+   9,
+   0,
+   "STRING"
+  ],
+  [
+   4,
+   10,
+   0,
+   11,
+   0,
+   "STRING"
+  ],
+  [
+   5,
+   12,
+   0,
+   13,
+   0,
+   "STRING"
+  ],
+  [
+   6,
+   15,
+   0,
+   16,
+   0,
+   "INT"
+  ],
+  [
+   7,
+   15,
+   1,
+   17,
+   0,
+   "INT"
+  ],
+  [
+   8,
+   19,
+   0,
+   20,
+   0,
+   "INT"
+  ],
+  [
+   9,
+   22,
+   0,
+   23,
+   0,
+   "BOOLEAN"
+  ],
+  [
+   10,
+   24,
+   0,
+   25,
+   0,
+   "FLOAT"
+  ],
+  [
+   11,
+   27,
+   0,
+   28,
+   0,
+   "STRING"
+  ],
+  [
+   12,
+   27,
+   1,
+   29,
+   0,
+   "INT"
+  ],
+  [
+   13,
+   30,
+   1,
+   31,
+   0,
+   "INT"
+  ],
+  [
+   14,
+   33,
+   1,
+   34,
+   0,
+   "INT"
+  ],
+  [
+   15,
+   35,
+   0,
+   36,
+   0,
+   "FLOAT"
+  ],
+  [
+   16,
+   37,
+   1,
+   38,
+   0,
+   "INT"
+  ],
+  [
+   17,
+   39,
+   0,
+   40,
+   0,
+   "FLOAT"
+  ],
+  [
+   18,
+   41,
+   0,
+   42,
+   0,
+   "FLOAT"
+  ],
+  [
+   19,
+   44,
+   0,
+   45,
+   0,
+   "BOOLEAN"
+  ],
+  [
+   20,
+   46,
+   0,
+   47,
+   0,
+   "FLOAT"
+  ],
+  [
+   21,
+   48,
+   0,
+   49,
+   0,
+   "FLOAT"
+  ],
+  [
+   22,
+   50,
+   0,
+   53,
+   0,
+   "MODEL"
+  ],
+  [
+   23,
+   51,
+   0,
+   54,
+   0,
+   "CLIP"
+  ],
+  [
+   24,
+   52,
+   0,
+   55,
+   0,
+   "VAE"
+  ],
+  [
+   25,
+   56,
+   0,
+   57,
+   0,
+   "CLIP"
+  ],
+  [
+   26,
+   58,
+   0,
+   59,
+   0,
+   "CLIP"
+  ],
+  [
+   27,
+   60,
+   0,
+   62,
+   0,
+   "MODEL"
+  ],
+  [
+   28,
+   61,
+   0,
+   63,
+   0,
+   "VAE"
+  ],
+  [
+   29,
+   64,
+   0,
+   66,
+   0,
+   "DEPTHPRO2_MODEL"
+  ],
+  [
+   30,
+   65,
+   0,
+   67,
+   0,
+   "BACKGROUND_REMOVAL"
+  ],
+  [
+   31,
+   68,
+   0,
+   69,
+   0,
+   "STRING"
+  ],
+  [
+   32,
+   70,
+   0,
+   71,
+   0,
+   "STRING"
+  ],
+  [
+   33,
+   72,
+   0,
+   73,
+   0,
+   "STRING"
+  ],
+  [
+   34,
+   81,
+   0,
+   85,
+   0,
+   "STRING"
+  ],
+  [
+   35,
+   84,
+   0,
+   86,
+   0,
+   "STRING"
+  ],
+  [
+   36,
+   85,
+   0,
+   86,
+   1,
+   "STRING"
+  ],
+  [
+   37,
+   82,
+   0,
+   87,
+   0,
+   "STRING"
+  ],
+  [
+   38,
+   84,
+   0,
+   88,
+   0,
+   "STRING"
+  ],
+  [
+   39,
+   87,
+   0,
+   88,
+   1,
+   "STRING"
+  ],
+  [
+   40,
+   83,
+   0,
+   89,
+   0,
+   "STRING"
+  ],
+  [
+   41,
+   84,
+   0,
+   90,
+   0,
+   "STRING"
+  ],
+  [
+   42,
+   89,
+   0,
+   90,
+   1,
+   "STRING"
+  ],
+  [
+   43,
+   74,
+   0,
+   91,
+   0,
+   "STRING"
+  ],
+  [
+   44,
+   86,
+   0,
+   91,
+   1,
+   "STRING"
+  ],
+  [
+   45,
+   88,
+   0,
+   91,
+   2,
+   "STRING"
+  ],
+  [
+   46,
+   90,
+   0,
+   91,
+   3,
+   "STRING"
+  ],
+  [
+   47,
+   76,
+   0,
+   92,
+   0,
+   "INT"
+  ],
+  [
+   48,
+   77,
+   0,
+   92,
+   1,
+   "INT"
+  ],
+  [
+   49,
+   91,
+   0,
+   92,
+   2,
+   "STRING"
+  ],
+  [
+   50,
+   78,
+   0,
+   93,
+   0,
+   "CLIP"
+  ],
+  [
+   51,
+   92,
+   0,
+   93,
+   6,
+   "STRING"
+  ],
+  [
+   52,
+   80,
+   0,
+   93,
+   4,
+   "STRING"
+  ],
+  [
+   53,
+   79,
+   0,
+   94,
+   0,
+   "CLIP"
+  ],
+  [
+   54,
+   92,
+   0,
+   94,
+   6,
+   "STRING"
+  ],
+  [
+   55,
+   80,
+   0,
+   94,
+   4,
+   "STRING"
+  ],
+  [
+   56,
+   75,
+   0,
+   95,
+   0,
+   "INT"
+  ],
+  [
+   57,
+   75,
+   0,
+   96,
+   0,
+   "INT"
+  ],
+  [
+   58,
+   93,
+   0,
+   97,
+   0,
+   "STRING"
+  ],
+  [
+   59,
+   94,
+   0,
+   97,
+   1,
+   "STRING"
+  ],
+  [
+   60,
+   96,
+   2,
+   97,
+   2,
+   "BOOLEAN"
+  ],
+  [
+   61,
+   97,
+   0,
+   98,
+   0,
+   "*"
+  ],
+  [
+   62,
+   91,
+   0,
+   98,
+   1,
+   "STRING"
+  ],
+  [
+   63,
+   95,
+   2,
+   98,
+   2,
+   "BOOLEAN"
+  ],
+  [
+   64,
+   98,
+   0,
+   99,
+   0,
+   "*"
+  ],
+  [
+   65,
+   98,
+   0,
+   100,
+   0,
+   "*"
+  ],
+  [
+   66,
+   105,
+   0,
+   110,
+   0,
+   "CLIP"
+  ],
+  [
+   67,
+   103,
+   0,
+   110,
+   1,
+   "*"
+  ],
+  [
+   68,
+   110,
+   0,
+   111,
+   0,
+   "CONDITIONING"
+  ],
+  [
+   69,
+   107,
+   0,
+   112,
+   0,
+   "INT"
+  ],
+  [
+   70,
+   108,
+   0,
+   112,
+   1,
+   "INT"
+  ],
+  [
+   71,
+   104,
+   0,
+   113,
+   0,
+   "MODEL"
+  ],
+  [
+   72,
+   110,
+   0,
+   113,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   73,
+   111,
+   0,
+   113,
+   2,
+   "CONDITIONING"
+  ],
+  [
+   74,
+   112,
+   0,
+   113,
+   3,
+   "LATENT"
+  ],
+  [
+   75,
+   109,
+   0,
+   113,
+   4,
+   "INT"
+  ],
+  [
+   76,
+   113,
+   0,
+   114,
+   0,
+   "LATENT"
+  ],
+  [
+   77,
+   106,
+   0,
+   114,
+   1,
+   "VAE"
+  ],
+  [
+   78,
+   114,
+   0,
+   115,
+   0,
+   "IMAGE"
+  ],
+  [
+   79,
+   117,
+   0,
+   122,
+   0,
+   "IMAGE"
+  ],
+  [
+   80,
+   118,
+   0,
+   122,
+   1,
+   "FLOAT"
+  ],
+  [
+   81,
+   122,
+   0,
+   123,
+   0,
+   "*"
+  ],
+  [
+   82,
+   123,
+   0,
+   124,
+   0,
+   "IMAGE"
+  ],
+  [
+   83,
+   121,
+   0,
+   124,
+   1,
+   "VAE"
+  ],
+  [
+   84,
+   120,
+   0,
+   125,
+   0,
+   "MODEL"
+  ],
+  [
+   85,
+   124,
+   0,
+   125,
+   1,
+   "LATENT"
+  ],
+  [
+   86,
+   120,
+   0,
+   126,
+   0,
+   "MODEL"
+  ],
+  [
+   87,
+   125,
+   0,
+   126,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   88,
+   125,
+   1,
+   126,
+   2,
+   "CONDITIONING"
+  ],
+  [
+   89,
+   124,
+   0,
+   126,
+   3,
+   "LATENT"
+  ],
+  [
+   90,
+   126,
+   0,
+   127,
+   0,
+   "LATENT"
+  ],
+  [
+   91,
+   121,
+   0,
+   127,
+   1,
+   "VAE"
+  ],
+  [
+   92,
+   127,
+   0,
+   128,
+   0,
+   "IMAGE"
+  ],
+  [
+   93,
+   122,
+   0,
+   128,
+   1,
+   "*"
+  ],
+  [
+   94,
+   117,
+   0,
+   129,
+   0,
+   "IMAGE"
+  ],
+  [
+   95,
+   128,
+   0,
+   129,
+   1,
+   "IMAGE"
+  ],
+  [
+   96,
+   119,
+   0,
+   129,
+   2,
+   "BOOLEAN"
+  ],
+  [
+   97,
+   129,
+   0,
+   130,
+   0,
+   "*"
+  ],
+  [
+   98,
+   131,
+   0,
+   139,
+   1,
+   "*"
+  ],
+  [
+   99,
+   139,
+   1,
+   140,
+   1,
+   "IMAGE"
+  ],
+  [
+   100,
+   137,
+   0,
+   140,
+   0,
+   "DEPTHPRO2_MODEL"
+  ],
+  [
+   101,
+   132,
+   0,
+   141,
+   0,
+   "INT"
+  ],
+  [
+   102,
+   132,
+   0,
+   142,
+   0,
+   "INT"
+  ],
+  [
+   103,
+   134,
+   0,
+   143,
+   0,
+   "INT"
+  ],
+  [
+   104,
+   138,
+   0,
+   144,
+   0,
+   "BACKGROUND_REMOVAL"
+  ],
+  [
+   105,
+   139,
+   1,
+   144,
+   1,
+   "IMAGE"
+  ],
+  [
+   106,
+   139,
+   1,
+   145,
+   0,
+   "IMAGE"
+  ],
+  [
+   107,
+   145,
+   0,
+   146,
+   0,
+   "INT"
+  ],
+  [
+   108,
+   135,
+   0,
+   147,
+   0,
+   "FLOAT"
+  ],
+  [
+   109,
+   145,
+   0,
+   147,
+   1,
+   "INT"
+  ],
+  [
+   110,
+   146,
+   1,
+   147,
+   2,
+   "INT"
+  ],
+  [
+   111,
+   136,
+   0,
+   148,
+   0,
+   "FLOAT"
+  ],
+  [
+   112,
+   145,
+   1,
+   148,
+   1,
+   "INT"
+  ],
+  [
+   113,
+   146,
+   1,
+   148,
+   2,
+   "INT"
+  ],
+  [
+   114,
+   145,
+   0,
+   149,
+   0,
+   "INT"
+  ],
+  [
+   115,
+   145,
+   1,
+   149,
+   1,
+   "INT"
+  ],
+  [
+   116,
+   146,
+   1,
+   150,
+   0,
+   "INT"
+  ],
+  [
+   117,
+   146,
+   1,
+   150,
+   1,
+   "INT"
+  ],
+  [
+   118,
+   149,
+   0,
+   151,
+   0,
+   "MASK"
+  ],
+  [
+   119,
+   150,
+   0,
+   151,
+   1,
+   "MASK"
+  ],
+  [
+   120,
+   147,
+   1,
+   151,
+   2,
+   "INT"
+  ],
+  [
+   121,
+   148,
+   1,
+   151,
+   3,
+   "INT"
+  ],
+  [
+   122,
+   151,
+   0,
+   152,
+   0,
+   "MASK"
+  ],
+  [
+   123,
+   152,
+   0,
+   153,
+   0,
+   "IMAGE"
+  ],
+  [
+   124,
+   145,
+   2,
+   153,
+   1,
+   "INT"
+  ],
+  [
+   125,
+   153,
+   0,
+   154,
+   0,
+   "IMAGE"
+  ],
+  [
+   126,
+   154,
+   0,
+   155,
+   1,
+   "MASK"
+  ],
+  [
+   127,
+   144,
+   0,
+   155,
+   0,
+   "MASK"
+  ],
+  [
+   128,
+   143,
+   2,
+   155,
+   2,
+   "BOOLEAN"
+  ],
+  [
+   129,
+   139,
+   1,
+   156,
+   0,
+   "IMAGE"
+  ],
+  [
+   130,
+   140,
+   0,
+   156,
+   1,
+   "IMAGE"
+  ],
+  [
+   131,
+   155,
+   0,
+   156,
+   2,
+   "*"
+  ],
+  [
+   132,
+   133,
+   0,
+   156,
+   3,
+   "FLOAT"
+  ],
+  [
+   133,
+   139,
+   1,
+   157,
+   0,
+   "IMAGE"
+  ],
+  [
+   134,
+   140,
+   0,
+   157,
+   1,
+   "IMAGE"
+  ],
+  [
+   135,
+   155,
+   0,
+   157,
+   2,
+   "*"
+  ],
+  [
+   136,
+   133,
+   0,
+   157,
+   3,
+   "FLOAT"
+  ],
+  [
+   137,
+   156,
+   0,
+   158,
+   0,
+   "IMAGE"
+  ],
+  [
+   138,
+   157,
+   0,
+   158,
+   1,
+   "IMAGE"
+  ],
+  [
+   139,
+   142,
+   2,
+   158,
+   2,
+   "BOOLEAN"
+  ],
+  [
+   140,
+   158,
+   0,
+   159,
+   0,
+   "*"
+  ],
+  [
+   141,
+   131,
+   0,
+   159,
+   1,
+   "*"
+  ],
+  [
+   142,
+   141,
+   2,
+   159,
+   2,
+   "BOOLEAN"
+  ],
+  [
+   143,
+   159,
+   0,
+   161,
+   0,
+   "*"
+  ],
+  [
+   144,
+   163,
+   0,
+   170,
+   0,
+   "STRING"
+  ],
+  [
+   145,
+   165,
+   0,
+   171,
+   0,
+   "STRING"
+  ],
+  [
+   146,
+   170,
+   0,
+   171,
+   1,
+   "STRING"
+  ],
+  [
+   147,
+   163,
+   0,
+   172,
+   0,
+   "STRING"
+  ],
+  [
+   148,
+   165,
+   0,
+   173,
+   0,
+   "STRING"
+  ],
+  [
+   149,
+   172,
+   0,
+   173,
+   1,
+   "STRING"
+  ],
+  [
+   150,
+   163,
+   0,
+   174,
+   0,
+   "STRING"
+  ],
+  [
+   151,
+   165,
+   0,
+   175,
+   0,
+   "STRING"
+  ],
+  [
+   152,
+   174,
+   0,
+   175,
+   1,
+   "STRING"
+  ],
+  [
+   153,
+   163,
+   0,
+   176,
+   0,
+   "STRING"
+  ],
+  [
+   154,
+   165,
+   0,
+   177,
+   0,
+   "STRING"
+  ],
+  [
+   155,
+   176,
+   0,
+   177,
+   1,
+   "STRING"
+  ],
+  [
+   156,
+   167,
+   0,
+   178,
+   0,
+   "FLOAT"
+  ],
+  [
+   157,
+   168,
+   0,
+   178,
+   1,
+   "FLOAT"
+  ],
+  [
+   158,
+   175,
+   0,
+   178,
+   2,
+   "STRING"
+  ],
+  [
+   159,
+   162,
+   0,
+   179,
+   0,
+   "*"
+  ],
+  [
+   160,
+   171,
+   0,
+   179,
+   1,
+   "STRING"
+  ],
+  [
+   161,
+   179,
+   0,
+   180,
+   0,
+   "IMAGE"
+  ],
+  [
+   162,
+   173,
+   0,
+   180,
+   1,
+   "STRING"
+  ],
+  [
+   163,
+   180,
+   0,
+   181,
+   0,
+   "IMAGE"
+  ],
+  [
+   164,
+   178,
+   0,
+   181,
+   1,
+   "STRING"
+  ],
+  [
+   165,
+   181,
+   0,
+   182,
+   1,
+   "IMAGE"
+  ],
+  [
+   166,
+   180,
+   0,
+   182,
+   0,
+   "IMAGE"
+  ],
+  [
+   167,
+   166,
+   0,
+   182,
+   2,
+   "BOOLEAN"
+  ],
+  [
+   168,
+   182,
+   0,
+   183,
+   0,
+   "*"
+  ],
+  [
+   169,
+   177,
+   0,
+   183,
+   1,
+   "STRING"
+  ],
+  [
+   170,
+   164,
+   0,
+   184,
+   0,
+   "INT"
+  ],
+  [
+   171,
+   183,
+   0,
+   185,
+   0,
+   "IMAGE"
+  ],
+  [
+   172,
+   162,
+   0,
+   185,
+   1,
+   "*"
+  ],
+  [
+   173,
+   184,
+   2,
+   185,
+   2,
+   "BOOLEAN"
+  ],
+  [
+   174,
+   185,
+   0,
+   186,
+   0,
+   "*"
+  ],
+  [
+   175,
+   186,
+   0,
+   187,
+   0,
+   "INT"
+  ],
+  [
+   176,
+   186,
+   1,
+   187,
+   1,
+   "INT"
+  ],
+  [
+   177,
+   169,
+   0,
+   187,
+   2,
+   "INT"
+  ],
+  [
+   178,
+   185,
+   0,
+   188,
+   0,
+   "*"
+  ],
+  [
+   179,
+   186,
+   0,
+   188,
+   2,
+   "INT"
+  ],
+  [
+   180,
+   187,
+   1,
+   188,
+   3,
+   "INT"
+  ],
+  [
+   181,
+   188,
+   0,
+   189,
+   0,
+   "IMAGE"
+  ],
+  [
+   182,
+   191,
+   0,
+   194,
+   0,
+   "IMAGE"
+  ],
+  [
+   183,
+   192,
+   0,
+   195,
+   0,
+   "IMAGE"
+  ],
+  [
+   184,
+   193,
+   0,
+   195,
+   1,
+   "IMAGE"
+  ]
+ ],
+ "groups": [
+  {
+   "id": 1,
+   "title": "CONTROL PANEL · everything you change is here",
+   "bounding": [
+    -30,
+    -90,
+    1528,
+    3917
+   ],
+   "color": "#3f789e",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 2,
+   "title": "FINISH PANEL · the lens and film look",
+   "bounding": [
+    1660,
+    -90,
+    1528,
+    2797
+   ],
+   "color": "#3f789e",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 3,
+   "title": "Models · loaded once, nothing to change",
+   "bounding": [
+    -30,
+    4135,
+    891,
+    2165
+   ],
+   "color": "#444",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 4,
+   "title": "Texts the helper, the pickers and the finish use (edit to change them)",
+   "bounding": [
+    1205,
+    4135,
+    1307,
+    2292
+   ],
+   "color": "#444",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 5,
+   "title": "① Improve the prompt",
+   "bounding": [
+    3532,
+    -90,
+    2344,
+    2028
+   ],
+   "color": "#2e6b6b",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 6,
+   "title": "② Make the image",
+   "bounding": [
+    6262,
+    -90,
+    1337,
+    1405
+   ],
+   "color": "#2e6b6b",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 7,
+   "title": "③ Upscale (UPSCALE on)",
+   "bounding": [
+    8004,
+    -90,
+    1843,
+    1696
+   ],
+   "color": "#2e6b6b",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 8,
+   "title": "④ Defocus (DEFOCUS on)",
+   "bounding": [
+    10266,
+    -90,
+    3553,
+    2840
+   ],
+   "color": "#2e6b6b",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 9,
+   "title": "⑤ Film look: lens, glow, flare, grain, crop",
+   "bounding": [
+    14205,
+    -90,
+    2364,
+    2599
+   ],
+   "color": "#2e6b6b",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 10,
+   "title": "⑥ Result",
+   "bounding": [
+    16961,
+    -90,
+    1311,
+    2220
+   ],
+   "color": "#8A8",
+   "font_size": 28,
+   "flags": {}
+  }
+ ],
+ "config": {},
+ "extra": {
+  "ds": {
+   "scale": 0.55,
+   "offset": [
+    700,
+    120
+   ]
+  }
+ },
+ "version": 0.4
+}

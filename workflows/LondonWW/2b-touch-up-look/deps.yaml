@@ -1,0 +1,25 @@
+# LondonWW 2b · Touch up the look: NKD VFX Tools (perspective unwarp / rewarp, relight, normal detail) + Qwen Image 2.1 Edit (int8) + MoGe 3. ~29 GB (Qwen shared with step 2).
+# NKD VFX Tools: GPL-3.0 (installed as a node pack). Qwen Image 2.1: Apache 2.0. MoGe 3: MIT.
+
+nodes:
+  - https://github.com/kijai/ComfyUI-KJNodes
+  # perspective unwarp / rewarp, relight, normal detail (each with its own editor on the node)
+  - https://github.com/Nekodificador/ComfyUI-NKD-VFX-Tools
+
+models:
+  diffusion_models:
+    - url: https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/diffusion_models/qwen_image_2.1_bf16.safetensors
+      name: qwen-image/qwen_image_2.1_bf16.safetensors
+  text_encoders:
+    - url: https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/text_encoders/qwen3vl_8b_bf16.safetensors
+      name: qwen3-vl/qwen3vl_8b_bf16.safetensors
+  vae:
+    - url: https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/vae/qwen_image_2.1_vae_bf16.safetensors
+      name: qwen-image/qwen_image_2.1_vae_bf16.safetensors
+  geometry_estimation:
+    # normals and depth of the look, for the relight
+    - url: https://huggingface.co/Comfy-Org/MoGe/resolve/main/geometry_estimation/moge_3_vitg_fp16.safetensors
+      name: moge_3_vitg_fp16.safetensors
+
+inputs:
+  - assets/londonww_look.jpg

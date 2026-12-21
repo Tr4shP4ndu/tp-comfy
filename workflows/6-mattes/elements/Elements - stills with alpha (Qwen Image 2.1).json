@@ -1,0 +1,2511 @@
+{
+ "id": "43bff004-ea63-5d61-b6e6-61352e72ee0b",
+ "revision": 0,
+ "last_node_id": 55,
+ "last_link_id": 33,
+ "nodes": [
+  {
+   "id": 1,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    0
+   ],
+   "size": [
+    400,
+    520
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**ELEMENT**: what to make. Fire, smoke plume, explosion, sparks, embers, dust burst, water splash, steam, magic energy, lightning, muzzle flash.\n\n**DETAILS**: anything to add or change, in your own words: *small campfire, blue flames, seen from below, very thin smoke*. Leave it empty for the standard element.\n\nYour own element: add `ELEMENT · Name:: what it looks like` (and `MOTION · Name:: how it moves` for clips) to **ELEMENT LIBRARY** (bottom row), then type the Name into ELEMENT's empty option."
+   ],
+   "title": "The element",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 2,
+   "type": "CustomCombo",
+   "pos": [
+    559,
+    0
+   ],
+   "size": [
+    500,
+    110
+   ],
+   "flags": {},
+   "order": 2,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      1
+     ]
+    },
+    {
+     "name": "INDEX",
+     "type": "INT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CustomCombo",
+    "cnr_id": "comfy-core",
+    "tp_key": "ELEMENT"
+   },
+   "widgets_values": [
+    "Fire",
+    0,
+    "Fire",
+    "Smoke plume",
+    "Explosion",
+    "Sparks",
+    "Embers",
+    "Dust burst",
+    "Water splash",
+    "Steam",
+    "Magic energy",
+    "Lightning",
+    "Muzzle flash",
+    ""
+   ],
+   "title": "Custom Combo - ELEMENT: what to make",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 3,
+   "type": "SetNode",
+   "pos": [
+    1248,
+    13
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 3,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "link": 1
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "ELEMENT"
+   },
+   "widgets_values": [
+    "ELEMENT"
+   ],
+   "title": "Set_ELEMENT",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 4,
+   "type": "PrimitiveStringMultiline",
+   "pos": [
+    559,
+    221
+   ],
+   "size": [
+    500,
+    200
+   ],
+   "flags": {},
+   "order": 4,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      2
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveStringMultiline",
+    "cnr_id": "comfy-core",
+    "tp_key": "DETAILS"
+   },
+   "widgets_values": [
+    ""
+   ],
+   "title": "Text (Multiline) - DETAILS: your own details (optional)",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 5,
+   "type": "SetNode",
+   "pos": [
+    1248,
+    234
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 5,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "link": 2
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "DETAILS"
+   },
+   "widgets_values": [
+    "DETAILS"
+   ],
+   "title": "Set_DETAILS",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 6,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    780
+   ],
+   "size": [
+    400,
+    520
+   ],
+   "flags": {},
+   "order": 6,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**VARIATIONS**: how many different versions per run (4 by default). Pick the best, or use them all for variety in a comp.\n\n**IMAGE SIZE**: **2:3** suits flames and smoke (tall); **16:9** for explosions and dust bursts; **1:1** for sparks. Qwen Image 2.1 goes up to 4 MP; **1.0** is quick.\n\n**SEED**: randomize for a new set, fixed to keep it."
+   ],
+   "title": "How many, what shape",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 7,
+   "type": "PrimitiveInt",
+   "pos": [
+    559,
+    780
+   ],
+   "size": [
+    500,
+    90
+   ],
+   "flags": {},
+   "order": 7,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      3
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveInt",
+    "cnr_id": "comfy-core",
+    "tp_key": "VARIATIONS"
+   },
+   "widgets_values": [
+    4,
+    "fixed"
+   ],
+   "title": "Int - VARIATIONS: how many versions",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 8,
+   "type": "SetNode",
+   "pos": [
+    1248,
+    793
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 8,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "link": 3
+    }
+   ],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "VARIATIONS"
+   },
+   "widgets_values": [
+    "VARIATIONS"
+   ],
+   "title": "Set_VARIATIONS",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 9,
+   "type": "ResolutionSelector",
+   "pos": [
+    559,
+    975
+   ],
+   "size": [
+    500,
+    170
+   ],
+   "flags": {},
+   "order": 9,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "width",
+     "type": "INT",
+     "links": [
+      4
+     ]
+    },
+    {
+     "name": "height",
+     "type": "INT",
+     "links": [
+      5
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ResolutionSelector",
+    "cnr_id": "comfy-core",
+    "tp_key": "IMAGE_SIZE"
+   },
+   "widgets_values": [
+    "2:3 (Portrait Photo)",
+    1.0,
+    32
+   ],
+   "title": "Resolution Selector - IMAGE SIZE: shape and megapixels",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 10,
+   "type": "SetNode",
+   "pos": [
+    1248,
+    988
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 10,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "link": 4
+    }
+   ],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "WIDTH"
+   },
+   "widgets_values": [
+    "WIDTH"
+   ],
+   "title": "Set_WIDTH",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 11,
+   "type": "SetNode",
+   "pos": [
+    1248,
+    1053
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 11,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "link": 5
+    }
+   ],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "HEIGHT"
+   },
+   "widgets_values": [
+    "HEIGHT"
+   ],
+   "title": "Set_HEIGHT",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 12,
+   "type": "PrimitiveInt",
+   "pos": [
+    559,
+    1274
+   ],
+   "size": [
+    500,
+    100
+   ],
+   "flags": {},
+   "order": 12,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      6
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveInt",
+    "cnr_id": "comfy-core",
+    "tp_key": "SEED"
+   },
+   "widgets_values": [
+    42,
+    "randomize"
+   ],
+   "title": "Int - SEED: same number = same set",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 13,
+   "type": "SetNode",
+   "pos": [
+    1248,
+    1287
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 13,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "link": 6
+    }
+   ],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "SEED"
+   },
+   "widgets_values": [
+    "SEED"
+   ],
+   "title": "Set_SEED",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 14,
+   "type": "UNETLoader",
+   "pos": [
+    0,
+    2808
+   ],
+   "size": [
+    440,
+    90
+   ],
+   "flags": {},
+   "order": 14,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      7
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "UNETLoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "qwen-image/qwen_image_2.1_bf16.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/diffusion_models/qwen_image_2.1_bf16.safetensors",
+      "directory": "diffusion_models"
+     }
+    ]
+   },
+   "widgets_values": [
+    "qwen-image/qwen_image_2.1_bf16.safetensors",
+    "default"
+   ],
+   "title": "Load Diffusion Model - loads Qwen Image 2.1 (Turbo with the LoRA below) (the elements)"
+  },
+  {
+   "id": 15,
+   "type": "LoraLoaderModelOnly",
+   "pos": [
+    0,
+    2990
+   ],
+   "size": [
+    440,
+    90
+   ],
+   "flags": {},
+   "order": 15,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      8
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LoraLoaderModelOnly",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "qwen-image/qwen_image_2.1_turbo_lora_avg_rank_178_bf16.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/loras/qwen_image_2.1_turbo_lora_avg_rank_178_bf16.safetensors",
+      "directory": "loras"
+     }
+    ]
+   },
+   "widgets_values": [
+    "qwen-image/qwen_image_2.1_turbo_lora_avg_rank_178_bf16.safetensors",
+    1.0
+   ],
+   "title": "Load LoRA - adds the Turbo LoRA (8 steps)"
+  },
+  {
+   "id": 16,
+   "type": "QwenImage21Cache",
+   "pos": [
+    0,
+    3172
+   ],
+   "size": [
+    440,
+    90
+   ],
+   "flags": {},
+   "order": 16,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 8
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      9
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "QwenImage21Cache",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "auto",
+    "default"
+   ],
+   "title": "Qwen Image 2.1 Cache - speeds up Qwen Image 2.1"
+  },
+  {
+   "id": 17,
+   "type": "CLIPLoader",
+   "pos": [
+    0,
+    3354
+   ],
+   "size": [
+    440,
+    110
+   ],
+   "flags": {},
+   "order": 17,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": [
+      10
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CLIPLoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "qwen3-vl/qwen3vl_8b_bf16.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/text_encoders/qwen3vl_8b_bf16.safetensors",
+      "directory": "text_encoders"
+     }
+    ]
+   },
+   "widgets_values": [
+    "qwen3-vl/qwen3vl_8b_bf16.safetensors",
+    "qwen_image",
+    "default"
+   ],
+   "title": "Load CLIP - loads Qwen Image 2.1's text encoder (Qwen3-VL 8B)"
+  },
+  {
+   "id": 18,
+   "type": "VAELoader",
+   "pos": [
+    0,
+    3562
+   ],
+   "size": [
+    440,
+    60
+   ],
+   "flags": {},
+   "order": 18,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": [
+      11
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAELoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "qwen-image/qwen_image_2.1_vae_bf16.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/vae/qwen_image_2.1_vae_bf16.safetensors",
+      "directory": "vae"
+     }
+    ]
+   },
+   "widgets_values": [
+    "qwen-image/qwen_image_2.1_vae_bf16.safetensors"
+   ],
+   "title": "Load VAE - loads Qwen Image 2.1's VAE (it has an alpha channel)"
+  },
+  {
+   "id": 19,
+   "type": "SetNode",
+   "pos": [
+    611,
+    3185
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 19,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "link": 9
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "QWEN_MODEL"
+   },
+   "widgets_values": [
+    "QWEN_MODEL"
+   ],
+   "title": "Set_QWEN_MODEL",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 20,
+   "type": "SetNode",
+   "pos": [
+    611,
+    3367
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 20,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "link": 10
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "QWEN_CLIP"
+   },
+   "widgets_values": [
+    "QWEN_CLIP"
+   ],
+   "title": "Set_QWEN_CLIP",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 21,
+   "type": "SetNode",
+   "pos": [
+    611,
+    3575
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 21,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "link": 11
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "QWEN_VAE"
+   },
+   "widgets_values": [
+    "QWEN_VAE"
+   ],
+   "title": "Set_QWEN_VAE",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 22,
+   "type": "PrimitiveStringMultiline",
+   "pos": [
+    1235,
+    2808
+   ],
+   "size": [
+    760,
+    560
+   ],
+   "flags": {},
+   "order": 22,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      12
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveStringMultiline",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "ELEMENT · Fire:: A tall roaring fire, only the licking tongues of orange and yellow flame rising from the bottom of the frame, no logs, no ground\nELEMENT · Smoke plume:: A thick billowing plume of dark grey smoke rising and curling, soft wispy edges\nELEMENT · Explosion:: A fiery explosion: a rolling orange fireball wrapped in thick black smoke, flying debris\nELEMENT · Sparks:: A burst of bright orange sparks flying outward in streaks, a few glowing fragments\nELEMENT · Embers:: Dozens of small glowing orange embers and flecks of ash floating in the air\nELEMENT · Dust burst:: A burst of sandy dust and small debris kicked up from the ground, soft billowing edges\nELEMENT · Water splash:: A crown splash of clear water with flying droplets, sharp highlights\nELEMENT · Steam:: Soft white steam rising in thin wisps\nELEMENT · Magic energy:: Swirling blue magical energy with glowing particles and thin arcs of light\nELEMENT · Lightning:: A branching bolt of bright blue-white lightning with a soft glow\nELEMENT · Muzzle flash:: A bright gunfire muzzle flash, a star-shaped burst of flame with a little smoke\nMOTION · Fire:: the flames burn and flicker, tongues of fire roll upward and curl, embers drift up and fade. Sound of crackling fire.\nMOTION · Smoke plume:: the smoke billows and rises slowly, curling and spreading as it climbs. Soft rumbling wind.\nMOTION · Explosion:: the explosion erupts, the fireball expands and rolls upward, then turns into rising black smoke. Sound of a deep explosion.\nMOTION · Sparks:: the sparks shower outward and fall in arcs, bouncing and fading. Sound of crackling sparks.\nMOTION · Embers:: the embers drift slowly upward, swirling and flickering out one by one. Soft crackle.\nMOTION · Dust burst:: the dust bursts outward and upward, then hangs and drifts away. Sound of a dull thump and wind.\nMOTION · Water splash:: the water splashes up in a crown and falls back in droplets. Sound of a splash.\nMOTION · Steam:: the steam rises and curls gently, thinning out as it climbs. Soft hiss.\nMOTION · Magic energy:: the energy swirls and pulses, particles orbit and sparkle. Sound of a humming magical whoosh.\nMOTION · Lightning:: the lightning strikes and flickers in a few quick flashes, branches appearing and vanishing. Sound of a thunder crack.\nMOTION · Muzzle flash:: a single bright flash bursts and vanishes in a few frames, leaving a wisp of smoke. Sound of a gunshot."
+   ],
+   "title": "Text (Multiline) - ELEMENT LIBRARY: one line per element, ELEMENT · Name:: looks, MOTION · Name:: moves"
+  },
+  {
+   "id": 23,
+   "type": "SetNode",
+   "pos": [
+    2262,
+    2821
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 23,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "link": 12
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "ELEMENT_LIBRARY"
+   },
+   "widgets_values": [
+    "ELEMENT_LIBRARY"
+   ],
+   "title": "Set_ELEMENT_LIBRARY",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 24,
+   "type": "GetNode",
+   "pos": [
+    1872,
+    351
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 24,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      13
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "ELEMENT"
+   ],
+   "title": "Get_ELEMENT",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 25,
+   "type": "GetNode",
+   "pos": [
+    1872,
+    416
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 25,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      17
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "DETAILS"
+   ],
+   "title": "Get_DETAILS",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 26,
+   "type": "GetNode",
+   "pos": [
+    1872,
+    481
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 26,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      14
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "ELEMENT_LIBRARY"
+   ],
+   "title": "Get_ELEMENT_LIBRARY",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 27,
+   "type": "StringFormat",
+   "pos": [
+    2223,
+    351
+   ],
+   "size": [
+    340,
+    130
+   ],
+   "flags": {},
+   "order": 27,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "*",
+     "shape": 7,
+     "label": "a",
+     "link": 13
+    },
+    {
+     "name": "values.b",
+     "type": "*",
+     "label": "b",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      15
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "StringFormat",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "^ELEMENT · {a}::[ \\t]*(.*)$"
+   ],
+   "title": "Format Text - finds the ELEMENT line"
+  },
+  {
+   "id": 28,
+   "type": "RegexExtract",
+   "pos": [
+    2704,
+    351
+   ],
+   "size": [
+    340,
+    230
+   ],
+   "flags": {},
+   "order": 28,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "string",
+     "type": "STRING",
+     "widget": {
+      "name": "string"
+     },
+     "link": 14
+    },
+    {
+     "name": "regex_pattern",
+     "type": "STRING",
+     "widget": {
+      "name": "regex_pattern"
+     },
+     "link": 15
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      16
+     ]
+    },
+    {
+     "name": "matches",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "RegexExtract",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "",
+    "",
+    "First Group",
+    true,
+    true,
+    false,
+    1
+   ],
+   "title": "Extract Text - what it looks like"
+  },
+  {
+   "id": 29,
+   "type": "StringFormat",
+   "pos": [
+    2223,
+    715
+   ],
+   "size": [
+    710,
+    170
+   ],
+   "flags": {},
+   "order": 29,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "*",
+     "shape": 7,
+     "label": "a",
+     "link": 16
+    },
+    {
+     "name": "values.b",
+     "type": "*",
+     "shape": 7,
+     "label": "b",
+     "link": 17
+    },
+    {
+     "name": "values.c",
+     "type": "*",
+     "label": "c",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      18,
+      19
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "StringFormat",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "This is an RGBA format image with transparency. {a}. {b} An isolated photoreal VFX stock element, sharp detail, nothing else in the image. The image has an alpha channel and a transparent background."
+   ],
+   "title": "Format Text - the full prompt"
+  },
+  {
+   "id": 30,
+   "type": "PreviewAny",
+   "pos": [
+    3185,
+    351
+   ],
+   "size": [
+    380,
+    380
+   ],
+   "flags": {},
+   "order": 30,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "source",
+     "type": "*",
+     "link": 18
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PreviewAny",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Preview as Text - the prompt the model gets"
+  },
+  {
+   "id": 31,
+   "type": "MarkdownNote",
+   "pos": [
+    1872,
+    0
+   ],
+   "size": [
+    1390,
+    220
+   ],
+   "flags": {},
+   "order": 31,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "*Format Text* + *Regex Extract* find the **ELEMENT**'s line in **ELEMENT LIBRARY**; a second *Format Text* adds your **DETAILS** and wraps it in Qwen Image 2.1's **transparency sentence** (*This is an RGBA format image with transparency … transparent background*): that's what tells the model to make an alpha channel."
+   ],
+   "title": "What happens here",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 32,
+   "type": "SetNode",
+   "pos": [
+    3185,
+    897
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 32,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "link": 19
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "FINAL_PROMPT"
+   },
+   "widgets_values": [
+    "FINAL_PROMPT"
+   ],
+   "title": "Set_FINAL_PROMPT",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 33,
+   "type": "GetNode",
+   "pos": [
+    4017,
+    351
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 33,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      21
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FINAL_PROMPT"
+   ],
+   "title": "Get_FINAL_PROMPT",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 34,
+   "type": "GetNode",
+   "pos": [
+    4017,
+    416
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 34,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      25
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "QWEN_MODEL"
+   ],
+   "title": "Get_QWEN_MODEL",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 35,
+   "type": "GetNode",
+   "pos": [
+    4017,
+    481
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 35,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": [
+      20
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "QWEN_CLIP"
+   ],
+   "title": "Get_QWEN_CLIP",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 36,
+   "type": "GetNode",
+   "pos": [
+    4017,
+    546
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 36,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": [
+      31
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "QWEN_VAE"
+   ],
+   "title": "Get_QWEN_VAE",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 37,
+   "type": "GetNode",
+   "pos": [
+    4017,
+    611
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 37,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      22
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "WIDTH"
+   ],
+   "title": "Get_WIDTH",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 38,
+   "type": "GetNode",
+   "pos": [
+    4017,
+    676
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 38,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      23
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "HEIGHT"
+   ],
+   "title": "Get_HEIGHT",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 39,
+   "type": "GetNode",
+   "pos": [
+    4017,
+    741
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 39,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      24
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "VARIATIONS"
+   ],
+   "title": "Get_VARIATIONS",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 40,
+   "type": "GetNode",
+   "pos": [
+    4017,
+    806
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 40,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      29
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "SEED"
+   ],
+   "title": "Get_SEED",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 41,
+   "type": "TextEncodeQwenImage21",
+   "pos": [
+    4368,
+    351
+   ],
+   "size": [
+    380,
+    220
+   ],
+   "flags": {},
+   "order": 41,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "clip",
+     "type": "CLIP",
+     "link": 20
+    },
+    {
+     "name": "images.image_1",
+     "type": "IMAGE",
+     "shape": 7,
+     "label": "image_1",
+     "link": null
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "shape": 7,
+     "link": null
+    },
+    {
+     "name": "prompt",
+     "type": "STRING",
+     "widget": {
+      "name": "prompt"
+     },
+     "link": 21
+    }
+   ],
+   "outputs": [
+    {
+     "name": "positive",
+     "type": "CONDITIONING",
+     "links": [
+      26
+     ]
+    },
+    {
+     "name": "negative",
+     "type": "CONDITIONING",
+     "links": [
+      27
+     ]
+    },
+    {
+     "name": "latent",
+     "type": "LATENT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "TextEncodeQwenImage21",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "",
+    "",
+    1024
+   ],
+   "title": "Text Encode Qwen Image 2.1 - reads the prompt"
+  },
+  {
+   "id": 42,
+   "type": "EmptyLatentImage",
+   "pos": [
+    4368,
+    689
+   ],
+   "size": [
+    380,
+    130
+   ],
+   "flags": {},
+   "order": 42,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "width",
+     "type": "INT",
+     "widget": {
+      "name": "width"
+     },
+     "link": 22
+    },
+    {
+     "name": "height",
+     "type": "INT",
+     "widget": {
+      "name": "height"
+     },
+     "link": 23
+    },
+    {
+     "name": "batch_size",
+     "type": "INT",
+     "widget": {
+      "name": "batch_size"
+     },
+     "link": 24
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      28
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "EmptyLatentImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    1024,
+    1024,
+    4
+   ],
+   "title": "Empty Latent Image - VARIATIONS blank canvases"
+  },
+  {
+   "id": 43,
+   "type": "KSampler",
+   "pos": [
+    4914,
+    351
+   ],
+   "size": [
+    380,
+    300
+   ],
+   "flags": {},
+   "order": 43,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 25
+    },
+    {
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 26
+    },
+    {
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 27
+    },
+    {
+     "name": "latent_image",
+     "type": "LATENT",
+     "link": 28
+    },
+    {
+     "name": "seed",
+     "type": "INT",
+     "widget": {
+      "name": "seed"
+     },
+     "link": 29
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      30
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "KSampler",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    42,
+    "fixed",
+    8,
+    1.0,
+    "euler",
+    "simple",
+    1.0
+   ],
+   "title": "KSampler - draws them in 8 steps"
+  },
+  {
+   "id": 44,
+   "type": "VAEDecode",
+   "pos": [
+    4914,
+    793
+   ],
+   "size": [
+    380,
+    60
+   ],
+   "flags": {},
+   "order": 44,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "samples",
+     "type": "LATENT",
+     "link": 30
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 31
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      32
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAEDecode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "VAE Decode - latent → pixels with alpha"
+  },
+  {
+   "id": 45,
+   "type": "MarkdownNote",
+   "pos": [
+    4017,
+    0
+   ],
+   "size": [
+    1070,
+    220
+   ],
+   "flags": {},
+   "order": 45,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**Qwen Image 2.1 Turbo** in 8 steps. Its VAE decodes **four channels** (red, green, blue and **alpha**), so the element comes out already cut out: soft smoke edges and see-through flames included. *Empty Latent Image* makes **VARIATIONS** of them at once."
+   ],
+   "title": "What happens here",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 46,
+   "type": "SetNode",
+   "pos": [
+    4914,
+    923
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 46,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 32
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "IMAGE"
+   },
+   "widgets_values": [
+    "IMAGE"
+   ],
+   "title": "Set_IMAGE",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 47,
+   "type": "GetNode",
+   "pos": [
+    5746,
+    0
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 47,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      33
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "IMAGE"
+   ],
+   "title": "Get_IMAGE",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 48,
+   "type": "SaveImageAdvanced",
+   "pos": [
+    6097,
+    0
+   ],
+   "size": [
+    1000,
+    900
+   ],
+   "flags": {},
+   "order": 48,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 33
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveImageAdvanced",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "elements/still",
+    "png",
+    "8-bit",
+    "sRGB"
+   ],
+   "title": "Save Image (Advanced) - saved as transparent PNGs to output/elements/"
+  },
+  {
+   "id": 49,
+   "type": "MarkdownNote",
+   "pos": [
+    7735,
+    0
+   ],
+   "size": [
+    560,
+    640
+   ],
+   "flags": {},
+   "order": 49,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## Next →\n\n- **Moving elements** (a clip): *Elements - moving on black* in this folder.\n- **Put one into a shot**: *Comp an element onto your shot* (for clips), or any image editor (for stills).\n- **Fire or smoke drawn into a picture, lit by it**: **2-edit/add-fx**."
+   ],
+   "title": "Next →",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 50,
+   "type": "MarkdownNote",
+   "pos": [
+    2886,
+    2808
+   ],
+   "size": [
+    640,
+    800
+   ],
+   "flags": {},
+   "order": 50,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## How this was built\n\nComfyUI's template **Qwen Image 2.1 Turbo: Text to Image** (8 steps, CFG 1), unpacked, with its note's recipe for transparent images: the prompt wrapped in *This is an RGBA format image with transparency … The image has an alpha channel and a transparent background*, saved as PNG with *Save Image (Advanced)*.\n\n**Try this**: DETAILS *blue gas flames*; ELEMENT Smoke plume at 16:9; VARIATIONS 8."
+   ],
+   "title": "How this was built",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 51,
+   "type": "MarkdownNote",
+   "pos": [
+    -936,
+    -78
+   ],
+   "size": [
+    640,
+    1500
+   ],
+   "flags": {},
+   "order": 51,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "# Elements · stills with alpha · Qwen Image 2.1\n\n**VFX stock elements** as transparent PNGs: fire, smoke, explosions, sparks, embers, dust, splashes, steam, magic, lightning, muzzle flashes. Drop them into Photoshop, After Effects, Nuke or Resolve: they're already cut out, with soft edges.\n\n**Qwen Image 2.1** makes images with a real **alpha channel** (transparency), so there's no keying.\n\n## Read it left to right\n1. **CONTROL PANEL**: ELEMENT, DETAILS, VARIATIONS, size.\n2. **① Write the prompt** → **② Make the elements** (8 steps) → **③ Result** (`output/elements/`, PNG).\n\nAbout **10 seconds** for four on the RTX 3090.\n\n**License:** Qwen Research License (Qwen Image 2.1: research and non-commercial use).\n\n---\n**Your own version:** this file is rebuilt by `make build`, so use **Workflow → Save As** (e.g. into `my/`) before changing it."
+   ],
+   "title": "START HERE",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 52,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    3672
+   ],
+   "size": [
+    831,
+    438
+   ],
+   "flags": {},
+   "order": 52,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "These load the model files once. Folders follow the model family (`flux/…`, `ltx/…`), like `data/models/diffusion_models/flux/` on disk.\n\n- **Load Diffusion Model**: Loads the diffusion model: the network that actually draws, by removing noise step by step. *Change:* Only to try another model or precision. *weight_dtype* default keeps the file's own precision (bf16 = full quality). *Here:* unet name qwen-image/qwen_image_2.1_bf16.\n- **Load LoRA**: Adds a LoRA: a small add-on that teaches the model a skill or speed-up (e.g. fewer steps, camera angles) without replacing it. *Change:* *strength_model*: 1 is as trained. Lower (0.6–0.8) softens its effect; above 1 exaggerates it and starts to break the image. *Here:* lora name qwen-image/qwen_image_2.1_turbo_lora_avg_rank… · strength model 1.\n- **Qwen Image 2.1 Cache**: Reuses work between nearby steps of Qwen Image 2.1: about twice as fast, almost the same picture. *Change:* Turn it off (bypass) only if you see smearing in fine detail.\n- **Load CLIP**: Loads the text encoder: the language model that turns your words into numbers the diffusion model understands. *type* must match the model family. *Change:* Nothing, unless you change the model: each model needs its own encoder and *type*. *Here:* clip name qwen3-vl/qwen3vl_8b_bf16 · type qwen_image.\n- **Load VAE**: Loads the VAE, the translator between pixels and the model's compressed *latent* space (about 8 to 16 times smaller per side). *Change:* Nothing: each model family has one VAE that matches it. *Here:* vae name qwen-image/qwen_image_2.1_vae_bf16."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 53,
+   "type": "MarkdownNote",
+   "pos": [
+    1872,
+    947
+   ],
+   "size": [
+    1000,
+    144
+   ],
+   "flags": {},
+   "order": 53,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- *Wiring* (Format Text ×2, Extract Text, Preview as Text): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 04 shows how switches work."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 54,
+   "type": "MarkdownNote",
+   "pos": [
+    4017,
+    973
+   ],
+   "size": [
+    1000,
+    270
+   ],
+   "flags": {},
+   "order": 54,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Text Encode Qwen Image 2.1**: Qwen Image 2.1's prompt encoder; it can also see reference pictures, so it handles editing too.\n- **Empty Latent Image**: The blank canvas: a latent full of noise at the chosen size. *Change:* Width and height, if not from the control panel.\n- **KSampler**: Draws: starts from noise and removes it in *steps*, steered by the prompt. The heart of every image model. *Change:* *steps*: more = finer detail, slower (distilled models are tuned for few). *cfg*: how strictly to follow the prompt (distilled models want 1). *seed*: another variation. *denoise* below 1 keeps part of an input image. *Here:* steps 8 · cfg 1 · sampler name euler · scheduler simple · denoise 1.\n- **VAE Decode**: Turns the finished latent back into pixels."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 55,
+   "type": "MarkdownNote",
+   "pos": [
+    5746,
+    950
+   ],
+   "size": [
+    1000,
+    144
+   ],
+   "flags": {},
+   "order": 55,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Save Image (Advanced)**: Saves with format control: 16-bit PNG, EXR (float, for compositing) and so on. *Change:* *format* and bit depth. *Here:* filename prefix elements/still."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  }
+ ],
+ "links": [
+  [
+   1,
+   2,
+   0,
+   3,
+   0,
+   "STRING"
+  ],
+  [
+   2,
+   4,
+   0,
+   5,
+   0,
+   "STRING"
+  ],
+  [
+   3,
+   7,
+   0,
+   8,
+   0,
+   "INT"
+  ],
+  [
+   4,
+   9,
+   0,
+   10,
+   0,
+   "INT"
+  ],
+  [
+   5,
+   9,
+   1,
+   11,
+   0,
+   "INT"
+  ],
+  [
+   6,
+   12,
+   0,
+   13,
+   0,
+   "INT"
+  ],
+  [
+   7,
+   14,
+   0,
+   15,
+   0,
+   "MODEL"
+  ],
+  [
+   8,
+   15,
+   0,
+   16,
+   0,
+   "MODEL"
+  ],
+  [
+   9,
+   16,
+   0,
+   19,
+   0,
+   "MODEL"
+  ],
+  [
+   10,
+   17,
+   0,
+   20,
+   0,
+   "CLIP"
+  ],
+  [
+   11,
+   18,
+   0,
+   21,
+   0,
+   "VAE"
+  ],
+  [
+   12,
+   22,
+   0,
+   23,
+   0,
+   "STRING"
+  ],
+  [
+   13,
+   24,
+   0,
+   27,
+   0,
+   "STRING"
+  ],
+  [
+   14,
+   26,
+   0,
+   28,
+   0,
+   "STRING"
+  ],
+  [
+   15,
+   27,
+   0,
+   28,
+   1,
+   "STRING"
+  ],
+  [
+   16,
+   28,
+   0,
+   29,
+   0,
+   "STRING"
+  ],
+  [
+   17,
+   25,
+   0,
+   29,
+   1,
+   "STRING"
+  ],
+  [
+   18,
+   29,
+   0,
+   30,
+   0,
+   "STRING"
+  ],
+  [
+   19,
+   29,
+   0,
+   32,
+   0,
+   "STRING"
+  ],
+  [
+   20,
+   35,
+   0,
+   41,
+   0,
+   "CLIP"
+  ],
+  [
+   21,
+   33,
+   0,
+   41,
+   3,
+   "STRING"
+  ],
+  [
+   22,
+   37,
+   0,
+   42,
+   0,
+   "INT"
+  ],
+  [
+   23,
+   38,
+   0,
+   42,
+   1,
+   "INT"
+  ],
+  [
+   24,
+   39,
+   0,
+   42,
+   2,
+   "INT"
+  ],
+  [
+   25,
+   34,
+   0,
+   43,
+   0,
+   "MODEL"
+  ],
+  [
+   26,
+   41,
+   0,
+   43,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   27,
+   41,
+   1,
+   43,
+   2,
+   "CONDITIONING"
+  ],
+  [
+   28,
+   42,
+   0,
+   43,
+   3,
+   "LATENT"
+  ],
+  [
+   29,
+   40,
+   0,
+   43,
+   4,
+   "INT"
+  ],
+  [
+   30,
+   43,
+   0,
+   44,
+   0,
+   "LATENT"
+  ],
+  [
+   31,
+   36,
+   0,
+   44,
+   1,
+   "VAE"
+  ],
+  [
+   32,
+   44,
+   0,
+   46,
+   0,
+   "IMAGE"
+  ],
+  [
+   33,
+   47,
+   0,
+   48,
+   0,
+   "IMAGE"
+  ]
+ ],
+ "groups": [
+  {
+   "id": 1,
+   "title": "CONTROL PANEL · everything you change is here",
+   "bounding": [
+    -30,
+    -90,
+    1528,
+    1494
+   ],
+   "color": "#3f789e",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 2,
+   "title": "Models · loaded once, nothing to change",
+   "bounding": [
+    -30,
+    2718,
+    891,
+    1422
+   ],
+   "color": "#444",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 3,
+   "title": "The library (edit to add your own)",
+   "bounding": [
+    1205,
+    2718,
+    1307,
+    680
+   ],
+   "color": "#444",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 4,
+   "title": "① Write the prompt",
+   "bounding": [
+    1842,
+    -90,
+    1753,
+    1211
+   ],
+   "color": "#2e6b6b",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 5,
+   "title": "② Make the elements",
+   "bounding": [
+    3987,
+    -90,
+    1337,
+    1363
+   ],
+   "color": "#2e6b6b",
+   "font_size": 28,
+   "flags": {}
+  },
+  {
+   "id": 6,
+   "title": "③ Result",
+   "bounding": [
+    5716,
+    -90,
+    1411,
+    1214
+   ],
+   "color": "#8A8",
+   "font_size": 28,
+   "flags": {}
+  }
+ ],
+ "config": {},
+ "extra": {
+  "ds": {
+   "scale": 0.55,
+   "offset": [
+    700,
+    120
+   ]
+  }
+ },
+ "version": 0.4
+}

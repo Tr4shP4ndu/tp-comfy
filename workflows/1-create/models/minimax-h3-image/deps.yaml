@@ -1,0 +1,33 @@
+# MiniMax H3 Image (20B pruned, int8: the bf16 is 40 GB, more than the GPU), native at 16 megapixels, its Qwen3-VL 32B
+# text encoder and the official 27B prompt enhancer, the lens and film finish. ~68 GB.
+# MiniMax H3 Image Community License: free under 1M USD annual revenue and when you don't host it as a service.
+
+nodes:
+  - https://github.com/kijai/ComfyUI-KJNodes
+  # Depth Pro 2: depth for the defocus (downloads its weights on first use)
+  - https://github.com/StanShumsky/ComfyUI-DepthPro2
+  # Realistic Bokeh: depth-driven defocus, round or anamorphic (MIT)
+  - https://github.com/marcsole96/ComfyUI-RealisticBokeh
+  # ER VFX Nodepack: lens effects, glow, flares, film grain (MIT)
+  - https://github.com/esperandoelrender/ComfyUI-ER-VFX-Nodepack
+
+models:
+  diffusion_models:
+    - url: https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/main/diffusion_models/minimax_h3_image_pruned_int8_convrot.safetensors
+      name: minimax-h3/minimax_h3_image_pruned_int8_convrot.safetensors
+  text_encoders:
+    # The Qwen prompt helper (PROMPT HELPER = Qwen): Qwen 3.5 9B, bf16
+    - url: https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_bf16.safetensors
+      name: qwen3.5/qwen3.5_9b_bf16.safetensors
+    - url: https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors
+      name: minimax-h3/qwen3vl_32b_minimax_h3_int8_convrot.safetensors
+    # MiniMax's official prompt enhancer (PROMPT HELPER = Local)
+    - url: https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/main/text_encoders/qwen3.8_27b_minimax_h3_image_pe_w4a8_gptq.safetensors
+      name: minimax-h3/qwen3.8_27b_minimax_h3_image_pe_w4a8_gptq.safetensors
+  vae:
+    - url: https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/main/vae/minimax_h3_image_vae_fp16.safetensors
+      name: minimax-h3/minimax_h3_image_vae_fp16.safetensors
+  background_removal:
+    # BiRefNet v2: finds the main subject (FOCUS Main subject)
+    - url: https://huggingface.co/Comfy-Org/BiRefNet-v2/resolve/main/background_removal/birefnet_v2_dis5k_bf16.safetensors
+      name: birefnet_v2_dis5k_bf16.safetensors

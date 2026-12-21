@@ -9,7 +9,7 @@ export
 
 CTL := uv run --quiet --script comfyctl.py
 
-.PHONY: help setup install run update check build try up down logs
+.PHONY: help setup install run update organize check build try up down logs
 
 help: ## Show the commands
 	@echo "Usage: make <command> [W=<workflow or stage>]    stages: $(notdir $(wildcard workflows/*))"
@@ -30,6 +30,9 @@ run: ## Start ComfyUI on the network (ARGS=--lowvram etc. go to ComfyUI)
 update: ## Pull ComfyUI and the installed custom nodes, reinstall their deps
 	@$(CTL) update
 
+organize: ## Model files into family folders (diffusion_models/flux/...), list unused ones; APPLY=1 does it
+	@uv run --quiet --script tools/wf/organize_models.py $(if $(APPLY),--apply)
+
 # --- From anywhere: on the GPU machine, or another computer with GPU_HOST/COMFY_URL in .env
 
 check: ## GPU and ComfyUI; W=8-face-body/lipsync also checks that workflow's nodes and models
@@ -40,7 +43,7 @@ check: ## GPU and ComfyUI; W=8-face-body/lipsync also checks that workflow's nod
 build: ## Regenerate the workflows from tools/wf/specs (needs ComfyUI running, for node definitions)
 	@uv run --quiet --script tools/wf/build.py
 
-try: ## Run a built workflow with its defaults: W=1-create/zimage [SET='UPSCALE=true; SEED=7']
+try: ## Run a built workflow with its defaults: W=1-create/film-still [SET='UPSCALE=true; SEED=7']
 	@uv run --quiet --script tools/wf/try.py "$(W)"
 
 up: ## Start ComfyUI in the background (tmux) and open it in the browser

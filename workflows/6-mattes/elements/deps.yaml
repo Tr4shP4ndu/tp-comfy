@@ -1,0 +1,52 @@
+# VFX elements: stills with alpha (Qwen Image 2.1 Turbo), moving elements on black with sound (FLUX 3 Klein +
+# LTX-2.5), and a comp onto your shot (core nodes + ER VFX Nodepack). ~75 GB for all three; the comp needs no models.
+# FLUX 3 Klein is gated: accept its license on Hugging Face and put HF_TOKEN in .env. LTX-2.5 is gated too.
+# Qwen Image 2.1: Qwen Research License (research and non-commercial use). LTX-2.5: LTX-2.x Community License.
+
+gated:
+  - https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy
+  - https://huggingface.co/Lightricks/LTX-2.5
+
+nodes:
+  - https://github.com/kijai/ComfyUI-KJNodes
+  # ER VFX Nodepack: blend modes and glow for the comp (MIT)
+  - https://github.com/esperandoelrender/ComfyUI-ER-VFX-Nodepack
+
+models:
+  diffusion_models:
+    # Qwen Image 2.1 (bf16), made Turbo by the LoRA below
+    - url: https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/diffusion_models/qwen_image_2.1_bf16.safetensors
+      name: qwen-image/qwen_image_2.1_bf16.safetensors
+    - url: https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3-image-klein-bf16.safetensors
+      name: flux/flux3-image-klein-bf16.safetensors
+    - url: https://huggingface.co/Lightricks/LTX-2.5/resolve/main/diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors
+      name: ltx/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors
+  text_encoders:
+    - url: https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/text_encoders/qwen3vl_8b_bf16.safetensors
+      name: qwen3-vl/qwen3vl_8b_bf16.safetensors
+    - url: https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3vl_4b_bf16.safetensors
+      name: qwen3-vl/qwen3vl_4b_bf16.safetensors
+    - url: https://huggingface.co/Lightricks/LTX-2.5/resolve/main/text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors
+      name: ltx/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors
+  vae:
+    # Four channels: red, green, blue and alpha
+    - url: https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/vae/qwen_image_2.1_vae_bf16.safetensors
+      name: qwen-image/qwen_image_2.1_vae_bf16.safetensors
+    - url: https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/vae/flux2-vae.safetensors
+      name: flux/flux2-vae.safetensors
+    - url: https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-video-vae-bf16.safetensors
+      name: ltx/ltx-2.5-video-vae-bf16.safetensors
+    - url: https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-audio-vae-bf16.safetensors
+      name: ltx/ltx-2.5-audio-vae-bf16.safetensors
+  latent_upscale_models:
+    - url: https://huggingface.co/Lightricks/LTX-2.5/resolve/main/latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors
+      name: ltx/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors
+  loras:
+    # Turbo: Qwen Image 2.1 + the official Turbo LoRA, 8 steps (one model file instead of a second 14 GB Turbo model)
+    - url: https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/loras/qwen_image_2.1_turbo_lora_avg_rank_178_bf16.safetensors
+      name: qwen-image/qwen_image_2.1_turbo_lora_avg_rank_178_bf16.safetensors
+
+# The sample files, copied into data/input
+inputs:
+  - assets/element_fire.mp4
+  - assets/comp_plate.mp4

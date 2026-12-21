@@ -1,19 +1,19 @@
 {
  "id": "930a81b8-abcb-58ad-b4a7-1be5008b2626",
  "revision": 0,
- "last_node_id": 58,
- "last_link_id": 43,
+ "last_node_id": 68,
+ "last_link_id": 45,
  "nodes": [
   {
    "id": 1,
    "type": "MarkdownNote",
    "pos": [
-    -660,
-    -60
+    0,
+    0
    ],
    "size": [
-    600,
-    1250
+    400,
+    900
    ],
    "flags": {},
    "order": 1,
@@ -22,49 +22,25 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "# Depth Pro 2 · metric depth for compositing\n\nApple's **Depth Pro 2** gives depth in **metres**, not just near/far, with the sharpest edges of any depth model in the library (hair, umbrella spokes, fingers), and it stays steady through a video.\n\nWhat you get, for a still or every frame of a clip:\n\n- **Z depth EXR** (32-bit float, metres, channel *Z*): for ZDefocus, fog, depth mattes in Nuke / Fusion / Resolve.\n- **Position pass EXR** (X, Y, Z in metres, camera space): relight, project, place 3D things.\n- **Sky mask** PNGs: a ready-made holdout.\n- **Point cloud** (PLY, coloured) of the first frame: open it in Blender, Houdini or MeshLab.\n- **Preview** PNGs: colour (*turbo*) and grey (white = near).\n\n## How to use it\n1. **① Source**: an image, or flip **IS VIDEO** and load a clip.\n2. **② Lens**: the focal length if you know it, else 0.\n3. **Run**. Files in `output/depthpro/`. A still takes ~3 s (~10 s the first time); 5 s of video ~45 s, most of it writing two EXRs per frame (model H, RTX 3090).\n\n**License:** Apple Depth Pro 2: Apple sample-code licence for the code and Apple ML research licence for the weights (research use); check before client work.\n\n---\n**Your own version:** this file is rebuilt by `make build`, so use **Workflow → Save As** (e.g. into `my/`) before changing it."
-   ],
-   "title": "START HERE",
-   "color": "#432",
-   "bgcolor": "#653"
-  },
-  {
-   "id": 2,
-   "type": "MarkdownNote",
-   "pos": [
-    0,
-    0
-   ],
-   "size": [
-    400,
-    420
-   ],
-   "flags": {},
-   "order": 2,
-   "mode": 0,
-   "inputs": [],
-   "outputs": [],
-   "properties": {},
-   "widgets_values": [
-    "**IMAGE** (default) or, with **IS VIDEO** on, **VIDEO**.\n\nAny photo or render; for video, results from **4-video**, **6-mattes** or your own footage. The depth keeps the source's size."
+    "**IMAGE** (default) or, with **IS VIDEO** on, **VIDEO**: a still, a render, a frame or a whole clip (from **4-video**, **6-mattes** or your own footage). The depth keeps the source's size.\n\nThe examples are from our sample film *The Cartographer*: the Waystation hall (a deep interior, good for metres) and the lantern alley clip from **4-video**."
    ],
    "title": "Your source",
    "color": "#432",
    "bgcolor": "#653"
   },
   {
-   "id": 3,
+   "id": 2,
    "type": "LoadImage",
    "pos": [
-    430,
+    559,
     0
    ],
    "size": [
-    480,
+    500,
     400
    ],
    "flags": {},
-   "order": 3,
+   "order": 2,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -83,93 +59,23 @@
    ],
    "properties": {
     "Node name for S&R": "LoadImage",
-    "cnr_id": "comfy-core"
+    "cnr_id": "comfy-core",
+    "tp_key": "IMAGE"
    },
    "widgets_values": [
-    "passes_street.jpg",
+    "depthpro_waystation.jpg",
     "image"
    ],
-   "title": "IMAGE",
+   "title": "Load Image - IMAGE: a still",
    "color": "#223322",
    "bgcolor": "#335533"
   },
   {
-   "id": 4,
-   "type": "LoadVideo",
-   "pos": [
-    950,
-    0
-   ],
-   "size": [
-    480,
-    400
-   ],
-   "flags": {},
-   "order": 4,
-   "mode": 0,
-   "inputs": [],
-   "outputs": [
-    {
-     "name": "VIDEO",
-     "type": "VIDEO",
-     "links": [
-      2
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "LoadVideo",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    "depth_clip.mp4",
-    "image"
-   ],
-   "title": "VIDEO",
-   "color": "#223322",
-   "bgcolor": "#335533"
-  },
-  {
-   "id": 5,
-   "type": "PrimitiveBoolean",
-   "pos": [
-    430,
-    440
-   ],
-   "size": [
-    480,
-    70
-   ],
-   "flags": {},
-   "order": 5,
-   "mode": 0,
-   "inputs": [],
-   "outputs": [
-    {
-     "name": "BOOLEAN",
-     "type": "BOOLEAN",
-     "links": [
-      3
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "PrimitiveBoolean",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    false
-   ],
-   "title": "IS VIDEO",
-   "color": "#223322",
-   "bgcolor": "#335533"
-  },
-  {
-   "id": 6,
+   "id": 3,
    "type": "SetNode",
    "pos": [
-    430,
-    550
+    1248,
+    13
    ],
    "size": [
     220,
@@ -178,7 +84,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 6,
+   "order": 3,
    "mode": 0,
    "inputs": [
     {
@@ -207,11 +113,48 @@
    "bgcolor": "#557"
   },
   {
-   "id": 7,
+   "id": 4,
+   "type": "LoadVideo",
+   "pos": [
+    559,
+    598
+   ],
+   "size": [
+    500,
+    300
+   ],
+   "flags": {},
+   "order": 4,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      2
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LoadVideo",
+    "cnr_id": "comfy-core",
+    "tp_key": "VIDEO"
+   },
+   "widgets_values": [
+    "depthpro_alley.mp4",
+    "image"
+   ],
+   "title": "Load Video - VIDEO: a clip (IS VIDEO on)",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 5,
    "type": "SetNode",
    "pos": [
-    950,
-    440
+    1248,
+    611
    ],
    "size": [
     220,
@@ -220,7 +163,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 7,
+   "order": 5,
    "mode": 0,
    "inputs": [
     {
@@ -249,11 +192,47 @@
    "bgcolor": "#555"
   },
   {
-   "id": 8,
+   "id": 6,
+   "type": "PrimitiveBoolean",
+   "pos": [
+    559,
+    1066
+   ],
+   "size": [
+    500,
+    70
+   ],
+   "flags": {},
+   "order": 6,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": [
+      3
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveBoolean",
+    "cnr_id": "comfy-core",
+    "tp_key": "IS_VIDEO"
+   },
+   "widgets_values": [
+    false
+   ],
+   "title": "Boolean - IS VIDEO: off = IMAGE, on = VIDEO",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 7,
    "type": "SetNode",
    "pos": [
-    690,
-    550
+    1248,
+    1079
    ],
    "size": [
     220,
@@ -262,7 +241,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 8,
+   "order": 7,
    "mode": 0,
    "inputs": [
     {
@@ -291,42 +270,42 @@
    "bgcolor": "#744"
   },
   {
-   "id": 9,
+   "id": 8,
    "type": "MarkdownNote",
    "pos": [
     0,
-    720
+    1339
    ],
    "size": [
     400,
-    560
+    640
    ],
    "flags": {},
-   "order": 9,
+   "order": 8,
    "mode": 0,
    "inputs": [],
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "**FOCAL LENGTH**: the lens, as a **35 mm-equivalent** (phones store it in EXIF as *FocalLengthIn35mmFilm*; a 50 mm on full frame is 50). **0** = let the model estimate it. Depth in metres scales with it, so a known lens gives true distances.\n\n**FAR LIMIT**: sky and anything past this many metres (**1000**). In the Z EXR, sky is written as this value (infinity breaks some comp maths); the position pass and point cloud drop points beyond it (very far pixels can come out at absurd distances). 0 = no limit.\n\n**DEPTH MODEL** (a node, not a value): **H** is the sharpest and the default; **S** is ~20× smaller for quick tests. *precision* stays **bf16** (the L model breaks in fp16)."
+    "**FOCAL LENGTH**: the lens as a **35 mm equivalent** (a 50 mm on full frame is 50; phones store it in EXIF as *FocalLengthIn35mmFilm*). **0** = let the model estimate it. Metres scale with it, so a known lens gives true distances.\n\n**FAR LIMIT**: sky and anything past this many metres. In the Z EXR the sky is written as this value; the position pass and point cloud drop points beyond it. 0 = no limit.\n\n**DEPTH MODEL**: **H** is the sharpest (default); **S** is ~20× smaller for quick tests. Keep *precision* **bf16**."
    ],
    "title": "Lens and model",
    "color": "#432",
    "bgcolor": "#653"
   },
   {
-   "id": 10,
+   "id": 9,
    "type": "PrimitiveFloat",
    "pos": [
-    430,
-    720
+    559,
+    1339
    ],
    "size": [
-    480,
-    80
+    500,
+    90
    ],
    "flags": {},
-   "order": 10,
+   "order": 9,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -340,93 +319,22 @@
    ],
    "properties": {
     "Node name for S&R": "PrimitiveFloat",
-    "cnr_id": "comfy-core"
+    "cnr_id": "comfy-core",
+    "tp_key": "FOCAL_LENGTH"
    },
    "widgets_values": [
     0.0
    ],
-   "title": "FOCAL LENGTH (mm, 0 = estimate)",
+   "title": "Float - FOCAL LENGTH: mm, 0 = estimate",
    "color": "#223322",
    "bgcolor": "#335533"
   },
   {
-   "id": 11,
-   "type": "PrimitiveFloat",
-   "pos": [
-    430,
-    840
-   ],
-   "size": [
-    480,
-    80
-   ],
-   "flags": {},
-   "order": 11,
-   "mode": 0,
-   "inputs": [],
-   "outputs": [
-    {
-     "name": "FLOAT",
-     "type": "FLOAT",
-     "links": [
-      5
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "PrimitiveFloat",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    1000.0
-   ],
-   "title": "FAR LIMIT (m)",
-   "color": "#223322",
-   "bgcolor": "#335533"
-  },
-  {
-   "id": 12,
-   "type": "DepthPro2Loader",
-   "pos": [
-    430,
-    960
-   ],
-   "size": [
-    480,
-    130
-   ],
-   "flags": {},
-   "order": 12,
-   "mode": 0,
-   "inputs": [],
-   "outputs": [
-    {
-     "name": "model",
-     "type": "DEPTHPRO2_MODEL",
-     "links": [
-      6
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "DepthPro2Loader",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    "depthpro2-h",
-    "bf16",
-    "auto"
-   ],
-   "title": "DEPTH MODEL",
-   "color": "#223322",
-   "bgcolor": "#335533"
-  },
-  {
-   "id": 13,
+   "id": 10,
    "type": "SetNode",
    "pos": [
-    430,
-    1130
+    1248,
+    1352
    ],
    "size": [
     220,
@@ -435,7 +343,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 13,
+   "order": 10,
    "mode": 0,
    "inputs": [
     {
@@ -464,11 +372,47 @@
    "bgcolor": "#353"
   },
   {
-   "id": 14,
+   "id": 11,
+   "type": "PrimitiveFloat",
+   "pos": [
+    559,
+    1534
+   ],
+   "size": [
+    500,
+    90
+   ],
+   "flags": {},
+   "order": 11,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
+      5
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveFloat",
+    "cnr_id": "comfy-core",
+    "tp_key": "FAR_LIMIT"
+   },
+   "widgets_values": [
+    1000.0
+   ],
+   "title": "Float - FAR LIMIT: metres",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 12,
    "type": "SetNode",
    "pos": [
-    690,
-    1130
+    1248,
+    1547
    ],
    "size": [
     220,
@@ -477,7 +421,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 14,
+   "order": 12,
    "mode": 0,
    "inputs": [
     {
@@ -506,11 +450,49 @@
    "bgcolor": "#353"
   },
   {
-   "id": 15,
+   "id": 13,
+   "type": "DepthPro2Loader",
+   "pos": [
+    559,
+    1729
+   ],
+   "size": [
+    500,
+    130
+   ],
+   "flags": {},
+   "order": 13,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "model",
+     "type": "DEPTHPRO2_MODEL",
+     "links": [
+      6
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "DepthPro2Loader",
+    "cnr_id": "comfy-core",
+    "tp_key": "DEPTH_MODEL"
+   },
+   "widgets_values": [
+    "depthpro2-h",
+    "bf16",
+    "auto"
+   ],
+   "title": "DepthPro2 Loader - DEPTH MODEL: H sharpest, S fastest",
+   "color": "#223322",
+   "bgcolor": "#335533"
+  },
+  {
+   "id": 14,
    "type": "SetNode",
    "pos": [
-    430,
-    1180
+    1248,
+    1742
    ],
    "size": [
     220,
@@ -519,7 +501,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 15,
+   "order": 14,
    "mode": 0,
    "inputs": [
     {
@@ -548,11 +530,11 @@
    "bgcolor": "#555"
   },
   {
-   "id": 16,
+   "id": 15,
    "type": "GetNode",
    "pos": [
-    0,
-    1440
+    1872,
+    351
    ],
    "size": [
     220,
@@ -561,7 +543,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 16,
+   "order": 15,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -585,11 +567,11 @@
    "bgcolor": "#557"
   },
   {
-   "id": 17,
+   "id": 16,
    "type": "GetNode",
    "pos": [
-    0,
-    1490
+    1872,
+    416
    ],
    "size": [
     220,
@@ -598,7 +580,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 17,
+   "order": 16,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -622,11 +604,11 @@
    "bgcolor": "#555"
   },
   {
-   "id": 18,
+   "id": 17,
    "type": "GetNode",
    "pos": [
-    0,
-    1540
+    1872,
+    481
    ],
    "size": [
     220,
@@ -635,7 +617,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 18,
+   "order": 17,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -659,11 +641,11 @@
    "bgcolor": "#744"
   },
   {
-   "id": 19,
+   "id": 18,
    "type": "GetNode",
    "pos": [
-    0,
-    1590
+    1872,
+    546
    ],
    "size": [
     220,
@@ -672,7 +654,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 19,
+   "order": 18,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -696,11 +678,11 @@
    "bgcolor": "#555"
   },
   {
-   "id": 20,
+   "id": 19,
    "type": "GetNode",
    "pos": [
-    0,
-    1640
+    1872,
+    611
    ],
    "size": [
     220,
@@ -709,7 +691,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 20,
+   "order": 19,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -733,18 +715,18 @@
    "bgcolor": "#353"
   },
   {
-   "id": 21,
+   "id": 20,
    "type": "GetVideoComponents",
    "pos": [
-    260,
-    1440
+    2223,
+    351
    ],
    "size": [
-    340,
+    380,
     140
    ],
    "flags": {},
-   "order": 21,
+   "order": 20,
    "mode": 0,
    "inputs": [
     {
@@ -787,21 +769,21 @@
     "cnr_id": "comfy-core"
    },
    "widgets_values": [],
-   "title": "Video → frames"
+   "title": "Get Video Components - video → frames"
   },
   {
-   "id": 22,
+   "id": 21,
    "type": "ComfySwitchNode",
    "pos": [
-    260,
-    1620
+    2223,
+    585
    ],
    "size": [
-    340,
+    380,
     100
    ],
    "flags": {},
-   "order": 22,
+   "order": 21,
    "mode": 0,
    "inputs": [
     {
@@ -842,21 +824,21 @@
    "widgets_values": [
     false
    ],
-   "title": "IS VIDEO? frames : image"
+   "title": "If/Else Switch - IS VIDEO? frames : image"
   },
   {
-   "id": 23,
+   "id": 22,
    "type": "DepthPro2Video",
    "pos": [
-    260,
-    1760
+    2223,
+    767
    ],
    "size": [
-    340,
+    380,
     260
    ],
    "flags": {},
-   "order": 23,
+   "order": 22,
    "mode": 0,
    "inputs": [
     {
@@ -920,14 +902,14 @@
     0.0,
     0
    ],
-   "title": "Depth Pro 2 (frames together)"
+   "title": "DepthPro2 Video Depth - depth, 16 frames at a time"
   },
   {
-   "id": 24,
+   "id": 23,
    "type": "SetNode",
    "pos": [
-    260,
-    2060
+    2223,
+    1157
    ],
    "size": [
     220,
@@ -936,7 +918,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 24,
+   "order": 23,
    "mode": 0,
    "inputs": [
     {
@@ -965,11 +947,11 @@
    "bgcolor": "#555"
   },
   {
-   "id": 25,
+   "id": 24,
    "type": "SetNode",
    "pos": [
-    520,
-    2060
+    2483,
+    1157
    ],
    "size": [
     220,
@@ -978,7 +960,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 25,
+   "order": 24,
    "mode": 0,
    "inputs": [
     {
@@ -1007,11 +989,11 @@
    "bgcolor": "#557"
   },
   {
-   "id": 26,
+   "id": 25,
    "type": "SetNode",
    "pos": [
-    260,
-    2110
+    2223,
+    1222
    ],
    "size": [
     220,
@@ -1020,7 +1002,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 26,
+   "order": 25,
    "mode": 0,
    "inputs": [
     {
@@ -1049,11 +1031,11 @@
    "bgcolor": "#555"
   },
   {
-   "id": 27,
+   "id": 26,
    "type": "SetNode",
    "pos": [
-    520,
-    2110
+    2483,
+    1222
    ],
    "size": [
     220,
@@ -1062,7 +1044,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 27,
+   "order": 26,
    "mode": 0,
    "inputs": [
     {
@@ -1091,11 +1073,11 @@
    "bgcolor": "#353"
   },
   {
-   "id": 28,
+   "id": 27,
    "type": "SetNode",
    "pos": [
-    260,
-    2160
+    2223,
+    1287
    ],
    "size": [
     220,
@@ -1104,7 +1086,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 28,
+   "order": 27,
    "mode": 0,
    "inputs": [
     {
@@ -1133,11 +1115,35 @@
    "bgcolor": "#555"
   },
   {
+   "id": 28,
+   "type": "MarkdownNote",
+   "pos": [
+    1872,
+    0
+   ],
+   "size": [
+    650,
+    220
+   ],
+   "flags": {},
+   "order": 28,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**Depth Pro 2 Video** looks at 16 frames at a time (4 shared between windows) with **one focal length** for the whole clip, so the depth doesn't flicker. A still is a one-frame video, so the same node serves both; IS VIDEO only picks the frames."
+   ],
+   "title": "What happens here",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
    "id": 29,
    "type": "GetNode",
    "pos": [
-    860,
-    1440
+    3107,
+    351
    ],
    "size": [
     220,
@@ -1175,8 +1181,8 @@
    "id": 30,
    "type": "GetNode",
    "pos": [
-    860,
-    1490
+    3107,
+    416
    ],
    "size": [
     220,
@@ -1213,8 +1219,8 @@
    "id": 31,
    "type": "GetNode",
    "pos": [
-    860,
-    1540
+    3107,
+    481
    ],
    "size": [
     220,
@@ -1251,8 +1257,8 @@
    "id": 32,
    "type": "GetNode",
    "pos": [
-    860,
-    1590
+    3107,
+    546
    ],
    "size": [
     220,
@@ -1262,43 +1268,6 @@
     "collapsed": true
    },
    "order": 32,
-   "mode": 0,
-   "inputs": [],
-   "outputs": [
-    {
-     "name": "*",
-     "type": "*",
-     "links": [
-      32
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "GetNode",
-    "aux_id": "kijai/ComfyUI-KJNodes"
-   },
-   "widgets_values": [
-    "FRAMES"
-   ],
-   "title": "Get_FRAMES",
-   "color": "#333",
-   "bgcolor": "#555"
-  },
-  {
-   "id": 33,
-   "type": "GetNode",
-   "pos": [
-    860,
-    1640
-   ],
-   "size": [
-    220,
-    60
-   ],
-   "flags": {
-    "collapsed": true
-   },
-   "order": 33,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -1322,18 +1291,18 @@
    "bgcolor": "#555"
   },
   {
-   "id": 34,
+   "id": 33,
    "type": "DepthPro2SaveFloat",
    "pos": [
-    1120,
-    1440
+    3458,
+    351
    ],
    "size": [
     380,
     170
    ],
    "flags": {},
-   "order": 34,
+   "order": 33,
    "mode": 0,
    "inputs": [
     {
@@ -1368,21 +1337,21 @@
     "exr",
     1000.0
    ],
-   "title": "Z depth EXR (metres)"
+   "title": "DepthPro2 Save Float Depth - Z depth EXR (metres, channel Z)"
   },
   {
-   "id": 35,
+   "id": 34,
    "type": "DepthPro2PositionPass",
    "pos": [
-    1120,
-    1650
+    3458,
+    624
    ],
    "size": [
     380,
     170
    ],
    "flags": {},
-   "order": 35,
+   "order": 34,
    "mode": 0,
    "inputs": [
     {
@@ -1433,21 +1402,21 @@
     0.0,
     0.0
    ],
-   "title": "Position pass (X, Y, Z)"
+   "title": "DepthPro2 Position Pass - position: X, Y, Z of every pixel"
   },
   {
-   "id": 36,
+   "id": 35,
    "type": "SaveImageAdvanced",
    "pos": [
-    1120,
-    1860
+    3458,
+    897
    ],
    "size": [
     380,
     300
    ],
    "flags": {},
-   "order": 36,
+   "order": 35,
    "mode": 0,
    "inputs": [
     {
@@ -1473,21 +1442,21 @@
     "32-bit float",
     "linear"
    ],
-   "title": "Position EXR (32-bit, metres)"
+   "title": "Save Image (Advanced) - position EXR (32-bit, metres)"
   },
   {
-   "id": 37,
+   "id": 36,
    "type": "DepthPro2Colorize",
    "pos": [
-    1120,
-    2200
+    4004,
+    351
    ],
    "size": [
     380,
     90
    ],
    "flags": {},
-   "order": 37,
+   "order": 36,
    "mode": 0,
    "inputs": [
     {
@@ -1501,7 +1470,7 @@
      "name": "depth_color",
      "type": "IMAGE",
      "links": [
-      36
+      30
      ]
     }
    ],
@@ -1512,21 +1481,21 @@
    "widgets_values": [
     "turbo"
    ],
-   "title": "Colour preview"
+   "title": "DepthPro2 Colorize Depth - a colour view (near = red)"
   },
   {
-   "id": 38,
+   "id": 37,
    "type": "MaskToImage",
    "pos": [
-    1120,
-    2330
+    4004,
+    520
    ],
    "size": [
     380,
     50
    ],
    "flags": {},
-   "order": 38,
+   "order": 37,
    "mode": 0,
    "inputs": [
     {
@@ -1540,261 +1509,23 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      37
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "MaskToImage",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [],
-   "title": "Sky mask as image"
-  },
-  {
-   "id": 39,
-   "type": "ImageFromBatch",
-   "pos": [
-    1540,
-    1440
-   ],
-   "size": [
-    340,
-    100
-   ],
-   "flags": {},
-   "order": 39,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "image",
-     "type": "IMAGE",
-     "link": 28
-    }
-   ],
-   "outputs": [
-    {
-     "name": "IMAGE",
-     "type": "IMAGE",
-     "links": [
-      33
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "ImageFromBatch",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    0,
-    1
-   ],
-   "title": "First frame: position"
-  },
-  {
-   "id": 40,
-   "type": "MaskToImage",
-   "pos": [
-    1540,
-    1580
-   ],
-   "size": [
-    340,
-    50
-   ],
-   "flags": {},
-   "order": 40,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "mask",
-     "type": "MASK",
-     "link": 29
-    }
-   ],
-   "outputs": [
-    {
-     "name": "IMAGE",
-     "type": "IMAGE",
-     "links": [
-      30
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "MaskToImage",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [],
-   "title": "valid → image"
-  },
-  {
-   "id": 41,
-   "type": "ImageFromBatch",
-   "pos": [
-    1540,
-    1670
-   ],
-   "size": [
-    340,
-    100
-   ],
-   "flags": {},
-   "order": 41,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "image",
-     "type": "IMAGE",
-     "link": 30
-    }
-   ],
-   "outputs": [
-    {
-     "name": "IMAGE",
-     "type": "IMAGE",
-     "links": [
       31
      ]
     }
    ],
    "properties": {
-    "Node name for S&R": "ImageFromBatch",
+    "Node name for S&R": "MaskToImage",
     "cnr_id": "comfy-core"
    },
-   "widgets_values": [
-    0,
-    1
-   ],
-   "title": "First frame: valid"
+   "widgets_values": [],
+   "title": "Convert Mask to Image - sky mask as an image"
   },
   {
-   "id": 42,
-   "type": "ImageToMask",
-   "pos": [
-    1540,
-    1810
-   ],
-   "size": [
-    340,
-    80
-   ],
-   "flags": {},
-   "order": 42,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "image",
-     "type": "IMAGE",
-     "link": 31
-    }
-   ],
-   "outputs": [
-    {
-     "name": "MASK",
-     "type": "MASK",
-     "links": [
-      34
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "ImageToMask",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    "red"
-   ],
-   "title": "→ mask"
-  },
-  {
-   "id": 43,
-   "type": "ImageFromBatch",
-   "pos": [
-    1540,
-    1930
-   ],
-   "size": [
-    340,
-    100
-   ],
-   "flags": {},
-   "order": 43,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "image",
-     "type": "IMAGE",
-     "link": 32
-    }
-   ],
-   "outputs": [
-    {
-     "name": "IMAGE",
-     "type": "IMAGE",
-     "links": [
-      35
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "ImageFromBatch",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    0,
-    1
-   ],
-   "title": "First frame: colour"
-  },
-  {
-   "id": 44,
-   "type": "DepthPro2SavePLY",
-   "pos": [
-    1540,
-    2070
-   ],
-   "size": [
-    340,
-    120
-   ],
-   "flags": {},
-   "order": 44,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "position",
-     "type": "IMAGE",
-     "link": 33
-    },
-    {
-     "name": "valid",
-     "type": "MASK",
-     "link": 34
-    },
-    {
-     "name": "image",
-     "type": "IMAGE",
-     "link": 35,
-     "shape": 7
-    }
-   ],
-   "outputs": [],
-   "properties": {
-    "Node name for S&R": "DepthPro2SavePLY",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    "depthpro/points"
-   ],
-   "title": "Point cloud (PLY)"
-  },
-  {
-   "id": 45,
+   "id": 38,
    "type": "SetNode",
    "pos": [
-    1540,
-    2230
+    4004,
+    650
    ],
    "size": [
     220,
@@ -1803,13 +1534,97 @@
    "flags": {
     "collapsed": true
    },
-   "order": 45,
+   "order": 38,
    "mode": 0,
    "inputs": [
     {
      "name": "IMAGE",
      "type": "IMAGE",
-     "link": 36
+     "link": 28
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "POSITION"
+   },
+   "widgets_values": [
+    "POSITION"
+   ],
+   "title": "Set_POSITION",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 39,
+   "type": "SetNode",
+   "pos": [
+    4264,
+    650
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 39,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "link": 29
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "VALID"
+   },
+   "widgets_values": [
+    "VALID"
+   ],
+   "title": "Set_VALID",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 40,
+   "type": "SetNode",
+   "pos": [
+    4004,
+    715
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 40,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 30
     }
    ],
    "outputs": [
@@ -1832,11 +1647,11 @@
    "bgcolor": "#557"
   },
   {
-   "id": 46,
+   "id": 41,
    "type": "SetNode",
    "pos": [
-    1540,
-    2280
+    4264,
+    715
    ],
    "size": [
     220,
@@ -1845,13 +1660,13 @@
    "flags": {
     "collapsed": true
    },
-   "order": 46,
+   "order": 41,
    "mode": 0,
    "inputs": [
     {
      "name": "IMAGE",
      "type": "IMAGE",
-     "link": 37
+     "link": 31
     }
    ],
    "outputs": [
@@ -1874,11 +1689,35 @@
    "bgcolor": "#557"
   },
   {
-   "id": 47,
+   "id": 42,
+   "type": "MarkdownNote",
+   "pos": [
+    3107,
+    0
+   ],
+   "size": [
+    1070.0,
+    220
+   ],
+   "flags": {},
+   "order": 42,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**The EXRs**: *Save Float* writes the metres to channel **Z**, with the focal length in the header (sky = FAR LIMIT, since infinity breaks comp maths). The **position pass** turns depth + focal length into every pixel's X, Y, Z (a pinhole camera), 32-bit, linear."
+   ],
+   "title": "What happens here",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 43,
    "type": "GetNode",
    "pos": [
-    1520,
-    0
+    4888,
+    351
    ],
    "size": [
     220,
@@ -1887,7 +1726,81 @@
    "flags": {
     "collapsed": true
    },
-   "order": 47,
+   "order": 43,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      32
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "POSITION"
+   ],
+   "title": "Get_POSITION",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 44,
+   "type": "GetNode",
+   "pos": [
+    4888,
+    416
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 44,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": [
+      33
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "VALID"
+   ],
+   "title": "Get_VALID",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 45,
+   "type": "GetNode",
+   "pos": [
+    4888,
+    481
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 45,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -1895,7 +1808,7 @@
      "name": "*",
      "type": "*",
      "links": [
-      38
+      36
      ]
     }
    ],
@@ -1911,11 +1824,273 @@
    "bgcolor": "#555"
   },
   {
+   "id": 46,
+   "type": "ImageFromBatch",
+   "pos": [
+    5239,
+    351
+   ],
+   "size": [
+    360,
+    100
+   ],
+   "flags": {},
+   "order": 46,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 32
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      37
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageFromBatch",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    0,
+    1
+   ],
+   "title": "Get Image from Batch - first frame: position"
+  },
+  {
+   "id": 47,
+   "type": "MaskToImage",
+   "pos": [
+    5239,
+    533
+   ],
+   "size": [
+    360,
+    50
+   ],
+   "flags": {},
+   "order": 47,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "mask",
+     "type": "MASK",
+     "link": 33
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      34
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "MaskToImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Convert Mask to Image - valid → image"
+  },
+  {
    "id": 48,
+   "type": "ImageFromBatch",
+   "pos": [
+    5239,
+    650
+   ],
+   "size": [
+    360,
+    100
+   ],
+   "flags": {},
+   "order": 48,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 34
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      35
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageFromBatch",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    0,
+    1
+   ],
+   "title": "Get Image from Batch - first frame: valid"
+  },
+  {
+   "id": 49,
+   "type": "ImageToMask",
+   "pos": [
+    5239,
+    832
+   ],
+   "size": [
+    360,
+    80
+   ],
+   "flags": {},
+   "order": 49,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 35
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": [
+      38
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageToMask",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "red"
+   ],
+   "title": "Convert Image to Mask - → mask"
+  },
+  {
+   "id": 50,
+   "type": "ImageFromBatch",
+   "pos": [
+    5239,
+    988
+   ],
+   "size": [
+    360,
+    100
+   ],
+   "flags": {},
+   "order": 50,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 36
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      39
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageFromBatch",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    0,
+    1
+   ],
+   "title": "Get Image from Batch - first frame: colour"
+  },
+  {
+   "id": 51,
+   "type": "DepthPro2SavePLY",
+   "pos": [
+    5239,
+    1170
+   ],
+   "size": [
+    360,
+    120
+   ],
+   "flags": {},
+   "order": 51,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "position",
+     "type": "IMAGE",
+     "link": 37
+    },
+    {
+     "name": "valid",
+     "type": "MASK",
+     "link": 38
+    },
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 39,
+     "shape": 7
+    }
+   ],
+   "outputs": [],
+   "properties": {
+    "Node name for S&R": "DepthPro2SavePLY",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "depthpro/points"
+   ],
+   "title": "DepthPro2 Save PLY - point cloud (PLY, coloured)"
+  },
+  {
+   "id": 52,
+   "type": "MarkdownNote",
+   "pos": [
+    4888,
+    0
+   ],
+   "size": [
+    630,
+    220
+   ],
+   "flags": {},
+   "order": 52,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**Point cloud**: the first frame's positions, coloured by your image, as a PLY. Points past FAR LIMIT are dropped. Open it in Blender (*File → Import → Stanford PLY*), Houdini or MeshLab."
+   ],
+   "title": "What happens here",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 53,
    "type": "GetNode",
    "pos": [
-    1520,
-    50
+    6045,
+    0
    ],
    "size": [
     220,
@@ -1924,7 +2099,44 @@
    "flags": {
     "collapsed": true
    },
-   "order": 48,
+   "order": 53,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "*",
+     "type": "*",
+     "links": [
+      40
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FRAMES"
+   ],
+   "title": "Get_FRAMES",
+   "color": "#333",
+   "bgcolor": "#555"
+  },
+  {
+   "id": 54,
+   "type": "GetNode",
+   "pos": [
+    6045,
+    65
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 54,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -1932,8 +2144,8 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      39,
-      41
+      41,
+      43
      ]
     }
    ],
@@ -1949,11 +2161,11 @@
    "bgcolor": "#557"
   },
   {
-   "id": 49,
+   "id": 55,
    "type": "GetNode",
    "pos": [
-    1520,
-    620
+    6045,
+    988
    ],
    "size": [
     220,
@@ -1962,7 +2174,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 49,
+   "order": 55,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -1970,7 +2182,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      42
+      44
      ]
     }
    ],
@@ -1986,11 +2198,11 @@
    "bgcolor": "#557"
   },
   {
-   "id": 50,
+   "id": 56,
    "type": "GetNode",
    "pos": [
-    1520,
-    670
+    6045,
+    1053
    ],
    "size": [
     220,
@@ -1999,7 +2211,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 50,
+   "order": 56,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -2007,7 +2219,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      43
+      45
      ]
     }
    ],
@@ -2023,29 +2235,29 @@
    "bgcolor": "#557"
   },
   {
-   "id": 51,
+   "id": 57,
    "type": "ImageStitch",
    "pos": [
-    1780,
+    6396,
     0
    ],
    "size": [
-    300,
+    320,
     170
    ],
    "flags": {},
-   "order": 51,
+   "order": 57,
    "mode": 0,
    "inputs": [
     {
      "name": "image1",
      "type": "IMAGE",
-     "link": 38
+     "link": 40
     },
     {
      "name": "image2",
      "type": "IMAGE",
-     "link": 39,
+     "link": 41,
      "shape": 7
     }
    ],
@@ -2054,7 +2266,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      40
+      42
      ]
     }
    ],
@@ -2068,93 +2280,21 @@
     0,
     "white"
    ],
-   "title": "Source | depth"
+   "title": "Stitch Images - your image | depth"
   },
   {
-   "id": 52,
+   "id": 58,
    "type": "PreviewImage",
    "pos": [
-    2120,
+    6864,
     0
    ],
    "size": [
-    700,
-    560
+    900,
+    700
    ],
    "flags": {},
-   "order": 52,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "images",
-     "type": "IMAGE",
-     "link": 40
-    }
-   ],
-   "outputs": [
-    {
-     "name": "images",
-     "type": "IMAGE",
-     "links": null
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "PreviewImage",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [],
-   "title": "SOURCE | DEPTH (near = red)"
-  },
-  {
-   "id": 53,
-   "type": "SaveImage",
-   "pos": [
-    1780,
-    620
-   ],
-   "size": [
-    330,
-    330
-   ],
-   "flags": {},
-   "order": 53,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "images",
-     "type": "IMAGE",
-     "link": 41
-    }
-   ],
-   "outputs": [
-    {
-     "name": "images",
-     "type": "IMAGE",
-     "links": null
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "SaveImage",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    "depthpro/color/depth"
-   ],
-   "title": "Colour depth (saved)"
-  },
-  {
-   "id": 54,
-   "type": "SaveImage",
-   "pos": [
-    2130,
-    620
-   ],
-   "size": [
-    330,
-    330
-   ],
-   "flags": {},
-   "order": 54,
+   "order": 58,
    "mode": 0,
    "inputs": [
     {
@@ -2171,27 +2311,25 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "SaveImage",
+    "Node name for S&R": "PreviewImage",
     "cnr_id": "comfy-core"
    },
-   "widgets_values": [
-    "depthpro/grey/depth"
-   ],
-   "title": "Grey depth, white = near (saved)"
+   "widgets_values": [],
+   "title": "Preview Image - your image | depth (near = red)"
   },
   {
-   "id": 55,
+   "id": 59,
    "type": "SaveImage",
    "pos": [
-    2480,
-    620
+    6396,
+    988
    ],
    "size": [
-    330,
-    330
+    400,
+    360
    ],
    "flags": {},
-   "order": 55,
+   "order": 59,
    "mode": 0,
    "inputs": [
     {
@@ -2212,79 +2350,249 @@
     "cnr_id": "comfy-core"
    },
    "widgets_values": [
-    "depthpro/sky/sky"
+    "depthpro/color/depth"
    ],
-   "title": "Sky mask (saved)"
+   "title": "Save Image - colour depth (saved)"
   },
   {
-   "id": 56,
-   "type": "MarkdownNote",
+   "id": 60,
+   "type": "SaveImage",
    "pos": [
-    -660,
-    1380
+    6955,
+    988
    ],
    "size": [
-    600,
-    560
+    400,
+    360
    ],
    "flags": {},
-   "order": 56,
+   "order": 60,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 44
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "depthpro/grey/depth"
+   ],
+   "title": "Save Image - grey depth, white = near (saved)"
+  },
+  {
+   "id": 61,
+   "type": "SaveImage",
+   "pos": [
+    7514,
+    988
+   ],
+   "size": [
+    400,
+    360
+   ],
+   "flags": {},
+   "order": 61,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 45
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "depthpro/sky/sky"
+   ],
+   "title": "Save Image - sky mask (saved)"
+  },
+  {
+   "id": 62,
+   "type": "MarkdownNote",
+   "pos": [
+    8372,
+    0
+   ],
+   "size": [
+    560,
+    640
+   ],
+   "flags": {},
+   "order": 62,
    "mode": 0,
    "inputs": [],
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "## Under the hood\n\n- **Depth Pro 2 Video** (community pack *ComfyUI-DepthPro2*) looks at 16 frames at a time (4 shared between windows) and uses **one focal length** for the clip, so depth doesn't flicker. A still is a one-frame video.\n- Outputs: grey depth (white = near), **depth in metres** (its own data type, not an image), the focal length in pixels, and a sky mask.\n- **Save Float** writes the metres to EXR channel *Z*, with the focal length in the header.\n- **Position pass**: every pixel's X, Y, Z from the depth and the focal length (a pinhole camera), saved as a 3-channel EXR. Points past FAR LIMIT are dropped.\n- **Point cloud**: the first frame's positions, coloured by the source, as PLY."
+    "## Next →\n\n- **Defocus or fog in Nuke**: Read `depthpro/z/` (channel Z, metres) → ZDefocus, or a Grade keyed by depth.\n- **Depth fog and depth-guided images in ComfyUI**: **3-passes/use-the-passes**.\n- **Lens defocus with this depth**: the FINISH PANEL in **1-create**, **4-video** and **7-finish/lens-film-finish**.\n- **A matte of one subject instead**: **6-mattes/draw-and-track**."
    ],
-   "title": "Under the hood",
+   "title": "Next →",
    "color": "#432",
    "bgcolor": "#653"
   },
   {
-   "id": 57,
+   "id": 63,
    "type": "MarkdownNote",
    "pos": [
-    -640,
-    2040
+    338,
+    2808
    ],
    "size": [
-    580,
-    760
+    640,
+    800
    ],
    "flags": {},
-   "order": 57,
+   "order": 63,
    "mode": 0,
    "inputs": [],
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "## How this was built\n\nNo ComfyUI template yet: built from the pack's own *v2depth* example. The pack's **Estimate** node treats a batch as unrelated photos; the **Video** node treats it as one shot, so one Video node serves both a still and a clip, and the IS VIDEO switch only chooses the frames.\n\n**The test** (street still, RTX 3090): S, L and H all download on first use (H is 3.5 GB). S and H were sharp; S put the umbrella too far back, H got it right. L returned empty depth with *auto* precision (fp16 overflows), so *precision* is **bf16**.\n\n**Compared with 3-passes/passes**: Depth Anything 3 is faster and fine for AI control; MoGe 3 gives geometry and normals. Depth Pro 2 is the one to hand a compositor: real metres and clean edges.\n\n**Try this**: FOCAL LENGTH 24 vs 85 and compare the Z values; *colormap* gray; DEPTH MODEL S vs H on hair."
+    "## How this was built\n\nNo ComfyUI template yet: built from the pack's own *v2depth* example. The pack's **Estimate** node treats a batch as unrelated photos; the **Video** node treats it as one shot, so one Video node serves both a still and a clip, and IS VIDEO only chooses the frames.\n\n**The test** (RTX 3090): S, L and H download on first use (H is 3.5 GB). S and H were sharp; H placed small things at the right distance where S didn't. L returned empty depth with *auto* precision (fp16 overflows), so *precision* is **bf16**.\n\n**Compared with 3-passes/passes**: that one gives every pass of a still; this one is the depth to hand a compositor: real metres, clean edges, a whole clip without flicker.\n\n**Try this**: FOCAL LENGTH 24 vs 85 and compare the Z values; *colormap* gray; DEPTH MODEL S vs H on hair."
    ],
    "title": "How this was built",
    "color": "#432",
    "bgcolor": "#653"
   },
   {
-   "id": 58,
+   "id": 64,
    "type": "MarkdownNote",
    "pos": [
-    2860,
-    0
+    -936,
+    -78
    ],
    "size": [
-    520,
-    560
+    640,
+    1500
    ],
    "flags": {},
-   "order": 58,
+   "order": 64,
    "mode": 0,
    "inputs": [],
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "## Next →\n\n- **Defocus or fog in Nuke**: Read `depthpro/z/` (channel Z, metres) → ZDefocus, or a Grade keyed by depth.\n- **Depth fog inside ComfyUI**: **3-passes/use-the-passes**.\n- **3D**: open `depthpro/points_*.ply` in Blender (*File → Import → Stanford PLY*).\n- **A matte of one subject instead**: **6-mattes/draw-and-track**.\n\nResults: `output/depthpro/`."
+    "# Depth Pro 2 · metric depth for compositing\n\nApple's **Depth Pro 2** gives depth in **metres**, not just near and far, with the sharpest edges of any depth model in the library (hair, fingers, railings), and it stays steady through a clip.\n\nWhat you get, for a still or every frame of a clip:\n\n- **Z depth EXR** (32-bit float, metres, channel *Z*): ZDefocus, fog, depth mattes in Nuke / Fusion / Resolve.\n- **Position pass EXR** (X, Y, Z in metres, camera space): relight, project, place 3D things.\n- **Sky mask** PNGs: a ready-made holdout.\n- **Point cloud** (PLY, coloured) of the first frame: Blender, Houdini, MeshLab.\n- **Previews**: colour (*turbo*) and grey (white = near).\n\n## Read it left to right\n1. **CONTROL PANEL**: IMAGE or VIDEO, the lens, the model.\n2. **① Depth → ② EXR files → ③ Point cloud → ④ Result**. Files in `output/depthpro/`.\n\nA still takes ~3 s (~10 s the first time); 5 s of video ~45 s, most of it writing two EXRs per frame (model H, RTX 3090).\n\n**License:** Apple Depth Pro 2: Apple sample-code licence for the code and Apple ML research licence for the weights (research use); check before client work.\n\n---\n**Your own version:** this file is rebuilt by `make build`, so use **Workflow → Save As** (e.g. into `my/`) before changing it."
    ],
-   "title": "Next →",
+   "title": "START HERE",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 65,
+   "type": "MarkdownNote",
+   "pos": [
+    1872,
+    1337
+   ],
+   "size": [
+    831,
+    186
+   ],
+   "flags": {},
+   "order": 65,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Get Video Components**: Splits a video into frames, sound and frame rate.\n- **DepthPro2 Video Depth**: Depth for every frame of a video, kept steady from frame to frame.\n- *Wiring* (If/Else Switch): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 04 shows how switches work."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 66,
+   "type": "MarkdownNote",
+   "pos": [
+    3107,
+    1247
+   ],
+   "size": [
+    1000,
+    228
+   ],
+   "flags": {},
+   "order": 66,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **DepthPro2 Save Float Depth**: Saves the depth as float EXR (real metres, for Nuke).\n- **DepthPro2 Position Pass**: Makes a position pass (XYZ per pixel) from depth and focal length.\n- **Save Image (Advanced)**: Saves with format control: 16-bit PNG, EXR (float, for compositing) and so on. *Change:* *format* and bit depth. *Here:* filename prefix depthpro/position/P.\n- **DepthPro2 Colorize Depth**: Shows depth as a colour map, to check it.\n- **Convert Mask to Image**: Shows a mask as a grey picture."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 67,
+   "type": "MarkdownNote",
+   "pos": [
+    4888,
+    1340
+   ],
+   "size": [
+    711,
+    228
+   ],
+   "flags": {},
+   "order": 67,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Get Image from Batch** ×3: Takes one or more pictures (frames) out of a batch. *Here:* batch index 0 · length 1.\n- **Convert Mask to Image**: Shows a mask as a grey picture.\n- **Convert Image to Mask**: Takes one channel of a picture as a mask. *Here:* channel red.\n- **DepthPro2 Save PLY**: Saves a point cloud of the picture."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 68,
+   "type": "MarkdownNote",
+   "pos": [
+    6045,
+    1398
+   ],
+   "size": [
+    1000,
+    186
+   ],
+   "flags": {},
+   "order": 68,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Stitch Images**: Puts two pictures side by side (or stacked): the contact sheets and comparisons.\n- **Save Image** ×3: Saves the picture to ComfyUI's output folder, with the whole workflow inside the PNG (drag it back in to reload). *Change:* *filename_prefix*: the subfolder/name. *Here:* filename prefix depthpro/color/depth.\n- **Preview Image**: Shows the picture without saving it."
+   ],
+   "title": "Nodes in this step",
    "color": "#432",
    "bgcolor": "#653"
   }
@@ -2292,9 +2600,9 @@
  "links": [
   [
    1,
-   3,
+   2,
    0,
-   6,
+   3,
    0,
    "IMAGE"
   ],
@@ -2302,23 +2610,23 @@
    2,
    4,
    0,
-   7,
+   5,
    0,
    "VIDEO"
   ],
   [
    3,
-   5,
+   6,
    0,
-   8,
+   7,
    0,
    "BOOLEAN"
   ],
   [
    4,
-   10,
+   9,
    0,
-   13,
+   10,
    0,
    "FLOAT"
   ],
@@ -2326,111 +2634,111 @@
    5,
    11,
    0,
-   14,
+   12,
    0,
    "FLOAT"
   ],
   [
    6,
-   12,
+   13,
    0,
-   15,
+   14,
    0,
    "DEPTHPRO2_MODEL"
   ],
   [
    7,
-   17,
+   16,
    0,
-   21,
+   20,
    0,
    "VIDEO"
   ],
   [
    8,
-   16,
+   15,
    0,
-   22,
+   21,
    0,
    "IMAGE"
   ],
   [
    9,
-   21,
+   20,
    0,
-   22,
+   21,
    1,
    "IMAGE"
   ],
   [
    10,
-   18,
+   17,
    0,
-   22,
+   21,
    2,
    "BOOLEAN"
   ],
   [
    11,
-   19,
+   18,
    0,
-   23,
+   22,
    0,
    "DEPTHPRO2_MODEL"
   ],
   [
    12,
-   22,
+   21,
    0,
-   23,
+   22,
    1,
    "*"
   ],
   [
    13,
-   20,
+   19,
    0,
-   23,
+   22,
    2,
    "FLOAT"
   ],
   [
    14,
-   22,
+   21,
    0,
-   24,
+   23,
    0,
    "*"
   ],
   [
    15,
-   23,
+   22,
    0,
-   25,
+   24,
    0,
    "IMAGE"
   ],
   [
    16,
-   23,
+   22,
    1,
-   26,
+   25,
    0,
    "DEPTHPRO2_DEPTH"
   ],
   [
    17,
-   23,
+   22,
    2,
-   27,
+   26,
    0,
    "FLOAT"
   ],
   [
    18,
-   23,
+   22,
    3,
-   28,
+   27,
    0,
    "MASK"
   ],
@@ -2438,7 +2746,7 @@
    19,
    29,
    0,
-   34,
+   33,
    0,
    "DEPTHPRO2_DEPTH"
   ],
@@ -2446,7 +2754,7 @@
    20,
    30,
    0,
-   34,
+   33,
    1,
    "FLOAT"
   ],
@@ -2454,7 +2762,7 @@
    21,
    31,
    0,
-   34,
+   33,
    2,
    "FLOAT"
   ],
@@ -2462,7 +2770,7 @@
    22,
    29,
    0,
-   35,
+   34,
    0,
    "DEPTHPRO2_DEPTH"
   ],
@@ -2470,7 +2778,7 @@
    23,
    30,
    0,
-   35,
+   34,
    1,
    "FLOAT"
   ],
@@ -2478,15 +2786,15 @@
    24,
    31,
    0,
-   35,
+   34,
    2,
    "FLOAT"
   ],
   [
    25,
-   35,
+   34,
    0,
-   36,
+   35,
    0,
    "IMAGE"
   ],
@@ -2494,143 +2802,159 @@
    26,
    29,
    0,
-   37,
+   36,
    0,
    "DEPTHPRO2_DEPTH"
   ],
   [
    27,
-   33,
+   32,
    0,
-   38,
+   37,
    0,
    "MASK"
   ],
   [
    28,
-   35,
+   34,
    0,
-   39,
+   38,
    0,
    "IMAGE"
   ],
   [
    29,
-   35,
+   34,
    1,
-   40,
+   39,
    0,
    "MASK"
   ],
   [
    30,
-   40,
+   36,
    0,
-   41,
+   40,
    0,
    "IMAGE"
   ],
   [
    31,
+   37,
+   0,
    41,
    0,
-   42,
-   0,
    "IMAGE"
   ],
   [
    32,
-   32,
-   0,
    43,
-   0,
-   "*"
-  ],
-  [
-   33,
-   39,
-   0,
-   44,
-   0,
-   "IMAGE"
-  ],
-  [
-   34,
-   42,
-   0,
-   44,
-   1,
-   "MASK"
-  ],
-  [
-   35,
-   43,
-   0,
-   44,
-   2,
-   "IMAGE"
-  ],
-  [
-   36,
-   37,
-   0,
-   45,
-   0,
-   "IMAGE"
-  ],
-  [
-   37,
-   38,
    0,
    46,
    0,
    "IMAGE"
   ],
   [
-   38,
+   33,
+   44,
+   0,
    47,
    0,
-   51,
+   "MASK"
+  ],
+  [
+   34,
+   47,
+   0,
+   48,
+   0,
+   "IMAGE"
+  ],
+  [
+   35,
+   48,
+   0,
+   49,
+   0,
+   "IMAGE"
+  ],
+  [
+   36,
+   45,
+   0,
+   50,
    0,
    "*"
   ],
   [
-   39,
-   48,
+   37,
+   46,
+   0,
+   51,
+   0,
+   "IMAGE"
+  ],
+  [
+   38,
+   49,
    0,
    51,
    1,
+   "MASK"
+  ],
+  [
+   39,
+   50,
+   0,
+   51,
+   2,
    "IMAGE"
   ],
   [
    40,
-   51,
+   53,
    0,
-   52,
+   57,
    0,
-   "IMAGE"
+   "*"
   ],
   [
    41,
-   48,
+   54,
    0,
-   53,
-   0,
+   57,
+   1,
    "IMAGE"
   ],
   [
    42,
-   49,
+   57,
    0,
-   54,
+   58,
    0,
    "IMAGE"
   ],
   [
    43,
-   50,
+   54,
    0,
+   59,
+   0,
+   "IMAGE"
+  ],
+  [
+   44,
    55,
+   0,
+   60,
+   0,
+   "IMAGE"
+  ],
+  [
+   45,
+   56,
+   0,
+   61,
    0,
    "IMAGE"
   ]
@@ -2638,12 +2962,12 @@
  "groups": [
   {
    "id": 1,
-   "title": "① Source",
+   "title": "CONTROL PANEL · everything you change is here",
    "bounding": [
     -30,
     -90,
-    1490,
-    700
+    1528,
+    2099
    ],
    "color": "#3f789e",
    "font_size": 28,
@@ -2651,51 +2975,51 @@
   },
   {
    "id": 2,
-   "title": "② Lens",
+   "title": "① Depth (Depth Pro 2)",
    "bounding": [
-    -30,
-    630,
-    970,
-    680
+    1842,
+    -90,
+    891,
+    1643
    ],
-   "color": "#3f789e",
+   "color": "#2e6b6b",
    "font_size": 28,
    "flags": {}
   },
   {
    "id": 3,
-   "title": "Depth · Depth Pro 2",
+   "title": "② EXR files: Z depth and position",
    "bounding": [
-    -30,
-    1350,
-    800,
-    870
+    3077,
+    -90,
+    1437,
+    1595
    ],
-   "color": "#444",
+   "color": "#2e6b6b",
    "font_size": 28,
    "flags": {}
   },
   {
    "id": 4,
-   "title": "Exports · EXR, point cloud",
+   "title": "③ Point cloud",
    "bounding": [
-    830,
-    1350,
-    1080,
-    1060
+    4858,
+    -90,
+    771,
+    1688
    ],
-   "color": "#444",
+   "color": "#2e6b6b",
    "font_size": 28,
    "flags": {}
   },
   {
    "id": 5,
-   "title": "③ Results (EXR and PLY files are in output/depthpro/)",
+   "title": "④ Result (the EXR and PLY files are in output/depthpro/)",
    "bounding": [
-    1490,
+    6015,
     -90,
-    1360,
-    1070
+    1929,
+    1704
    ],
    "color": "#8A8",
    "font_size": 28,

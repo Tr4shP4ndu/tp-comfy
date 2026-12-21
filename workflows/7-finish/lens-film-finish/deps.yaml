@@ -1,0 +1,23 @@
+# Lens and film finish on your own image or clip: Depth Pro 2 depth, Realistic Bokeh defocus (round or anamorphic,
+# focused on the main subject or a point), ER VFX lens effects, glow, flares, per-frame grain and a cinema crop. ~1.3 GB.
+# Depth Pro 2's weights (Apple ML research licence) download on first use.
+
+nodes:
+  - https://github.com/kijai/ComfyUI-KJNodes
+  # Depth Pro 2: depth for the defocus (downloads its weights on first use)
+  - https://github.com/StanShumsky/ComfyUI-DepthPro2
+  # Realistic Bokeh: depth-driven defocus, round or anamorphic (MIT)
+  - https://github.com/marcsole96/ComfyUI-RealisticBokeh
+  # ER VFX Nodepack: lens effects, glow, flares, film grain (MIT)
+  - https://github.com/esperandoelrender/ComfyUI-ER-VFX-Nodepack
+
+models:
+  background_removal:
+    # BiRefNet v2: finds the main subject (FOCUS Main subject)
+    - url: https://huggingface.co/Comfy-Org/BiRefNet-v2/resolve/main/background_removal/birefnet_v2_dis5k_bf16.safetensors
+      name: birefnet_v2_dis5k_bf16.safetensors
+
+# The sample files, copied into data/input
+inputs:
+  - assets/finish_image.jpg
+  - assets/finish_clip.mp4

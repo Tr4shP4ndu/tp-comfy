@@ -1,8 +1,8 @@
 """3-passes: utility passes for VFX and AI (depth, geometry/normals, lines, pose, segmentation, Marigold normals/albedo)."""
-from wf import G_HOOD, G_RESULT, G_STEP, USER, WORKFLOWS, Graph, add_teaching_notes, hf
+from blocks import (G_FLOW, MATH1, body_step, combo, defaults, depth_loader, flow_note, helper_row, helper_text, house_workflow, lookup, prompt_step, qwen21_loaders,
+                    models_hood, shot_hood, str_sockets)
+from wf import G_RESULT, WORKFLOWS, hf
 
-STREET = "passes_street.jpg"
-G_PASS = "#3f7f7f"
 
 
 def save_png(g, pos, name, size=(440, 330), title=None, mode=0):
@@ -16,772 +16,719 @@ def save_exr(g, pos, name, size=(440, 330), mode=0):
                    ("format.input_color_space", "linear")], title=f"{name}.exr (32-bit float, for Nuke)", mode=mode)
 
 
-def build_passes():
-    g = Graph()
-    X, CX = 0, 430
+PASSES_SOURCE = "passes_alley.jpg"
 
-    g.note((-660, -60), (600, 1180), """# Passes · depth, normals, lines, pose, masks
+
+def passes_loaders(g, x, y):
+    dp = g.node("DepthPro2Loader", (x, y), (440, 130), [("model", "depthpro2-h"), ("precision", "bf16"), ("device", "auto")],
+                what="loads Depth Pro 2, depth in metres (downloads on first use)")
+    moge = g.node("LoadMoGeModel", (x, y + 180), (440, 60), [("model_name", "moge_3_vitg_fp16.safetensors")], what="loads MoGe 3, the scene in 3D",
+                  models=hf("Comfy-Org/MoGe", "geometry_estimation/moge_3_vitg_fp16.safetensors", "geometry_estimation"))
+    sam = g.node("CheckpointLoaderSimple", (x, y + 290), (440, 110), [("ckpt_name", "sam3.1_multiplex_fp16.safetensors")],
+                 what="loads SAM 3.1, finds what you name",
+                 models=hf("Comfy-Org/sam3.1", "checkpoints/sam3.1_multiplex_fp16.safetensors", "checkpoints"))
+    mari = g.node("UNETLoader", (x, y + 450), (440, 90), [("unet_name", "qwen_image_edit_2509_int8_convrot.safetensors"), ("weight_dtype", "default")],
+                  what="loads Qwen Edit 2509, Marigold's base (MARIGOLD on only)",
+                  models=hf("Comfy-Org/marigold-v2-0", "diffusion_models/qwen_image_edit_2509_int8_convrot.safetensors", "diffusion_models"))
+    m = [dp, moge, sam, mari, g.set_("DEPTH_MODEL", dp, 0, (x + 470, y + 10)), g.set_("MOGE_MODEL", moge, 0, (x + 470, y + 190)),
+         g.set_("SAM_MODEL", sam, 0, (x + 470, y + 300)), g.set_("SAM_CLIP", sam, 1, (x + 470, y + 350)), g.set_("MARIGOLD_BASE", mari, 0, (x + 470, y + 460))]
+    return m + pose_loaders(g, x, g.bottom(m) + 80)
+
+
+def depth_body(g, x, y, gets):
+    dp = g.node("DepthPro2Estimate", (x, y), (380, 200), defaults("DepthPro2Estimate", estimate_focal_length=True), what="how far away everything is")
+    col = g.node("DepthPro2Colorize", (x, y + 240), (380, 90), [("colormap", "turbo")], what="a colour view (near = red)")
+    png = save_png(g, (x + 420, y), "depth", title="depth.png (grey, white = near)")
+    z = g.node("DepthPro2SaveFloat", (x + 420, y + 380), (440, 170), [("filename_prefix", "passes/depth_z"), ("format", "exr"), ("sky_value", 1000.0)],
+               what="depth_z.exr: metres, channel Z, for Nuke")
+    pv = g.node("PreviewImage", (x + 420, y + 600), (440, 330), [], what="colour view")
+    g.link(gets["DEPTH_MODEL"], 0, dp, "model")
+    g.link(gets["IMAGE"], 0, dp, "image")
+    g.link(dp, 1, col, "depth")
+    g.link(dp, 0, png, "images")
+    g.link(dp, 1, z, "depth")
+    g.link(dp, 2, z, "focal_length_px", "FLOAT")
+    g.link(col, 0, pv, "images")
+    return [dp, col, png, z, pv, g.set_("DEPTH_GREY", dp, 0, (x, y + 380))]
+
+
+def moge_body(g, x, y, gets):
+    inf = g.node("MoGeInference", (x, y), (380, 230), [("resolution_level", 9), ("fov_x_degrees", 0.0), ("batch_size", 4), ("force_projection", True),
+                                                       ("apply_mask", True), ("refine_steps", 3)], what="the scene in 3D")
+    normals = g.node("MoGeRender", (x, y + 270), (380, 60), [("output", "normal_opengl")], what="normals (OpenGL)")
+    png = save_png(g, (x + 420, y), "normals_moge", title="normals_moge.png")
+    exr = save_exr(g, (x + 420, y + 380), "normals_moge")
+    g.link(gets["MOGE_MODEL"], 0, inf, "moge_model")
+    g.link(gets["IMAGE"], 0, inf, "image")
+    g.link(inf, 0, normals, "moge_geometry")
+    g.link(normals, 0, png, "images")
+    g.link(normals, 0, exr, "images")
+    return [inf, normals, png, exr, g.set_("NORMALS", normals, 0, (x, y + 370))]
+
+
+def lines_pose_body(g, x, y, gets):
+    canny = g.node("Canny", (x, y), (380, 110), [("low_threshold", 0.2), ("high_threshold", 0.5)], what="every edge")
+    resize = g.node("ResizeImageMaskNode", (x, y + 150), (380, 130), [("resize_type", "scale longer dimension"), ("resize_type.longer_size", 1024),
+                                                                      ("scale_method", "area")], what="long side 1024")
+    det = g.node("RTDETR_detect", (x, y + 320), (380, 130), [("threshold", 0.4), ("class_name", "person"), ("max_detections", 10)], what="finds the people")
+    ext = g.node("SDPoseKeypointExtractor", (x, y + 490), (380, 100), [("batch_size", 16)], what="reads each one's pose")
+    draw = g.node("SDPoseDrawKeypoints", (x, y + 630), (380, 250), [("draw_body", True), ("draw_hands", True), ("draw_face", True), ("draw_feet", True),
+                                                                    ("stick_width", 4), ("face_point_size", 2), ("score_threshold", 0.3), ("draw_head", True)],
+                  what="draws the skeletons")
+    lp = save_png(g, (x + 420, y), "lines_canny", title="lines_canny.png")
+    pp = save_png(g, (x + 420, y + 380), "pose_sdpose", title="pose_sdpose.png")
+    g.link(gets["IMAGE"], 0, canny, "image")
+    g.link(gets["IMAGE"], 0, resize, "input")
+    g.link(gets["PERSON_FINDER"], 0, det, "model")
+    g.link(resize, 0, det, "image")
+    g.link(gets["POSE_MODEL"], 0, ext, "model")
+    g.link(gets["POSE_VAE"], 0, ext, "vae")
+    g.link(resize, 0, ext, "image")
+    g.link(det, 0, ext, "bboxes")
+    g.link(ext, 0, draw, "keypoints")
+    g.link(canny, 0, lp, "images")
+    g.link(draw, 0, pp, "images")
+    return [canny, resize, det, ext, draw, lp, pp, g.set_("LINES", canny, 0, (x, y + 920)), g.set_("POSE", draw, 0, (x + 200, y + 920))]
+
+
+def segment_body(g, x, y, gets):
+    txt = g.node("CLIPTextEncode", (x, y), (380, 100), [("text", "")], what="SEGMENT, for SAM")
+    det = g.node("SAM3_Detect", (x, y + 140), (380, 160), [("threshold", 0.5), ("refine_iterations", 2), ("individual_masks", False)], what="finds it: the mask")
+    as_img = g.node("MaskToImage", (x, y + 340), (380, 50), [], what="mask → image")
+    cut = g.node("JoinImageWithAlpha", (x, y + 430), (380, 70), [], what="cut-out (alpha = mask)")
+    png = save_png(g, (x + 420, y), "mask_sam3", title="mask_sam3.png")
+    cpng = save_png(g, (x + 420, y + 380), "cutout_sam3", title="cutout_sam3.png (RGBA)")
+    g.link(gets["SAM_CLIP"], 0, txt, "clip")
+    g.link(gets["SEGMENT"], 0, txt, "text", "STRING")
+    g.link(gets["SAM_MODEL"], 0, det, "model")
+    g.link(gets["IMAGE"], 0, det, "image")
+    g.link(txt, 0, det, "conditioning")
+    g.link(gets["THRESHOLD"], 0, det, "threshold", "FLOAT")
+    g.link(det, 0, as_img, "mask")
+    g.link(as_img, 0, png, "images")
+    g.link(gets["IMAGE"], 0, cut, "image")
+    g.link(det, 0, cut, "alpha")
+    g.link(cut, 0, cpng, "images")
+    return [txt, det, as_img, cut, png, cpng, g.set_("MASK_IMAGE", as_img, 0, (x, y + 540))]
+
+
+def marigold_body(g, x, y, gets):
+    nodes = []
+    outs = []
+    for k, kind in enumerate(("normals", "albedo")):
+        yy = y + k * 720
+        lora_file = f"marigold_v2_{kind}.safetensors"
+        lora = g.node("LoraLoaderModelOnly", (x, yy), (340, 90), [("lora_name", lora_file), ("strength_model", 1.0)], what=f"Marigold {kind} LoRA",
+                      models=hf("Comfy-Org/marigold-v2-0", f"loras/{lora_file}", "loras"))
+        shift = g.node("ModelSamplingAuraFlow", (x, yy + 130), (340, 80), [("shift", 1.73), ("sampling", "img_to_img_velocity")], what="sampling shift")
+        cond = g.node("ConditioningLoader", (x, yy + 250), (340, 60), [("conditioning_name", f"marigold_v2_{kind}_conditioning.safetensors")],
+                      what=f"the {kind} conditioning (from a file)",
+                      models=hf("Comfy-Org/marigold-v2-0", f"embeddings/marigold_v2_{kind}_conditioning.safetensors", "embeddings"))
+        vae = g.node("VAELoader", (x, yy + 350), (340, 60), [("vae_name", f"marigold_v2_{kind}_vae.safetensors")], what=f"the {kind} VAE",
+                     models=hf("Comfy-Org/marigold-v2-0", f"vae/marigold_v2_{kind}_vae.safetensors", "vae"))
+        enc = g.node("VAEEncode", (x, yy + 450), (340, 50), [], what="your image as a latent")
+        guider = g.node("BasicGuider", (x + 380, yy), (300, 60), [], what="model + conditioning")
+        noise = g.node("DisableNoise", (x + 380, yy + 100), (300, 40), [], what="no random noise")
+        sampler = g.node("KSamplerSelect", (x + 380, yy + 180), (300, 60), [("sampler_name", "euler")], what="euler")
+        sigmas = g.node("ManualSigmas", (x + 380, yy + 280), (300, 80), [("sigmas", "0.5, 0")], what="one step (0.5 → 0)")
+        sca = g.node("SamplerCustomAdvanced", (x + 380, yy + 400), (300, 120), [], what=f"predicts the {kind}")
+        dec = g.node("VAEDecode", (x + 720, yy), (300, 50), [], what="latent → pixels")
+        post = g.node("MarigoldV2PostProcess", (x + 720, yy + 90), (300, 60), [("prediction", kind)], what=f"cleans up the {kind}")
+        g.link(gets["MARIGOLD_BASE"], 0, lora, "model")
+        g.link(lora, 0, shift, "model")
+        g.link(shift, 0, guider, "model")
+        g.link(cond, 0, guider, "conditioning")
+        g.link(gets["IMAGE"], 0, enc, "pixels")
+        g.link(vae, 0, enc, "vae")
+        g.link(noise, 0, sca, "noise")
+        g.link(guider, 0, sca, "guider")
+        g.link(sampler, 0, sca, "sampler")
+        g.link(sigmas, 0, sca, "sigmas")
+        g.link(enc, 0, sca, "latent_image")
+        g.link(sca, 0, dec, "samples")
+        g.link(vae, 0, dec, "vae")
+        g.link(dec, 0, post, "image")
+        nodes += [lora, shift, cond, vae, enc, guider, noise, sampler, sigmas, sca, dec, post]
+        outs.append(post)
+    sx = x + 1060
+    for k, (kind, post) in enumerate(zip(("normals", "albedo"), outs)):
+        yy = y + k * 720
+        sw = g.node("ComfySwitchNode", (sx, yy), (300, 100), [("switch", False)], what=f"MARIGOLD on? {kind} : your image")
+        pv = g.node("PreviewImage", (sx, yy + 140), (440, 380), [], what=f"Marigold {kind} (right-click → Save Image)")
+        g.link(gets["IMAGE"], 0, sw, "on_false")
+        g.link(post, 0, sw, "on_true")
+        g.link(gets["MARIGOLD"], 0, sw, "switch", "BOOLEAN")
+        g.link(sw, 0, pv, "images")
+        nodes += [sw, pv]
+    return nodes
+
+
+def contact_step(g, x, y, num):
+    names = ("IMAGE", "DEPTH_GREY", "NORMALS", "LINES", "POSE", "MASK_IMAGE")
+    gets = [g.get(n, (x, y + i * 50)) for i, n in enumerate(names)]
+    st = lambda d, yy, what: g.node("ImageStitch", (x + 270, yy), (320, 170), [("direction", d), ("match_image_size", True), ("spacing_width", 8),
+                                                                              ("spacing_color", "black")], what=what)
+    a1, a2 = st("right", 0, "image | depth"), st("right", 210, "… | normals")
+    b1, b2 = st("right", 420, "lines | pose"), st("right", 630, "… | mask")
+    both = st("down", 840, "row 1 over row 2")
+    save = g.node("SaveImage", (x + 630, 0), (1000, 760), [("filename_prefix", "passes/contact")], what="every pass at a glance (saved)")
+    g.link(gets[0], 0, a1, "image1")
+    g.link(gets[1], 0, a1, "image2")
+    g.link(a1, 0, a2, "image1")
+    g.link(gets[2], 0, a2, "image2")
+    g.link(gets[3], 0, b1, "image1")
+    g.link(gets[4], 0, b1, "image2")
+    g.link(b1, 0, b2, "image1")
+    g.link(gets[5], 0, b2, "image2")
+    g.link(a2, 0, both, "image1")
+    g.link(b2, 0, both, "image2")
+    g.link(both, 0, save, "images")
+    members = gets + [a1, a2, b1, b2, both, save]
+    g.group(f"{num} Result · all passes at a glance (each one is saved in its own step too)", members, G_RESULT)
+    return members
+
+
+def build_passes():
+    rows = [("Your image", """**SOURCE IMAGE**: any photo, render or frame. The example is Ada in the lantern alley, from our sample film *The Cartographer* (it has a person, depth and strong outlines, so every pass has something to show).
+
+Passes work at any size; the models resize inside and give each pass back at the image's size (pose: long side 1024).""", 520,
+             [("SOURCE_IMAGE", "LoadImage", 420, [("image", PASSES_SOURCE), ("upload", "image")], "the picture to take apart", [("IMAGE", 0)])]),
+            ("What to segment", """**SEGMENT**: one word or a short phrase: *person*, *coat*, *lantern*, *the leather satchel*. SAM 3.1 finds every match and cuts it out.
+
+**THRESHOLD**: lower finds more (and more false hits), higher is stricter.""", 330,
+             [("SEGMENT", "PrimitiveStringMultiline", 110, [("value", "person")], "what SAM cuts out", None),
+              ("THRESHOLD", "PrimitiveFloat", 90, [("value", 0.5)], "0.3 more … 0.7 stricter", None)]),
+            ("Marigold", """**MARIGOLD** on: two extra passes from **Marigold v2**: finer **normals** and the **albedo** (the surface colour without light and shadow, for relighting). It runs Qwen Edit 2509 (20 GB), about 15 s more.
+
+Its two passes show in **⑤** as previews: right-click → *Save Image* to keep them. MoGe's normals in **②** are always saved, as PNG and EXR.""", 330,
+             [("MARIGOLD", "PrimitiveBoolean", 70, [("value", False)], "normals and albedo from Marigold v2", None)])]
+    steps = [
+        body_step("Depth (Depth Pro 2)", """**Depth**: how far away each pixel is, white = near. *Depth Pro 2* measures it in **metres**, with the sharpest edges (hair, fingers): `depth.png` for AI guides and previews, `depth_z.exr` (metres, channel *Z*) for ZDefocus, fog and depth mattes in Nuke.""",
+                  ("IMAGE", "DEPTH_MODEL"), depth_body),
+        body_step("Normals (MoGe 3)", """**Normals**: which way each surface faces, as colour (OpenGL: red = x, green = y, blue = z), from *MoGe 3*'s 3D estimate of the scene. In Nuke or Blender: **relight** the image with new lights. Saved as PNG and 32-bit EXR.""",
+                  ("IMAGE", "MOGE_MODEL"), moge_body),
+        body_step("Lines and pose", """**Lines** (*Canny*): every outline, white on black: for line-guided AI and roto reference. **Pose**: *RT-DETR* finds the people, *SDPose* reads body, hands, face and feet: for pose-guided AI and motion transfer.""",
+                  ("IMAGE", "POSE_MODEL", "POSE_VAE", "PERSON_FINDER"), lines_pose_body),
+        body_step("Segment (SAM 3.1)", """**Segment**: a mask of whatever you typed in **SEGMENT**, and a cut-out with that mask as alpha: a fast garbage matte or roto start (refine it in **6-mattes**), or where an edit should work (**2-edit/edit**).""",
+                  ("IMAGE", "SEGMENT", "THRESHOLD", "SAM_MODEL", "SAM_CLIP"), segment_body),
+        body_step("Normals and albedo (Marigold v2, MARIGOLD on)", """**Marigold v2** (MARIGOLD on): Qwen Edit 2509 with Marigold's LoRAs predicts **normals** (finer than MoGe's on small detail) and **albedo** (colour without lighting) in one deterministic step each: no random noise, so the same image always gives the same pass. Off, the switches stop here and nothing runs.""",
+                  ("IMAGE", "MARIGOLD", "MARIGOLD_BASE"), marigold_body),
+        contact_step,
+    ]
+    return house_workflow(
+        rows, models_hood(passes_loaders), steps,
+        """# Passes · depth, normals, lines, pose, masks
 
 One image in, the **utility passes** out: the extra images VFX and AI pipelines use to understand a picture's shape, outlines, people and objects.
 
 | Pass | Model | What it's for |
 |---|---|---|
-| **Depth** | Depth Anything 3 | fog, defocus, relight, 2.5D camera moves, depth-guided AI |
-| **Geometry** | MoGe 3 | metric depth, surface normals, a 3D point cloud / mesh |
-| **Lines** | Canny (core) | edges for line-guided AI (ControlNet), roto reference |
-| **Pose** | SDPose | body, hands, face skeleton: motion transfer, pose-guided AI |
-| **Segment** | SAM 3.1 | a mask of anything you name: "person", "umbrella", "car" |
-| **Normals / albedo** | Marigold v2 | relighting: surface direction and colour without lighting |
+| **Depth** | Depth Pro 2 | fog, defocus, depth mattes (metres), depth-guided AI |
+| **Normals** | MoGe 3 | relighting, matching CG to the plate |
+| **Lines** | Canny | line-guided AI, roto reference |
+| **Pose** | SDPose | pose-guided AI, motion transfer |
+| **Segment** | SAM 3.1 | a mask of anything you name |
+| **Normals / albedo** | Marigold v2 | relighting (MARIGOLD on) |
 
-## How to use it
-1. **① Source image**: load your picture (a library result: right-click → swap in *Load Image (from Outputs)*).
-2. **② What to segment**: type the thing SAM should cut out.
-3. Press **Run**. Each pass appears in its own group and is saved to `output/passes/`.
+## Read it left to right
+1. **CONTROL PANEL**: SOURCE IMAGE, what to SEGMENT, MARIGOLD on or off.
+2. **① Depth → ② Normals → ③ Lines and pose → ④ Segment → ⑤ Marigold → ⑥ Result** (all passes on one sheet).
 
-Depth and normals are also written as **32-bit float EXR** (linear) for Nuke / Resolve / Blender.
+Every pass is saved to `output/passes/`; depth and normals also as **32-bit float EXR** (linear) for Nuke / Resolve / Blender. About 20 s for all of them (RTX 3090).""",
+        next_note="""## Next →
 
-**Marigold** is off by default (its model is 20 GB and slower): right-click its group → **Set Group Nodes to Always** to switch it on.""", title="START HERE")
-
-    # ① Source image
-    n1 = g.note((X, 0), (400, 360), """**Source image.** Any photo or render.
-
-- Click **choose file to upload**, or drag an image onto the node.
-- To use a result from another workflow: double-click the canvas → **Load Image (from Outputs)**, and connect it in place of this one.
-
-Passes work at any size; the models resize internally and give the result back at the original size.""", title="Your image")
-    load = g.node("LoadImage", (CX, 0), (520, 420), [("image", STREET), ("upload", "image")], title="SOURCE IMAGE", style=USER)
-    s_img = g.set_("IMAGE", load, 0, (CX, 450))
-    g.group("① Source image", [n1, load, s_img], G_STEP)
-
-    # ② What to segment
-    y = 640
-    n2 = g.note((X, y), (400, 260), """**What to segment.** One word or a short phrase: *person*, *umbrella*, *car*, *the woman's coat*. SAM 3.1 finds every match.
-
-**THRESHOLD**: lower finds more (and more false hits), higher is stricter.""", title="Segmentation prompt")
-    seg = g.node("PrimitiveStringMultiline", (CX, y), (520, 120), [("value", "person")], title="SEGMENT", style=USER)
-    thr = g.node("PrimitiveFloat", (CX, y + 160), (520, 80), [("value", 0.5)], title="THRESHOLD", style=USER)
-    s_seg = g.set_("SEGMENT", seg, 0, (CX, y + 270))
-    s_thr = g.set_("THRESHOLD", thr, 0, (CX + 260, y + 270))
-    g.group("② What to segment", [n2, seg, thr, s_seg, s_thr], G_STEP)
-
-    PX = 1100   # pass groups: two columns
-    COLW = 1500
-
-    def pass_group(col, row_y, title, note_text, build_nodes, h_note=420):
-        x = PX + col * COLW
-        note = g.note((x, row_y), (400, h_note), note_text, title="What it's for")
-        nodes = build_nodes(x + 430, row_y)
-        g.group(title, [note] + nodes, G_PASS)
-
-    # --- Depth Anything 3
-    def depth(x, y):
-        gi = g.get("IMAGE", (x, y))
-        load_m = g.node("LoadDA3Model", (x, y + 50), (340, 90), [("model_name", "depth_anything_3_mono_large.safetensors"), ("weight_dtype", "default")],
-                        models=hf("Comfy-Org/Depth-Anything-3", "geometry_estimation/depth_anything_3_mono_large.safetensors", "geometry_estimation"))
-        inf = g.node("DA3Inference", (x, y + 180), (340, 130), [("resolution", 1008), ("resize_method", "upper_bound_resize"), ("mode", "mono")],
-                     title="Depth Anything 3 (resolution 1008)")
-        rnd = g.node("DA3Render", (x, y + 350), (340, 110), [("output", "depth"), ("output.normalization", "v2_style"), ("output.apply_sky_clip", False)],
-                     title="Render: depth (near = white)")
-        png = save_png(g, (x + 380, y), "depth_da3")
-        exr = save_exr(g, (x + 380, y + 380), "depth_da3")
-        g.link(load_m, 0, inf, "da3_model")
-        g.link(gi, 0, inf, "image")
-        g.link(inf, 0, rnd, "da3_geometry")
-        g.link(rnd, 0, png, "images")
-        g.link(rnd, 0, exr, "images")
-        return [gi, load_m, inf, rnd, png, exr]
-    pass_group(0, 0, "Depth · Depth Anything 3", """**Depth**: how far each pixel is. White = near, black = far.
-
-In VFX: **fog and atmosphere** (more haze further away), **depth of field** (ZDefocus in Nuke), **relighting** falloff, a **2.5D camera move** (project the image on its own depth).
-
-In AI: a **depth-guided** generation keeps this exact layout while changing everything else (see **3-passes/use-the-passes**).
-
-Depth Anything 3 is fast and sharp. This depth is *relative* (0–1 for the whole frame); for real distances use MoGe below.""", depth)
-
-    # --- MoGe 3
-    def moge(x, y):
-        gi = g.get("IMAGE", (x, y))
-        load_m = g.node("LoadMoGeModel", (x, y + 50), (340, 60), [("model_name", "moge_3_vitg_fp16.safetensors")],
-                        models=hf("Comfy-Org/MoGe", "geometry_estimation/moge_3_vitg_fp16.safetensors", "geometry_estimation"))
-        inf = g.node("MoGeInference", (x, y + 150), (340, 230),
-                     [("resolution_level", 9), ("fov_x_degrees", 0.0), ("batch_size", 4), ("force_projection", True), ("apply_mask", True),
-                      ("refine_steps", 3)], title="MoGe 3 (geometry)")
-        normals = g.node("MoGeRender", (x, y + 420), (340, 60), [("output", "normal_opengl")], title="Render: normals (OpenGL)")
-        mdepth = g.node("MoGeRender", (x, y + 520), (340, 60), [("output", "depth")], title="Render: depth")
-        png = save_png(g, (x + 380, y), "normals_moge")
-        exr = save_exr(g, (x + 380, y + 380), "normals_moge")
-        dexr = save_exr(g, (x + 380, y + 760), "depth_moge")
-        g.link(load_m, 0, inf, "moge_model")
-        g.link(gi, 0, inf, "image")
-        g.link(inf, 0, normals, "moge_geometry")
-        g.link(inf, 0, mdepth, "moge_geometry")
-        g.link(normals, 0, png, "images")
-        g.link(normals, 0, exr, "images")
-        g.link(mdepth, 0, dexr, "images")
-        return [gi, load_m, inf, normals, mdepth, png, exr, dexr]
-    pass_group(1, 0, "Geometry · MoGe 3", """**Geometry**: MoGe 3 estimates the scene in 3D.
-
-- **Normals**: the direction each surface faces, as colour (red = x, green = y, blue = z, OpenGL convention). In Nuke/Blender: **relight** the image with new lights.
-- **Depth**: a second opinion on depth, from the same 3D estimate (normalised 0–1 here, like Depth Anything's).
-
-MoGe's real strength is **3D**: it recovers the camera's field of view and a metric point cloud you can turn into a mesh (**Convert MoGe Point Map to Mesh**, see the *MoGe: Perspective Geometry* template) for camera projection and matching CG to the plate.""", moge)
-
-    # --- Lines + Pose
-    def lines(x, y):
-        gi = g.get("IMAGE", (x, y))
-        canny = g.node("Canny", (x, y + 50), (340, 110), [("low_threshold", 0.2), ("high_threshold", 0.5)], title="Detect Edges (Canny)")
-        png = save_png(g, (x + 380, y), "lines_canny")
-        g.link(gi, 0, canny, "image")
-        g.link(canny, 0, png, "images")
-        return [gi, canny, png]
-    pass_group(0, 1250, "Lines · Canny", """**Lines**: the outlines of everything, as white lines on black.
-
-In AI: **line-guided** generation (ControlNet / IC-LoRA "canny") keeps the drawing and repaints everything else: restyle a shot, turn a sketch into a render.
-
-In VFX: a quick reference for roto and for matching edges.
-
-**low / high threshold**: lower = more, finer lines; higher = only strong edges.""", lines, h_note=360)
-
-    def pose(x, y):
-        gi = g.get("IMAGE", (x, y))
-        ckpt = g.node("CheckpointLoaderSimple", (x, y + 50), (340, 100), [("ckpt_name", "sdpose_wholebody_fp16.safetensors")],
-                      models=hf("Comfy-Org/SDPose", "checkpoints/sdpose_wholebody_fp16.safetensors", "checkpoints"))
-        resize = g.node("ResizeImageMaskNode", (x, y + 190), (340, 130), [("resize_type", "scale longer dimension"), ("resize_type.longer_size", 1024),
-                                                                          ("scale_method", "area")], title="Resize (long side 1024)")
-        det_m = g.node("UNETLoader", (x, y + 800), (340, 90), [("unet_name", "rt_detr_v4-x-hgnet_fp16.safetensors"), ("weight_dtype", "default")],
-                       title="Person detector (RT-DETR v4)",
-                       models=hf("Comfy-Org/SDPose", "diffusion_models/rt_detr_v4-x-hgnet_fp16.safetensors", "diffusion_models"))
-        det = g.node("RTDETR_detect", (x, y + 940), (340, 130), [("threshold", 0.4), ("class_name", "person"), ("max_detections", 10)],
-                     title="Find people (boxes)")
-        ext = g.node("SDPoseKeypointExtractor", (x, y + 360), (340, 100), [("batch_size", 16)])
-        draw = g.node("SDPoseDrawKeypoints", (x, y + 500), (340, 250),
-                      [("draw_body", True), ("draw_hands", True), ("draw_face", True), ("draw_feet", True), ("stick_width", 4),
-                       ("face_point_size", 2), ("score_threshold", 0.5), ("draw_head", True)])
-        png = save_png(g, (x + 380, y), "pose_sdpose")
-        g.link(gi, 0, resize, "input")
-        g.link(ckpt, 0, ext, "model")
-        g.link(ckpt, 2, ext, "vae")
-        g.link(resize, 0, ext, "image")
-        g.link(det_m, 0, det, "model")
-        g.link(resize, 0, det, "image")
-        g.link(det, 0, ext, "bboxes")
-        g.link(ext, 0, draw, "keypoints")
-        g.link(draw, 0, png, "images")
-        return [gi, ckpt, resize, det_m, det, ext, draw, png]
-    pass_group(1, 1250, "Pose · SDPose", """**Pose**: a stick-figure skeleton of every person: body, hands, face and feet (*whole-body*). A detector (RT-DETR) first finds each person, then SDPose reads their pose.
-
-In AI: **pose-guided** generation and **motion transfer**: drive a new character with this pose (Wan Animate, MiniMax H3 ControlNet, LTX IC-LoRA), frame by frame for video.
-
-In VFX: a reference for body tracking and roto.""", pose, h_note=360)
-
-    # --- Segment (SAM 3.1)
-    def segment(x, y):
-        gi = g.get("IMAGE", (x, y))
-        gs = g.get("SEGMENT", (x, y + 50))
-        gt = g.get("THRESHOLD", (x, y + 100))
-        ckpt = g.node("CheckpointLoaderSimple", (x, y + 150), (340, 100), [("ckpt_name", "sam3.1_multiplex_fp16.safetensors")],
-                      models=hf("Comfy-Org/sam3.1", "checkpoints/sam3.1_multiplex_fp16.safetensors", "checkpoints"))
-        txt = g.node("CLIPTextEncode", (x, y + 290), (340, 100), [("text", "")], title="What to find")
-        det = g.node("SAM3_Detect", (x, y + 430), (340, 160), [("threshold", 0.5), ("refine_iterations", 2), ("individual_masks", False)])
-        as_img = g.node("MaskToImage", (x, y + 630), (340, 50), [])
-        cut = g.node("JoinImageWithAlpha", (x, y + 720), (340, 70), [], title="Cut-out (alpha = mask)")
-        png = save_png(g, (x + 380, y), "mask_sam3")
-        cut_png = save_png(g, (x + 380, y + 380), "cutout_sam3", title="cutout_sam3.png (RGBA)")
-        g.link(ckpt, 1, txt, "clip")
-        g.link(gs, 0, txt, "text", "STRING")
-        g.link(ckpt, 0, det, "model")
-        g.link(gi, 0, det, "image")
-        g.link(txt, 0, det, "conditioning")
-        g.link(gt, 0, det, "threshold", "FLOAT")
-        g.link(det, 0, as_img, "mask")
-        g.link(as_img, 0, png, "images")
-        g.link(gi, 0, cut, "image")
-        g.link(det, 0, cut, "alpha")
-        g.link(cut, 0, cut_png, "images")
-        return [gi, gs, gt, ckpt, txt, det, as_img, cut, png, cut_png]
-    pass_group(0, 2600, "Segment · SAM 3.1", """**Segment**: a mask of whatever you typed in **SEGMENT**, plus a cut-out with that mask as alpha.
-
-In VFX: a fast **garbage matte / roto start** (refine edges later in **6-mattes**), isolating an element to grade or replace.
-
-In AI: tells an edit or inpaint exactly **where** to work (see **2-edit/edit**, Masked mode).
-
-SAM 3.1 understands words: *person*, *umbrella*, *traffic light*, *the red car*.""", segment, h_note=400)
-
-    # --- Marigold v2 (muted by default)
-    def marigold(x, y):
-        nodes = []
-        unet = g.node("UNETLoader", (x, y + 50), (340, 90), [("unet_name", "qwen_image_edit_2509_int8_convrot.safetensors"), ("weight_dtype", "default")],
-                      title="Base model (Qwen Edit 2509)", mode=2,
-                      models=hf("Comfy-Org/marigold-v2-0", "diffusion_models/qwen_image_edit_2509_int8_convrot.safetensors", "diffusion_models"))
-        gi = g.get("IMAGE", (x, y))
-        nodes += [gi, unet]
-        for k, kind in enumerate(("normals", "albedo")):
-            yy = y + 180 + k * 700
-            lora_file = {"normals": "marigold_v2_normals.safetensors", "albedo": "marigold_v2_albedo.safetensors"}[kind]
-            lora = g.node("LoraLoaderModelOnly", (x, yy), (340, 90), [("lora_name", lora_file), ("strength_model", 1.0)], title=f"Marigold {kind} LoRA",
-                          mode=2, models=hf("Comfy-Org/marigold-v2-0", f"loras/{lora_file}", "loras"))
-            shift = g.node("ModelSamplingAuraFlow", (x, yy + 130), (340, 80), [("shift", 1.73), ("sampling", "img_to_img_velocity")], mode=2)
-            cond = g.node("ConditioningLoader", (x, yy + 250), (340, 60), [("conditioning_name", f"marigold_v2_{kind}_conditioning.safetensors")], mode=2,
-                          models=hf("Comfy-Org/marigold-v2-0", f"embeddings/marigold_v2_{kind}_conditioning.safetensors", "embeddings"))
-            vae = g.node("VAELoader", (x, yy + 350), (340, 60), [("vae_name", f"marigold_v2_{kind}_vae.safetensors")], mode=2,
-                         models=hf("Comfy-Org/marigold-v2-0", f"vae/marigold_v2_{kind}_vae.safetensors", "vae"))
-            enc = g.node("VAEEncode", (x, yy + 450), (340, 50), [], mode=2)
-            guider = g.node("BasicGuider", (x + 380, yy), (300, 60), [], mode=2)
-            noise = g.node("DisableNoise", (x + 380, yy + 100), (300, 40), [], mode=2)
-            sampler = g.node("KSamplerSelect", (x + 380, yy + 180), (300, 60), [("sampler_name", "euler")], mode=2)
-            sigmas = g.node("ManualSigmas", (x + 380, yy + 280), (300, 80), [("sigmas", "0.5, 0")], title="One step (sigma 0.5 → 0)", mode=2)
-            sca = g.node("SamplerCustomAdvanced", (x + 380, yy + 400), (300, 120), [], mode=2)
-            dec = g.node("VAEDecode", (x + 720, yy), (300, 50), [], mode=2)
-            post = g.node("MarigoldV2PostProcess", (x + 720, yy + 90), (300, 60), [("prediction", kind)], mode=2)
-            png = save_png(g, (x + 720, yy + 190), f"{kind}_marigold", size=(400, 300), mode=2)
-            if kind == "normals":
-                out = save_exr(g, (x + 1140, yy + 190), "normals_marigold", size=(360, 300), mode=2)
-            g.link(unet, 0, lora, "model")
-            g.link(lora, 0, shift, "model")
-            g.link(shift, 0, guider, "model")
-            g.link(cond, 0, guider, "conditioning")
-            g.link(gi, 0, enc, "pixels")
-            g.link(vae, 0, enc, "vae")
-            g.link(noise, 0, sca, "noise")
-            g.link(guider, 0, sca, "guider")
-            g.link(sampler, 0, sca, "sampler")
-            g.link(sigmas, 0, sca, "sigmas")
-            g.link(enc, 0, sca, "latent_image")
-            g.link(sca, 0, dec, "samples")
-            g.link(vae, 0, dec, "vae")
-            g.link(dec, 0, post, "image")
-            g.link(post, 0, png, "images")
-            nodes += [lora, shift, cond, vae, enc, guider, noise, sampler, sigmas, sca, dec, post, png]
-            if kind == "normals":
-                g.link(post, 0, out, "images")
-                nodes.append(out)
-        return nodes
-    pass_group(1, 2600, "Normals & albedo · Marigold v2 (off: right-click → Set Group Nodes to Always)", """**Marigold v2** (off by default: 20 GB model, ~13 s): right-click this group's title → **Set Group Nodes to Always** to switch it on.
-
-- **Normals**: like MoGe's, often finer on small surface detail.
-- **Albedo**: the surface colour *without* light and shadow. In VFX: **relighting** (albedo × new lighting) and texture extraction.
-
-Built on the Qwen Image Edit 2509 model with Marigold's LoRAs: one sampling step from the image itself (no random noise), which is why it's deterministic.""", marigold, h_note=500)
-
-    spec = {
-        "license": "Apache 2.0 (Depth Anything 3, Marigold v2), MIT (MoGe 3, SDPose), SAM License (SAM 3.1).",
-        "built_note": """## How this was built
-
-Each pass group is one of ComfyUI's **Image Tools** templates, unpacked from its subgraph and given a shared input:
-
-- **Depth Anything 3** (*Depth Estimation: Depth Anything 3*): LoadDA3Model → DA3Inference (resolution raised 504 → 1008 for sharper edges) → DA3Render (*v2_style* normalisation).
-- **MoGe 3** (*Geometry Estimation: MoGe 3*): LoadMoGeModel → MoGeInference → two MoGeRender nodes (normals, depth).
-- **Canny**: a core node, no model.
-- **SDPose** (*Pose Detection: SDPose Multi-Person*): RT-DETR finds the people (boxes), the SDPose checkpoint (MODEL + VAE) reads each one's keypoints → draw.
-- **SAM 3.1** (*Image Segmentation: SAM3*): the checkpoint gives MODEL and CLIP; your word is encoded with that CLIP → SAM3 Detect → mask.
-- **Marigold v2** (*Surface Normal / Albedo Estimation*): Qwen Edit 2509 + LoRA, conditioning from a file, DisableNoise + ManualSigmas = one deterministic step.
-
-The source image reaches every group through one named link (**IMAGE**).
-
-**Try this**: DA3 resolution 1008 → 504 (faster, softer); SEGMENT *umbrella*; MoGe render *depth_colored*.""",
-        "next_note": """## Next →
-
-- **Use the passes**: restyle the same composition from depth / lines / pose: **3-passes/use-the-passes**.
+- **Use the passes**: redraw the same composition from its depth, lines or pose, and depth fog: **3-passes/use-the-passes**.
+- **Depth for a whole clip**, position pass and point cloud: **3-passes/depth-pro**.
 - **Refine the SAM mask** into a hair-accurate matte: **6-mattes**.
-- **Change what's in the mask**: **2-edit/edit** (Masked mode).
-- EXR files: `output/passes/*.exr`, 32-bit float, linear.""",
-    }
-    add_teaching_notes(g, spec, hood_y=3800, right_x=PX + 2 * COLW + 40)
-    return g
+- **Change what's in the mask**: **2-edit/edit**.""",
+        built="""## How this was built
+
+Each step is one of ComfyUI's **Image Tools** templates, unpacked into the house layout with one shared input (**IMAGE**):
+
+- **Depth Pro 2** (community pack *ComfyUI-DepthPro2*) replaces Depth Anything 3: real metres and cleaner edges, and the same depth the lens finish uses everywhere else in the library.
+- **MoGe 3** (*Geometry Estimation*): MoGeInference → MoGeRender normals.
+- **SDPose** (*Pose Detection: SDPose Multi-Person*): RT-DETR boxes → SDPose keypoints → draw.
+- **SAM 3.1** (*Image Segmentation: SAM3*): your word, encoded with SAM's own CLIP → SAM3 Detect.
+- **Marigold v2** (*Surface Normal / Albedo Estimation*): Qwen Edit 2509 + LoRA, DisableNoise + ManualSigmas = one step. The MARIGOLD switch is lazy, so off, none of it loads.
+
+**Try this**: SEGMENT *coat* or *lantern*; MARIGOLD on and compare its normals with MoGe's; Canny thresholds 0.1 / 0.3 for finer lines.""",
+        license_="Depth Pro 2 (Apple sample-code and research licences), MIT (MoGe 3, SDPose), SAM License (SAM 3.1), Apache 2.0 (Marigold v2).")
 
 
-def use_the_passes():
-    g = Graph()
-    X, CX = 0, 430
-    g.note((-660, -60), (600, 1150), """# Use the passes
+GUIDES = [
+    ("Depth", "Generate a new photograph that follows the first image exactly: it is a depth map (bright = near, dark = far). Keep its composition, perspective, camera angle and every shape in the same place, at the same distance. The new scene:"),
+    ("Lines", "Generate a new photograph that follows the first image exactly: it is a line drawing of the scene's edges. Keep every outline, the composition and the perspective. The new scene:"),
+    ("Pose", "Generate a photograph of the people in exactly the poses of the stick-figure skeletons in the first image, at the same positions and sizes in the frame. The new scene:"),
+]
+GUIDE_LIBRARY = "\n".join(f"GUIDE · {n}:: {t}" for n, t in GUIDES)
+HALL = "shots_waystation.jpg"
 
-What passes are **for**, in two demos:
 
-**1 · Re-imagine a shot with a guide (AI).** A *ControlNet* makes the image model follow a guide image while it draws from your prompt. Pick the guide:
-- **Depth**: keeps the 3D layout: where things are and how far away.
-- **Lines**: keeps every outline: the closest match to the original drawing.
-- **Pose**: keeps only the people's poses; everything else is new.
-
-**2 · Depth fog (VFX, no AI).** Fog that thickens with distance, made from the depth pass with plain compositing nodes: the same thing Nuke does with a depth channel.
-
-## How to use it
-1. **① Source image**: any picture with a clear composition.
-2. **② Guide and prompt**: pick GUIDE, write what the *new* image should be, set STRENGTH.
-3. **③ Fog**: FOG AMOUNT and colour.
-4. **Run**. Saved to `output/use-the-passes/`.""", title="START HERE")
-
-    n1 = g.note((X, 0), (400, 360), """**Source image.** Its composition is what gets kept. The default is the street photo from **3-passes/passes**.
-
-Use your own: **choose file to upload**, or swap in **Load Image (from Outputs)**.""", title="Your image")
-    load = g.node("LoadImage", (CX, 0), (520, 400), [("image", STREET), ("upload", "image")], title="SOURCE IMAGE", style=USER)
-    s_img = g.set_("IMAGE", load, 0, (CX, 430))
-    g.group("① Source image", [n1, load, s_img], G_STEP)
-
-    y = 580
-    n2 = g.note((X, y), (400, 560), """**GUIDE**: which pass steers the new image (see START HERE).
-
-**PROMPT**: describe the *new* image. Keep the same subjects in roughly the same places; change style, time of day, world, materials.
-
-**STRENGTH**: how strictly the guide is followed. **0.8** is a good start; 1.0 = very strict; 0.5 = loose. Pose usually wants 1.0.""",
-               title="Guide and prompt")
-    guide = g.node("CustomCombo", (CX, y), (520, 150), [("choice", "Depth"), ("index", 0), ("option1", "Depth"), ("option2", "Lines"),
-                                                         ("option3", "Pose"), ("option4", "")], title="GUIDE", style=USER)
-    prompt = g.node("PrimitiveStringMultiline", (CX, y + 190), (520, 200),
-                    [("value", "A rainy crossing in a neon-lit cyberpunk city at night, pink and cyan signs reflecting on the wet street, "
-                               "a young woman in the foreground holding a glowing transparent umbrella, crowds walking away, cinematic, photorealistic.")],
-                    title="PROMPT", style=USER)
-    strength = g.node("PrimitiveFloat", (CX, y + 430), (520, 80), [("value", 0.8)], title="STRENGTH", style=USER)
-    seed = g.node("PrimitiveInt", (CX, y + 550), (520, 90), [("value", 7), ("control_after_generate", "randomize")], title="SEED", style=USER)
-    s_g = g.set_("GUIDE", guide, 1, (CX, y + 680))
-    s_p = g.set_("PROMPT", prompt, 0, (CX + 260, y + 680))
-    s_s = g.set_("STRENGTH", strength, 0, (CX, y + 730))
-    s_seed = g.set_("SEED", seed, 0, (CX + 260, y + 730))
-    g.group("② Guide and prompt", [n2, guide, prompt, strength, seed, s_g, s_p, s_s, s_seed], G_STEP)
-
-    y = 1460
-    n3 = g.note((X, y), (400, 280), """**FOG AMOUNT**: 0 = none, 1 = the far distance fully fogged.
-
-**FOG COLOUR**: click the swatch. Pale blue-grey reads as haze; warm orange as dust; dark blue as night mist.""", title="Depth fog")
-    amount = g.node("PrimitiveFloat", (CX, y), (520, 80), [("value", 0.7)], title="FOG AMOUNT", style=USER)
-    colour = g.node("PrimitiveInt", (CX, y + 120), (520, 90), [("value", 0xB8C4D0), ("control_after_generate", "fixed")], title="FOG COLOUR", style=USER)
-    s_a = g.set_("FOG_AMOUNT", amount, 0, (CX, y + 250))
-    s_c = g.set_("FOG_COLOUR", colour, 0, (CX + 260, y + 250))
-    g.group("③ Depth fog", [n3, amount, colour, s_a, s_c], G_STEP)
-
-    # ---- guides (lazy: only the chosen one is computed, except depth which the fog also uses)
-    HY = 2550
-    gi = g.get("IMAGE", (0, HY))
-    da3m = g.node("LoadDA3Model", (0, HY + 50), (340, 90), [("model_name", "depth_anything_3_mono_large.safetensors"), ("weight_dtype", "default")],
-                  models=hf("Comfy-Org/Depth-Anything-3", "geometry_estimation/depth_anything_3_mono_large.safetensors", "geometry_estimation"))
-    da3 = g.node("DA3Inference", (0, HY + 180), (340, 130), [("resolution", 1008), ("resize_method", "upper_bound_resize"), ("mode", "mono")])
-    depth = g.node("DA3Render", (0, HY + 350), (340, 110), [("output", "depth"), ("output.normalization", "v2_style"), ("output.apply_sky_clip", False)],
-                   title="Depth guide")
-    canny = g.node("Canny", (380, HY + 50), (340, 110), [("low_threshold", 0.15), ("high_threshold", 0.4)], title="Lines guide")
-    ckpt = g.node("CheckpointLoaderSimple", (380, HY + 200), (340, 100), [("ckpt_name", "sdpose_wholebody_fp16.safetensors")],
+def pose_loaders(g, x, y):
+    ckpt = g.node("CheckpointLoaderSimple", (x, y), (440, 110), [("ckpt_name", "sdpose_wholebody_fp16.safetensors")],
+                  what="loads SDPose, reads body, hands and face (GUIDE Pose only)",
                   models=hf("Comfy-Org/SDPose", "checkpoints/sdpose_wholebody_fp16.safetensors", "checkpoints"))
-    resize = g.node("ResizeImageMaskNode", (380, HY + 340), (340, 130), [("resize_type", "scale longer dimension"), ("resize_type.longer_size", 1024),
-                                                                          ("scale_method", "area")])
-    det_m = g.node("UNETLoader", (760, HY + 50), (340, 90), [("unet_name", "rt_detr_v4-x-hgnet_fp16.safetensors"), ("weight_dtype", "default")],
-                   models=hf("Comfy-Org/SDPose", "diffusion_models/rt_detr_v4-x-hgnet_fp16.safetensors", "diffusion_models"))
-    det = g.node("RTDETR_detect", (760, HY + 180), (340, 130), [("threshold", 0.4), ("class_name", "person"), ("max_detections", 10)])
-    ext = g.node("SDPoseKeypointExtractor", (760, HY + 350), (340, 100), [("batch_size", 16)])
-    draw = g.node("SDPoseDrawKeypoints", (760, HY + 490), (340, 250),
-                  [("draw_body", True), ("draw_hands", True), ("draw_face", True), ("draw_feet", True), ("stick_width", 4),
-                   ("face_point_size", 2), ("score_threshold", 0.5), ("draw_head", True)], title="Pose guide")
-    gg = g.get("GUIDE", (1140, HY))
-    m_sockets = [{"name": "values.a", "type": "FLOAT,INT,BOOLEAN", "shape": 7, "label": "a"}, {"name": "values.b", "type": "FLOAT,INT,BOOLEAN", "label": "b"}]
-    is_depth = g.node("ComfyMathExpression", (1140, HY + 50), (320, 110), [("expression", "a == 0")], title="GUIDE is Depth?", sockets=m_sockets)
-    is_lines = g.node("ComfyMathExpression", (1140, HY + 200), (320, 110), [("expression", "a == 1")], title="GUIDE is Lines?", sockets=m_sockets)
-    sw_lp = g.node("ComfySwitchNode", (1140, HY + 350), (320, 100), [("switch", False)], title="Lines? lines : pose")
-    sw_d = g.node("ComfySwitchNode", (1140, HY + 490), (320, 100), [("switch", False)], title="Depth? depth : (lines or pose)")
-    fit = g.node("ImageScaleToTotalPixels", (1140, HY + 630), (320, 160), [("upscale_method", "lanczos"), ("megapixels", 1.0), ("resolution_steps", 16)],
-                 title="Guide → 1 MP")
-    g.link(da3m, 0, da3, "da3_model")
-    g.link(gi, 0, da3, "image")
-    g.link(da3, 0, depth, "da3_geometry")
-    g.link(gi, 0, canny, "image")
-    g.link(gi, 0, resize, "input")
-    g.link(det_m, 0, det, "model")
+    det = g.node("UNETLoader", (x, y + 160), (440, 90), [("unet_name", "rt_detr_v4-x-hgnet_fp16.safetensors"), ("weight_dtype", "default")],
+                 what="loads RT-DETR, finds the people (GUIDE Pose only)",
+                 models=hf("Comfy-Org/SDPose", "diffusion_models/rt_detr_v4-x-hgnet_fp16.safetensors", "diffusion_models"))
+    return [ckpt, det, g.set_("POSE_MODEL", ckpt, 0, (x + 470, y + 10)), g.set_("POSE_VAE", ckpt, 2, (x + 470, y + 60)),
+            g.set_("PERSON_FINDER", det, 0, (x + 470, y + 170))]
+
+
+def guide_step(g, x, y, num):
+    y0 = y + 270
+    gets = {n: g.get(n, (x, y0 + i * 50)) for i, n in enumerate(("IMAGE", "GUIDE_INDEX", "DEPTH_MODEL", "POSE_MODEL", "POSE_VAE", "PERSON_FINDER"))}
+    c1, c2, c3 = x + 270, x + 690, x + 1110
+    depth = g.node("DepthPro2Estimate", (c1, y0), (380, 200), defaults("DepthPro2Estimate", estimate_focal_length=True), what="Depth: Depth Pro 2 (near = bright)")
+    canny = g.node("Canny", (c1, y0 + 240), (380, 120), [("low_threshold", 0.15), ("high_threshold", 0.35)], what="Lines: the edges (Canny)")
+    resize = g.node("ResizeImageMaskNode", (c2, y0), (380, 130), [("resize_type", "scale longer dimension"), ("resize_type.longer_size", 1024),
+                                                                   ("scale_method", "area")], what="Pose: long side 1024")
+    det = g.node("RTDETR_detect", (c2, y0 + 170), (380, 130), [("threshold", 0.4), ("class_name", "person"), ("max_detections", 10)], what="finds the people")
+    ext = g.node("SDPoseKeypointExtractor", (c2, y0 + 340), (380, 100), [("batch_size", 16)], what="reads each one's pose")
+    draw = g.node("SDPoseDrawKeypoints", (c2, y0 + 480), (380, 250), [("draw_body", True), ("draw_hands", True), ("draw_face", True), ("draw_feet", True),
+                                                                      ("stick_width", 4), ("face_point_size", 2), ("score_threshold", 0.3), ("draw_head", True)],
+                  what="Pose: the skeletons")
+    is_depth = g.node("ComfyMathExpression", (c3, y0), (360, 110), [("expression", "a == 0")], what="GUIDE is Depth?", sockets=MATH1)
+    is_lines = g.node("ComfyMathExpression", (c3, y0 + 150), (360, 110), [("expression", "a == 1")], what="GUIDE is Lines?", sockets=MATH1)
+    sw_lp = g.node("ComfySwitchNode", (c3, y0 + 300), (360, 100), [("switch", False)], what="lines or pose")
+    sw_d = g.node("ComfySwitchNode", (c3, y0 + 440), (360, 100), [("switch", False)], what="depth, or the other one")
+    g.link(gets["DEPTH_MODEL"], 0, depth, "model")
+    g.link(gets["IMAGE"], 0, depth, "image")
+    g.link(gets["IMAGE"], 0, canny, "image")
+    g.link(gets["IMAGE"], 0, resize, "input")
+    g.link(gets["PERSON_FINDER"], 0, det, "model")
     g.link(resize, 0, det, "image")
-    g.link(ckpt, 0, ext, "model")
-    g.link(ckpt, 2, ext, "vae")
+    g.link(gets["POSE_MODEL"], 0, ext, "model")
+    g.link(gets["POSE_VAE"], 0, ext, "vae")
     g.link(resize, 0, ext, "image")
     g.link(det, 0, ext, "bboxes")
     g.link(ext, 0, draw, "keypoints")
-    g.link(gg, 0, is_depth, "values.a")
-    g.link(gg, 0, is_lines, "values.a")
+    g.link(gets["GUIDE_INDEX"], 0, is_depth, "values.a", "INT")
+    g.link(gets["GUIDE_INDEX"], 0, is_lines, "values.a", "INT")
     g.link(draw, 0, sw_lp, "on_false")
     g.link(canny, 0, sw_lp, "on_true")
     g.link(is_lines, 2, sw_lp, "switch", "BOOLEAN")
     g.link(sw_lp, 0, sw_d, "on_false")
     g.link(depth, 0, sw_d, "on_true")
     g.link(is_depth, 2, sw_d, "switch", "BOOLEAN")
-    g.link(sw_d, 0, fit, "image")
-    s_guide = g.set_("GUIDE_IMAGE", fit, 0, (1140, HY + 830))
-    s_depth = g.set_("DEPTH", depth, 0, (0, HY + 500))
-    g.group("Guides: depth, lines, pose (only the chosen one runs)",
-            [gi, da3m, da3, depth, canny, ckpt, resize, det_m, det, ext, draw, gg, is_depth, is_lines, sw_lp, sw_d, fit, s_guide, s_depth], G_HOOD)
+    note = flow_note(g, x, y, c3 + 360 - x, """The three guides, from your image: **Depth** (*Depth Pro 2*: how far away everything is), **Lines** (*Canny*: every edge), **Pose** (*RT-DETR* finds the people, *SDPose* reads body, hands and face). Two lazy switches pass on only the GUIDE you picked; lines and pose don't run unless picked. The depth always runs: the fog uses it.""")
+    members = [note, *gets.values(), depth, canny, resize, det, ext, draw, is_depth, is_lines, sw_lp, sw_d,
+               g.set_("GUIDE_IMAGE", sw_d, 0, (c3, y0 + 580)), g.set_("DEPTH", depth, 0, (c1, y0 + 400))]
+    g.group(f"{num} Make the guide", members, G_FLOW)
+    return members
 
-    # ---- Z-Image-Turbo + Fun Union ControlNet
-    MX = 1560
-    unet = g.node("UNETLoader", (MX, HY), (400, 90), [("unet_name", "z_image_turbo_int8_convrot.safetensors"), ("weight_dtype", "default")],
-                  models=hf("Comfy-Org/z_image_turbo", "split_files/diffusion_models/z_image_turbo_int8_convrot.safetensors", "diffusion_models"))
-    patch = g.node("ModelPatchLoader", (MX, HY + 130), (400, 60), [("name", "Z-Image-Turbo-Fun-Controlnet-Union.safetensors")], title="ControlNet (Fun Union)",
-                   models=[{"name": "Z-Image-Turbo-Fun-Controlnet-Union.safetensors", "directory": "model_patches",
-                            "url": "https://huggingface.co/alibaba-pai/Z-Image-Turbo-Fun-Controlnet-Union/resolve/main/Z-Image-Turbo-Fun-Controlnet-Union.safetensors"}])
-    clip = g.node("CLIPLoader", (MX, HY + 230), (400, 110), [("clip_name", "qwen_3_4b_fp8_mixed.safetensors"), ("type", "lumina2"), ("device", "default")],
-                  models=hf("Comfy-Org/z_image_turbo", "split_files/text_encoders/qwen_3_4b_fp8_mixed.safetensors", "text_encoders"))
-    vae = g.node("VAELoader", (MX, HY + 380), (400, 60), [("vae_name", "ae.safetensors")], models=hf("Comfy-Org/z_image_turbo", "split_files/vae/ae.safetensors", "vae"))
-    gguide, gp, gst, gsd = (g.get(n, (MX + 440, HY + i * 50)) for i, n in enumerate(("GUIDE_IMAGE", "PROMPT", "STRENGTH", "SEED")))
-    ctrl = g.node("QwenImageDiffsynthControlnet", (MX + 700, HY), (360, 160), [("strength", 0.8)], title="Apply the guide to the model")
-    shift = g.node("ModelSamplingAuraFlow", (MX + 700, HY + 200), (360, 80), [("shift", 3.0), ("sampling", "flow")])
-    enc = g.node("CLIPTextEncode", (MX + 700, HY + 320), (360, 100), [("text", "")], title="Encode prompt")
-    zero = g.node("ConditioningZeroOut", (MX + 700, HY + 460), (360, 50), [])
-    size = g.node("GetImageSize", (MX + 700, HY + 550), (360, 90), [], title="Guide size")
-    latent = g.node("EmptySD3LatentImage", (MX + 700, HY + 680), (360, 130), [("width", 1024), ("height", 1024), ("batch_size", 1)])
-    ks = g.node("KSampler", (MX + 1100, HY), (360, 300), [("seed", 7), ("control_after_generate", "fixed"), ("steps", 8), ("cfg", 1.0),
-                                                           ("sampler_name", "res_multistep"), ("scheduler", "simple"), ("denoise", 1.0)], title="Sample · 8 steps")
-    dec = g.node("VAEDecode", (MX + 1100, HY + 340), (360, 50), [])
-    g.link(unet, 0, ctrl, "model")
-    g.link(patch, 0, ctrl, "model_patch")
-    g.link(vae, 0, ctrl, "vae")
-    g.link(gguide, 0, ctrl, "image")
-    g.link(gst, 0, ctrl, "strength", "FLOAT")
-    g.link(ctrl, 0, shift, "model")
-    g.link(clip, 0, enc, "clip")
-    g.link(gp, 0, enc, "text", "STRING")
-    g.link(enc, 0, zero, "conditioning")
-    g.link(gguide, 0, size, "image")
-    g.link(size, 0, latent, "width", "INT")
-    g.link(size, 1, latent, "height", "INT")
-    g.link(shift, 0, ks, "model")
+
+def guided_step(g, x, y, num):
+    y0 = y + 270
+    gets = {n: g.get(n, (x, y0 + i * 50)) for i, n in
+            enumerate(("GUIDE", "GUIDE_LIBRARY", "FINAL_PROMPT", "GUIDE_IMAGE", "SEED", "QWEN_MODEL", "QWEN_CLIP", "QWEN_VAE"))}
+    bx = x + 270
+    nodes, words = lookup(g, bx, y0, "GUIDE", gets["GUIDE"], gets["GUIDE_LIBRARY"], "the guide's instruction")
+    fmt = g.node("StringFormat", (bx, y0 + 280), (710, 150), [("f_string", "{a} {b}")], what="the guide's instruction + your scene", sockets=str_sockets(2))
+    cx = bx + 750
+    enc = g.node("TextEncodeQwenImage21", (cx, y0), (400, 220), [("prompt", ""), ("negative_prompt", ""), ("resolution", 1024)],
+                 what="the guide (image 1) + the prompt",
+                 sockets=[{"name": "clip", "type": "CLIP"}, {"name": "images.image_1", "type": "IMAGE", "shape": 7, "label": "image_1"},
+                          {"name": "vae", "type": "VAE", "shape": 7}])
+    ks = g.node("KSampler", (cx, y0 + 260), (400, 300), [("seed", 7), ("control_after_generate", "fixed"), ("steps", 25), ("cfg", 1.0),
+                                                           ("sampler_name", "euler"), ("scheduler", "simple"), ("denoise", 1.0)], what="draws it (25 steps)")
+    dec = g.node("VAEDecode", (cx, y0 + 600), (400, 60), [], what="latent → pixels")
+    g.link(words, 0, fmt, "values.a")
+    g.link(gets["FINAL_PROMPT"], 0, fmt, "values.b")
+    g.link(gets["QWEN_CLIP"], 0, enc, "clip")
+    g.link(gets["GUIDE_IMAGE"], 0, enc, "images.image_1")
+    g.link(gets["QWEN_VAE"], 0, enc, "vae")
+    g.link(fmt, 0, enc, "prompt", "STRING")
+    g.link(gets["QWEN_MODEL"], 0, ks, "model")
     g.link(enc, 0, ks, "positive")
-    g.link(zero, 0, ks, "negative")
-    g.link(latent, 0, ks, "latent_image")
-    g.link(gsd, 0, ks, "seed", "INT")
+    g.link(enc, 1, ks, "negative")
+    g.link(enc, 2, ks, "latent_image")
+    g.link(gets["SEED"], 0, ks, "seed", "INT")
     g.link(ks, 0, dec, "samples")
-    g.link(vae, 0, dec, "vae")
-    s_new = g.set_("NEW_IMAGE", dec, 0, (MX + 1100, HY + 430))
-    g.group("Model · Z-Image-Turbo + Fun Union ControlNet", [unet, patch, clip, vae, gguide, gp, gst, gsd, ctrl, shift, enc, zero, size, latent, ks, dec, s_new], G_HOOD)
+    g.link(gets["QWEN_VAE"], 0, dec, "vae")
+    note = flow_note(g, x, y, cx + 400 - x, """**Qwen Image 2.1** gets the guide as *image 1* and an instruction that says what it is (*a depth map… keep every shape in place*), from **GUIDE LIBRARY**, followed by your scene. It was trained to follow depth, edges and poses this way, so no ControlNet is needed. The guide also sets the new image's size. 25 steps at CFG 1, about 40 s.""")
+    members = [note, *gets.values(), *nodes, fmt, enc, ks, dec, g.set_("NEW_IMAGE", dec, 0, (cx, y0 + 700))]
+    g.group(f"{num} Make the new image (Qwen Image 2.1)", members, G_FLOW)
+    return members
 
-    # ---- depth fog: plain compositing
-    FX = 3100
-    fi, fd, fa, fc = (g.get(n, (FX, HY + i * 50)) for i, n in enumerate(("IMAGE", "DEPTH", "FOG_AMOUNT", "FOG_COLOUR")))
-    to_mask = g.node("ImageToMask", (FX + 260, HY), (320, 80), [("channel", "red")], title="Depth → mask (near = white)")
-    inv = g.node("InvertMask", (FX + 260, HY + 120), (320, 50), [], title="Invert (far = white)")
-    isz = g.node("GetImageSize", (FX + 260, HY + 210), (320, 90), [])
-    solid = g.node("SolidMask", (FX + 260, HY + 340), (320, 130), [("value", 0.7), ("width", 512), ("height", 512)], title="FOG AMOUNT everywhere")
-    mul = g.node("MaskComposite", (FX + 260, HY + 510), (320, 160), [("x", 0), ("y", 0), ("operation", "multiply")], title="far × amount")
-    fog = g.node("EmptyImage", (FX + 620, HY), (320, 160), [("width", 512), ("height", 512), ("batch_size", 1), ("color", 0xB8C4D0)], title="Fog colour plate")
-    comp = g.node("ImageCompositeMasked", (FX + 620, HY + 200), (320, 160), [("x", 0), ("y", 0), ("resize_source", False)], title="Fog over the image")
-    g.link(fd, 0, to_mask, "image")
+
+def fog_step(g, x, y, num):
+    y0 = y + 270
+    gets = {n: g.get(n, (x, y0 + i * 50)) for i, n in enumerate(("IMAGE", "DEPTH", "FOG_AMOUNT", "FOG_COLOUR"))}
+    c1, c2 = x + 270, x + 650
+    to_mask = g.node("ImageToMask", (c1, y0), (340, 90), [("channel", "red")], what="depth → mask (near = white)")
+    inv = g.node("InvertMask", (c1, y0 + 130), (340, 60), [], what="inverted: far = white")
+    isz = g.node("GetImageSize", (c1, y0 + 230), (340, 100), [], what="the image's size")
+    solid = g.node("SolidMask", (c1, y0 + 370), (340, 130), [("value", 0.7), ("width", 512), ("height", 512)], what="FOG AMOUNT everywhere")
+    mul = g.node("MaskComposite", (c1, y0 + 540), (340, 170), [("x", 0), ("y", 0), ("operation", "multiply")], what="far × amount")
+    fog = g.node("EmptyImage", (c2, y0), (340, 170), [("width", 512), ("height", 512), ("batch_size", 1), ("color", 0xB8C4D0)], what="a plate of the fog colour")
+    comp = g.node("ImageCompositeMasked", (c2, y0 + 210), (340, 170), [("x", 0), ("y", 0), ("resize_source", False)], what="fog over the image")
+    g.link(gets["DEPTH"], 0, to_mask, "image")
     g.link(to_mask, 0, inv, "mask")
-    g.link(fi, 0, isz, "image")
-    g.link(fa, 0, solid, "value", "FLOAT")
+    g.link(gets["IMAGE"], 0, isz, "image")
+    g.link(gets["FOG_AMOUNT"], 0, solid, "value", "FLOAT")
     g.link(isz, 0, solid, "width", "INT")
     g.link(isz, 1, solid, "height", "INT")
     g.link(inv, 0, mul, "destination")
     g.link(solid, 0, mul, "source")
     g.link(isz, 0, fog, "width", "INT")
     g.link(isz, 1, fog, "height", "INT")
-    g.link(fc, 0, fog, "color", "INT")
-    g.link(fi, 0, comp, "destination")
+    g.link(gets["FOG_COLOUR"], 0, fog, "color", "INT")
+    g.link(gets["IMAGE"], 0, comp, "destination")
     g.link(fog, 0, comp, "source")
     g.link(mul, 0, comp, "mask")
-    s_fog = g.set_("FOGGED", comp, 0, (FX + 620, HY + 400))
-    g.group("Depth fog (compositing, no AI)", [fi, fd, fa, fc, to_mask, inv, isz, solid, mul, fog, comp, s_fog], G_HOOD)
-
-    # ---- results
-    RX = 1460
-    r_new, r_src, r_new2, r_guide, r_fog = (g.get(n, (RX, yy)) for n, yy in
-                                            (("NEW_IMAGE", 0), ("IMAGE", 760), ("NEW_IMAGE", 810), ("GUIDE_IMAGE", 1440), ("FOGGED", 1440 + 480)))
-    save = g.node("SaveImage", (RX + 260, 0), (900, 700), [("filename_prefix", "use-the-passes/guided")], title="NEW IMAGE (saved)")
-    cmp_ = g.node("ImageCompare", (RX + 260, 760), (900, 620), [], title="Source / new image (drag)")
-    pv = g.node("PreviewImage", (RX + 260, 1440), (440, 440), [], title="The guide it followed")
-    fsave = g.node("SaveImage", (RX + 720, 1440), (440, 440), [("filename_prefix", "use-the-passes/fog")], title="Depth fog (saved)")
-    g.link(r_new, 0, save, "images")
-    g.link(r_src, 0, cmp_, "image_a")
-    g.link(r_new2, 0, cmp_, "image_b")
-    g.link(r_guide, 0, pv, "images")
-    g.link(r_fog, 0, fsave, "images")
-    g.group("④ Results", [r_new, r_src, r_new2, r_guide, r_fog, save, cmp_, pv, fsave], G_RESULT)
-
-    g.note((-660, HY - 60), (600, 520), """## Under the hood
-
-- **Guides**: the three passes from *3-passes/passes*. Two math nodes turn the GUIDE dropdown into yes/no answers and two **lazy switches** pass only the chosen guide on, so the others don't run. The guide is scaled to 1 megapixel, which also sets the new image's size.
-- **Model**: Z-Image-Turbo with the **Fun Union ControlNet**, a *model patch* that makes it follow a guide image (depth, lines, pose, and more) at STRENGTH.
-- **Depth fog**: depth → mask, inverted so far = white, multiplied by FOG AMOUNT, then a flat fog colour is composited through it.""", title="Under the hood")
-    add_teaching_notes(g, {
-        "license": "Apache 2.0 (Z-Image-Turbo, Fun Union ControlNet, Depth Anything 3), MIT (SDPose).",
-        "built_note": """## How this was built
-
-The model part is ComfyUI's template **Z-Image-Turbo Fun Union ControlNet**, unpacked:
-
-- **ModelPatchLoader** loads the ControlNet; **QwenImageDiffsynthControlnet** applies it to the model together with the guide image and STRENGTH. (The template uses the bf16 model; the int8 one here works the same and is half the size.)
-- **GetImageSize → EmptySD3LatentImage**: the new image takes the guide's size.
-- The rest is the normal Z-Image pipeline (8 steps, cfg 1).
-
-The guides are the groups from **3-passes/passes**; the fog uses only core compositing nodes (Tutorial 06's toolkit).
-
-**Try this**: GUIDE *Lines* + PROMPT *a watercolor painting of …*; STRENGTH 0.5 vs 1.0; GUIDE *Pose* with a completely different scene; FOG COLOUR warm orange.""",
-        "next_note": """## Next →
-
-- **Make it move**: **4-video** (image to video, with depth/pose control).
-- **More passes**: **3-passes/passes**.
-- **Edit details** of the new image: **2-edit/edit**.
-
-Results: `output/use-the-passes/`.""",
-    }, hood_y=HY, right_x=RX + 1200)
-    return g
+    note = flow_note(g, x, y, c2 + 340 - x, "**Depth fog**, no AI: the depth becomes a mask, inverted so far = white, multiplied by **FOG AMOUNT**; a plate of **FOG COLOUR** is laid over your image through it. What Nuke does with a depth channel.")
+    members = [note, *gets.values(), to_mask, inv, isz, solid, mul, fog, comp, g.set_("FOGGED", comp, 0, (c2, y0 + 420))]
+    g.group(f"{num} Depth fog (compositing)", members, G_FLOW)
+    return members
 
 
-def depth_pro():
-    g = Graph()
-    CX = 430
-    g.note((-660, -60), (600, 1250), """# Depth Pro 2 · metric depth for compositing
+def passes_result(g, x, y, num):
+    gets = [g.get(n, (x, yy)) for n, yy in (("NEW_IMAGE", 0), ("IMAGE", 760), ("NEW_IMAGE", 810), ("GUIDE_IMAGE", 1480), ("FOGGED", 1530))]
+    save = g.node("SaveImage", (x + 270, 0), (900, 700), [("filename_prefix", "use-the-passes/guided")], what="saved to output/use-the-passes/")
+    cmp_ = g.node("ImageCompare", (x + 270, 760), (900, 660), [], what="your image / the new image (drag)")
+    pv = g.node("PreviewImage", (x + 270, 1480), (440, 380), [], what="the guide it followed")
+    fsave = g.node("SaveImage", (x + 730, 1480), (440, 380), [("filename_prefix", "use-the-passes/fog")], what="depth fog (saved)")
+    g.link(gets[0], 0, save, "images")
+    g.link(gets[1], 0, cmp_, "image_a")
+    g.link(gets[2], 0, cmp_, "image_b")
+    g.link(gets[3], 0, pv, "images")
+    g.link(gets[4], 0, fsave, "images")
+    members = gets + [save, cmp_, pv, fsave]
+    g.group(f"{num} Result", members, G_RESULT)
+    return members
 
-Apple's **Depth Pro 2** gives depth in **metres**, not just near/far, with the sharpest edges of any depth model in the library (hair, umbrella spokes, fingers), and it stays steady through a video.
 
-What you get, for a still or every frame of a clip:
+def use_the_passes():
+    rows = [("Your image", """**SOURCE IMAGE**: the picture whose structure is kept: a still, a frame of your film, a set photo, a render. The example is the Waystation hall from our sample film *The Cartographer*.""", 520,
+             [("SOURCE_IMAGE", "LoadImage", 420, [("image", HALL), ("upload", "image")], "the picture to redraw", [("IMAGE", 0)])]),
+            ("The new image", """**PROMPT**: what the new image should be. With the **PROMPT HELPER** on, an idea is enough (*abandoned and half flooded*): the helper looks at your image and writes the full description, keeping every element in its place.
 
-- **Z depth EXR** (32-bit float, metres, channel *Z*): for ZDefocus, fog, depth mattes in Nuke / Fusion / Resolve.
-- **Position pass EXR** (X, Y, Z in metres, camera space): relight, project, place 3D things.
-- **Sky mask** PNGs: a ready-made holdout.
-- **Point cloud** (PLY, coloured) of the first frame: open it in Blender, Houdini or MeshLab.
-- **Preview** PNGs: colour (*turbo*) and grey (white = near).
+**GUIDE**: what is kept.
+- **Depth**: the 3D layout, where things are and how far: the most freedom for materials, era and light.
+- **Lines**: every outline: the closest to the original drawing (restyle, era change, sketch → render).
+- **Pose**: only the people's poses and places; everything else is new.
 
-## How to use it
-1. **① Source**: an image, or flip **IS VIDEO** and load a clip.
-2. **② Lens**: the focal length if you know it, else 0.
-3. **Run**. Files in `output/depthpro/`. A still takes ~3 s (~10 s the first time); 5 s of video ~45 s, most of it writing two EXRs per frame (model H, RTX 3090).""", title="START HERE")
-    n1 = g.note((0, 0), (400, 420), """**IMAGE** (default) or, with **IS VIDEO** on, **VIDEO**.
+**SEED**: another take.""", 900,
+             [("PROMPT", "PrimitiveStringMultiline", 200, [("value", "the same hall abandoned for centuries and half buried in sand, roots over the counter and the staircase, shafts of hazy morning light")],
+               "the new image (an idea is enough with the helper)", None),
+              ("GUIDE", "CustomCombo", 110, combo([n for n, _ in GUIDES]), "what to keep: depth, lines or pose", [("GUIDE", 0), ("GUIDE_INDEX", 1)]),
+              ("SEED", "PrimitiveInt", 100, [("value", 7), ("control_after_generate", "randomize")], "same number = same take", None)]),
+            helper_row("Type an idea (*the same hall as a space station*) and it **looks at your image** and writes the new scene with every element in the same place."),
+            ("Depth fog", """**FOG AMOUNT**: 0 = none, 1 = the far distance fully fogged.
 
-Any photo or render; for video, results from **4-video**, **6-mattes** or your own footage. The depth keeps the source's size.""", title="Your source")
-    img = g.node("LoadImage", (CX, 0), (480, 400), [("image", STREET), ("upload", "image")], title="IMAGE", style=USER)
-    vid = g.node("LoadVideo", (CX + 520, 0), (480, 400), [("file", "depth_clip.mp4"), ("upload", "image")], title="VIDEO", style=USER)
-    is_v = g.node("PrimitiveBoolean", (CX, 440), (480, 70), [("value", False)], title="IS VIDEO", style=USER)
-    sets = [g.set_("IMAGE", img, 0, (CX, 550)), g.set_("VIDEO", vid, 0, (CX + 520, 440)), g.set_("IS_VIDEO", is_v, 0, (CX + 260, 550))]
-    g.group("① Source", [n1, img, vid, is_v] + sets, G_STEP)
+**FOG COLOUR**: pale blue-grey reads as haze, warm orange as dust, dark blue as night mist.
 
-    y = 720
-    n2 = g.note((0, y), (400, 560), """**FOCAL LENGTH**: the lens, as a **35 mm-equivalent** (phones store it in EXIF as *FocalLengthIn35mmFilm*; a 50 mm on full frame is 50). **0** = let the model estimate it. Depth in metres scales with it, so a known lens gives true distances.
+The fog goes on **your** image (it uses its depth): the VFX use of a depth pass, no AI.""", 420,
+             [("FOG_AMOUNT", "PrimitiveFloat", 90, [("value", 0.7)], "0 none … 1 thick", None),
+              ("FOG_COLOUR", "PrimitiveInt", 100, [("value", 0xB8C4D0), ("control_after_generate", "fixed")], "the fog's colour", None)])]
+    def loaders(g, x, y):
+        m = qwen21_loaders(g, x, y, why="the new image", full=True)
+        m += depth_loader(g, x, g.bottom(m) + 80)
+        return m + pose_loaders(g, x, g.bottom(m) + 80)
+    return house_workflow(
+        rows, shot_hood(loaders, helper=helper_text("guided_helper"), finish=False,
+                        texts=[("GUIDE_LIBRARY", GUIDE_LIBRARY, "GUIDE LIBRARY: what the model is told each guide is")]),
+        [guide_step, lambda g, x, y, n: prompt_step(g, x, y, title=f"{n} Write the prompt", image="IMAGE", canvas=False, what_for="the new image"),
+         guided_step, fog_step, passes_result],
+        """# Use the passes · guided images and depth fog
 
-**FAR LIMIT**: sky and anything past this many metres (**1000**). In the Z EXR, sky is written as this value (infinity breaks some comp maths); the position pass and point cloud drop points beyond it (very far pixels can come out at absurd distances). 0 = no limit.
+What passes are **for**, in two uses:
 
-**DEPTH MODEL** (a node, not a value): **H** is the sharpest and the default; **S** is ~20× smaller for quick tests. *precision* stays **bf16** (the L model breaks in fp16).""", title="Lens and model")
-    focal = g.node("PrimitiveFloat", (CX, y), (480, 80), [("value", 0.0)], title="FOCAL LENGTH (mm, 0 = estimate)", style=USER)
-    sky = g.node("PrimitiveFloat", (CX, y + 120), (480, 80), [("value", 1000.0)], title="FAR LIMIT (m)", style=USER)
-    model = g.node("DepthPro2Loader", (CX, y + 240), (480, 130), [("model", "depthpro2-h"), ("precision", "bf16"), ("device", "auto")],
-                   title="DEPTH MODEL", style=USER)
-    sets2 = [g.set_("FOCAL_MM", focal, 0, (CX, y + 410)), g.set_("SKY_M", sky, 0, (CX + 260, y + 410)), g.set_("DP_MODEL", model, 0, (CX, y + 460))]
-    g.group("② Lens", [n2, focal, sky, model] + sets2, G_STEP)
+**Redraw a shot with a guide (AI).** Keep the structure of your image (its **depth**, its **lines** or its people's **poses**) and change everything else: another era, a ruin, a set extension, a look-dev variation, a sketch turned into a render. **Qwen Image 2.1** follows the guide directly.
 
-    HY = 1440
-    gi, gv, giv, gm, gfm = (g.get(n, (0, HY + i * 50)) for i, n in enumerate(("IMAGE", "VIDEO", "IS_VIDEO", "DP_MODEL", "FOCAL_MM")))
-    comps = g.node("GetVideoComponents", (260, HY), (340, 140), [], title="Video → frames")
-    pick = g.node("ComfySwitchNode", (260, HY + 180), (340, 100), [("switch", False)], title="IS VIDEO? frames : image")
-    dp = g.node("DepthPro2Video", (260, HY + 320), (340, 260), [("window", 16), ("overlap", 4), ("estimate_focal_length", True), ("mode", "buffered"),
-                                                               ("focal_length_mm", 0.0), ("max_size", 0)], title="Depth Pro 2 (frames together)")
-    g.link(gv, 0, comps, "video")
-    g.link(gi, 0, pick, "on_false")
+**Depth fog (VFX, no AI).** Fog that thickens with distance, from the depth pass, with plain compositing nodes.
+
+## Read it left to right
+1. **CONTROL PANEL**: SOURCE IMAGE, PROMPT (an idea is enough), GUIDE, the helper, the fog.
+2. **① Make the guide** → **② Write the prompt** (the helper looks at your image) → **③ Make the new image** (~40 s) → **④ Depth fog** → **⑤ Result** (`output/use-the-passes/`).""",
+        next_note="""## Next →
+
+- **Make it move**: **4-video** with the new image as the start frame.
+- **All the passes, saved as EXR**: **3-passes/passes**.
+- **Fix a detail**: **2-edit/edit**.""",
+        built="""## How this was built
+
+It replaces our older Z-Image-Turbo + Fun Union ControlNet version. We tested the modern models on the same interior (2026-12-18):
+
+- **Qwen Image 2.1** follows all three guides when it gets the guide as an image with an instruction that names it: depth (a flooded ruin in exactly the same layout), lines (every outline kept, restyled), pose (the person in the same place and pose).
+- **FLUX 3 Klein** follows depth as well, but copies a line drawing's look literally and loses the pose's position, so it isn't used here.
+
+The guides are the passes from **3-passes/passes** (Depth Pro 2, Canny, SDPose); the fog uses only core compositing nodes.
+
+**Try this**: GUIDE *Lines* + *the same hall as a futuristic space station*; GUIDE *Pose* on a frame with a person; FOG COLOUR warm orange.""",
+        license_="Qwen Research License (Qwen Image 2.1: research and non-commercial use); Depth Pro 2 (Apple sample-code and research licences); MIT (SDPose).")
+
+
+def dp_depth_step(g, x, y, num):
+    y0 = y + 270
+    gets = {n: g.get(n, (x, y0 + i * 50)) for i, n in enumerate(("IMAGE", "VIDEO", "IS_VIDEO", "DP_MODEL", "FOCAL_MM"))}
+    c1 = x + 270
+    comps = g.node("GetVideoComponents", (c1, y0), (380, 140), [], what="video → frames")
+    pick = g.node("ComfySwitchNode", (c1, y0 + 180), (380, 100), [("switch", False)], what="IS VIDEO? frames : image")
+    dp = g.node("DepthPro2Video", (c1, y0 + 320), (380, 260), [("window", 16), ("overlap", 4), ("estimate_focal_length", True), ("mode", "buffered"),
+                                                               ("focal_length_mm", 0.0), ("max_size", 0)], what="depth, 16 frames at a time")
+    g.link(gets["VIDEO"], 0, comps, "video")
+    g.link(gets["IMAGE"], 0, pick, "on_false")
     g.link(comps, 0, pick, "on_true")
-    g.link(giv, 0, pick, "switch", "BOOLEAN")
-    g.link(gm, 0, dp, "model")
+    g.link(gets["IS_VIDEO"], 0, pick, "switch", "BOOLEAN")
+    g.link(gets["DP_MODEL"], 0, dp, "model")
     g.link(pick, 0, dp, "images")
-    g.link(gfm, 0, dp, "focal_length_mm", "FLOAT")
-    dsets = [g.set_("FRAMES", pick, 0, (260, HY + 620)), g.set_("DEPTH_GREY", dp, 0, (520, HY + 620)), g.set_("DEPTH_M", dp, 1, (260, HY + 670)),
-             g.set_("FOCAL_PX", dp, 2, (520, HY + 670)), g.set_("SKY", dp, 3, (260, HY + 720))]
-    g.group("Depth · Depth Pro 2", [gi, gv, giv, gm, gfm, comps, pick, dp] + dsets, G_HOOD)
+    g.link(gets["FOCAL_MM"], 0, dp, "focal_length_mm", "FLOAT")
+    sets = [g.set_("FRAMES", pick, 0, (c1, y0 + 620)), g.set_("DEPTH_GREY", dp, 0, (c1 + 200, y0 + 620)), g.set_("DEPTH_M", dp, 1, (c1, y0 + 670)),
+            g.set_("FOCAL_PX", dp, 2, (c1 + 200, y0 + 670)), g.set_("SKY", dp, 3, (c1, y0 + 720))]
+    note = flow_note(g, x, y, 650, """**Depth Pro 2 Video** looks at 16 frames at a time (4 shared between windows) with **one focal length** for the whole clip, so the depth doesn't flicker. A still is a one-frame video, so the same node serves both; IS VIDEO only picks the frames.""")
+    members = [note, *gets.values(), comps, pick, dp, *sets]
+    g.group(f"{num} Depth (Depth Pro 2)", members, G_FLOW)
+    return members
 
-    x = 860
-    gd, gfp, gsk, gfr, gsm = (g.get(n, (x, HY + i * 50)) for i, n in enumerate(("DEPTH_M", "FOCAL_PX", "SKY_M", "FRAMES", "SKY")))
-    zexr = g.node("DepthPro2SaveFloat", (x + 260, HY), (380, 170), [("filename_prefix", "depthpro/z/depth"), ("format", "exr"), ("sky_value", 1000.0)],
-                  title="Z depth EXR (metres)")
-    pos = g.node("DepthPro2PositionPass", (x + 260, HY + 210), (380, 170), [("max_depth", 0.0), ("cx_offset", 0.0), ("cy_offset", 0.0)], title="Position pass (X, Y, Z)")
-    pexr = g.node("SaveImageAdvanced", (x + 260, HY + 420), (380, 300), [("filename_prefix", "depthpro/position/P"), ("format", "exr"),
-                  ("format.bit_depth", "32-bit float"), ("format.input_color_space", "linear")], title="Position EXR (32-bit, metres)")
-    color = g.node("DepthPro2Colorize", (x + 260, HY + 760), (380, 90), [("colormap", "turbo")], title="Colour preview")
-    skyimg = g.node("MaskToImage", (x + 260, HY + 890), (380, 50), [], title="Sky mask as image")
-    g.link(gd, 0, zexr, "depth")
-    g.link(gfp, 0, zexr, "focal_length_px", "FLOAT")
-    g.link(gsk, 0, zexr, "sky_value", "FLOAT")
-    g.link(gd, 0, pos, "depth")
-    g.link(gfp, 0, pos, "focal_length_px", "FLOAT")
-    g.link(gsk, 0, pos, "max_depth", "FLOAT")
+
+def dp_exr_step(g, x, y, num):
+    y0 = y + 270
+    gets = {n: g.get(n, (x, y0 + i * 50)) for i, n in enumerate(("DEPTH_M", "FOCAL_PX", "SKY_M", "SKY"))}
+    c1, c2 = x + 270, x + 690
+    zexr = g.node("DepthPro2SaveFloat", (c1, y0), (380, 170), [("filename_prefix", "depthpro/z/depth"), ("format", "exr"), ("sky_value", 1000.0)],
+                  what="Z depth EXR (metres, channel Z)")
+    pos = g.node("DepthPro2PositionPass", (c1, y0 + 210), (380, 170), [("max_depth", 0.0), ("cx_offset", 0.0), ("cy_offset", 0.0)],
+                 what="position: X, Y, Z of every pixel")
+    pexr = g.node("SaveImageAdvanced", (c1, y0 + 420), (380, 300), [("filename_prefix", "depthpro/position/P"), ("format", "exr"),
+                  ("format.bit_depth", "32-bit float"), ("format.input_color_space", "linear")], what="position EXR (32-bit, metres)")
+    color = g.node("DepthPro2Colorize", (c2, y0), (380, 90), [("colormap", "turbo")], what="a colour view (near = red)")
+    skyimg = g.node("MaskToImage", (c2, y0 + 130), (380, 50), [], what="sky mask as an image")
+    g.link(gets["DEPTH_M"], 0, zexr, "depth")
+    g.link(gets["FOCAL_PX"], 0, zexr, "focal_length_px", "FLOAT")
+    g.link(gets["SKY_M"], 0, zexr, "sky_value", "FLOAT")
+    g.link(gets["DEPTH_M"], 0, pos, "depth")
+    g.link(gets["FOCAL_PX"], 0, pos, "focal_length_px", "FLOAT")
+    g.link(gets["SKY_M"], 0, pos, "max_depth", "FLOAT")
     g.link(pos, 0, pexr, "images")
-    g.link(gd, 0, color, "depth")
-    g.link(gsm, 0, skyimg, "mask")
+    g.link(gets["DEPTH_M"], 0, color, "depth")
+    g.link(gets["SKY"], 0, skyimg, "mask")
+    sets = [g.set_("POSITION", pos, 0, (c2, y0 + 230)), g.set_("VALID", pos, 1, (c2 + 200, y0 + 230)), g.set_("COLOR", color, 0, (c2, y0 + 280)),
+            g.set_("SKY_IMAGES", skyimg, 0, (c2 + 200, y0 + 280))]
+    note = flow_note(g, x, y, c2 + 380 - x, """**The EXRs**: *Save Float* writes the metres to channel **Z**, with the focal length in the header (sky = FAR LIMIT, since infinity breaks comp maths). The **position pass** turns depth + focal length into every pixel's X, Y, Z (a pinhole camera), 32-bit, linear.""")
+    members = [note, *gets.values(), zexr, pos, pexr, color, skyimg, *sets]
+    g.group(f"{num} EXR files: Z depth and position", members, G_FLOW)
+    return members
 
-    x2 = x + 680
-    f_pos = g.node("ImageFromBatch", (x2, HY), (340, 100), [("batch_index", 0), ("length", 1)], title="First frame: position")
-    v_img = g.node("MaskToImage", (x2, HY + 140), (340, 50), [], title="valid → image")
-    f_val = g.node("ImageFromBatch", (x2, HY + 230), (340, 100), [("batch_index", 0), ("length", 1)], title="First frame: valid")
-    v_msk = g.node("ImageToMask", (x2, HY + 370), (340, 80), [("channel", "red")], title="→ mask")
-    f_rgb = g.node("ImageFromBatch", (x2, HY + 490), (340, 100), [("batch_index", 0), ("length", 1)], title="First frame: colour")
-    ply = g.node("DepthPro2SavePLY", (x2, HY + 630), (340, 120), [("filename_prefix", "depthpro/points")], title="Point cloud (PLY)")
-    g.link(pos, 0, f_pos, "image")
-    g.link(pos, 1, v_img, "mask")
+
+def dp_ply_step(g, x, y, num):
+    y0 = y + 270
+    gets = {n: g.get(n, (x, y0 + i * 50)) for i, n in enumerate(("POSITION", "VALID", "FRAMES"))}
+    c1 = x + 270
+    f_pos = g.node("ImageFromBatch", (c1, y0), (360, 100), [("batch_index", 0), ("length", 1)], what="first frame: position")
+    v_img = g.node("MaskToImage", (c1, y0 + 140), (360, 50), [], what="valid → image")
+    f_val = g.node("ImageFromBatch", (c1, y0 + 230), (360, 100), [("batch_index", 0), ("length", 1)], what="first frame: valid")
+    v_msk = g.node("ImageToMask", (c1, y0 + 370), (360, 80), [("channel", "red")], what="→ mask")
+    f_rgb = g.node("ImageFromBatch", (c1, y0 + 490), (360, 100), [("batch_index", 0), ("length", 1)], what="first frame: colour")
+    ply = g.node("DepthPro2SavePLY", (c1, y0 + 630), (360, 120), [("filename_prefix", "depthpro/points")], what="point cloud (PLY, coloured)")
+    g.link(gets["POSITION"], 0, f_pos, "image")
+    g.link(gets["VALID"], 0, v_img, "mask")
     g.link(v_img, 0, f_val, "image")
     g.link(f_val, 0, v_msk, "image")
-    g.link(gfr, 0, f_rgb, "image")
+    g.link(gets["FRAMES"], 0, f_rgb, "image")
     g.link(f_pos, 0, ply, "position")
     g.link(v_msk, 0, ply, "valid")
     g.link(f_rgb, 0, ply, "image")
-    osets = [g.set_("COLOR", color, 0, (x2, HY + 790)), g.set_("SKY_IMAGES", skyimg, 0, (x2, HY + 840))]
-    g.group("Exports · EXR, point cloud", [gd, gfp, gsk, gfr, gsm, zexr, pos, pexr, color, skyimg, f_pos, v_img, f_val, v_msk, f_rgb, ply] + osets, G_HOOD)
+    note = flow_note(g, x, y, 630, """**Point cloud**: the first frame's positions, coloured by your image, as a PLY. Points past FAR LIMIT are dropped. Open it in Blender (*File → Import → Stanford PLY*), Houdini or MeshLab.""")
+    members = [note, *gets.values(), f_pos, v_img, f_val, v_msk, f_rgb, ply]
+    g.group(f"{num} Point cloud", members, G_FLOW)
+    return members
 
-    RX = 1520
-    r1, r2, r3, r4 = (g.get(n, (RX, yy)) for n, yy in (("FRAMES", 0), ("COLOR", 50), ("DEPTH_GREY", 620), ("SKY_IMAGES", 670)))
-    st = g.node("ImageStitch", (RX + 260, 0), (300, 170), [("direction", "right"), ("match_image_size", True), ("spacing_width", 0), ("spacing_color", "white")],
-                title="Source | depth")
-    cmp_ = g.node("PreviewImage", (RX + 600, 0), (700, 560), [], title="SOURCE | DEPTH (near = red)")
-    sc = g.node("SaveImage", (RX + 260, 620), (330, 330), [("filename_prefix", "depthpro/color/depth")], title="Colour depth (saved)")
-    sg = g.node("SaveImage", (RX + 610, 620), (330, 330), [("filename_prefix", "depthpro/grey/depth")], title="Grey depth, white = near (saved)")
-    ss = g.node("SaveImage", (RX + 960, 620), (330, 330), [("filename_prefix", "depthpro/sky/sky")], title="Sky mask (saved)")
-    g.link(r1, 0, st, "image1")
-    g.link(r2, 0, st, "image2")
-    g.link(st, 0, cmp_, "images")
-    g.link(r2, 0, sc, "images")
-    g.link(r3, 0, sg, "images")
-    g.link(r4, 0, ss, "images")
-    g.group("③ Results (EXR and PLY files are in output/depthpro/)", [r1, r2, r3, r4, st, cmp_, sc, sg, ss], G_RESULT)
 
-    g.note((-660, HY - 60), (600, 560), """## Under the hood
+def dp_result_step(g, x, y, num):
+    gets = [g.get(n, (x, yy)) for n, yy in (("FRAMES", 0), ("COLOR", 50), ("DEPTH_GREY", 760), ("SKY_IMAGES", 810))]
+    st = g.node("ImageStitch", (x + 270, 0), (320, 170), [("direction", "right"), ("match_image_size", True), ("spacing_width", 0), ("spacing_color", "white")],
+                what="your image | depth")
+    pv = g.node("PreviewImage", (x + 630, 0), (900, 700), [], what="your image | depth (near = red)")
+    sc = g.node("SaveImage", (x + 270, 760), (400, 360), [("filename_prefix", "depthpro/color/depth")], what="colour depth (saved)")
+    sg = g.node("SaveImage", (x + 700, 760), (400, 360), [("filename_prefix", "depthpro/grey/depth")], what="grey depth, white = near (saved)")
+    ss = g.node("SaveImage", (x + 1130, 760), (400, 360), [("filename_prefix", "depthpro/sky/sky")], what="sky mask (saved)")
+    g.link(gets[0], 0, st, "image1")
+    g.link(gets[1], 0, st, "image2")
+    g.link(st, 0, pv, "images")
+    g.link(gets[1], 0, sc, "images")
+    g.link(gets[2], 0, sg, "images")
+    g.link(gets[3], 0, ss, "images")
+    members = gets + [st, pv, sc, sg, ss]
+    g.group(f"{num} Result (the EXR and PLY files are in output/depthpro/)", members, G_RESULT)
+    return members
 
-- **Depth Pro 2 Video** (community pack *ComfyUI-DepthPro2*) looks at 16 frames at a time (4 shared between windows) and uses **one focal length** for the clip, so depth doesn't flicker. A still is a one-frame video.
-- Outputs: grey depth (white = near), **depth in metres** (its own data type, not an image), the focal length in pixels, and a sky mask.
-- **Save Float** writes the metres to EXR channel *Z*, with the focal length in the header.
-- **Position pass**: every pixel's X, Y, Z from the depth and the focal length (a pinhole camera), saved as a 3-channel EXR. Points past FAR LIMIT are dropped.
-- **Point cloud**: the first frame's positions, coloured by the source, as PLY.""", title="Under the hood")
-    add_teaching_notes(g, {
-        "license": "Apple Depth Pro 2: Apple sample-code licence for the code and Apple ML research licence for the weights (research use); check before client work.",
-        "built_note": """## How this was built
 
-No ComfyUI template yet: built from the pack's own *v2depth* example. The pack's **Estimate** node treats a batch as unrelated photos; the **Video** node treats it as one shot, so one Video node serves both a still and a clip, and the IS VIDEO switch only chooses the frames.
+def depth_pro():
+    rows = [("Your source", """**IMAGE** (default) or, with **IS VIDEO** on, **VIDEO**: a still, a render, a frame or a whole clip (from **4-video**, **6-mattes** or your own footage). The depth keeps the source's size.
 
-**The test** (street still, RTX 3090): S, L and H all download on first use (H is 3.5 GB). S and H were sharp; S put the umbrella too far back, H got it right. L returned empty depth with *auto* precision (fp16 overflows), so *precision* is **bf16**.
+The examples are from our sample film *The Cartographer*: the Waystation hall (a deep interior, good for metres) and the lantern alley clip from **4-video**.""", 900,
+             [("IMAGE", "LoadImage", 400, [("image", "depthpro_waystation.jpg"), ("upload", "image")], "a still", [("IMAGE", 0)]),
+              ("VIDEO", "LoadVideo", 300, [("file", "depthpro_alley.mp4"), ("upload", "image")], "a clip (IS VIDEO on)", [("VIDEO", 0)]),
+              ("IS_VIDEO", "PrimitiveBoolean", 70, [("value", False)], "off = IMAGE, on = VIDEO", None)]),
+            ("Lens and model", """**FOCAL LENGTH**: the lens as a **35 mm equivalent** (a 50 mm on full frame is 50; phones store it in EXIF as *FocalLengthIn35mmFilm*). **0** = let the model estimate it. Metres scale with it, so a known lens gives true distances.
 
-**Compared with 3-passes/passes**: Depth Anything 3 is faster and fine for AI control; MoGe 3 gives geometry and normals. Depth Pro 2 is the one to hand a compositor: real metres and clean edges.
+**FAR LIMIT**: sky and anything past this many metres. In the Z EXR the sky is written as this value; the position pass and point cloud drop points beyond it. 0 = no limit.
 
-**Try this**: FOCAL LENGTH 24 vs 85 and compare the Z values; *colormap* gray; DEPTH MODEL S vs H on hair.""",
-        "next_note": """## Next →
+**DEPTH MODEL**: **H** is the sharpest (default); **S** is ~20× smaller for quick tests. Keep *precision* **bf16**.""", 640,
+             [("FOCAL_LENGTH", "PrimitiveFloat", 90, [("value", 0.0)], "mm, 0 = estimate", [("FOCAL_MM", 0)]),
+              ("FAR_LIMIT", "PrimitiveFloat", 90, [("value", 1000.0)], "metres", [("SKY_M", 0)]),
+              ("DEPTH_MODEL", "DepthPro2Loader", 130, [("model", "depthpro2-h"), ("precision", "bf16"), ("device", "auto")], "H sharpest, S fastest",
+               [("DP_MODEL", 0)])])]
+    return house_workflow(
+        rows, None, [dp_depth_step, dp_exr_step, dp_ply_step, dp_result_step],
+        """# Depth Pro 2 · metric depth for compositing
+
+Apple's **Depth Pro 2** gives depth in **metres**, not just near and far, with the sharpest edges of any depth model in the library (hair, fingers, railings), and it stays steady through a clip.
+
+What you get, for a still or every frame of a clip:
+
+- **Z depth EXR** (32-bit float, metres, channel *Z*): ZDefocus, fog, depth mattes in Nuke / Fusion / Resolve.
+- **Position pass EXR** (X, Y, Z in metres, camera space): relight, project, place 3D things.
+- **Sky mask** PNGs: a ready-made holdout.
+- **Point cloud** (PLY, coloured) of the first frame: Blender, Houdini, MeshLab.
+- **Previews**: colour (*turbo*) and grey (white = near).
+
+## Read it left to right
+1. **CONTROL PANEL**: IMAGE or VIDEO, the lens, the model.
+2. **① Depth → ② EXR files → ③ Point cloud → ④ Result**. Files in `output/depthpro/`.
+
+A still takes ~3 s (~10 s the first time); 5 s of video ~45 s, most of it writing two EXRs per frame (model H, RTX 3090).""",
+        next_note="""## Next →
 
 - **Defocus or fog in Nuke**: Read `depthpro/z/` (channel Z, metres) → ZDefocus, or a Grade keyed by depth.
-- **Depth fog inside ComfyUI**: **3-passes/use-the-passes**.
-- **3D**: open `depthpro/points_*.ply` in Blender (*File → Import → Stanford PLY*).
-- **A matte of one subject instead**: **6-mattes/draw-and-track**.
+- **Depth fog and depth-guided images in ComfyUI**: **3-passes/use-the-passes**.
+- **Lens defocus with this depth**: the FINISH PANEL in **1-create**, **4-video** and **7-finish/lens-film-finish**.
+- **A matte of one subject instead**: **6-mattes/draw-and-track**.""",
+        built="""## How this was built
 
-Results: `output/depthpro/`.""",
-    }, hood_y=HY, right_x=RX + 1340)
-    return g
+No ComfyUI template yet: built from the pack's own *v2depth* example. The pack's **Estimate** node treats a batch as unrelated photos; the **Video** node treats it as one shot, so one Video node serves both a still and a clip, and IS VIDEO only chooses the frames.
+
+**The test** (RTX 3090): S, L and H download on first use (H is 3.5 GB). S and H were sharp; H placed small things at the right distance where S didn't. L returned empty depth with *auto* precision (fp16 overflows), so *precision* is **bf16**.
+
+**Compared with 3-passes/passes**: that one gives every pass of a still; this one is the depth to hand a compositor: real metres, clean edges, a whole clip without flicker.
+
+**Try this**: FOCAL LENGTH 24 vs 85 and compare the Z values; *colormap* gray; DEPTH MODEL S vs H on hair.""",
+        license_="Apple Depth Pro 2: Apple sample-code licence for the code and Apple ML research licence for the weights (research use); check before client work.")
 
 
-def layers():
-    g = Graph()
-    CX = 430
-    g.note((-660, -60), (600, 1150), """# Layers · split one image into RGBA layers
-
-**Qwen-Image-Layered** takes a flat picture and returns it as separate **transparent layers** (background, people, objects, text), like a Photoshop file someone painted from scratch. Each layer is a PNG with alpha; stacked in order, they rebuild the image.
-
-Why it's useful in VFX: move or remove a foreground element without painting the background behind it (the background layer is *filled in* where the foreground was), give parallax to a still (2.5D camera moves), or hand a designer editable pieces.
-
-## How to use it
-1. **① Image**: any picture. It's worked on at 640 px (1024 for more detail).
-2. **② Layers**: how many, and optionally a sentence describing the whole picture.
-3. **Run**. ~1-2 min on the RTX 3090. Layers in `output/layers/`, numbered back to front.""", title="START HERE")
-    n1 = g.note((0, 0), (400, 360), """**The picture to take apart.** Clear foreground and background work best: a person in a street, a product on a table, a poster.
-
-It's resized so the long side is **SIZE** pixels; the layers come out at that size.""", title="Your image")
-    img = g.node("LoadImage", (CX, 0), (480, 400), [("image", "layers_cafe.jpg"), ("upload", "image")], title="IMAGE", style=USER)
-    s_img = g.set_("IMAGE", img, 0, (CX, 430))
-    g.group("① Image", [n1, img, s_img], G_STEP)
-
-    y = 580
-    n2 = g.note((0, y), (400, 620), """**LAYERS**: how many layers to split into. **4** is a good start; more layers = finer pieces (and slower).
-
-**DESCRIPTION** (optional): one sentence about the *whole* picture, including things partly hidden (*a café counter with a sign in front*). It helps the model guess what's behind; it does **not** choose what goes on which layer.
-
-**SIZE**: 640 (the model's sweet spot) or 1024 (more detail, ~2.5× slower).
-
-**SEED**: another split of the same image.""", title="Layers")
-    nl = g.node("PrimitiveInt", (CX, y), (480, 80), [("value", 4)], title="LAYERS", style=USER)
-    desc = g.node("PrimitiveStringMultiline", (CX, y + 120), (480, 160), [("value", "")], title="DESCRIPTION (optional)", style=USER)
-    size = g.node("PrimitiveInt", (CX, y + 320), (480, 80), [("value", 640)], title="SIZE (640 or 1024)", style=USER)
-    seed = g.node("PrimitiveInt", (CX, y + 440), (480, 80), [("value", 7), ("control_after_generate", "fixed")], title="SEED", style=USER)
-    sets = [g.set_("LAYERS", nl, 0, (CX, y + 560)), g.set_("DESCRIPTION", desc, 0, (CX + 260, y + 560)),
-            g.set_("SIZE", size, 0, (CX, y + 610)), g.set_("SEED", seed, 0, (CX + 260, y + 610))]
-    g.group("② Layers", [n2, nl, desc, size, seed] + sets, G_STEP)
-
-    HY = 1380
-    gi, gn, gd, gz, gs = (g.get(n, (0, HY + i * 50)) for i, n in enumerate(("IMAGE", "LAYERS", "DESCRIPTION", "SIZE", "SEED")))
-    unet = g.node("UNETLoader", (260, HY), (400, 90), [("unet_name", "qwen_image_layered_fp8mixed.safetensors"), ("weight_dtype", "default")],
+def layers_loaders(g, x, y):
+    unet = g.node("UNETLoader", (x, y), (440, 90), [("unet_name", "qwen_image_layered_fp8mixed.safetensors"), ("weight_dtype", "default")],
+                  what="loads Qwen-Image-Layered, the model that splits",
                   models=hf("Comfy-Org/Qwen-Image-Layered_ComfyUI", "split_files/diffusion_models/qwen_image_layered_fp8mixed.safetensors", "diffusion_models"))
-    clip = g.node("CLIPLoader", (260, HY + 130), (400, 110), [("clip_name", "qwen_2.5_vl_7b_fp8_scaled.safetensors"), ("type", "qwen_image"), ("device", "default")],
+    shift = g.node("ModelSamplingAuraFlow", (x, y + 140), (440, 80), [("shift", 1.0), ("sampling", "flow")], what="its sampling shift")
+    clip = g.node("CLIPLoader", (x, y + 270), (440, 110), [("clip_name", "qwen_2.5_vl_7b_fp8_scaled.safetensors"), ("type", "qwen_image"), ("device", "default")],
+                  what="loads its text encoder (Qwen 2.5 VL 7B)",
                   models=hf("Comfy-Org/HunyuanVideo_1.5_repackaged", "split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors", "text_encoders"))
-    vae = g.node("VAELoader", (260, HY + 280), (400, 60), [("vae_name", "qwen_image_layered_vae.safetensors")],
+    vae = g.node("VAELoader", (x, y + 430), (440, 60), [("vae_name", "qwen_image_layered_vae.safetensors")], what="loads the layered VAE (RGBA)",
                  models=hf("Comfy-Org/Qwen-Image-Layered_ComfyUI", "split_files/vae/qwen_image_layered_vae.safetensors", "vae"))
-    shift = g.node("ModelSamplingAuraFlow", (260, HY + 380), (400, 80), [("shift", 1.0), ("sampling", "flow")])
-    scale = g.node("ImageScaleToMaxDimension", (260, HY + 500), (400, 100), [("upscale_method", "lanczos"), ("largest_size", 640)], title="Long side → SIZE")
-    size_ = g.node("GetImageSize", (260, HY + 640), (400, 100), [])
     g.link(unet, 0, shift, "model")
-    g.link(gi, 0, scale, "image")
-    g.link(gz, 0, scale, "largest_size", "INT")
-    g.link(scale, 0, size_, "image")
+    return [unet, shift, clip, vae, g.set_("LAYERED_MODEL", shift, 0, (x + 470, y + 150)), g.set_("LAYERED_CLIP", clip, 0, (x + 470, y + 280)),
+            g.set_("LAYERED_VAE", vae, 0, (x + 470, y + 440))]
 
-    x = 700
-    pos = g.node("CLIPTextEncode", (x, HY), (360, 120), [("text", "")], title="Description")
-    neg = g.node("CLIPTextEncode", (x, HY + 160), (360, 120), [("text", "")], title="Empty negative")
-    enc = g.node("VAEEncode", (x, HY + 320), (360, 50), [], title="The image as a latent")
-    rp = g.node("ReferenceLatent", (x, HY + 410), (360, 50), [], title="+ the image (positive)")
-    rn = g.node("ReferenceLatent", (x, HY + 500), (360, 50), [], title="+ the image (negative)")
-    lat = g.node("EmptyQwenImageLayeredLatentImage", (x, HY + 590), (360, 130), [("width", 640), ("height", 640), ("layers", 4), ("batch_size", 1)],
-                 title="Empty layers")
-    g.link(clip, 0, pos, "clip")
-    g.link(gd, 0, pos, "text", "STRING")
-    g.link(clip, 0, neg, "clip")
+
+def layers_step(g, x, y, num):
+    y0 = y + 270
+    gets = {n: g.get(n, (x, y0 + i * 50)) for i, n in
+            enumerate(("IMAGE", "SIZE", "LAYERS", "FINAL_DESCRIPTION", "SEED", "LAYERED_MODEL", "LAYERED_CLIP", "LAYERED_VAE"))}
+    c1, c2, c3 = x + 270, x + 670, x + 1070
+    scale = g.node("ImageScaleToMaxDimension", (c1, y0), (360, 100), [("upscale_method", "lanczos"), ("largest_size", 640)], what="long side → SIZE")
+    size_ = g.node("GetImageSize", (c1, y0 + 140), (360, 100), [], what="its size")
+    enc = g.node("VAEEncode", (c1, y0 + 280), (360, 50), [], what="the image as a latent")
+    lat = g.node("EmptyQwenImageLayeredLatentImage", (c1, y0 + 370), (360, 130), [("width", 640), ("height", 640), ("layers", 4), ("batch_size", 1)],
+                 what="one empty frame per layer")
+    pos = g.node("CLIPTextEncode", (c2, y0), (360, 120), [("text", "")], what="the description")
+    neg = g.node("CLIPTextEncode", (c2, y0 + 160), (360, 120), [("text", "")], what="empty negative")
+    rp = g.node("ReferenceLatent", (c2, y0 + 320), (360, 50), [], what="+ the image (positive)")
+    rn = g.node("ReferenceLatent", (c2, y0 + 410), (360, 50), [], what="+ the image (negative)")
+    ks = g.node("KSampler", (c3, y0), (360, 300), [("seed", 7), ("control_after_generate", "fixed"), ("steps", 20), ("cfg", 2.5), ("sampler_name", "euler"),
+                                                  ("scheduler", "simple"), ("denoise", 1.0)], what="splits it (20 steps)")
+    cut = g.node("LatentCut", (c3, y0 + 340), (360, 130), [("dim", "t"), ("index", 1), ("amount", 16384)], what="drops frame 0 (the flat image)")
+    tob = g.node("LatentCutToBatch", (c3, y0 + 510), (360, 100), [("dim", "t"), ("slice_size", 1)], what="layers → a batch")
+    dec = g.node("VAEDecode", (c3, y0 + 650), (360, 50), [], what="latent → RGBA pixels")
+    g.link(gets["IMAGE"], 0, scale, "image")
+    g.link(gets["SIZE"], 0, scale, "largest_size", "INT")
+    g.link(scale, 0, size_, "image")
     g.link(scale, 0, enc, "pixels")
-    g.link(vae, 0, enc, "vae")
+    g.link(gets["LAYERED_VAE"], 0, enc, "vae")
+    g.link(size_, 0, lat, "width", "INT")
+    g.link(size_, 1, lat, "height", "INT")
+    g.link(gets["LAYERS"], 0, lat, "layers", "INT")
+    g.link(gets["LAYERED_CLIP"], 0, pos, "clip")
+    g.link(gets["FINAL_DESCRIPTION"], 0, pos, "text", "STRING")
+    g.link(gets["LAYERED_CLIP"], 0, neg, "clip")
     g.link(pos, 0, rp, "conditioning")
     g.link(enc, 0, rp, "latent")
     g.link(neg, 0, rn, "conditioning")
     g.link(enc, 0, rn, "latent")
-    g.link(size_, 0, lat, "width", "INT")
-    g.link(size_, 1, lat, "height", "INT")
-    g.link(gn, 0, lat, "layers", "INT")
-
-    x2 = x + 400
-    ks = g.node("KSampler", (x2, HY), (360, 300), [("seed", 7), ("control_after_generate", "fixed"), ("steps", 20), ("cfg", 2.5), ("sampler_name", "euler"),
-                                                  ("scheduler", "simple"), ("denoise", 1.0)], title="Sample · 20 steps")
-    cut = g.node("LatentCut", (x2, HY + 340), (360, 130), [("dim", "t"), ("index", 1), ("amount", 16384)], title="Drop frame 0 (the flat image)")
-    tob = g.node("LatentCutToBatch", (x2, HY + 510), (360, 100), [("dim", "t"), ("slice_size", 1)], title="Layers → a batch")
-    dec = g.node("VAEDecode", (x2, HY + 650), (360, 50), [], title="Decode (RGBA)")
-    g.link(shift, 0, ks, "model")
+    g.link(gets["LAYERED_MODEL"], 0, ks, "model")
     g.link(rp, 0, ks, "positive")
     g.link(rn, 0, ks, "negative")
     g.link(lat, 0, ks, "latent_image")
-    g.link(gs, 0, ks, "seed", "INT")
+    g.link(gets["SEED"], 0, ks, "seed", "INT")
     g.link(ks, 0, cut, "samples")
     g.link(cut, 0, tob, "samples")
     g.link(tob, 0, dec, "samples")
-    g.link(vae, 0, dec, "vae")
-    outs = [g.set_("LAYER_IMAGES", dec, 0, (x2, HY + 740)), g.set_("SOURCE", scale, 0, (x2 + 180, HY + 790))]
-    g.group("Model · Qwen-Image-Layered", [gi, gn, gd, gz, gs, unet, clip, vae, shift, scale, size_, pos, neg, enc, rp, rn, lat, ks, cut, tob, dec] + outs, G_HOOD)
+    g.link(gets["LAYERED_VAE"], 0, dec, "vae")
+    note = flow_note(g, x, y, c3 + 360 - x, """The image is shrunk to SIZE and encoded by the **layered VAE**, which works in RGBA. **Reference Latent** attaches it to both prompts (*decompose this*). The empty latent has one extra frame per layer along *t*, like a short video whose frames are layers. After 20 steps, **Latent Cut** drops frame 0 (the flat image) and each other frame becomes a layer with alpha.""")
+    members = [note, *gets.values(), scale, size_, enc, lat, pos, neg, rp, rn, ks, cut, tob, dec,
+               g.set_("LAYER_IMAGES", dec, 0, (c3, y0 + 750)), g.set_("SOURCE", scale, 0, (c3 + 200, y0 + 750))]
+    g.group(f"{num} Split into layers (Qwen-Image-Layered)", members, G_FLOW)
+    return members
 
-    RX = 1120
-    r1, r2 = g.get("SOURCE", (RX, 0)), g.get("LAYER_IMAGES", (RX, 50))
-    pv = g.node("PreviewImage", (RX + 260, 0), (420, 420), [], title="Source (as worked on)")
-    sv = g.node("SaveImage", (RX + 700, 0), (700, 560), [("filename_prefix", "layers/layer")], title="LAYERS (RGBA, back to front; saved)")
-    g.link(r1, 0, pv, "images")
-    g.link(r2, 0, sv, "images")
-    g.group("③ Results", [r1, r2, pv, sv], G_RESULT)
 
-    g.note((-660, HY - 60), (600, 600), """## Under the hood
+def layers_result(g, x, y, num):
+    gets = [g.get("SOURCE", (x, 0)), g.get("LAYER_IMAGES", (x, 50))]
+    pv = g.node("PreviewImage", (x + 270, 0), (440, 440), [], what="your image (as worked on)")
+    sv = g.node("SaveImage", (x + 740, 0), (900, 760), [("filename_prefix", "layers/layer")], what="the layers, RGBA, back to front (saved)")
+    g.link(gets[0], 0, pv, "images")
+    g.link(gets[1], 0, sv, "images")
+    members = gets + [pv, sv]
+    g.group(f"{num} Result", members, G_RESULT)
+    return members
 
-- The image is shrunk to SIZE and **encoded** by the layered VAE, which works in **RGBA** (it knows transparency).
-- **Reference Latent** attaches that encoded image to both prompts: "decompose *this*".
-- **Empty layers** is a latent with one extra frame per layer along the *t* (time) axis, like a short video whose frames are layers.
-- **KSampler**, 20 steps, CFG 2.5 (the original settings are 50 steps, CFG 4: better, ~2.5× slower).
-- **Latent Cut** drops frame 0 (the flat composite), **Cut To Batch** makes each remaining frame an image, and the VAE decodes them with alpha.""", title="Under the hood")
-    add_teaching_notes(g, {
-        "license": "Apache 2.0 (Qwen-Image-Layered).",
-        "built_note": """## How this was built
 
-ComfyUI's template **Qwen-Image-Layered: Image to Layers**, unpacked from its subgraph into the house layout. Changed: the fp8 model (20 GB instead of 41 GB, fits the 3090), LAYERS / SIZE / SEED as controls, the image is the default instead of a prompt.
+def layers():
+    rows = [("Your image", """**IMAGE**: the picture to take apart. A clear foreground and background work best: a person in a room, a product on a table, a poster. The example is Ada at the Waystation counter, from **9-shots**.""", 520,
+             [("IMAGE", "LoadImage", 420, [("image", "layers_waystation.jpg"), ("upload", "image")], "the picture to split", None)]),
+            ("Layers", """**LAYERS**: how many. **4** is a good start; more = finer pieces (and slower).
 
-The template's second half, **Text to Layers** (generate a layered image from a prompt), is the same machinery without the reference latent.
+**DESCRIPTION**: one sentence about the *whole* picture, including what's partly hidden. It helps the model paint what's behind each element; it does **not** choose what goes on which layer. With the **PROMPT HELPER** on it's written for you: the helper **looks at your image**, and anything you type here is added as a hint.
 
-**Layer order**: layer 1 is the back (background, filled in), the last is the front. The split is the model's own judgement; SEED gives another one.
+**SIZE**: 640 (the model's sweet spot) or 1024 (more detail, ~2.5× slower).
 
-**Try this**: LAYERS 2 (just foreground and background) vs 6; SIZE 1024; steps 50 and cfg 4 in the KSampler.""",
-        "next_note": """## Next →
+**SEED**: another split of the same image.""", 760,
+             [("LAYERS", "PrimitiveInt", 90, [("value", 4)], "how many layers", None),
+              ("DESCRIPTION", "PrimitiveStringMultiline", 140, [("value", "")], "the whole picture (optional with the helper)", None),
+              ("SIZE", "PrimitiveInt", 90, [("value", 640)], "640 or 1024", None),
+              ("SEED", "PrimitiveInt", 100, [("value", 7), ("control_after_generate", "fixed")], "another split", None)]),
+            helper_row("Leave DESCRIPTION empty and it **looks at your image** and lists every element, back to front, including what's partly hidden.")]
+    return house_workflow(
+        rows, shot_hood(layers_loaders, helper=helper_text("layers_helper"), finish=False),
+        [lambda g, x, y, n: prompt_step(g, x, y, title=f"{n} Describe the picture", image="IMAGE", canvas=False, prompt="DESCRIPTION",
+                                        out="FINAL_DESCRIPTION", what_for="the description"),
+         layers_step, layers_result],
+        """# Layers · split one image into RGBA layers
 
-- **Parallax / 2.5D**: put the layers on cards in Nuke, Blender or After Effects and move the camera.
-- **Change one layer**: open it in **2-edit/edit**, then stack the layers again.
+**Qwen-Image-Layered** takes a flat picture and returns it as separate **transparent layers** (background, people, objects, text), like a Photoshop file painted from scratch. Each layer is a PNG with alpha; stacked in order, they rebuild the image.
+
+In VFX: move or remove a foreground element without painting the background behind it (the background layer is *filled in*), give a still **parallax** (2.5D camera moves), or hand a designer editable pieces.
+
+## Read it left to right
+1. **CONTROL PANEL**: IMAGE, LAYERS, the helper.
+2. **① Describe the picture** (the helper looks at it) → **② Split into layers** → **③ Result**.
+
+About 1 minute on the RTX 3090. Layers in `output/layers/`, numbered back to front.""",
+        next_note="""## Next →
+
+- **Parallax / 2.5D**: the layers on cards in Nuke, Blender or After Effects, and move the camera.
 - **Depth for the cards**: **3-passes/depth-pro**.
+- **Change one layer**: **2-edit/edit**, then stack them again.
+- **Make it move**: **4-video** with the recomposed image.""",
+        built="""## How this was built
 
-Results: `output/layers/`, PNG with alpha, numbered back to front.""",
-    }, hood_y=HY, right_x=RX + 1440)
-    return g
+ComfyUI's template **Qwen-Image-Layered: Image to Layers**, unpacked into the house layout. Changed: the fp8 model (20 GB instead of 41 GB, fits the 3090); LAYERS, SIZE and SEED as controls; and the **prompt helper** writes the description from the image itself, the way the model's authors recommend (a caption of the whole picture).
+
+**Layer order**: layer 1 is the back (filled in), the last is the front. The split is the model's own judgement; SEED gives another one.
+
+**Try this**: LAYERS 2 (just foreground and background) vs 6; SIZE 1024; steps 50 and CFG 4 in the KSampler (the original settings: better, ~2.5× slower).""",
+        license_="Apache 2.0 (Qwen-Image-Layered).")
 
 
 def build():

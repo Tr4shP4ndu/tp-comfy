@@ -20,12 +20,19 @@ ComfyUI runs with `--base-directory data`, so there are no symlinks to keep in s
 
 ```
 data/
-├── models/         checkpoints, loras, vae, text_encoders, ...
+├── models/         checkpoints, loras, vae, text_encoders, ... (one folder per model family inside, see below)
 ├── custom_nodes/   installed node packs
 ├── input/  output/
 ├── user/default/   ComfyUI settings; workflows/ -> ../../../workflows (the one symlink)
 ├── cache/          Hugging Face / torch.hub downloads made by nodes
 └── temp/
+```
+
+**Model files are kept by family**: `diffusion_models/flux/`, `text_encoders/qwen-image/`, `loras/ltx/`, `vae/wan/` and so on, one bf16 (or fp16) copy per model. ComfyUI's loaders list them as `flux/flux3-image-klein-bf16.safetensors`. The rules are in `tools/wf/families.py`; the builder writes those paths into every workflow and `deps.yaml`.
+
+```bash
+make organize            # show which loose files would move into family folders, and which files no workflow uses
+make organize APPLY=1    # move them; unused files go to data/_unused/ (same layout), to delete once you've checked
 ```
 
 To keep it on another disk, set `DATA_DIR=/path` in `.env` and run `make setup`. Back up or move `data/` and you have moved the whole install, apart from code that `make setup` rebuilds.
@@ -104,7 +111,7 @@ inputs:             # sample files from this folder (assets/, not in git) copied
   - placeholder.wav
 ```
 
-A workflow can sit one stage folder deep (`1-create/zimage`); `W=1-create` means every workflow in that stage.
+A workflow sits in a stage folder, one or two levels deep (`1-create/film-still`, `1-create/models/krea-2`); `W=1-create` means every workflow in that stage, `W=1-create/models` every model workflow.
 
 **Sample inputs aren't in the repo.** The images and clips a workflow opens with live in its `assets/` folder, which git ignores (they stay on the machines that have them). On a fresh clone `make install` skips them and the workflow opens with an empty loader: upload your own image or clip there.
 
@@ -115,41 +122,65 @@ make check W=<name>     # are they on disk, and does the running server resolve 
 
 ### Building workflows
 
-The workflows in the numbered stages are written as Python in `tools/wf/specs/` (one file per stage) with the helpers in `tools/wf/wf.py`: notes, numbered groups, green controls, named Set/Get links, the shared upscaler. The builder takes node definitions from the running server, so widget order always matches the installed ComfyUI.
+The workflows in the numbered stages are written as Python in `tools/wf/specs/` (one file per stage) with the helpers in `tools/wf/wf.py` (nodes, notes, groups, controls, named Set/Get links, checks) and the shared parts in `tools/wf/blocks.py` (FLUX 3, Anima and Qwen Image 2.1 loaders, the prompt helper, the SeedVR2 upscaler, the lens and film finish, the control panel). The builder takes node definitions from the running server, so widget order always matches the installed ComfyUI.
+
+**House layout** (every generated workflow; `6-mattes/bgreplace` is hand-made and keeps its own layout):
+- Read **left → right**: START HERE, the **CONTROL PANEL** (every green node you change, each with a note), then the steps **① ② ③** in the order they run, then the **Result**. What never needs changing (model loaders, long texts) sits in a grey row at the bottom.
+- Nodes keep **ComfyUI's own name**, then what they do: `Load Diffusion Model - loads FLUX 3 Klein`, `Int - SEED: same number = same image`. Search for the first part to find the node.
+- Options are **switches**: a dropdown or toggle in the control panel drives lazy *If/Else Switch* nodes, so the parts you didn't pick never run.
+- **PROMPT HELPER** (Off / Local / Qwen) wherever there's something to write (images, edits, video, shots, guided passes, layers, replace, wounds, lipsync): Local runs FLUX 3 Klein's prompt upsampler (Qwen 3.5 9B) on the GPU, free; Qwen runs the general Qwen 3.5 9B (bf16) on the GPU with the same instructions, also free. No API nodes, so ComfyUI never asks for a comfy.org sign-in. The helper **sees** the picture it works from (the start frame, the image to edit, the sheets, the first frame of a clip) and each workflow has its own **HELPER INSTRUCTIONS** text (`tools/wf/prompts/`).
+- **One sample film**: the examples from 2-edit to 9-shots are one invented film, *The Cartographer*: Ada Reyne, a map-maker crossing strange worlds; the Waystation, a sandstone hall at the foot of a colossal monolith; a lantern alley in a canyon city at night; a desert market street; the Warden who keeps the hall. Everything in it was made with these workflows (1-create/models → 5-sheets → 9-shots → 4-video). The sheets made in 5-sheets feed 9-shots, the shots feed 6-mattes, 7-finish and 8-face-body.
+- **FINISH PANEL** (1-create and 7-finish/lens-film-finish): a FINISH preset (Clean digital, Anamorphic 35mm, Spherical 35mm, Vintage lens, 16mm documentary, Product studio, Anime glow) plus DEFOCUS (round or oval anamorphic bokeh from Depth Pro 2 depth, focused on the main subject or a point, at an F STOP), FLARES and a CINEMA CROP (2.39, 1.85, 2:1). Built on two community packs, **Realistic Bokeh** and the **ER VFX Nodepack** (both MIT, in `essentials.yaml`). The presets live in the **FINISH LIBRARY** text at the bottom: one JSON line per lens, glow, flare and grain setting.
+- `make try SET='KEY=value'` takes a control's key (`PROMPT HELPER=Local`, `SEED=7`, `DENOISE=0.4`, `FINISH=Vintage lens`).
 
 ```bash
-make build                                   # regenerate every workflow + check links, named links, overlaps
-make try W=1-create/zimage SET='UPSCALE=true; LOOK=Neon Noir; SEED=7'   # run it on the server, save images to ~/Downloads/comfy-try
+make build                                   # regenerate every workflow + check links, named links, overlaps, and that deps.yaml lists every model
+make try W=1-create/film-still SET='PROMPT HELPER=Local; LENS=Spherical 35mm; SEED=7'   # run it on the server, save images to ~/Downloads/comfy-try
 ```
+
+Every step has a **Nodes in this step** note (what each node does, what you'd change, its value here; written from `tools/wf/glossary.py`) and every workflow a **How this was built** note. The design rules are in [`docs/DESIGN.md`](docs/DESIGN.md), how the workflows and the sample film were made in [`docs/HOW-THEY-ARE-MADE.md`](docs/HOW-THEY-ARE-MADE.md), which image model to pick in [`docs/MODELS.md`](docs/MODELS.md).
 
 Changing a generated workflow in ComfyUI: **Workflow → Save As** under a new name (e.g. into `workflows/my/`), since `make build` rewrites the originals.
 
 | Workflow | What | Models |
 |---|---|---|
-| `0-tutorials` | **Eight lessons**: first image, how diffusion works, keeping it tidy, controls and switches, image to image, masks, batches and frames, reading a template | (Z-Image) |
-| `1-create/zimage` | **Image Generation (Z-Image-Turbo)**: cinematic images in seconds, LOOK presets, Fast/Best upscale | ~21 GB |
-| `1-create/krea2` | **Photo (Krea 2 Turbo)**: realistic people, streets and products, natural light | ~28 GB |
-| `1-create/flux3` | **Photo (FLUX 3 Klein)**: the most detailed photos (won the realism bake-off), ~5 s | ~25 GB |
-| `1-create/ming` | **Design Image (Ming-Image 0.2)**: posters, UI, infographics, exact text | ~35 GB |
+| `0-tutorials` | **Fifteen lessons**, all with film, architecture, anime and VFX subjects: first image (a film still), how diffusion works, keeping it tidy, the control panel (SHOT and LENS dropdowns), image to image (photo → anime), masks (a clean plate), batches (coverage takes), reading a template, better prompts with a helper, **lens and film finish**, **VFX elements** (fire on black, screen vs over), **the right model for the job** (FLUX 3 vs Anima), **samplers and schedulers**, **precision, file names and folders** (bf16 vs fp8 side by side), **build a workflow in the house style** by hand | ~32 GB (shared with 1-create) |
+| `1-create/film-still` | **Film still (FLUX 3 Klein)**: SHOT, LENS and LOOK (film stocks and grades), 21:9, Anamorphic 35mm finish with oval bokeh, halation, flares, grain, 2.39 crop; PROMPT HELPER (Off / Local / Qwen), SeedVR2 upscale | ~33 GB |
+| `1-create/architecture` | **Architecture and environment (FLUX 3 Klein)**: exteriors, interiors, landscapes, matte paintings, aerials; LIGHT (blue hour, golden hour, overcast…) and LOOK (archviz, editorial, concept art) | ~33 GB (same files) |
+| `1-create/product` | **Product (FLUX 3 Klein)**: packshot, hero, lifestyle, splash, macro; **MY PRODUCT** keeps your own product (FLUX 3 reference); **CUTOUT** saves a transparent PNG (Qwen Image 2.1) | ~60 GB |
+| `1-create/anime` | **Anime and illustration (Anima v1)**: anime film, TV anime, background art, key visual, manga ink, 90s retro, watercolour; QUALITY Fast (turbo LoRA, 8 steps) or Best (30 steps); Anime glow finish. Non-commercial licence | ~25 GB |
+| `1-create/ming` | **Design Image (Ming-Image 0.2)**: posters, UI, infographics, exact text; same PROMPT HELPER | ~41 GB |
+| `1-create/models/*` | **One workflow per model family, each on its newest open model at full quality**, with nine ready-made cinematic prompts written for that model (SAMPLE: three people, three animals, three places), the model's **own** prompt enhancer as the Local helper, SeedVR2 7B fp16 and the finish. Same SAMPLE theme and seed across them = a fair comparison | see each row |
+| `1-create/models/flux-3-klein` | **FLUX 3 Image Klein** (bf16 distilled, the checkpoint BFL serves on its API), 16 steps at 2 MP, BFL's upsampler in bf16. ~1 min with the 4K upscale. Gated (FLUX licence) | ~60 GB |
+| `1-create/models/qwen-image-2.1` | **Qwen Image 2.1** full model (bf16), 40 steps at its native 2048 px, Qwen's own prompt enhancer. ~5 min with the upscale. Non-commercial | ~65 GB |
+| `1-create/models/moss-image` | **MOSS-Image SFT** (bf16, Apache 2.0), the model card's 50 steps, CFG 3, layer-22 skip guidance; exact text. ~4 min | ~48 GB |
+| `1-create/models/minimax-h3-image` | **MiniMax H3 Image** (int8; bf16 is 40 GB), **native 16 MP**, 6 steps, MiniMax's official 27B prompt enhancer; no upscale needed. Community licence (under 1M USD revenue) | ~68 GB |
+| `1-create/models/krea-2` | **Krea 2 Turbo** (bf16), 8 steps at 2 MP (up to 4), the most aesthetic. ~1 min. Krea community licence | ~53 GB |
+| `1-create/models/ideogram-4.6` | **Ideogram 4.6 Dev** (bf16), 12 steps, the Magic Prompt LoRA as helper; the best typography. ~1 min. Gated, non-commercial | ~55 GB |
+| `1-create/models/ltx-2.5-still` | **A still from LTX-2.5** (a video model): a one-second shot at 1920 × 1088 with its 2× latent upscaler, **FRAME** picks the frame, then 4K. ~1 min. Gated | ~50 GB |
 | `2-edit/edit` | **Edit (Qwen Image 2.1)**: change an image with a sentence; reference images; paint to limit the change | ~27 GB |
+| `2-edit/add-fx` | **Add an effect (Qwen Image 2.1 Turbo)**: fire, smoke, explosions, sparks, dust, fog, rain, snow, steam, magic, lightning, drawn into a picture and lit by it; optional painted area | ~27 GB |
 | `2-edit/angles` | **Angles (Qwen Edit 2511)**: the subject from any camera angle, or a front/side/back turnaround | ~31 GB |
-| `3-passes/passes` | **Passes**: depth, normals, lines, pose, SAM 3.1 masks (+ Marigold normals/albedo), PNG + 32-bit EXR | ~28 GB |
-| `3-passes/use-the-passes` | **Use the passes**: re-imagine a shot guided by depth / lines / pose; depth fog by compositing | ~16 GB |
+| `3-passes/passes` | **Passes**: Depth Pro 2 depth (PNG + Z EXR in metres), MoGe 3 normals, lines, pose, SAM 3.1 masks, MARIGOLD switch (normals/albedo), all passes on one sheet | ~28 GB |
+| `3-passes/use-the-passes` | **Use the passes (Qwen Image 2.1)**: redraw a shot keeping its depth, lines or pose (the guide as a reference image, no ControlNet); depth fog by compositing; prompt helper | ~40 GB |
 | `3-passes/depth-pro` | **Depth Pro 2**: metric depth in metres (Z EXR), position pass, sky mask and a PLY point cloud, for a still or a clip | ~4.7 GB |
-| `3-passes/layers` | **Layers (Qwen-Image-Layered)**: split an image into RGBA layers, background filled in behind | ~30 GB |
-| `4-video/image-to-video` | **Image to video**: MiniMax H3 (start + optional last frame, best motion, ~95 s for 5 s) and LTX-2.5 (two-pass, ~45 s for 5 s), both with sound | ~45 / ~40 GB |
+| `3-passes/layers` | **Layers (Qwen-Image-Layered)**: split an image into RGBA layers, background filled in behind; the helper describes the picture | ~30 GB |
+| `4-video/image-to-video` | **Image to video**: MiniMax H3 (start + optional last frame, best motion, ~95 s for 5 s) and LTX-2.5 (two-pass, ~45 s for 5 s), both with sound; CAMERA moves, prompt helper that sees the start frame, FINISH PANEL | ~45 / ~40 GB |
 | `5-sheets/character-sheet` | **Character sheet (Qwen Edit 2511)**: turnaround, close-up and expressions from one picture, labelled | ~31 GB |
 | `5-sheets/environment-sheet` | **Environment sheet**: establishing, reverse, sides, top-down and three moods of one place | ~31 GB |
+| `6-mattes/elements` | **VFX elements**: stills with alpha (Qwen Image 2.1, transparent PNGs), moving elements on black with sound (FLUX 3 + LTX-2.5, mp4 + PNG sequence with a brightness alpha), and **Comp an element onto your shot** (screen or over, placed, scaled, with glow; no models) | ~75 GB / none |
 | `6-mattes/draw-and-track` | **Draw and track (SAM 3.1 + BiRefNet)**: matte a subject through a clip by word or painted first frame, hair-accurate edges, 16-bit PNG and half-float EXR matte sequences | ~2.6 GB |
 | `6-mattes/bgreplace` | Matte a talking head without a green screen, then comp it over a new background | ~41 GB |
-| `7-finish/upscale-video` | **Upscale video (SeedVR2 3B)**: 2× with real detail, whole clip or chunked, keeps sound | ~4.5 GB |
+| `7-finish/lens-film-finish` | **Lens and film finish (image or video)**: the FINISH PANEL on your own picture or clip: Depth Pro 2 defocus (subject or point focus, round or anamorphic bokeh), lens effects, glow, flares, per-frame grain, cinema crop; sound kept | ~1.3 GB |
+| `7-finish/upscale-video` | **Upscale video (SeedVR2 7B)**: 2× with real detail, whole clip or chunked, keeps sound | ~17 GB |
+| `7-finish/restore-image` | **Restore an image (SeedVR2 7B)**: SIZE 1 cleans AI grit, halos and mushy skin without changing the picture; 2–4 adds real detail; before / after slider. ~7 s an image | ~17 GB (same files) |
 | `7-finish/hdr-aces` | **HDR and ACES EXR**: SDR → HLG HDR → linear ACEScg 32-bit EXR (image or every frame) + 10-bit HDR video | core nodes |
 | `7-finish/hdr-video-ltx` | **HDR video (LTX-2.5 SDR → HDR)**: re-renders a clip in HDR, recovering clipped highlights; ACEScg EXR + 10-bit HLG | ~25 GB |
 | `8-face-body/face-track` | **Face track (MediaPipe)**: 478-point face mesh on every frame; face, skin and eyes+lips mask sequences | 5 MB |
-| `8-face-body/replace` | **Replace or animate a character (SCAIL-2)**: put a character from a picture into a clip, or make the picture perform the clip's motion | ~27 GB |
-| `8-face-body/wounds` | **Wounds and bruises on video (Bernini-R)**: a prompted edit through the clip, kept inside the tracked face | ~36 GB |
-| `8-face-body/body-capture` | **Body and face capture (SAM 3D Body)**: animated GLB body with 72 face shapes, BVH mocap, check renders | ~5.5 GB |
-| `8-face-body/lipsync` | **LipSync (LTX Dub-It)**: an actor says a new line (or lip-syncs a recording), voice cloned from the clip; optional face crop pasted back into the full frame | ~40 GB (shared with 4-video) |
+| `8-face-body/replace` | **Replace or animate a character (SCAIL-2)**: put a character from a picture into a clip, or make the picture perform the clip's motion; the helper sees both | ~27 GB |
+| `8-face-body/wounds` | **Wounds and bruises on video (Bernini-R)**: a prompted edit through the clip, kept inside the tracked face; the helper writes the literal instruction | ~36 GB |
+| `8-face-body/body-capture` | **Body and face capture (SAM 3D Body)**: animated GLB body with 72 face shapes, BVH mocap, check renders; MoGe 3 for the lens | ~7 GB |
+| `8-face-body/lipsync` | **LipSync (LTX Dub-It)**: an actor says a new line (or lip-syncs a recording), voice cloned from the clip; optional face crop pasted back into the full frame; the helper writes the scene and keeps your words exactly | ~47 GB (LTX shared with 4-video) |
 | `9-shots/shot-image` | **Shot from sheets, image (Qwen Image 2.1)**: a character sheet + a place picture become one new still | ~27 GB |
 | `9-shots/shot-video` | **Shot from sheets, video (MiniMax H3)**: the same two references become a 5-second shot with sound | ~52 GB |
 | `9-shots/shot-video-ltx` | **Shot from sheets, video (LTX-2.5 Ingredients)**: the same sheets through LTX's reference-sheet IC-LoRA | ~40 GB |
@@ -167,6 +198,10 @@ Changing a generated workflow in ComfyUI: **Workflow → Save As** under a new n
 | `LondonWW/3-plate-to-video` | **Plate to video (LTX-2.5 + Union Control)**: the picked look + depth video → 4 s at 1920 × 1080 that moves like the plate, with sound (default: start look only, the steadiest). FOLLOW THE PLATE off goes from a first to a last frame instead | ~40 GB (shared with 4-video) |
 | `LondonWW/3b-plate-to-video-h3` | **Plate to video (MiniMax H3 + Fun ControlNet)**: the alternative to step 3. Follows the depth video, or with FOLLOW THE PLATE off takes any still (a screenshot) and moves as the prompt says. ~1280 × 720, with sound | ~45 GB (shared with 4-video) |
 | `LondonWW/3c-plate-to-video-matched-end` | **Plate to video, matching end frame (LTX-2.5)**: step 3 run twice: the start look following the plate, then its own last frame (sharpened) as the end frame for a second run, so the last second is held without the mid-shot fade a separately made end look causes. ~5–6 min | ~40 GB (same models as step 3) |
+| `LondonWW/2b-touch-up-look` | **Touch up the look (NKD VFX Tools)**: between steps 2 and 3. Flatten a wall or sign, paint on it head-on with Qwen Image 2.1 (posters, period signs, quoted words spelled right) and warp it back; relight the look from its MoGe 3 normals and depth (a low sun, fire glow) without moving anything | ~29 GB (shared with step 2 and 3-passes) |
+| `LondonWW/4-lens-finish` | **Lens finish (NKD VFX Tools)**: after step 3. Depth of field from the plate's depth video (click the focus point) and a real lens (barrel distortion, colour fringing, vignette, or the plate's own lens traced from its straight lines), on every frame, sound kept; saved into the take's folder as `…_lens` | none (no model) |
+
+Everything is filed by name: a **SHOT** name (same in every step) gives `output/londonww/SHOT/plate/` and `…/SHOT/looks/`, and each video run goes to `…/SHOT/LOOK/TAKE/` (LOOK NAME and TAKE are typed in step 3's result). Step 2 also saves a labelled **contact sheet** of the original and every variation; steps 3, 3b and 3c save a **review sheet** (the plate and the shot at 5 moments, start → end), a plate | shot side-by-side video, the start look used and a notes file with the settings and prompt.
 
 The specs are in `tools/wf/specs/londonww.py`. Footage taken from YouTube is for internal lookdev only: don't commit it.
 
@@ -176,7 +211,7 @@ The specs are in `tools/wf/specs/londonww.py`. Footage taken from YouTube is for
 |---|---|---|
 | `LondonWW2/1-frames` | **Frames (Qwen Image 2.1 + Depth Pro 2)**: one hub for the start picture. SOURCE = generate from text / my image / a frame of my video; CHANGE IT = as is / WW2 look (same layout) / my edit, with variations. From a video it also saves first, middle and last frames, the plate, its depth video and optionally a matching last frame. Switches run only what you pick | ~32 GB (shared with 2-edit and depth-pro) |
 
-**Licenses:** Z-Image-Turbo and SeedVR2 are Apache 2.0, Ming-Image is MIT, RealESRGAN is BSD-3. BiRefNet is MIT, SAM 3.1 and SAM 3D Body are under the SAM License, MoGe is MIT, Qwen-Image-Layered is Apache 2.0. Depth Pro 2's weights are under Apple's ML research licence (research use). SCAIL-2, Wan and Bernini-R are Apache 2.0. MiniMax H3 has its own model license; Qwen Image 2.1 is Apache 2.0; FLUX 3 Klein has the Black Forest Labs FLUX.3 [klein] license. LTX-2.3/2.5 and their LoRAs are under the LTX-2.x Community License (commercial use allowed for entities under $10M annual revenue). Check before client work.
+**Licenses:** Z-Image-Turbo (3-passes/use-the-passes) and SeedVR2 are Apache 2.0, Ming-Image is MIT, RealESRGAN is BSD-3. BiRefNet, Realistic Bokeh and the ER VFX Nodepack are MIT, SAM 3.1 and SAM 3D Body are under the SAM License, MoGe is MIT, Qwen-Image-Layered is Apache 2.0. Depth Pro 2's weights are under Apple's ML research licence (research use). SCAIL-2, Wan and Bernini-R are Apache 2.0. MiniMax H3 has its own model license; Qwen Image 2.1 is under the Qwen Research License (research and non-commercial use); Anima is under the CircleStone Labs Non-Commercial License; FLUX 3 Klein has the Black Forest Labs FLUX.3 [klein] license. LTX-2.3/2.5 and their LoRAs are under the LTX-2.x Community License (commercial use allowed for entities under $10M annual revenue). Check before client work.
 
 ## Troubleshooting
 

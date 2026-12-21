@@ -1,6 +1,10 @@
 # Design images with Ming-Image 0.2 Design (inclusionAI / Ant Group, 6B, MIT): posters, UI, infographics,
-# text-heavy layouts. #1 open-weights model on Artificial Analysis (Nov 2026). ~35 GB with upscalers.
-# Upscale: same as image-zimage (RealESRGAN Fast, SeedVR2 7B Best). Core nodes plus KJNodes' Set/Get named links.
+# text-heavy layouts. ~41 GB with the prompt helper and the upscaler.
+# PROMPT HELPER = Local uses FLUX 3 Klein's prompt upsampler, which is gated: accept its license on Hugging Face
+# and put HF_TOKEN in .env. UPSCALE: SeedVR2 7B. Core nodes plus KJNodes' Set/Get named links.
+
+gated:
+  - https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy
 
 nodes:
   - https://github.com/kijai/ComfyUI-KJNodes
@@ -8,18 +12,21 @@ nodes:
 models:
   diffusion_models:
     - url: https://huggingface.co/Comfy-Org/Ming-Image/resolve/main/diffusion_models/ming_image_0.2_design_int8_convrot.safetensors
-      name: ming_image_0.2_design_int8_convrot.safetensors
-    - url: https://huggingface.co/Comfy-Org/SeedVR2/resolve/main/diffusion_models/seedvr2_7b_int8_convrot.safetensors
-      name: seedvr2_7b_int8_convrot.safetensors
+      name: ming/ming_image_0.2_design_int8_convrot.safetensors
+    - url: https://huggingface.co/Comfy-Org/SeedVR2/resolve/main/diffusion_models/seedvr2_7b_fp16.safetensors
+      name: seedvr2/seedvr2_7b_fp16.safetensors
   text_encoders:
+    # The Qwen prompt helper (PROMPT HELPER = Qwen): Qwen 3.5 9B, bf16
+    - url: https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_bf16.safetensors
+      name: qwen3.5/qwen3.5_9b_bf16.safetensors
     # 19.5 GB: doesn't fit next to the model in 24 GB, ComfyUI moves it out after encoding the prompt
     - url: https://huggingface.co/Comfy-Org/Ming-Image/resolve/main/text_encoders/ming_image_0.2_ling_mini_2.0_int8_convrot.safetensors
-      name: ming_image_0.2_ling_mini_2.0_int8_convrot.safetensors
+      name: ming/ming_image_0.2_ling_mini_2.0_int8_convrot.safetensors
+    # The prompt helper (PROMPT HELPER = Local)
+    - url: https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3.5_9b_flux3_prompt_upsampler_bf16.safetensors
+      name: flux/qwen3.5_9b_flux3_prompt_upsampler_bf16.safetensors
   vae:
     - url: https://huggingface.co/Comfy-Org/Ming-Image/resolve/main/vae/ming_image_vae_bf16.safetensors
-      name: ming_image_vae_bf16.safetensors
+      name: ming/ming_image_vae_bf16.safetensors
     - url: https://huggingface.co/Comfy-Org/SeedVR2/resolve/main/vae/seedvr2_ema_vae_fp16.safetensors
-      name: seedvr2_ema_vae_fp16.safetensors
-  upscale_models:
-    - url: https://huggingface.co/Comfy-Org/Real-ESRGAN_repackaged/resolve/main/RealESRGAN_x4plus.safetensors
-      name: RealESRGAN_x4plus.safetensors
+      name: seedvr2/seedvr2_ema_vae_fp16.safetensors

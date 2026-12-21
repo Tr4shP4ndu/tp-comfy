@@ -1,15 +1,20 @@
 """Workflow builder library: write ComfyUI workflows as Python, get the UI file (for the sidebar) and the API
 prompt (for `make try`) from the same description.
 
-House style: controls at the top-left in numbered blue groups (green nodes = what the user changes), each feeding a
-named Set node (KJNodes); the machinery below ("under the hood", grey) reads them with Get nodes, so no wire crosses
-between groups. Set/Get are frontend-only: in the API prompt they become direct links.
+House style (see blocks.py for the shared parts):
+- Left → right: START HERE, the CONTROL PANEL (every green node the user changes), then the numbered steps ① ② ③ in
+  the order they run, then the Result. What never needs changing (model loaders, long texts) sits in a row below.
+- Nodes keep ComfyUI's own name, followed by what they do: `Load Diffusion Model - loads FLUX 3 Klein` (`what=`).
+- Controls feed named Set nodes (KJNodes); the steps read them with Get nodes, so no wire crosses between groups.
+  Set/Get are frontend-only: in the API prompt they become direct links.
 """
 import json
 import math
 import sys
 import uuid
 from pathlib import Path
+
+from families import LOADERS, MODEL_FILE, place
 
 OBJECT_INFO: dict = {}  # node definitions from the server's /object_info, set by build.py before building
 ROOT = Path(__file__).resolve().parents[2]
@@ -25,18 +30,32 @@ KJ = {"Node name for S&R": None, "aux_id": "kijai/ComfyUI-KJNodes"}
 
 
 class Graph:
-    def __init__(self):
+    def __init__(self, spread=1.3):
+        """spread: every position is multiplied by it, so the gaps between nodes grow (sizes stay): 1.3 = more room to pick them."""
+        self.spread = spread
         self.nodes, self.links, self.groups, self.api = [], [], [], {}
         self.next_id = 1
         self.named = {}  # Set name -> (source node, slot, type)
 
-    def node(self, type_, pos, size, widgets=(), title=None, style=None, models=None, sockets=None, collapsed=False, mode=0):
+    def node(self, type_, pos, size, widgets=(), title=None, style=None, models=None, sockets=None, collapsed=False, mode=0,
+             what=None, key=None):
         """widgets: [(name, value)] in widget order; control_after_generate entries are UI-only.
-        mode 2 = muted (shown, not run: left out of the API prompt)."""
+        mode 2 = muted (shown, not run: left out of the API prompt).
+        what: titles the node `<ComfyUI's name> - <what>`. key: the control's name for `make try SET='KEY=value'`."""
         info = OBJECT_INFO.get(type_)
+        # model files live in family subfolders (families.py): the loader widget and the download entry say where
+        if type_ in LOADERS:
+            widgets = [(k, place(v, LOADERS[type_]) if isinstance(v, str) and MODEL_FILE.search(v) else v) for k, v in widgets]
+        if models:
+            models = [dict(m, name=place(m["name"], m["directory"])) for m in models]
         nid = self.next_id
         self.next_id += 1
-        n = {"id": nid, "type": type_, "pos": list(pos), "size": list(size), "flags": {"collapsed": True} if collapsed else {},
+        if what:
+            title = f"{display_name(type_)} - {what}"
+            label = what.split(":", 1)[0]
+            if key is None and style is USER and ":" in what and label.isupper():  # a green "KEY: ..." node is a control
+                key = label.replace(" ", "_")
+        n = {"id": nid, "type": type_, "pos": [round(pos[0] * self.spread), round(pos[1] * self.spread)], "size": list(size), "flags": {"collapsed": True} if collapsed else {},
              "order": nid, "mode": mode, "inputs": [], "outputs": [],
              "properties": {"Node name for S&R": type_, "cnr_id": "comfy-core"} if type_ != "MarkdownNote" else {},
              "widgets_values": [v for _, v in widgets]}
@@ -64,14 +83,34 @@ class Graph:
         if info:
             for t, name in zip(info["output"], info["output_name"]):
                 n["outputs"].append({"name": name, "type": "*" if t.startswith("COMFY_MATCHTYPE") else t, "links": []})
+        if key:
+            n["properties"]["tp_key"] = key
         self.nodes.append(n)
         if type_ not in ("MarkdownNote", "SetNode", "GetNode") and mode == 0:
             self.api[str(nid)] = {"class_type": type_, "inputs": {k: v for k, v in widgets if k != "control_after_generate"},
                                   "_meta": {"title": title or type_}}
+            if key:
+                self.api[str(nid)]["_meta"]["key"] = key
         return n
 
     def note(self, pos, size, text, title=None):
         return self.node("MarkdownNote", pos, size, [("text", text)], title=title, style=NOTE)
+
+    def control(self, key, type_, pos, size, widgets, what, sets=None, set_pos=None):
+        """A green control titled `<ComfyUI's name> - KEY: what`, with its Set node(s) to the right.
+        sets: [(Set name, output slot)], default [(key, 0)]; they stack 50 apart from set_pos (default: right of the node)."""
+        n = self.node(type_, pos, size, widgets, what=f"{key.replace('_', ' ')}: {what}", style=USER, key=key)
+        sx, sy = set_pos or (pos[0] + size[0] + 30, pos[1] + 10)
+        made = [self.set_(name, n, slot, (sx, sy + i * 50)) for i, (name, slot) in enumerate(sets or [(key, 0)])]
+        return n, made
+
+    def bottom(self, nodes=None):
+        """The lowest edge of the given nodes (default: all), in layout units (before spread)."""
+        return max(n["pos"][1] / self.spread + (30 if n["flags"].get("collapsed") else n["size"][1]) for n in (nodes or self.nodes))
+
+    def right(self, nodes=None):
+        """The rightmost edge of the given nodes (default: all), in layout units (before spread)."""
+        return max(n["pos"][0] / self.spread + n["size"][0] for n in (nodes or self.nodes))
 
     def _ui_link(self, src, slot, dst, idx, ltype):
         lid = len(self.links) + 1
@@ -143,6 +182,11 @@ class Graph:
                 "extra": {"ds": {"scale": 0.55, "offset": [700, 120]}}, "version": 0.4}
 
 
+def display_name(type_):
+    """The name ComfyUI shows for a node type (its search name), e.g. UNETLoader -> Load Diffusion Model."""
+    return (OBJECT_INFO.get(type_) or {}).get("display_name") or type_
+
+
 def hf(repo, path, directory):
     name = path.rsplit("/", 1)[-1]
     return [{"name": name, "url": f"https://huggingface.co/{repo}/resolve/main/{path}", "directory": directory}]
@@ -157,173 +201,6 @@ def size_table(mp: float, multiple: int) -> str:
         scale = math.sqrt(mp * 1024 * 1024 / (a * b))
         rows.append(f"| {label} | {round(a * scale / multiple) * multiple} × {round(b * scale / multiple) * multiple} |")
     return "\n".join(rows)
-
-
-# ============================================================================
-# Shared parts: the controls, the upscaler, the result
-# ============================================================================
-
-def image_workflow(spec):
-    """The text-to-image layout shared by 1-create/*: prompt, optional look, size, seed, upscale, result."""
-    g = Graph()
-    X = 0                   # left column: the user's steps (notes at X, controls at X + 430, Set nodes at X + 830)
-    CX, SX = X + 430, X + 830
-    RX = 1380               # right column: the result
-    GAP = 140               # between step groups
-    numbers = iter("①②③④⑤⑥⑦")
-    looks = spec.get("looks")
-
-    # ① Prompt
-    y = 0
-    n1 = g.note((X, y), (400, 420), spec["prompt_note"], title="How to write the prompt")
-    prompt = g.node("PrimitiveStringMultiline", (CX, y), (780, 380), [("value", spec["prompt"])], title="PROMPT", style=USER)
-    s_prompt = g.set_("PROMPT", prompt, 0, (CX, y + 410))
-    g.group(f"{next(numbers)} Describe the image", [n1, prompt, s_prompt], G_STEP)
-    y += 440 + GAP
-
-    # ② Look (optional): a dropdown + the library it reads from
-    if looks:
-        nl = g.note((X, y), (400, 460), spec["look_note"], title="Pick a look")
-        names = [name for name, _ in looks]
-        look = g.node("CustomCombo", (CX, y), (360, 110),
-                      [("choice", names[0]), ("index", 0)] + [(f"option{i + 1}", n) for i, n in enumerate(names)]
-                      + [(f"option{len(names) + 1}", "")], title="LOOK", style=USER)
-        s_look = g.set_("LOOK", look, 0, (CX, y + 140))
-        library = g.node("PrimitiveStringMultiline", (SX - 30, y), (410, 460),
-                         [("value", "\n".join(f"{name}:: {text}" for name, text in looks))], title="LOOKS LIBRARY (one per line)")
-        s_lib = g.set_("LOOKS_LIBRARY", library, 0, (CX, y + 190))
-        g.group(f"{next(numbers)} Pick a look", [nl, look, s_look, library, s_lib], G_STEP)
-        y += 490 + GAP
-
-    # Size
-    n2 = g.note((X, y), (400, 400), spec["size_note"], title="Choosing the size")
-    res = g.node("ResolutionSelector", (CX, y), (360, 190),
-                 [("aspect_ratio", spec.get("aspect", "1:1 (Square)")), ("megapixels", spec["megapixels"]), ("multiple", spec["multiple"])],
-                 title="IMAGE SIZE", style=USER)
-    s_w = g.set_("WIDTH", res, 0, (CX, y + 220))
-    s_h = g.set_("HEIGHT", res, 1, (CX, y + 270))
-    table = g.note((SX, y), (380, 400),
-                   f"**Sizes at {spec['megapixels']} MP**\n\n| aspect_ratio | width × height |\n|---|---|\n"
-                   + size_table(spec["megapixels"], spec["multiple"]), title="Size table")
-    g.group(f"{next(numbers)} Pick the size", [n2, res, s_w, s_h, table], G_STEP)
-    y += 400 + GAP
-
-    # Seed
-    n3 = g.note((X, y), (400, 300), SEED_NOTE, title="New image or the same one?")
-    seed = g.node("PrimitiveInt", (CX, y), (360, 110), [("value", 42), ("control_after_generate", "randomize")],
-                  title="SEED", style=USER)
-    s_seed = g.set_("SEED", seed, 0, (SX, y + 30))
-    g.group(f"{next(numbers)} Variations", [n3, seed, s_seed], G_STEP)
-    y += 300 + GAP
-
-    # Upscale: two toggles + the factor
-    n4 = g.note((X, y), (400, 380), spec["upscale_note"], title="Make it bigger and sharper")
-    up_on = g.node("PrimitiveBoolean", (CX, y), (360, 70), [("value", False)], title="UPSCALE", style=USER)
-    best = g.node("PrimitiveBoolean", (CX, y + 110), (360, 70), [("value", spec["best_default"])],
-                  title="BEST QUALITY (SeedVR2)", style=USER)
-    factor = g.node("PrimitiveFloat", (CX, y + 220), (360, 90), [("value", 2.0)], title="UPSCALE BY", style=USER)
-    s_up = g.set_("UPSCALE", up_on, 0, (SX, y + 20))
-    s_best = g.set_("BEST_QUALITY", best, 0, (SX, y + 130))
-    s_factor = g.set_("UPSCALE_BY", factor, 0, (SX, y + 240))
-    g.group(f"{next(numbers)} Upscale (optional)", [n4, up_on, best, factor, s_up, s_best, s_factor], G_STEP)
-    y += 380 + GAP
-
-    HY = y + 120            # under-the-hood row, below the steps
-    result_number = next(numbers)
-    g.note((-640, -60), (580, 1250), spec["start_note"], title="START HERE")
-
-    # ---- under the hood: the model (workflow specific), ends in Set_IMAGE (and Set_FULL_PROMPT with a look)
-    spec["model"](g, HY)
-
-    # ---- under the hood: upscale. Fast = RealESRGAN 4x scaled to UPSCALE BY; Best = SeedVR2 7B (as in
-    # ComfyUI's SeedVR2 template). The switches are lazy: only the chosen branch runs, nothing when UPSCALE is off.
-    ux = 1960
-    gi = g.get("IMAGE", (ux, HY))
-    gf = g.get("UPSCALE_BY", (ux, HY + 50))
-    gb = g.get("BEST_QUALITY", (ux, HY + 100))
-    gu = g.get("UPSCALE", (ux, HY + 150))
-    fx = ux + 280
-    esr = g.node("UpscaleModelLoader", (fx, HY), (380, 90), [("model_name", "RealESRGAN_x4plus.safetensors")],
-                 title="Fast · RealESRGAN x4",
-                 models=hf("Comfy-Org/Real-ESRGAN_repackaged", "RealESRGAN_x4plus.safetensors", "upscale_models"))
-    up4 = g.node("ImageUpscaleWithModel", (fx + 420, HY), (320, 70), [])
-    quarter = g.node("ComfyMathExpression", (fx + 420, HY + 110), (320, 110), [("expression", "a / 4")], title="UPSCALE BY ÷ 4",
-                     sockets=[{"name": "values.a", "type": "FLOAT,INT,BOOLEAN", "shape": 7, "label": "a"},
-                              {"name": "values.b", "type": "FLOAT,INT,BOOLEAN", "label": "b"}])
-    down = g.node("ImageScaleBy", (fx + 780, HY), (320, 110), [("upscale_method", "lanczos"), ("scale_by", 0.5)])
-    g.link(esr, 0, up4, "upscale_model")
-    g.link(gi, 0, up4, "image")
-    g.link(gf, 0, quarter, "values.a")
-    g.link(up4, 0, down, "image")
-    g.link(quarter, 0, down, "scale_by", "FLOAT")
-
-    by = HY + 300
-    sv_model = g.node("UNETLoader", (fx, by), (380, 90), [("unet_name", "seedvr2_7b_int8_convrot.safetensors"), ("weight_dtype", "default")],
-                      title="Best · SeedVR2 7B",
-                      models=hf("Comfy-Org/SeedVR2", "diffusion_models/seedvr2_7b_int8_convrot.safetensors", "diffusion_models"))
-    sv_vae = g.node("VAELoader", (fx, by + 130), (380, 60), [("vae_name", "seedvr2_ema_vae_fp16.safetensors")],
-                    models=hf("Comfy-Org/SeedVR2", "vae/seedvr2_ema_vae_fp16.safetensors", "vae"))
-    resize = g.node("ResizeImageMaskNode", (fx, by + 230), (380, 130),
-                    [("resize_type", "scale by multiplier"), ("resize_type.multiplier", 2.0), ("scale_method", "lanczos")])
-    pre = g.node("SeedVR2Preprocess", (fx, by + 400), (380, 50), [])
-    enc = g.node("VAEEncodeTiled", (fx + 420, by), (320, 150),
-                 [("tile_size", 512), ("overlap", 128), ("temporal_size", 4096), ("temporal_overlap", 8)])
-    cond = g.node("SeedVR2Conditioning", (fx + 420, by + 190), (320, 70), [])
-    ks = g.node("KSampler", (fx + 420, by + 300), (320, 260),
-                [("seed", 42), ("control_after_generate", "fixed"), ("steps", 1), ("cfg", 1.0), ("sampler_name", "euler"),
-                 ("scheduler", "simple"), ("denoise", 1.0)], title="SeedVR2 · one step")
-    dec = g.node("VAEDecodeTiled", (fx + 780, by), (320, 150),
-                 [("tile_size", 512), ("overlap", 128), ("temporal_size", 4096), ("temporal_overlap", 8)])
-    post = g.node("SeedVR2PostProcessing", (fx + 780, by + 190), (320, 90), [("color_correction_method", "lab")])
-    g.link(gi, 0, resize, "input")
-    g.link(gf, 0, resize, "resize_type.multiplier", "FLOAT")
-    g.link(resize, 0, pre, "resized_images")
-    g.link(pre, 0, enc, "pixels")
-    g.link(sv_vae, 0, enc, "vae")
-    g.link(sv_model, 0, cond, "model")
-    g.link(enc, 0, cond, "vae_conditioning")
-    g.link(sv_model, 0, ks, "model")
-    g.link(cond, 0, ks, "positive")
-    g.link(cond, 1, ks, "negative")
-    g.link(enc, 0, ks, "latent_image")
-    g.link(ks, 0, dec, "samples")
-    g.link(sv_vae, 0, dec, "vae")
-    g.link(dec, 0, post, "images")
-    g.link(resize, 0, post, "original_resized_images")
-
-    wx = fx + 1140
-    sw_best = g.node("ComfySwitchNode", (wx, HY), (300, 100), [("switch", False)], title="BEST QUALITY? SeedVR2 : Fast")
-    sw_up = g.node("ComfySwitchNode", (wx, HY + 300), (300, 100), [("switch", False)], title="UPSCALE? upscaled : original")
-    g.link(down, 0, sw_best, "on_false")
-    g.link(post, 0, sw_best, "on_true")
-    g.link(gb, 0, sw_best, "switch", "BOOLEAN")
-    g.link(gi, 0, sw_up, "on_false")
-    g.link(sw_best, 0, sw_up, "on_true")
-    g.link(gu, 0, sw_up, "switch", "BOOLEAN")
-    s_final = g.set_("FINAL_IMAGE", sw_up, 0, (wx, HY + 450))
-    g.group("Upscale · Fast (RealESRGAN) or Best (SeedVR2 7B)",
-            [gi, gf, gb, gu, esr, up4, quarter, down, sv_model, sv_vae, resize, pre, enc, cond, ks, dec, post, sw_best, sw_up, s_final], G_HOOD)
-
-    # Result (+ the full prompt the model got, when a look is added)
-    gr_final = g.get("FINAL_IMAGE", (RX, 0))
-    gr_image = g.get("IMAGE", (RX, 1140))
-    gr_final2 = g.get("FINAL_IMAGE", (RX, 1190))
-    save = g.node("SaveImage", (RX + 260, 0), (1000, 1080), [("filename_prefix", spec["prefix"])], title="RESULT (saved to output/)")
-    compare = g.node("ImageCompare", (RX + 260, 1140), (1000, 700), [], title="Before / after upscale (drag the slider)")
-    g.link(gr_final, 0, save, "images")
-    g.link(gr_image, 0, compare, "image_a")
-    g.link(gr_final2, 0, compare, "image_b")
-    members = [gr_final, gr_image, gr_final2, save, compare]
-    if looks:
-        gr_prompt = g.get("FULL_PROMPT", (RX, 1900))
-        shown = g.node("PreviewAny", (RX + 260, 1900), (1000, 260), [], title="Prompt sent to the model (your prompt + the look)")
-        g.link(gr_prompt, 0, shown, "source")
-        members += [gr_prompt, shown]
-    g.group(f"{result_number} Result", members, G_RESULT)
-
-    g.note((-640, HY - 60), (580, 600), HOOD_NOTE, title="Under the hood")
-    add_teaching_notes(g, spec, hood_y=HY, right_x=RX + 1320)
-    return g
 
 
 SAVE_AS = ("\n\n---\n**Your own version:** this file is rebuilt by `make build`, so use **Workflow → Save As** "
@@ -341,28 +218,6 @@ def add_teaching_notes(g, spec, hood_y, right_x, top_y=0):
         g.note((-640, hood_y + 600), (580, 760), spec["built_note"], title="How this was built")
     if spec.get("next_note"):
         g.note((right_x, top_y), (520, 560), spec["next_note"], title="Next →")
-
-
-SEED_NOTE = """**SEED** decides which variation you get.
-
-- **randomize** (default): a new image every time you press **Run**.
-- **fixed**: the same image again, so you can change one thing (the upscale, a word of the prompt) and compare.
-
-**Tip:** found one you like? Set the seed to **fixed**, switch **UPSCALE** on and press **Run** again. Only the upscale runs; the image itself is reused."""
-
-HOOD_NOTE = """## Under the hood
-
-The grey groups are the machinery: the model, sampling and the upscalers. **Nothing to change here**; the green nodes above are the controls.
-
-**Named links.** Instead of long wires, each control has a **Set_NAME** node next to it and the machinery reads it with a **Get_NAME** node (KJNodes). Same name = connected.
-
-- Right-click a **Get** node → **Go to setter** to jump to where the value comes from.
-- Right-click a **Set** node → **Show connections** to draw its links, or see its **Getters**.
-- Names used: PROMPT, WIDTH, HEIGHT, SEED, UPSCALE, BEST_QUALITY, UPSCALE_BY, IMAGE (the generated image), FINAL_IMAGE (after the upscale).
-
-**Upscale.** Fast = RealESRGAN, 4× bigger in about a second, then scaled to UPSCALE BY. Best = SeedVR2 7B re-draws the image at the new size with real detail. The two switches only run the one you picked, and neither when UPSCALE is off."""
-
-
 
 
 # ============================================================================
@@ -392,7 +247,10 @@ def validate(w: dict, strict: bool = True) -> list[str]:
         for i in n["inputs"]:
             if i.get("link") is None and i.get("shape") != 7 and not i["name"].startswith("values."):
                 problems.append(f"{n['type']} #{n['id']}: input {i['name']} not connected")
-    sets = {n["widgets_values"][0] for n in w["nodes"] if n["type"] == "SetNode"}
+    set_names = [n["widgets_values"][0] for n in w["nodes"] if n["type"] == "SetNode"]
+    sets = set(set_names)
+    for name in sorted({x for x in set_names if set_names.count(x) > 1}):
+        problems.append(f"Set_{name} is set more than once (each Get would pick a different one)")
     for n in w["nodes"]:
         if n["type"] == "GetNode" and n["widgets_values"][0] not in sets:
             problems.append(f"Get_{n['widgets_values'][0]} has no Set")
