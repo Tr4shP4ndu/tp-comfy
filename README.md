@@ -8,7 +8,7 @@ comfyctl.py       what they do: one script, run by uv
 essentials.yaml   node packs every machine gets
 comfy/  .venv/    ComfyUI and its Python: code only, rebuilt by make setup (gitignored)
 data/             everything ComfyUI stores (gitignored)
-workflows/        ComfyUI's Workflows sidebar, versioned in the repo: stages 0-tutorials, 1-create, 2-edit, ...
+workflows/        ComfyUI's Workflows sidebar, versioned in the repo: stages 0-tutorials, 1-create, 2-edit, ... 10-game
 tools/wf/         the workflow builder: specs in Python → workflows/ (make build), smoke runs (make try)
 .env              this machine's settings (gitignored, see .env.example)
 _delete/          parked: the old node/model lists and Image Generation workflow
@@ -184,6 +184,7 @@ Changing a generated workflow in ComfyUI: **Workflow → Save As** under a new n
 | `9-shots/shot-image` | **Shot from sheets, image (Qwen Image 2.1)**: a character sheet + a place picture become one new still | ~27 GB |
 | `9-shots/shot-video` | **Shot from sheets, video (MiniMax H3)**: the same two references become a 5-second shot with sound | ~52 GB |
 | `9-shots/shot-video-ltx` | **Shot from sheets, video (LTX-2.5 Ingredients)**: the same sheets through LTX's reference-sheet IC-LoRA | ~40 GB |
+| `10-game/sprite-animation` | **Sprite animation (MiniMax H3)**: a character picture (or a FLUX-drawn one) on magenta → an animated move → transparent sprite sheets, frames and a looping WebP, plus a team-colour version. Loop (idle, walk, run), once, or to a **key pose** made in 2-edit/edit (attacks), played out and back. PIXEL ART turns it into 32 or 64 px sprites (hard edges, outline, one shared palette). ~1 min a move. After Andrew McAlister's anj.me recipe | ~54 GB (MiniMax, shared with 9-shots), +20 GB FLUX 3 [klein] for drawing |
 
 **Named links instead of long wires:** the image workflows use KJNodes' **Set / Get** nodes. A control feeds a `Set_NAME` node; anywhere else, a `Get_NAME` node with the same name receives it, so no wire crosses between groups. Right-click a Get → **Go to setter** to jump to its source, or a Set → **Show connections** / **Getters**. They are frontend-only: ComfyUI turns them back into normal links when it runs.
 

@@ -187,6 +187,17 @@ GLOSSARY = {
 
     # --- Masks ---------------------------------------------------------------------------------------------------
     "SolidMask": ("A mask of one value (all white or all black).", ""),
+    "ImageCropToMask": ("Crops a picture to its mask's bounding box as a centred square, puts the subject on a flat *background* colour and resizes it: a whole framing step in one node.",
+                        "*pad_factor*: room around the subject (1.4 = the square is 1.4× the subject; more for wide movements). *background*: the colour behind it.", ["pad_factor", "background"]),
+    "SaveAnimatedWEBP": ("Saves a batch of frames as an animated WebP that loops, with transparency: a quick way to watch a sprite or a short loop.",
+                         "*fps*: playback speed. *lossless* on keeps every pixel (bigger file).", ["fps", "lossless"]),
+    "ColorToMask": ("Makes a mask from one colour: every pixel close to *red/green/blue* (within *threshold*). A colour key, like a green screen.",
+                    "*threshold*: how far from the colour still counts (higher catches the blurred edge, too high eats into the subject). *invert* on = everything that is NOT that colour.", ["threshold", "invert"]),
+    "ThresholdMask": ("Turns a soft mask into a hard one: above *value* = selected, below = not.", "*value*: where the cut is (0.2 catches faint areas, 0.5 only strong ones).", ["value"]),
+    "GrowMask": ("Grows (positive) or shrinks (negative) a mask by a number of pixels.", "*expand* −1 or −2 pulls a cut-out's edge in, away from a coloured fringe; positive values cover more.", ["expand"]),
+    "ImageQuantize": ("Cuts a picture down to a few colours (a palette). Dither off keeps flat areas flat, as pixel art wants.", "Colours: 16 for pixel art. Dither: none.", []),
+    "SplitImageToTileList": ("Cuts a picture into equal tiles, left to right. Here it cuts the quantised strip back into frames.", "Tile width and height: one frame. Overlap: 0.", []),
+    "ReverseImageBatch": ("Plays a batch of frames backwards: the last frame first.", "Nothing. Here it adds the way back after a move, so an attack returns to idle.", []),
     "MaskToImage": ("Shows a mask as a grey picture.", ""),
     "ImageToMask": ("Takes one channel of a picture as a mask.", "", ["channel"]),
     "MaskComposite": ("Combines two masks (add, subtract, multiply…).", "", ["operation"]),

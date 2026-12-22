@@ -1,0 +1,43 @@
+# Sprite animation: a character → MiniMax H3 first/last-frame video on magenta → a transparent sprite sheet in two team
+# colours. MiniMax H3 (fl2va int8 + 8-step turbo LoRA, int8 32B text encoder), FLUX 3 Klein (MAKE CHARACTER),
+# BiRefNet v2 (cut-out), the prompt helper. ~75 GB, most of it shared with 4-video and 1-create.
+# FLUX 3 Klein's files are gated: accept its license on Hugging Face and put HF_TOKEN in .env.
+
+gated:
+  - https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy
+
+nodes:
+  - https://github.com/kijai/ComfyUI-KJNodes
+  - https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite
+
+models:
+  diffusion_models:
+    - url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors
+      name: minimax-h3/minimax_h3_fl2va_pruned_int8_convrot.safetensors
+    - url: https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3-image-klein-bf16.safetensors
+      name: flux/flux3-image-klein-bf16.safetensors
+  loras:
+    - url: https://huggingface.co/lightx2v/Minimax-h3-Turbo/resolve/main/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors
+      name: minimax-h3/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors
+  text_encoders:
+    - url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors
+      name: minimax-h3/qwen3vl_32b_minimax_h3_int8_convrot.safetensors
+    - url: https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3vl_4b_bf16.safetensors
+      name: qwen3-vl/qwen3vl_4b_bf16.safetensors
+    - url: https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3.5_9b_flux3_prompt_upsampler_bf16.safetensors
+      name: flux/qwen3.5_9b_flux3_prompt_upsampler_bf16.safetensors
+    - url: https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_bf16.safetensors
+      name: qwen3.5/qwen3.5_9b_bf16.safetensors
+  vae:
+    - url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors
+      name: minimax-h3/minimax_h3_video_vae_int8_convrot.safetensors
+    - url: https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/vae/flux2-vae.safetensors
+      name: flux/flux2-vae.safetensors
+  background_removal:
+    - url: https://huggingface.co/Comfy-Org/BiRefNet-v2/resolve/main/background_removal/birefnet_v2_dis5k_bf16.safetensors
+      name: birefnet_v2_dis5k_bf16.safetensors
+
+# The sample files, copied into data/input
+inputs:
+  - assets/sprite_character.png
+  - assets/sprite_key_pose.png
