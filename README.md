@@ -159,6 +159,7 @@ Changing a generated workflow in ComfyUI: **Workflow → Save As** under a new n
 | `1-create/models/ideogram-4.6` | **Ideogram 4.6 Dev** (bf16), 12 steps, the Magic Prompt LoRA as helper; the best typography. ~1 min. Gated, non-commercial | ~55 GB |
 | `1-create/models/ltx-2.5-still` | **A still from LTX-2.5** (a video model): a one-second shot at 1920 × 1088 with its 2× latent upscaler, **FRAME** picks the frame, then 4K. ~1 min. Gated | ~50 GB |
 | `2-edit/edit` | **Edit (Qwen Image 2.1)**: change an image with a sentence; reference images; paint to limit the change | ~27 GB |
+| `2-edit/edit-ideogram` | **Edit (Ideogram 4.6 bf16)**: change an image with a sentence and up to two reference pictures (replace a person, a face or an outfit, a product in the hand, a character in this pose), text, a new canvas; Snapback or a SAM 3.1 area keeps the rest pixel-identical. Non-commercial | ~45 GB (Ideogram, shared with 1-create/models) |
 | `2-edit/add-fx` | **Add an effect (Qwen Image 2.1 Turbo)**: fire, smoke, explosions, sparks, dust, fog, rain, snow, steam, magic, lightning, drawn into a picture and lit by it; optional painted area | ~27 GB |
 | `2-edit/angles` | **Angles (Qwen Edit 2511)**: the subject from any camera angle, or a front/side/back turnaround | ~31 GB |
 | `3-passes/passes` | **Passes**: Depth Pro 2 depth (PNG + Z EXR in metres), MoGe 3 normals, lines, pose, SAM 3.1 masks, MARIGOLD switch (normals/albedo), all passes on one sheet | ~28 GB |

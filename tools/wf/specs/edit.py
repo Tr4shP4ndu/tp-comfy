@@ -162,6 +162,7 @@ The example is a **continuity fix** from our sample film *The Cartographer*: a d
 Load the result (*Load Image (from Outputs)* → `edit/`) and give the next instruction.""",
         next_note="""## Next →
 
+- **Two reference pictures, a person or a face from a reference, text, pixel-exact keep**: **2-edit/edit-ideogram** (Ideogram 4.6, slower).
 - **Same subject from other angles**: **2-edit/angles**.
 - **Fire, smoke, rain, lit by the scene**: **2-edit/add-fx**.
 - **The lens and film look**: **7-finish/lens-film-finish (image)**.

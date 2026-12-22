@@ -90,6 +90,7 @@ GLOSSARY = {
     "LTXVDualCFGGuider": ("LTX's guider for picture and sound together.", ""),
     "ReferenceLatent": ("Shows the model a reference picture to edit or follow.", ""),
     "ReferenceMultiLatent": ("Shows the model several reference pictures at once.", ""),
+    "Ideogram46Snapback": ("Puts your original pixels back wherever an edit changed nothing, so the picture doesn't drift; with a mask, keeps the edit only inside it.", "*change_threshold*: lower keeps more of the edit (15 by default, 255 with a mask); *feather*: how softly it blends.", ["change_threshold", "feather"]),
     "FluxKontextMultiReferenceLatentMethod": ("Tells an edit model how to read its reference pictures (as the image to change).", ""),
     "FluxKontextImageScale": ("Resizes a reference picture to a size the edit model likes.", ""),
     "SetLatentNoiseMask": ("Limits the redraw to the white part of a mask (inpainting).", ""),
