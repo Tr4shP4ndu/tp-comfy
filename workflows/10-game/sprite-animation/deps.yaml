@@ -36,8 +36,17 @@ models:
   background_removal:
     - url: https://huggingface.co/Comfy-Org/BiRefNet-v2/resolve/main/background_removal/birefnet_v2_dis5k_bf16.safetensors
       name: birefnet_v2_dis5k_bf16.safetensors
+  model_patches:
+    # Fun ControlNet Union: follows a pose video (FOLLOW ANIMATION)
+    - url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/model_patches/minimax_h3_fun_controlnet_union_pruned_int8_convrot.safetensors
+      name: minimax-h3/minimax_h3_fun_controlnet_union_pruned_int8_convrot.safetensors
 
 # The sample files, copied into data/input
 inputs:
   - assets/sprite_character.png
   - assets/sprite_key_pose.png
+  # FOLLOW ANIMATION samples: a cross punch rendered by tools/rig/render_rig.py from Quaternius' CC0 Universal Animation
+  # Library, its first pose, and the dwarf put in that pose in 2-edit/edit-ideogram
+  - assets/sprite_follow_punch.mp4
+  - assets/sprite_follow_punch_pose.png
+  - assets/sprite_follow_character.png

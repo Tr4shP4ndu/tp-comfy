@@ -1,8 +1,8 @@
 {
  "id": "96adf2a8-aeeb-52cd-ba5c-45e2a762a9cd",
  "revision": 0,
- "last_node_id": 222,
- "last_link_id": 195,
+ "last_node_id": 225,
+ "last_link_id": 198,
  "nodes": [
   {
    "id": 1,
@@ -3603,7 +3603,7 @@
      "name": "*",
      "type": "*",
      "links": [
-      55
+      58
      ]
     }
    ],
@@ -3640,8 +3640,8 @@
      "name": "INT",
      "type": "INT",
      "links": [
-      68,
-      69
+      71,
+      72
      ]
     }
    ],
@@ -3678,7 +3678,7 @@
      "name": "INT",
      "type": "INT",
      "links": [
-      59
+      62
      ]
     }
    ],
@@ -3715,7 +3715,7 @@
      "name": "INT",
      "type": "INT",
      "links": [
-      60
+      63
      ]
     }
    ],
@@ -3752,7 +3752,7 @@
      "name": "CLIP",
      "type": "CLIP",
      "links": [
-      62
+      65
      ]
     }
    ],
@@ -3789,7 +3789,7 @@
      "name": "CLIP",
      "type": "CLIP",
      "links": [
-      65
+      68
      ]
     }
    ],
@@ -3826,8 +3826,8 @@
      "name": "STRING",
      "type": "STRING",
      "links": [
-      64,
-      67
+      67,
+      70
      ]
     }
    ],
@@ -3901,7 +3901,7 @@
      "name": "STRING",
      "type": "STRING",
      "links": [
-      49
+      50
      ]
     }
    ],
@@ -3938,7 +3938,7 @@
      "name": "STRING",
      "type": "STRING",
      "links": [
-      52
+      54
      ]
     }
    ],
@@ -3975,9 +3975,9 @@
      "name": "STRING",
      "type": "STRING",
      "links": [
-      47,
-      50,
-      53
+      48,
+      52,
+      56
      ]
     }
    ],
@@ -3994,9 +3994,57 @@
   },
   {
    "id": 102,
-   "type": "StringFormat",
+   "type": "RegexReplace",
    "pos": [
     6084,
+    351
+   ],
+   "size": [
+    340,
+    250
+   ],
+   "flags": {},
+   "order": 102,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "string",
+     "type": "STRING",
+     "widget": {
+      "name": "string"
+     },
+     "link": 46
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      47
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "RegexReplace",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "",
+    "[\\\\^$.|?*+()\\[\\]{}]",
+    "\\\\\\g<0>",
+    true,
+    false,
+    false,
+    0
+   ],
+   "title": "Replace Text (Regex) - the SHOT name, brackets escaped"
+  },
+  {
+   "id": 103,
+   "type": "StringFormat",
+   "pos": [
+    6565,
     351
    ],
    "size": [
@@ -4004,7 +4052,7 @@
     130
    ],
    "flags": {},
-   "order": 102,
+   "order": 103,
    "mode": 0,
    "inputs": [
     {
@@ -4012,7 +4060,7 @@
      "type": "*",
      "shape": 7,
      "label": "a",
-     "link": 46
+     "link": 47
     },
     {
      "name": "values.b",
@@ -4026,7 +4074,7 @@
      "name": "STRING",
      "type": "STRING",
      "links": [
-      48
+      49
      ]
     }
    ],
@@ -4040,18 +4088,18 @@
    "title": "Format Text - finds the SHOT line"
   },
   {
-   "id": 103,
+   "id": 104,
    "type": "RegexExtract",
    "pos": [
     6565,
-    351
+    572
    ],
    "size": [
     340,
     230
    ],
    "flags": {},
-   "order": 103,
+   "order": 104,
    "mode": 0,
    "inputs": [
     {
@@ -4060,7 +4108,7 @@
      "widget": {
       "name": "string"
      },
-     "link": 47
+     "link": 48
     },
     {
      "name": "regex_pattern",
@@ -4068,7 +4116,7 @@
      "widget": {
       "name": "regex_pattern"
      },
-     "link": 48
+     "link": 49
     }
    ],
    "outputs": [
@@ -4076,7 +4124,7 @@
      "name": "STRING",
      "type": "STRING",
      "links": [
-      56
+      59
      ]
     },
     {
@@ -4101,62 +4149,15 @@
    "title": "Extract Text - takes its words"
   },
   {
-   "id": 104,
-   "type": "StringFormat",
+   "id": 105,
+   "type": "RegexReplace",
    "pos": [
     6084,
-    715
+    936
    ],
    "size": [
     340,
-    130
-   ],
-   "flags": {},
-   "order": 104,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "values.a",
-     "type": "*",
-     "shape": 7,
-     "label": "a",
-     "link": 49
-    },
-    {
-     "name": "values.b",
-     "type": "*",
-     "label": "b",
-     "link": null
-    }
-   ],
-   "outputs": [
-    {
-     "name": "STRING",
-     "type": "STRING",
-     "links": [
-      51
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "StringFormat",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    "^LENS · {a}::[ \\t]*(.*)$"
-   ],
-   "title": "Format Text - finds the LENS line"
-  },
-  {
-   "id": 105,
-   "type": "RegexExtract",
-   "pos": [
-    6565,
-    715
-   ],
-   "size": [
-    340,
-    230
+    250
    ],
    "flags": {},
    "order": 105,
@@ -4169,14 +4170,6 @@
       "name": "string"
      },
      "link": 50
-    },
-    {
-     "name": "regex_pattern",
-     "type": "STRING",
-     "widget": {
-      "name": "regex_pattern"
-     },
-     "link": 51
     }
    ],
    "outputs": [
@@ -4184,36 +4177,31 @@
      "name": "STRING",
      "type": "STRING",
      "links": [
-      57
+      51
      ]
-    },
-    {
-     "name": "matches",
-     "type": "STRING",
-     "links": null
     }
    ],
    "properties": {
-    "Node name for S&R": "RegexExtract",
+    "Node name for S&R": "RegexReplace",
     "cnr_id": "comfy-core"
    },
    "widgets_values": [
     "",
-    "",
-    "First Group",
-    true,
+    "[\\\\^$.|?*+()\\[\\]{}]",
+    "\\\\\\g<0>",
     true,
     false,
-    1
+    false,
+    0
    ],
-   "title": "Extract Text - takes its words"
+   "title": "Replace Text (Regex) - the LENS name, brackets escaped"
   },
   {
    "id": 106,
    "type": "StringFormat",
    "pos": [
-    6084,
-    1079
+    6565,
+    936
    ],
    "size": [
     340,
@@ -4228,7 +4216,7 @@
      "type": "*",
      "shape": 7,
      "label": "a",
-     "link": 52
+     "link": 51
     },
     {
      "name": "values.b",
@@ -4242,7 +4230,7 @@
      "name": "STRING",
      "type": "STRING",
      "links": [
-      54
+      53
      ]
     }
    ],
@@ -4251,16 +4239,16 @@
     "cnr_id": "comfy-core"
    },
    "widgets_values": [
-    "^LOOK · {a}::[ \\t]*(.*)$"
+    "^LENS · {a}::[ \\t]*(.*)$"
    ],
-   "title": "Format Text - finds the LOOK line"
+   "title": "Format Text - finds the LENS line"
   },
   {
    "id": 107,
    "type": "RegexExtract",
    "pos": [
     6565,
-    1079
+    1157
    ],
    "size": [
     340,
@@ -4276,7 +4264,7 @@
      "widget": {
       "name": "string"
      },
-     "link": 53
+     "link": 52
     },
     {
      "name": "regex_pattern",
@@ -4284,7 +4272,7 @@
      "widget": {
       "name": "regex_pattern"
      },
-     "link": 54
+     "link": 53
     }
    ],
    "outputs": [
@@ -4292,7 +4280,7 @@
      "name": "STRING",
      "type": "STRING",
      "links": [
-      58
+      60
      ]
     },
     {
@@ -4318,17 +4306,65 @@
   },
   {
    "id": 108,
-   "type": "StringFormat",
+   "type": "RegexReplace",
    "pos": [
     6084,
-    1443
+    1521
    ],
    "size": [
     340,
-    150
+    250
    ],
    "flags": {},
    "order": 108,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "string",
+     "type": "STRING",
+     "widget": {
+      "name": "string"
+     },
+     "link": 54
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      55
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "RegexReplace",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "",
+    "[\\\\^$.|?*+()\\[\\]{}]",
+    "\\\\\\g<0>",
+    true,
+    false,
+    false,
+    0
+   ],
+   "title": "Replace Text (Regex) - the LOOK name, brackets escaped"
+  },
+  {
+   "id": 109,
+   "type": "StringFormat",
+   "pos": [
+    6565,
+    1521
+   ],
+   "size": [
+    340,
+    130
+   ],
+   "flags": {},
+   "order": 109,
    "mode": 0,
    "inputs": [
     {
@@ -4341,23 +4377,131 @@
     {
      "name": "values.b",
      "type": "*",
+     "label": "b",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      57
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "StringFormat",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "^LOOK · {a}::[ \\t]*(.*)$"
+   ],
+   "title": "Format Text - finds the LOOK line"
+  },
+  {
+   "id": 110,
+   "type": "RegexExtract",
+   "pos": [
+    6565,
+    1742
+   ],
+   "size": [
+    340,
+    230
+   ],
+   "flags": {},
+   "order": 110,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "string",
+     "type": "STRING",
+     "widget": {
+      "name": "string"
+     },
+     "link": 56
+    },
+    {
+     "name": "regex_pattern",
+     "type": "STRING",
+     "widget": {
+      "name": "regex_pattern"
+     },
+     "link": 57
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      61
+     ]
+    },
+    {
+     "name": "matches",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "RegexExtract",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "",
+    "",
+    "First Group",
+    true,
+    true,
+    false,
+    1
+   ],
+   "title": "Extract Text - takes its words"
+  },
+  {
+   "id": 111,
+   "type": "StringFormat",
+   "pos": [
+    6084,
+    2106
+   ],
+   "size": [
+    340,
+    150
+   ],
+   "flags": {},
+   "order": 111,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "*",
+     "shape": 7,
+     "label": "a",
+     "link": 58
+    },
+    {
+     "name": "values.b",
+     "type": "*",
      "shape": 7,
      "label": "b",
-     "link": 56
+     "link": 59
     },
     {
      "name": "values.c",
      "type": "*",
      "shape": 7,
      "label": "c",
-     "link": 57
+     "link": 60
     },
     {
      "name": "values.d",
      "type": "*",
      "shape": 7,
      "label": "d",
-     "link": 58
+     "link": 61
     },
     {
      "name": "values.e",
@@ -4371,8 +4515,8 @@
      "name": "STRING",
      "type": "STRING",
      "links": [
-      61,
-      74
+      64,
+      77
      ]
     }
    ],
@@ -4386,18 +4530,18 @@
    "title": "Format Text - your prompt + the picked words"
   },
   {
-   "id": 109,
+   "id": 112,
    "type": "StringFormat",
    "pos": [
     6565,
-    1443
+    2106
    ],
    "size": [
     340,
     150
    ],
    "flags": {},
-   "order": 109,
+   "order": 112,
    "mode": 0,
    "inputs": [
     {
@@ -4405,21 +4549,21 @@
      "type": "*",
      "shape": 7,
      "label": "a",
-     "link": 59
+     "link": 62
     },
     {
      "name": "values.b",
      "type": "*",
      "shape": 7,
      "label": "b",
-     "link": 60
+     "link": 63
     },
     {
      "name": "values.c",
      "type": "*",
      "shape": 7,
      "label": "c",
-     "link": 61
+     "link": 64
     },
     {
      "name": "values.d",
@@ -4433,8 +4577,8 @@
      "name": "STRING",
      "type": "STRING",
      "links": [
-      63,
-      66
+      66,
+      69
      ]
     }
    ],
@@ -4448,7 +4592,7 @@
    "title": "Format Text - tells the helper the canvas shape"
   },
   {
-   "id": 110,
+   "id": 113,
    "type": "TextGenerateV2",
    "pos": [
     7059,
@@ -4459,109 +4603,7 @@
     460
    ],
    "flags": {},
-   "order": 110,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "clip",
-     "type": "CLIP",
-     "link": 62
-    },
-    {
-     "name": "images.image1",
-     "type": "IMAGE",
-     "shape": 7,
-     "label": "image1",
-     "link": null
-    },
-    {
-     "name": "videos.video1",
-     "type": "IMAGE",
-     "shape": 7,
-     "label": "video1",
-     "link": null
-    },
-    {
-     "name": "audios.audio1",
-     "type": "AUDIO",
-     "shape": 7,
-     "label": "audio1",
-     "link": null
-    },
-    {
-     "name": "system_prompt",
-     "type": "STRING",
-     "shape": 7,
-     "link": 64
-    },
-    {
-     "name": "model_state",
-     "type": "MODEL_STATE",
-     "shape": 7,
-     "link": null
-    },
-    {
-     "name": "prompt",
-     "type": "STRING",
-     "widget": {
-      "name": "prompt"
-     },
-     "link": 63
-    }
-   ],
-   "outputs": [
-    {
-     "name": "generated_text",
-     "type": "STRING",
-     "links": [
-      70
-     ]
-    },
-    {
-     "name": "thinking",
-     "type": "STRING",
-     "links": null
-    },
-    {
-     "name": "model_state",
-     "type": "MODEL_STATE",
-     "links": null
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "TextGenerateV2",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    "",
-    4096,
-    "on",
-    1.0,
-    20,
-    0.95,
-    0.0,
-    1.0,
-    1.5,
-    0,
-    false,
-    true,
-    "auto"
-   ],
-   "title": "Generate Text - Local: Qwen Image 2.1's own prompt enhancer"
-  },
-  {
-   "id": 111,
-   "type": "TextGenerateV2",
-   "pos": [
-    7059,
-    1027
-   ],
-   "size": [
-    420,
-    460
-   ],
-   "flags": {},
-   "order": 111,
+   "order": 113,
    "mode": 0,
    "inputs": [
     {
@@ -4616,7 +4658,109 @@
      "name": "generated_text",
      "type": "STRING",
      "links": [
-      71
+      73
+     ]
+    },
+    {
+     "name": "thinking",
+     "type": "STRING",
+     "links": null
+    },
+    {
+     "name": "model_state",
+     "type": "MODEL_STATE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "TextGenerateV2",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "",
+    4096,
+    "on",
+    1.0,
+    20,
+    0.95,
+    0.0,
+    1.0,
+    1.5,
+    0,
+    false,
+    true,
+    "auto"
+   ],
+   "title": "Generate Text - Local: Qwen Image 2.1's own prompt enhancer"
+  },
+  {
+   "id": 114,
+   "type": "TextGenerateV2",
+   "pos": [
+    7059,
+    1027
+   ],
+   "size": [
+    420,
+    460
+   ],
+   "flags": {},
+   "order": 114,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "clip",
+     "type": "CLIP",
+     "link": 68
+    },
+    {
+     "name": "images.image1",
+     "type": "IMAGE",
+     "shape": 7,
+     "label": "image1",
+     "link": null
+    },
+    {
+     "name": "videos.video1",
+     "type": "IMAGE",
+     "shape": 7,
+     "label": "video1",
+     "link": null
+    },
+    {
+     "name": "audios.audio1",
+     "type": "AUDIO",
+     "shape": 7,
+     "label": "audio1",
+     "link": null
+    },
+    {
+     "name": "system_prompt",
+     "type": "STRING",
+     "shape": 7,
+     "link": 70
+    },
+    {
+     "name": "model_state",
+     "type": "MODEL_STATE",
+     "shape": 7,
+     "link": null
+    },
+    {
+     "name": "prompt",
+     "type": "STRING",
+     "widget": {
+      "name": "prompt"
+     },
+     "link": 69
+    }
+   ],
+   "outputs": [
+    {
+     "name": "generated_text",
+     "type": "STRING",
+     "links": [
+      74
      ]
     },
     {
@@ -4652,7 +4796,7 @@
    "title": "Generate Text - Qwen: Qwen 3.5 9B rewrites the prompt on this GPU"
   },
   {
-   "id": 112,
+   "id": 115,
    "type": "ComfyMathExpression",
    "pos": [
     7657,
@@ -4663,7 +4807,7 @@
     110
    ],
    "flags": {},
-   "order": 112,
+   "order": 115,
    "mode": 0,
    "inputs": [
     {
@@ -4671,7 +4815,64 @@
      "type": "FLOAT,INT,BOOLEAN",
      "shape": 7,
      "label": "a",
-     "link": 68
+     "link": 71
+    },
+    {
+     "name": "values.b",
+     "type": "FLOAT,INT,BOOLEAN",
+     "label": "b",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": null
+    },
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": null
+    },
+    {
+     "name": "BOOL",
+     "type": "BOOLEAN",
+     "links": [
+      78
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfyMathExpression",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "a == 0"
+   ],
+   "title": "Math Expression - is the helper Off?"
+  },
+  {
+   "id": 116,
+   "type": "ComfyMathExpression",
+   "pos": [
+    7657,
+    546
+   ],
+   "size": [
+    360,
+    110
+   ],
+   "flags": {},
+   "order": 116,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "FLOAT,INT,BOOLEAN",
+     "shape": 7,
+     "label": "a",
+     "link": 72
     },
     {
      "name": "values.b",
@@ -4704,69 +4905,12 @@
     "cnr_id": "comfy-core"
    },
    "widgets_values": [
-    "a == 0"
-   ],
-   "title": "Math Expression - is the helper Off?"
-  },
-  {
-   "id": 113,
-   "type": "ComfyMathExpression",
-   "pos": [
-    7657,
-    546
-   ],
-   "size": [
-    360,
-    110
-   ],
-   "flags": {},
-   "order": 113,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "values.a",
-     "type": "FLOAT,INT,BOOLEAN",
-     "shape": 7,
-     "label": "a",
-     "link": 69
-    },
-    {
-     "name": "values.b",
-     "type": "FLOAT,INT,BOOLEAN",
-     "label": "b",
-     "link": null
-    }
-   ],
-   "outputs": [
-    {
-     "name": "FLOAT",
-     "type": "FLOAT",
-     "links": null
-    },
-    {
-     "name": "INT",
-     "type": "INT",
-     "links": null
-    },
-    {
-     "name": "BOOL",
-     "type": "BOOLEAN",
-     "links": [
-      72
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "ComfyMathExpression",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
     "a == 2"
    ],
    "title": "Math Expression - is it Qwen?"
   },
   {
-   "id": 114,
+   "id": 117,
    "type": "ComfySwitchNode",
    "pos": [
     7657,
@@ -4777,61 +4921,7 @@
     100
    ],
    "flags": {},
-   "order": 114,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "on_false",
-     "type": "*",
-     "link": 70,
-     "shape": 7
-    },
-    {
-     "name": "on_true",
-     "type": "*",
-     "link": 71,
-     "shape": 7
-    },
-    {
-     "name": "switch",
-     "type": "BOOLEAN",
-     "widget": {
-      "name": "switch"
-     },
-     "link": 72
-    }
-   ],
-   "outputs": [
-    {
-     "name": "output",
-     "type": "*",
-     "links": [
-      73
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "ComfySwitchNode",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    false
-   ],
-   "title": "If/Else Switch - Qwen or Local"
-  },
-  {
-   "id": 115,
-   "type": "ComfySwitchNode",
-   "pos": [
-    7657,
-    923
-   ],
-   "size": [
-    360,
-    100
-   ],
-   "flags": {},
-   "order": 115,
+   "order": 117,
    "mode": 0,
    "inputs": [
     {
@@ -4860,8 +4950,62 @@
      "name": "output",
      "type": "*",
      "links": [
-      76,
-      77
+      76
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfySwitchNode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    false
+   ],
+   "title": "If/Else Switch - Qwen or Local"
+  },
+  {
+   "id": 118,
+   "type": "ComfySwitchNode",
+   "pos": [
+    7657,
+    923
+   ],
+   "size": [
+    360,
+    100
+   ],
+   "flags": {},
+   "order": 118,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "on_false",
+     "type": "*",
+     "link": 76,
+     "shape": 7
+    },
+    {
+     "name": "on_true",
+     "type": "*",
+     "link": 77,
+     "shape": 7
+    },
+    {
+     "name": "switch",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "switch"
+     },
+     "link": 78
+    }
+   ],
+   "outputs": [
+    {
+     "name": "output",
+     "type": "*",
+     "links": [
+      79,
+      80
      ]
     }
    ],
@@ -4875,7 +5019,7 @@
    "title": "If/Else Switch - Off = your words as typed"
   },
   {
-   "id": 116,
+   "id": 119,
    "type": "PreviewAny",
    "pos": [
     7657,
@@ -4886,13 +5030,13 @@
     380
    ],
    "flags": {},
-   "order": 116,
+   "order": 119,
    "mode": 0,
    "inputs": [
     {
      "name": "source",
      "type": "*",
-     "link": 76
+     "link": 79
     }
    ],
    "outputs": [
@@ -4910,7 +5054,7 @@
    "title": "Preview as Text - the prompt the model gets"
   },
   {
-   "id": 117,
+   "id": 120,
    "type": "SetNode",
    "pos": [
     7657,
@@ -4923,13 +5067,13 @@
    "flags": {
     "collapsed": true
    },
-   "order": 117,
+   "order": 120,
    "mode": 0,
    "inputs": [
     {
      "name": "*",
      "type": "*",
-     "link": 77
+     "link": 80
     }
    ],
    "outputs": [
@@ -4952,7 +5096,7 @@
    "bgcolor": "#555"
   },
   {
-   "id": 118,
+   "id": 121,
    "type": "MarkdownNote",
    "pos": [
     5733,
@@ -4963,7 +5107,7 @@
     220
    ],
    "flags": {},
-   "order": 118,
+   "order": 121,
    "mode": 0,
    "inputs": [],
    "outputs": [],
@@ -4976,7 +5120,7 @@
    "bgcolor": "#653"
   },
   {
-   "id": 119,
+   "id": 122,
    "type": "GetNode",
    "pos": [
     8463,
@@ -4989,7 +5133,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 119,
+   "order": 122,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -4997,7 +5141,7 @@
      "name": "*",
      "type": "*",
      "links": [
-      79
+      82
      ]
     }
    ],
@@ -5013,7 +5157,7 @@
    "bgcolor": "#555"
   },
   {
-   "id": 120,
+   "id": 123,
    "type": "GetNode",
    "pos": [
     8463,
@@ -5026,7 +5170,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 120,
+   "order": 123,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -5034,7 +5178,7 @@
      "name": "MODEL",
      "type": "MODEL",
      "links": [
-      82
+      85
      ]
     }
    ],
@@ -5050,7 +5194,7 @@
    "bgcolor": "#555"
   },
   {
-   "id": 121,
+   "id": 124,
    "type": "GetNode",
    "pos": [
     8463,
@@ -5063,7 +5207,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 121,
+   "order": 124,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -5071,7 +5215,7 @@
      "name": "CLIP",
      "type": "CLIP",
      "links": [
-      78
+      81
      ]
     }
    ],
@@ -5087,7 +5231,7 @@
    "bgcolor": "#555"
   },
   {
-   "id": 122,
+   "id": 125,
    "type": "GetNode",
    "pos": [
     8463,
@@ -5100,7 +5244,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 122,
+   "order": 125,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -5108,7 +5252,7 @@
      "name": "VAE",
      "type": "VAE",
      "links": [
-      88
+      91
      ]
     }
    ],
@@ -5124,7 +5268,7 @@
    "bgcolor": "#555"
   },
   {
-   "id": 123,
+   "id": 126,
    "type": "GetNode",
    "pos": [
     8463,
@@ -5137,7 +5281,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 123,
+   "order": 126,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -5145,7 +5289,7 @@
      "name": "INT",
      "type": "INT",
      "links": [
-      80
+      83
      ]
     }
    ],
@@ -5161,7 +5305,7 @@
    "bgcolor": "#29699c"
   },
   {
-   "id": 124,
+   "id": 127,
    "type": "GetNode",
    "pos": [
     8463,
@@ -5174,7 +5318,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 124,
+   "order": 127,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -5182,7 +5326,7 @@
      "name": "INT",
      "type": "INT",
      "links": [
-      81
+      84
      ]
     }
    ],
@@ -5198,7 +5342,7 @@
    "bgcolor": "#29699c"
   },
   {
-   "id": 125,
+   "id": 128,
    "type": "GetNode",
    "pos": [
     8463,
@@ -5211,7 +5355,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 125,
+   "order": 128,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -5219,7 +5363,7 @@
      "name": "INT",
      "type": "INT",
      "links": [
-      86
+      89
      ]
     }
    ],
@@ -5235,7 +5379,7 @@
    "bgcolor": "#29699c"
   },
   {
-   "id": 126,
+   "id": 129,
    "type": "TextEncodeQwenImage21",
    "pos": [
     8814,
@@ -5246,13 +5390,13 @@
     240
    ],
    "flags": {},
-   "order": 126,
+   "order": 129,
    "mode": 0,
    "inputs": [
     {
      "name": "clip",
      "type": "CLIP",
-     "link": 78
+     "link": 81
     },
     {
      "name": "images.image_1",
@@ -5273,7 +5417,7 @@
      "widget": {
       "name": "prompt"
      },
-     "link": 79
+     "link": 82
     }
    ],
    "outputs": [
@@ -5281,14 +5425,14 @@
      "name": "positive",
      "type": "CONDITIONING",
      "links": [
-      83
+      86
      ]
     },
     {
      "name": "negative",
      "type": "CONDITIONING",
      "links": [
-      84
+      87
      ]
     },
     {
@@ -5309,7 +5453,7 @@
    "title": "Text Encode Qwen Image 2.1 - reads the prompt (and the empty negative)"
   },
   {
-   "id": 127,
+   "id": 130,
    "type": "EmptyLatentImage",
    "pos": [
     8814,
@@ -5320,7 +5464,7 @@
     130
    ],
    "flags": {},
-   "order": 127,
+   "order": 130,
    "mode": 0,
    "inputs": [
     {
@@ -5329,7 +5473,7 @@
      "widget": {
       "name": "width"
      },
-     "link": 80
+     "link": 83
     },
     {
      "name": "height",
@@ -5337,7 +5481,7 @@
      "widget": {
       "name": "height"
      },
-     "link": 81
+     "link": 84
     }
    ],
    "outputs": [
@@ -5345,7 +5489,7 @@
      "name": "LATENT",
      "type": "LATENT",
      "links": [
-      85
+      88
      ]
     }
    ],
@@ -5361,7 +5505,7 @@
    "title": "Empty Latent Image - the blank canvas at your size"
   },
   {
-   "id": 128,
+   "id": 131,
    "type": "KSampler",
    "pos": [
     9360,
@@ -5372,28 +5516,28 @@
     300
    ],
    "flags": {},
-   "order": 128,
+   "order": 131,
    "mode": 0,
    "inputs": [
     {
      "name": "model",
      "type": "MODEL",
-     "link": 82
+     "link": 85
     },
     {
      "name": "positive",
      "type": "CONDITIONING",
-     "link": 83
+     "link": 86
     },
     {
      "name": "negative",
      "type": "CONDITIONING",
-     "link": 84
+     "link": 87
     },
     {
      "name": "latent_image",
      "type": "LATENT",
-     "link": 85
+     "link": 88
     },
     {
      "name": "seed",
@@ -5401,7 +5545,7 @@
      "widget": {
       "name": "seed"
      },
-     "link": 86
+     "link": 89
     }
    ],
    "outputs": [
@@ -5409,7 +5553,7 @@
      "name": "LATENT",
      "type": "LATENT",
      "links": [
-      87
+      90
      ]
     }
    ],
@@ -5429,7 +5573,7 @@
    "title": "KSampler - draws it in 40 steps"
   },
   {
-   "id": 129,
+   "id": 132,
    "type": "VAEDecode",
    "pos": [
     9360,
@@ -5440,18 +5584,18 @@
     60
    ],
    "flags": {},
-   "order": 129,
+   "order": 132,
    "mode": 0,
    "inputs": [
     {
      "name": "samples",
      "type": "LATENT",
-     "link": 87
+     "link": 90
     },
     {
      "name": "vae",
      "type": "VAE",
-     "link": 88
+     "link": 91
     }
    ],
    "outputs": [
@@ -5459,7 +5603,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      89
+      92
      ]
     }
    ],
@@ -5471,7 +5615,7 @@
    "title": "VAE Decode - latent → pixels"
   },
   {
-   "id": 130,
+   "id": 133,
    "type": "SetNode",
    "pos": [
     9360,
@@ -5484,13 +5628,13 @@
    "flags": {
     "collapsed": true
    },
-   "order": 130,
+   "order": 133,
    "mode": 0,
    "inputs": [
     {
      "name": "IMAGE",
      "type": "IMAGE",
-     "link": 89
+     "link": 92
     }
    ],
    "outputs": [
@@ -5513,7 +5657,7 @@
    "bgcolor": "#557"
   },
   {
-   "id": 131,
+   "id": 134,
    "type": "MarkdownNote",
    "pos": [
     8463,
@@ -5524,7 +5668,7 @@
     220
    ],
    "flags": {},
-   "order": 131,
+   "order": 134,
    "mode": 0,
    "inputs": [],
    "outputs": [],
@@ -5537,7 +5681,7 @@
    "bgcolor": "#653"
   },
   {
-   "id": 132,
+   "id": 135,
    "type": "MarkdownNote",
    "pos": [
     10192,
@@ -5548,7 +5692,7 @@
     220
    ],
    "flags": {},
-   "order": 132,
+   "order": 135,
    "mode": 0,
    "inputs": [],
    "outputs": [],
@@ -5561,7 +5705,7 @@
    "bgcolor": "#653"
   },
   {
-   "id": 133,
+   "id": 136,
    "type": "GetNode",
    "pos": [
     10192,
@@ -5574,7 +5718,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 133,
+   "order": 136,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -5582,8 +5726,8 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      90,
-      105
+      93,
+      108
      ]
     }
    ],
@@ -5599,7 +5743,7 @@
    "bgcolor": "#557"
   },
   {
-   "id": 134,
+   "id": 137,
    "type": "GetNode",
    "pos": [
     10192,
@@ -5612,7 +5756,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 134,
+   "order": 137,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -5620,7 +5764,7 @@
      "name": "FLOAT",
      "type": "FLOAT",
      "links": [
-      91
+      94
      ]
     }
    ],
@@ -5636,7 +5780,7 @@
    "bgcolor": "#353"
   },
   {
-   "id": 135,
+   "id": 138,
    "type": "GetNode",
    "pos": [
     10192,
@@ -5649,7 +5793,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 135,
+   "order": 138,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -5657,7 +5801,7 @@
      "name": "BOOLEAN",
      "type": "BOOLEAN",
      "links": [
-      107
+      110
      ]
     }
    ],
@@ -5673,7 +5817,7 @@
    "bgcolor": "#744"
   },
   {
-   "id": 136,
+   "id": 139,
    "type": "GetNode",
    "pos": [
     10192,
@@ -5686,7 +5830,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 136,
+   "order": 139,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -5694,8 +5838,8 @@
      "name": "MODEL",
      "type": "MODEL",
      "links": [
-      95,
-      97
+      98,
+      100
      ]
     }
    ],
@@ -5711,7 +5855,7 @@
    "bgcolor": "#555"
   },
   {
-   "id": 137,
+   "id": 140,
    "type": "GetNode",
    "pos": [
     10192,
@@ -5724,7 +5868,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 137,
+   "order": 140,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -5732,8 +5876,8 @@
      "name": "VAE",
      "type": "VAE",
      "links": [
-      94,
-      102
+      97,
+      105
      ]
     }
    ],
@@ -5749,7 +5893,7 @@
    "bgcolor": "#555"
   },
   {
-   "id": 138,
+   "id": 141,
    "type": "ResizeImageMaskNode",
    "pos": [
     10543,
@@ -5760,13 +5904,13 @@
     130
    ],
    "flags": {},
-   "order": 138,
+   "order": 141,
    "mode": 0,
    "inputs": [
     {
      "name": "input",
      "type": "*",
-     "link": 90
+     "link": 93
     },
     {
      "name": "resize_type.multiplier",
@@ -5774,7 +5918,7 @@
      "widget": {
       "name": "resize_type.multiplier"
      },
-     "link": 91
+     "link": 94
     }
    ],
    "outputs": [
@@ -5782,8 +5926,8 @@
      "name": "resized",
      "type": "*",
      "links": [
-      92,
-      104
+      95,
+      107
      ]
     }
    ],
@@ -5799,7 +5943,7 @@
    "title": "Resize Image/Mask - enlarges by UPSCALE BY"
   },
   {
-   "id": 139,
+   "id": 142,
    "type": "SeedVR2Preprocess",
    "pos": [
     10543,
@@ -5810,13 +5954,13 @@
     60
    ],
    "flags": {},
-   "order": 139,
+   "order": 142,
    "mode": 0,
    "inputs": [
     {
      "name": "resized_images",
      "type": "IMAGE",
-     "link": 92
+     "link": 95
     }
    ],
    "outputs": [
@@ -5824,7 +5968,7 @@
      "name": "images",
      "type": "IMAGE",
      "links": [
-      93
+      96
      ]
     }
    ],
@@ -5835,7 +5979,7 @@
    "widgets_values": []
   },
   {
-   "id": 140,
+   "id": 143,
    "type": "VAEEncodeTiled",
    "pos": [
     10543,
@@ -5846,18 +5990,18 @@
     150
    ],
    "flags": {},
-   "order": 140,
+   "order": 143,
    "mode": 0,
    "inputs": [
     {
      "name": "pixels",
      "type": "IMAGE",
-     "link": 93
+     "link": 96
     },
     {
      "name": "vae",
      "type": "VAE",
-     "link": 94
+     "link": 97
     }
    ],
    "outputs": [
@@ -5865,8 +6009,8 @@
      "name": "LATENT",
      "type": "LATENT",
      "links": [
-      96,
-      100
+      99,
+      103
      ]
     }
    ],
@@ -5883,7 +6027,7 @@
    "title": "VAE Encode (Tiled) - pixels → latent, in tiles"
   },
   {
-   "id": 141,
+   "id": 144,
    "type": "SeedVR2Conditioning",
    "pos": [
     10543,
@@ -5894,18 +6038,18 @@
     70
    ],
    "flags": {},
-   "order": 141,
+   "order": 144,
    "mode": 0,
    "inputs": [
     {
      "name": "model",
      "type": "MODEL",
-     "link": 95
+     "link": 98
     },
     {
      "name": "vae_conditioning",
      "type": "LATENT",
-     "link": 96
+     "link": 99
     }
    ],
    "outputs": [
@@ -5913,14 +6057,14 @@
      "name": "positive",
      "type": "CONDITIONING",
      "links": [
-      98
+      101
      ]
     },
     {
      "name": "negative",
      "type": "CONDITIONING",
      "links": [
-      99
+      102
      ]
     }
    ],
@@ -5931,7 +6075,7 @@
    "widgets_values": []
   },
   {
-   "id": 142,
+   "id": 145,
    "type": "KSampler",
    "pos": [
     11089,
@@ -5942,28 +6086,28 @@
     300
    ],
    "flags": {},
-   "order": 142,
+   "order": 145,
    "mode": 0,
    "inputs": [
     {
      "name": "model",
      "type": "MODEL",
-     "link": 97
+     "link": 100
     },
     {
      "name": "positive",
      "type": "CONDITIONING",
-     "link": 98
+     "link": 101
     },
     {
      "name": "negative",
      "type": "CONDITIONING",
-     "link": 99
+     "link": 102
     },
     {
      "name": "latent_image",
      "type": "LATENT",
-     "link": 100
+     "link": 103
     }
    ],
    "outputs": [
@@ -5971,7 +6115,7 @@
      "name": "LATENT",
      "type": "LATENT",
      "links": [
-      101
+      104
      ]
     }
    ],
@@ -5991,7 +6135,7 @@
    "title": "KSampler - SeedVR2 redraws the detail in 1 step"
   },
   {
-   "id": 143,
+   "id": 146,
    "type": "VAEDecodeTiled",
    "pos": [
     11089,
@@ -6002,18 +6146,18 @@
     150
    ],
    "flags": {},
-   "order": 143,
+   "order": 146,
    "mode": 0,
    "inputs": [
     {
      "name": "samples",
      "type": "LATENT",
-     "link": 101
+     "link": 104
     },
     {
      "name": "vae",
      "type": "VAE",
-     "link": 102
+     "link": 105
     }
    ],
    "outputs": [
@@ -6021,7 +6165,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      103
+      106
      ]
     }
    ],
@@ -6038,7 +6182,7 @@
    "title": "VAE Decode (Tiled) - latent → pixels, in tiles"
   },
   {
-   "id": 144,
+   "id": 147,
    "type": "SeedVR2PostProcessing",
    "pos": [
     11089,
@@ -6049,18 +6193,18 @@
     90
    ],
    "flags": {},
-   "order": 144,
+   "order": 147,
    "mode": 0,
    "inputs": [
     {
      "name": "images",
      "type": "IMAGE",
-     "link": 103
+     "link": 106
     },
     {
      "name": "original_resized_images",
      "type": "IMAGE",
-     "link": 104
+     "link": 107
     }
    ],
    "outputs": [
@@ -6068,7 +6212,7 @@
      "name": "images",
      "type": "IMAGE",
      "links": [
-      106
+      109
      ]
     }
    ],
@@ -6082,7 +6226,7 @@
    "title": "Post-Process SeedVR2 Output - matches the original colours"
   },
   {
-   "id": 145,
+   "id": 148,
    "type": "ComfySwitchNode",
    "pos": [
     11635,
@@ -6093,19 +6237,19 @@
     100
    ],
    "flags": {},
-   "order": 145,
+   "order": 148,
    "mode": 0,
    "inputs": [
     {
      "name": "on_false",
      "type": "*",
-     "link": 105,
+     "link": 108,
      "shape": 7
     },
     {
      "name": "on_true",
      "type": "*",
-     "link": 106,
+     "link": 109,
      "shape": 7
     },
     {
@@ -6114,7 +6258,7 @@
      "widget": {
       "name": "switch"
      },
-     "link": 107
+     "link": 110
     }
    ],
    "outputs": [
@@ -6122,7 +6266,7 @@
      "name": "output",
      "type": "*",
      "links": [
-      108
+      111
      ]
     }
    ],
@@ -6136,7 +6280,7 @@
    "title": "If/Else Switch - UPSCALE on = upscaled, off = as made"
   },
   {
-   "id": 146,
+   "id": 149,
    "type": "SetNode",
    "pos": [
     11635,
@@ -6149,13 +6293,13 @@
    "flags": {
     "collapsed": true
    },
-   "order": 146,
+   "order": 149,
    "mode": 0,
    "inputs": [
     {
      "name": "*",
      "type": "*",
-     "link": 108
+     "link": 111
     }
    ],
    "outputs": [
@@ -6178,7 +6322,7 @@
    "bgcolor": "#555"
   },
   {
-   "id": 147,
+   "id": 150,
    "type": "GetNode",
    "pos": [
     12454,
@@ -6191,7 +6335,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 147,
+   "order": 150,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -6199,8 +6343,8 @@
      "name": "*",
      "type": "*",
      "links": [
-      109,
-      152
+      112,
+      155
      ]
     }
    ],
@@ -6216,7 +6360,7 @@
    "bgcolor": "#555"
   },
   {
-   "id": 148,
+   "id": 151,
    "type": "GetNode",
    "pos": [
     12454,
@@ -6229,7 +6373,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 148,
+   "order": 151,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -6237,8 +6381,8 @@
      "name": "INT",
      "type": "INT",
      "links": [
-      112,
-      113
+      115,
+      116
      ]
     }
    ],
@@ -6254,123 +6398,11 @@
    "bgcolor": "#29699c"
   },
   {
-   "id": 149,
-   "type": "GetNode",
-   "pos": [
-    12454,
-    481
-   ],
-   "size": [
-    220,
-    60
-   ],
-   "flags": {
-    "collapsed": true
-   },
-   "order": 149,
-   "mode": 0,
-   "inputs": [],
-   "outputs": [
-    {
-     "name": "FLOAT",
-     "type": "FLOAT",
-     "links": [
-      143,
-      147
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "GetNode",
-    "aux_id": "kijai/ComfyUI-KJNodes"
-   },
-   "widgets_values": [
-    "F_STOP"
-   ],
-   "title": "Get_F_STOP",
-   "color": "#232",
-   "bgcolor": "#353"
-  },
-  {
-   "id": 150,
-   "type": "GetNode",
-   "pos": [
-    12454,
-    546
-   ],
-   "size": [
-    220,
-    60
-   ],
-   "flags": {
-    "collapsed": true
-   },
-   "order": 150,
-   "mode": 0,
-   "inputs": [],
-   "outputs": [
-    {
-     "name": "INT",
-     "type": "INT",
-     "links": [
-      114
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "GetNode",
-    "aux_id": "kijai/ComfyUI-KJNodes"
-   },
-   "widgets_values": [
-    "FOCUS"
-   ],
-   "title": "Get_FOCUS",
-   "color": "#1b4669",
-   "bgcolor": "#29699c"
-  },
-  {
-   "id": 151,
-   "type": "GetNode",
-   "pos": [
-    12454,
-    611
-   ],
-   "size": [
-    220,
-    60
-   ],
-   "flags": {
-    "collapsed": true
-   },
-   "order": 151,
-   "mode": 0,
-   "inputs": [],
-   "outputs": [
-    {
-     "name": "FLOAT",
-     "type": "FLOAT",
-     "links": [
-      119
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "GetNode",
-    "aux_id": "kijai/ComfyUI-KJNodes"
-   },
-   "widgets_values": [
-    "FOCUS_X"
-   ],
-   "title": "Get_FOCUS_X",
-   "color": "#232",
-   "bgcolor": "#353"
-  },
-  {
    "id": 152,
    "type": "GetNode",
    "pos": [
     12454,
-    676
+    481
    ],
    "size": [
     220,
@@ -6387,7 +6419,119 @@
      "name": "FLOAT",
      "type": "FLOAT",
      "links": [
+      146,
+      150
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "F_STOP"
+   ],
+   "title": "Get_F_STOP",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 153,
+   "type": "GetNode",
+   "pos": [
+    12454,
+    546
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 153,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      117
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FOCUS"
+   ],
+   "title": "Get_FOCUS",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 154,
+   "type": "GetNode",
+   "pos": [
+    12454,
+    611
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 154,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
       122
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "FOCUS_X"
+   ],
+   "title": "Get_FOCUS_X",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 155,
+   "type": "GetNode",
+   "pos": [
+    12454,
+    676
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 155,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
+      125
      ]
     }
    ],
@@ -6403,7 +6547,7 @@
    "bgcolor": "#353"
   },
   {
-   "id": 153,
+   "id": 156,
    "type": "GetNode",
    "pos": [
     12454,
@@ -6416,7 +6560,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 153,
+   "order": 156,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -6424,7 +6568,7 @@
      "name": "DEPTHPRO2_MODEL",
      "type": "DEPTHPRO2_MODEL",
      "links": [
-      111
+      114
      ]
     }
    ],
@@ -6440,7 +6584,7 @@
    "bgcolor": "#555"
   },
   {
-   "id": 154,
+   "id": 157,
    "type": "GetNode",
    "pos": [
     12454,
@@ -6453,7 +6597,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 154,
+   "order": 157,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -6461,7 +6605,7 @@
      "name": "BACKGROUND_REMOVAL",
      "type": "BACKGROUND_REMOVAL",
      "links": [
-      115
+      118
      ]
     }
    ],
@@ -6477,7 +6621,7 @@
    "bgcolor": "#555"
   },
   {
-   "id": 155,
+   "id": 158,
    "type": "VRAM_Debug",
    "pos": [
     12805,
@@ -6488,7 +6632,7 @@
     200
    ],
    "flags": {},
-   "order": 155,
+   "order": 158,
    "mode": 0,
    "inputs": [
     {
@@ -6500,7 +6644,7 @@
     {
      "name": "image_pass",
      "type": "IMAGE",
-     "link": 109,
+     "link": 112,
      "shape": 7
     },
     {
@@ -6520,11 +6664,11 @@
      "name": "image_pass",
      "type": "IMAGE",
      "links": [
-      110,
-      116,
-      117,
-      140,
-      144
+      113,
+      119,
+      120,
+      143,
+      147
      ]
     },
     {
@@ -6555,7 +6699,7 @@
    "title": "VRAM Debug - frees the GPU for the depth model"
   },
   {
-   "id": 156,
+   "id": 159,
    "type": "DepthPro2Estimate",
    "pos": [
     13351,
@@ -6566,18 +6710,18 @@
     200
    ],
    "flags": {},
-   "order": 156,
+   "order": 159,
    "mode": 0,
    "inputs": [
     {
      "name": "model",
      "type": "DEPTHPRO2_MODEL",
-     "link": 111
+     "link": 114
     },
     {
      "name": "image",
      "type": "IMAGE",
-     "link": 110
+     "link": 113
     }
    ],
    "outputs": [
@@ -6585,8 +6729,8 @@
      "name": "depth_image",
      "type": "IMAGE",
      "links": [
-      141,
-      145
+      144,
+      148
      ]
     },
     {
@@ -6618,7 +6762,7 @@
    "title": "DepthPro2 Estimate Depth - how far away everything is"
   },
   {
-   "id": 157,
+   "id": 160,
    "type": "ComfyMathExpression",
    "pos": [
     13351,
@@ -6629,7 +6773,7 @@
     110
    ],
    "flags": {},
-   "order": 157,
+   "order": 160,
    "mode": 0,
    "inputs": [
     {
@@ -6637,7 +6781,64 @@
      "type": "FLOAT,INT,BOOLEAN",
      "shape": 7,
      "label": "a",
-     "link": 112
+     "link": 115
+    },
+    {
+     "name": "values.b",
+     "type": "FLOAT,INT,BOOLEAN",
+     "label": "b",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": null
+    },
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": null
+    },
+    {
+     "name": "BOOL",
+     "type": "BOOLEAN",
+     "links": [
+      156
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfyMathExpression",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "a == 0"
+   ],
+   "title": "Math Expression - is DEFOCUS Off?"
+  },
+  {
+   "id": 161,
+   "type": "ComfyMathExpression",
+   "pos": [
+    13351,
+    962
+   ],
+   "size": [
+    380,
+    110
+   ],
+   "flags": {},
+   "order": 161,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "FLOAT,INT,BOOLEAN",
+     "shape": 7,
+     "label": "a",
+     "link": 116
     },
     {
      "name": "values.b",
@@ -6670,226 +6871,16 @@
     "cnr_id": "comfy-core"
    },
    "widgets_values": [
-    "a == 0"
-   ],
-   "title": "Math Expression - is DEFOCUS Off?"
-  },
-  {
-   "id": 158,
-   "type": "ComfyMathExpression",
-   "pos": [
-    13351,
-    962
-   ],
-   "size": [
-    380,
-    110
-   ],
-   "flags": {},
-   "order": 158,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "values.a",
-     "type": "FLOAT,INT,BOOLEAN",
-     "shape": 7,
-     "label": "a",
-     "link": 113
-    },
-    {
-     "name": "values.b",
-     "type": "FLOAT,INT,BOOLEAN",
-     "label": "b",
-     "link": null
-    }
-   ],
-   "outputs": [
-    {
-     "name": "FLOAT",
-     "type": "FLOAT",
-     "links": null
-    },
-    {
-     "name": "INT",
-     "type": "INT",
-     "links": null
-    },
-    {
-     "name": "BOOL",
-     "type": "BOOLEAN",
-     "links": [
-      150
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "ComfyMathExpression",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
     "a == 2"
    ],
    "title": "Math Expression - is it oval (anamorphic)?"
   },
   {
-   "id": 159,
+   "id": 162,
    "type": "ComfyMathExpression",
    "pos": [
     13351,
     1157
-   ],
-   "size": [
-    380,
-    110
-   ],
-   "flags": {},
-   "order": 159,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "values.a",
-     "type": "FLOAT,INT,BOOLEAN",
-     "shape": 7,
-     "label": "a",
-     "link": 114
-    },
-    {
-     "name": "values.b",
-     "type": "FLOAT,INT,BOOLEAN",
-     "label": "b",
-     "link": null
-    }
-   ],
-   "outputs": [
-    {
-     "name": "FLOAT",
-     "type": "FLOAT",
-     "links": null
-    },
-    {
-     "name": "INT",
-     "type": "INT",
-     "links": null
-    },
-    {
-     "name": "BOOL",
-     "type": "BOOLEAN",
-     "links": [
-      139
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "ComfyMathExpression",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    "a == 1"
-   ],
-   "title": "Math Expression - FOCUS on a point?"
-  },
-  {
-   "id": 160,
-   "type": "RemoveBackground",
-   "pos": [
-    13351,
-    1352
-   ],
-   "size": [
-    380,
-    80
-   ],
-   "flags": {},
-   "order": 160,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "bg_removal_model",
-     "type": "BACKGROUND_REMOVAL",
-     "link": 115
-    },
-    {
-     "name": "image",
-     "type": "IMAGE",
-     "link": 116
-    }
-   ],
-   "outputs": [
-    {
-     "name": "mask",
-     "type": "MASK",
-     "links": [
-      138
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "RemoveBackground",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [],
-   "title": "Remove Background - the main subject, as a mask"
-  },
-  {
-   "id": 161,
-   "type": "GetImageSize",
-   "pos": [
-    13897,
-    351
-   ],
-   "size": [
-    380,
-    100
-   ],
-   "flags": {},
-   "order": 161,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "image",
-     "type": "IMAGE",
-     "link": 117
-    }
-   ],
-   "outputs": [
-    {
-     "name": "width",
-     "type": "INT",
-     "links": [
-      118,
-      120,
-      125
-     ]
-    },
-    {
-     "name": "height",
-     "type": "INT",
-     "links": [
-      123,
-      126
-     ]
-    },
-    {
-     "name": "batch_size",
-     "type": "INT",
-     "links": [
-      135
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "GetImageSize",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [],
-   "title": "Get Image Size - width, height, frames"
-  },
-  {
-   "id": 162,
-   "type": "ComfyMathExpression",
-   "pos": [
-    13897,
-    533
    ],
    "size": [
     380,
@@ -6904,7 +6895,160 @@
      "type": "FLOAT,INT,BOOLEAN",
      "shape": 7,
      "label": "a",
+     "link": 117
+    },
+    {
+     "name": "values.b",
+     "type": "FLOAT,INT,BOOLEAN",
+     "label": "b",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": null
+    },
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": null
+    },
+    {
+     "name": "BOOL",
+     "type": "BOOLEAN",
+     "links": [
+      142
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfyMathExpression",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "a == 1"
+   ],
+   "title": "Math Expression - FOCUS on a point?"
+  },
+  {
+   "id": 163,
+   "type": "RemoveBackground",
+   "pos": [
+    13351,
+    1352
+   ],
+   "size": [
+    380,
+    80
+   ],
+   "flags": {},
+   "order": 163,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "bg_removal_model",
+     "type": "BACKGROUND_REMOVAL",
      "link": 118
+    },
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 119
+    }
+   ],
+   "outputs": [
+    {
+     "name": "mask",
+     "type": "MASK",
+     "links": [
+      141
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "RemoveBackground",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Remove Background - the main subject, as a mask"
+  },
+  {
+   "id": 164,
+   "type": "GetImageSize",
+   "pos": [
+    13897,
+    351
+   ],
+   "size": [
+    380,
+    100
+   ],
+   "flags": {},
+   "order": 164,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 120
+    }
+   ],
+   "outputs": [
+    {
+     "name": "width",
+     "type": "INT",
+     "links": [
+      121,
+      123,
+      128
+     ]
+    },
+    {
+     "name": "height",
+     "type": "INT",
+     "links": [
+      126,
+      129
+     ]
+    },
+    {
+     "name": "batch_size",
+     "type": "INT",
+     "links": [
+      138
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetImageSize",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Get Image Size - width, height, frames"
+  },
+  {
+   "id": 165,
+   "type": "ComfyMathExpression",
+   "pos": [
+    13897,
+    533
+   ],
+   "size": [
+    380,
+    110
+   ],
+   "flags": {},
+   "order": 165,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "FLOAT,INT,BOOLEAN",
+     "shape": 7,
+     "label": "a",
+     "link": 121
     },
     {
      "name": "values.b",
@@ -6923,10 +7067,10 @@
      "name": "INT",
      "type": "INT",
      "links": [
-      121,
       124,
       127,
-      128
+      130,
+      131
      ]
     },
     {
@@ -6945,7 +7089,7 @@
    "title": "Math Expression - the point's size"
   },
   {
-   "id": 163,
+   "id": 166,
    "type": "ComfyMathExpression",
    "pos": [
     13897,
@@ -6956,78 +7100,7 @@
     130
    ],
    "flags": {},
-   "order": 163,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "values.a",
-     "type": "FLOAT,INT,BOOLEAN",
-     "shape": 7,
-     "label": "a",
-     "link": 119
-    },
-    {
-     "name": "values.b",
-     "type": "FLOAT,INT,BOOLEAN",
-     "shape": 7,
-     "label": "b",
-     "link": 120
-    },
-    {
-     "name": "values.c",
-     "type": "FLOAT,INT,BOOLEAN",
-     "shape": 7,
-     "label": "c",
-     "link": 121
-    },
-    {
-     "name": "values.d",
-     "type": "FLOAT,INT,BOOLEAN",
-     "label": "d",
-     "link": null
-    }
-   ],
-   "outputs": [
-    {
-     "name": "FLOAT",
-     "type": "FLOAT",
-     "links": null
-    },
-    {
-     "name": "INT",
-     "type": "INT",
-     "links": [
-      131
-     ]
-    },
-    {
-     "name": "BOOL",
-     "type": "BOOLEAN",
-     "links": null
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "ComfyMathExpression",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    "max(0, round(a * b - c / 2))"
-   ],
-   "title": "Math Expression - the point, x in pixels"
-  },
-  {
-   "id": 164,
-   "type": "ComfyMathExpression",
-   "pos": [
-    13897,
-    949
-   ],
-   "size": [
-    380,
-    130
-   ],
-   "flags": {},
-   "order": 164,
+   "order": 166,
    "mode": 0,
    "inputs": [
     {
@@ -7068,7 +7141,78 @@
      "name": "INT",
      "type": "INT",
      "links": [
-      132
+      134
+     ]
+    },
+    {
+     "name": "BOOL",
+     "type": "BOOLEAN",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfyMathExpression",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "max(0, round(a * b - c / 2))"
+   ],
+   "title": "Math Expression - the point, x in pixels"
+  },
+  {
+   "id": 167,
+   "type": "ComfyMathExpression",
+   "pos": [
+    13897,
+    949
+   ],
+   "size": [
+    380,
+    130
+   ],
+   "flags": {},
+   "order": 167,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "FLOAT,INT,BOOLEAN",
+     "shape": 7,
+     "label": "a",
+     "link": 125
+    },
+    {
+     "name": "values.b",
+     "type": "FLOAT,INT,BOOLEAN",
+     "shape": 7,
+     "label": "b",
+     "link": 126
+    },
+    {
+     "name": "values.c",
+     "type": "FLOAT,INT,BOOLEAN",
+     "shape": 7,
+     "label": "c",
+     "link": 127
+    },
+    {
+     "name": "values.d",
+     "type": "FLOAT,INT,BOOLEAN",
+     "label": "d",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": null
+    },
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      135
      ]
     },
     {
@@ -7087,7 +7231,7 @@
    "title": "Math Expression - the point, y in pixels"
   },
   {
-   "id": 165,
+   "id": 168,
    "type": "SolidMask",
    "pos": [
     13897,
@@ -7098,7 +7242,7 @@
     130
    ],
    "flags": {},
-   "order": 165,
+   "order": 168,
    "mode": 0,
    "inputs": [
     {
@@ -7107,7 +7251,7 @@
      "widget": {
       "name": "width"
      },
-     "link": 125
+     "link": 128
     },
     {
      "name": "height",
@@ -7115,7 +7259,7 @@
      "widget": {
       "name": "height"
      },
-     "link": 126
+     "link": 129
     }
    ],
    "outputs": [
@@ -7123,7 +7267,7 @@
      "name": "MASK",
      "type": "MASK",
      "links": [
-      129
+      132
      ]
     }
    ],
@@ -7139,7 +7283,7 @@
    "title": "Create Solid Mask - an empty mask"
   },
   {
-   "id": 166,
+   "id": 169,
    "type": "SolidMask",
    "pos": [
     13897,
@@ -7150,7 +7294,7 @@
     130
    ],
    "flags": {},
-   "order": 166,
+   "order": 169,
    "mode": 0,
    "inputs": [
     {
@@ -7159,7 +7303,7 @@
      "widget": {
       "name": "width"
      },
-     "link": 127
+     "link": 130
     },
     {
      "name": "height",
@@ -7167,7 +7311,7 @@
      "widget": {
       "name": "height"
      },
-     "link": 128
+     "link": 131
     }
    ],
    "outputs": [
@@ -7175,7 +7319,7 @@
      "name": "MASK",
      "type": "MASK",
      "links": [
-      130
+      133
      ]
     }
    ],
@@ -7191,7 +7335,7 @@
    "title": "Create Solid Mask - the point"
   },
   {
-   "id": 167,
+   "id": 170,
    "type": "MaskComposite",
    "pos": [
     13897,
@@ -7202,18 +7346,18 @@
     170
    ],
    "flags": {},
-   "order": 167,
+   "order": 170,
    "mode": 0,
    "inputs": [
     {
      "name": "destination",
      "type": "MASK",
-     "link": 129
+     "link": 132
     },
     {
      "name": "source",
      "type": "MASK",
-     "link": 130
+     "link": 133
     },
     {
      "name": "x",
@@ -7221,7 +7365,7 @@
      "widget": {
       "name": "x"
      },
-     "link": 131
+     "link": 134
     },
     {
      "name": "y",
@@ -7229,7 +7373,7 @@
      "widget": {
       "name": "y"
      },
-     "link": 132
+     "link": 135
     }
    ],
    "outputs": [
@@ -7237,7 +7381,7 @@
      "name": "MASK",
      "type": "MASK",
      "links": [
-      133
+      136
      ]
     }
    ],
@@ -7253,7 +7397,7 @@
    "title": "Combine Masks - puts the point in place"
   },
   {
-   "id": 168,
+   "id": 171,
    "type": "MaskToImage",
    "pos": [
     13897,
@@ -7264,13 +7408,13 @@
     60
    ],
    "flags": {},
-   "order": 168,
+   "order": 171,
    "mode": 0,
    "inputs": [
     {
      "name": "mask",
      "type": "MASK",
-     "link": 133
+     "link": 136
     }
    ],
    "outputs": [
@@ -7278,7 +7422,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      134
+      137
      ]
     }
    ],
@@ -7290,7 +7434,7 @@
    "title": "Convert Mask to Image - mask → image (to repeat it)"
   },
   {
-   "id": 169,
+   "id": 172,
    "type": "RepeatImageBatch",
    "pos": [
     13897,
@@ -7301,13 +7445,13 @@
     90
    ],
    "flags": {},
-   "order": 169,
+   "order": 172,
    "mode": 0,
    "inputs": [
     {
      "name": "image",
      "type": "IMAGE",
-     "link": 134
+     "link": 137
     },
     {
      "name": "amount",
@@ -7315,7 +7459,7 @@
      "widget": {
       "name": "amount"
      },
-     "link": 135
+     "link": 138
     }
    ],
    "outputs": [
@@ -7323,7 +7467,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      136
+      139
      ]
     }
    ],
@@ -7337,7 +7481,7 @@
    "title": "Repeat Image Batch - one per frame"
   },
   {
-   "id": 170,
+   "id": 173,
    "type": "ImageToMask",
    "pos": [
     13897,
@@ -7348,13 +7492,13 @@
     90
    ],
    "flags": {},
-   "order": 170,
+   "order": 173,
    "mode": 0,
    "inputs": [
     {
      "name": "image",
      "type": "IMAGE",
-     "link": 136
+     "link": 139
     }
    ],
    "outputs": [
@@ -7362,7 +7506,7 @@
      "name": "MASK",
      "type": "MASK",
      "links": [
-      137
+      140
      ]
     }
    ],
@@ -7376,7 +7520,7 @@
    "title": "Convert Image to Mask - image → mask"
   },
   {
-   "id": 171,
+   "id": 174,
    "type": "ComfySwitchNode",
    "pos": [
     14443,
@@ -7387,19 +7531,19 @@
     100
    ],
    "flags": {},
-   "order": 171,
+   "order": 174,
    "mode": 0,
    "inputs": [
     {
      "name": "on_false",
      "type": "*",
-     "link": 138,
+     "link": 141,
      "shape": 7
     },
     {
      "name": "on_true",
      "type": "*",
-     "link": 137,
+     "link": 140,
      "shape": 7
     },
     {
@@ -7408,7 +7552,7 @@
      "widget": {
       "name": "switch"
      },
-     "link": 139
+     "link": 142
     }
    ],
    "outputs": [
@@ -7416,8 +7560,8 @@
      "name": "output",
      "type": "*",
      "links": [
-      142,
-      146
+      145,
+      149
      ]
     }
    ],
@@ -7431,7 +7575,7 @@
    "title": "If/Else Switch - FOCUS: the subject or the point"
   },
   {
-   "id": 172,
+   "id": 175,
    "type": "RealisticBokehDOF",
    "pos": [
     14443,
@@ -7442,24 +7586,24 @@
     1150
    ],
    "flags": {},
-   "order": 172,
+   "order": 175,
    "mode": 0,
    "inputs": [
     {
      "name": "image",
      "type": "IMAGE",
-     "link": 140
+     "link": 143
     },
     {
      "name": "depth_map",
      "type": "IMAGE",
-     "link": 141
+     "link": 144
     },
     {
      "name": "focus_mask",
      "type": "MASK",
      "shape": 7,
-     "link": 142
+     "link": 145
     },
     {
      "name": "f_stop",
@@ -7467,7 +7611,7 @@
      "widget": {
       "name": "f_stop"
      },
-     "link": 143
+     "link": 146
     }
    ],
    "outputs": [
@@ -7475,7 +7619,7 @@
      "name": "image",
      "type": "IMAGE",
      "links": [
-      148
+      151
      ]
     },
     {
@@ -7534,7 +7678,7 @@
    "title": "Realistic Bokeh / Depth of Field (advanced) - round bokeh (spherical lens)"
   },
   {
-   "id": 173,
+   "id": 176,
    "type": "RealisticBokehDOF",
    "pos": [
     15015,
@@ -7545,24 +7689,24 @@
     1150
    ],
    "flags": {},
-   "order": 173,
+   "order": 176,
    "mode": 0,
    "inputs": [
     {
      "name": "image",
      "type": "IMAGE",
-     "link": 144
+     "link": 147
     },
     {
      "name": "depth_map",
      "type": "IMAGE",
-     "link": 145
+     "link": 148
     },
     {
      "name": "focus_mask",
      "type": "MASK",
      "shape": 7,
-     "link": 146
+     "link": 149
     },
     {
      "name": "f_stop",
@@ -7570,7 +7714,7 @@
      "widget": {
       "name": "f_stop"
      },
-     "link": 147
+     "link": 150
     }
    ],
    "outputs": [
@@ -7578,7 +7722,7 @@
      "name": "image",
      "type": "IMAGE",
      "links": [
-      149
+      152
      ]
     },
     {
@@ -7637,7 +7781,7 @@
    "title": "Realistic Bokeh / Depth of Field (advanced) - oval bokeh (anamorphic lens)"
   },
   {
-   "id": 174,
+   "id": 177,
    "type": "ComfySwitchNode",
    "pos": [
     15587,
@@ -7648,61 +7792,7 @@
     100
    ],
    "flags": {},
-   "order": 174,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "on_false",
-     "type": "*",
-     "link": 148,
-     "shape": 7
-    },
-    {
-     "name": "on_true",
-     "type": "*",
-     "link": 149,
-     "shape": 7
-    },
-    {
-     "name": "switch",
-     "type": "BOOLEAN",
-     "widget": {
-      "name": "switch"
-     },
-     "link": 150
-    }
-   ],
-   "outputs": [
-    {
-     "name": "output",
-     "type": "*",
-     "links": [
-      151
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "ComfySwitchNode",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    false
-   ],
-   "title": "If/Else Switch - round or oval"
-  },
-  {
-   "id": 175,
-   "type": "ComfySwitchNode",
-   "pos": [
-    15587,
-    533
-   ],
-   "size": [
-    360,
-    100
-   ],
-   "flags": {},
-   "order": 175,
+   "order": 177,
    "mode": 0,
    "inputs": [
     {
@@ -7740,12 +7830,66 @@
     "cnr_id": "comfy-core"
    },
    "widgets_values": [
+    false
+   ],
+   "title": "If/Else Switch - round or oval"
+  },
+  {
+   "id": 178,
+   "type": "ComfySwitchNode",
+   "pos": [
+    15587,
+    533
+   ],
+   "size": [
+    360,
+    100
+   ],
+   "flags": {},
+   "order": 178,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "on_false",
+     "type": "*",
+     "link": 154,
+     "shape": 7
+    },
+    {
+     "name": "on_true",
+     "type": "*",
+     "link": 155,
+     "shape": 7
+    },
+    {
+     "name": "switch",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "switch"
+     },
+     "link": 156
+    }
+   ],
+   "outputs": [
+    {
+     "name": "output",
+     "type": "*",
+     "links": [
+      157
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfySwitchNode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
     true
    ],
    "title": "If/Else Switch - DEFOCUS Off = as it was"
   },
   {
-   "id": 176,
+   "id": 179,
    "type": "MarkdownNote",
    "pos": [
     12454,
@@ -7756,7 +7900,7 @@
     220
    ],
    "flags": {},
-   "order": 176,
+   "order": 179,
    "mode": 0,
    "inputs": [],
    "outputs": [],
@@ -7769,7 +7913,7 @@
    "bgcolor": "#653"
   },
   {
-   "id": 177,
+   "id": 180,
    "type": "SetNode",
    "pos": [
     15587,
@@ -7782,13 +7926,13 @@
    "flags": {
     "collapsed": true
    },
-   "order": 177,
+   "order": 180,
    "mode": 0,
    "inputs": [
     {
      "name": "*",
      "type": "*",
-     "link": 154
+     "link": 157
     }
    ],
    "outputs": [
@@ -7811,7 +7955,7 @@
    "bgcolor": "#555"
   },
   {
-   "id": 178,
+   "id": 181,
    "type": "GetNode",
    "pos": [
     16393,
@@ -7824,7 +7968,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 178,
+   "order": 181,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -7832,8 +7976,8 @@
      "name": "*",
      "type": "*",
      "links": [
-      170,
-      183
+      173,
+      186
      ]
     }
    ],
@@ -7849,7 +7993,7 @@
    "bgcolor": "#555"
   },
   {
-   "id": 179,
+   "id": 182,
    "type": "GetNode",
    "pos": [
     16393,
@@ -7862,7 +8006,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 179,
+   "order": 182,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -7870,10 +8014,10 @@
      "name": "STRING",
      "type": "STRING",
      "links": [
-      155,
       158,
       161,
-      164
+      164,
+      167
      ]
     }
    ],
@@ -7889,7 +8033,7 @@
    "bgcolor": "#555"
   },
   {
-   "id": 180,
+   "id": 183,
    "type": "GetNode",
    "pos": [
     16393,
@@ -7902,7 +8046,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 180,
+   "order": 183,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -7910,7 +8054,7 @@
      "name": "INT",
      "type": "INT",
      "links": [
-      181
+      184
      ]
     }
    ],
@@ -7926,7 +8070,7 @@
    "bgcolor": "#29699c"
   },
   {
-   "id": 181,
+   "id": 184,
    "type": "GetNode",
    "pos": [
     16393,
@@ -7939,7 +8083,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 181,
+   "order": 184,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -7947,10 +8091,10 @@
      "name": "STRING",
      "type": "STRING",
      "links": [
-      156,
       159,
       162,
-      165
+      165,
+      168
      ]
     }
    ],
@@ -7966,7 +8110,7 @@
    "bgcolor": "#555"
   },
   {
-   "id": 182,
+   "id": 185,
    "type": "GetNode",
    "pos": [
     16393,
@@ -7979,7 +8123,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 182,
+   "order": 185,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -7987,7 +8131,7 @@
      "name": "BOOLEAN",
      "type": "BOOLEAN",
      "links": [
-      178
+      181
      ]
     }
    ],
@@ -8003,7 +8147,7 @@
    "bgcolor": "#744"
   },
   {
-   "id": 183,
+   "id": 186,
    "type": "GetNode",
    "pos": [
     16393,
@@ -8016,7 +8160,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 183,
+   "order": 186,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -8024,7 +8168,7 @@
      "name": "FLOAT",
      "type": "FLOAT",
      "links": [
-      167
+      170
      ]
     }
    ],
@@ -8040,7 +8184,7 @@
    "bgcolor": "#353"
   },
   {
-   "id": 184,
+   "id": 187,
    "type": "GetNode",
    "pos": [
     16393,
@@ -8053,7 +8197,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 184,
+   "order": 187,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -8061,7 +8205,7 @@
      "name": "FLOAT",
      "type": "FLOAT",
      "links": [
-      168
+      171
      ]
     }
    ],
@@ -8077,7 +8221,7 @@
    "bgcolor": "#353"
   },
   {
-   "id": 185,
+   "id": 188,
    "type": "GetNode",
    "pos": [
     16393,
@@ -8090,7 +8234,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 185,
+   "order": 188,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -8098,7 +8242,7 @@
      "name": "INT",
      "type": "INT",
      "links": [
-      188
+      191
      ]
     }
    ],
@@ -8114,7 +8258,7 @@
    "bgcolor": "#29699c"
   },
   {
-   "id": 186,
+   "id": 189,
    "type": "StringFormat",
    "pos": [
     16744,
@@ -8125,115 +8269,7 @@
     130
    ],
    "flags": {},
-   "order": 186,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "values.a",
-     "type": "*",
-     "shape": 7,
-     "label": "a",
-     "link": 155
-    },
-    {
-     "name": "values.b",
-     "type": "*",
-     "label": "b",
-     "link": null
-    }
-   ],
-   "outputs": [
-    {
-     "name": "STRING",
-     "type": "STRING",
-     "links": [
-      157
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "StringFormat",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    "^{a} · lens::[ \\t]*(.*)$"
-   ],
-   "title": "Format Text - finds the FINISH's lens line"
-  },
-  {
-   "id": 187,
-   "type": "RegexExtract",
-   "pos": [
-    17225,
-    351
-   ],
-   "size": [
-    340,
-    230
-   ],
-   "flags": {},
-   "order": 187,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "string",
-     "type": "STRING",
-     "widget": {
-      "name": "string"
-     },
-     "link": 156
-    },
-    {
-     "name": "regex_pattern",
-     "type": "STRING",
-     "widget": {
-      "name": "regex_pattern"
-     },
-     "link": 157
-    }
-   ],
-   "outputs": [
-    {
-     "name": "STRING",
-     "type": "STRING",
-     "links": [
-      171
-     ]
-    },
-    {
-     "name": "matches",
-     "type": "STRING",
-     "links": null
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "RegexExtract",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    "",
-    "",
-    "First Group",
-    true,
-    true,
-    false,
-    1
-   ],
-   "title": "Extract Text - its lens settings"
-  },
-  {
-   "id": 188,
-   "type": "StringFormat",
-   "pos": [
-    16744,
-    715
-   ],
-   "size": [
-    340,
-    130
-   ],
-   "flags": {},
-   "order": 188,
+   "order": 189,
    "mode": 0,
    "inputs": [
     {
@@ -8264,23 +8300,23 @@
     "cnr_id": "comfy-core"
    },
    "widgets_values": [
-    "^{a} · glow::[ \\t]*(.*)$"
+    "^{a} · lens::[ \\t]*(.*)$"
    ],
-   "title": "Format Text - finds the FINISH's glow line"
+   "title": "Format Text - finds the FINISH's lens line"
   },
   {
-   "id": 189,
+   "id": 190,
    "type": "RegexExtract",
    "pos": [
     17225,
-    715
+    351
    ],
    "size": [
     340,
     230
    ],
    "flags": {},
-   "order": 189,
+   "order": 190,
    "mode": 0,
    "inputs": [
     {
@@ -8305,7 +8341,7 @@
      "name": "STRING",
      "type": "STRING",
      "links": [
-      173
+      174
      ]
     },
     {
@@ -8327,21 +8363,21 @@
     false,
     1
    ],
-   "title": "Extract Text - its glow settings"
+   "title": "Extract Text - its lens settings"
   },
   {
-   "id": 190,
+   "id": 191,
    "type": "StringFormat",
    "pos": [
     16744,
-    1079
+    715
    ],
    "size": [
     340,
     130
    ],
    "flags": {},
-   "order": 190,
+   "order": 191,
    "mode": 0,
    "inputs": [
     {
@@ -8372,23 +8408,23 @@
     "cnr_id": "comfy-core"
    },
    "widgets_values": [
-    "^{a} · flare::[ \\t]*(.*)$"
+    "^{a} · glow::[ \\t]*(.*)$"
    ],
-   "title": "Format Text - finds the FINISH's flare line"
+   "title": "Format Text - finds the FINISH's glow line"
   },
   {
-   "id": 191,
+   "id": 192,
    "type": "RegexExtract",
    "pos": [
     17225,
-    1079
+    715
    ],
    "size": [
     340,
     230
    ],
    "flags": {},
-   "order": 191,
+   "order": 192,
    "mode": 0,
    "inputs": [
     {
@@ -8413,7 +8449,7 @@
      "name": "STRING",
      "type": "STRING",
      "links": [
-      169
+      176
      ]
     },
     {
@@ -8435,21 +8471,21 @@
     false,
     1
    ],
-   "title": "Extract Text - its flare settings"
+   "title": "Extract Text - its glow settings"
   },
   {
-   "id": 192,
+   "id": 193,
    "type": "StringFormat",
    "pos": [
     16744,
-    1443
+    1079
    ],
    "size": [
     340,
     130
    ],
    "flags": {},
-   "order": 192,
+   "order": 193,
    "mode": 0,
    "inputs": [
     {
@@ -8480,23 +8516,23 @@
     "cnr_id": "comfy-core"
    },
    "widgets_values": [
-    "^{a} · grain::[ \\t]*(.*)$"
+    "^{a} · flare::[ \\t]*(.*)$"
    ],
-   "title": "Format Text - finds the FINISH's grain line"
+   "title": "Format Text - finds the FINISH's flare line"
   },
   {
-   "id": 193,
+   "id": 194,
    "type": "RegexExtract",
    "pos": [
     17225,
-    1443
+    1079
    ],
    "size": [
     340,
     230
    ],
    "flags": {},
-   "order": 193,
+   "order": 194,
    "mode": 0,
    "inputs": [
     {
@@ -8521,7 +8557,115 @@
      "name": "STRING",
      "type": "STRING",
      "links": [
-      180
+      172
+     ]
+    },
+    {
+     "name": "matches",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "RegexExtract",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "",
+    "",
+    "First Group",
+    true,
+    true,
+    false,
+    1
+   ],
+   "title": "Extract Text - its flare settings"
+  },
+  {
+   "id": 195,
+   "type": "StringFormat",
+   "pos": [
+    16744,
+    1443
+   ],
+   "size": [
+    340,
+    130
+   ],
+   "flags": {},
+   "order": 195,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "*",
+     "shape": 7,
+     "label": "a",
+     "link": 167
+    },
+    {
+     "name": "values.b",
+     "type": "*",
+     "label": "b",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      169
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "StringFormat",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "^{a} · grain::[ \\t]*(.*)$"
+   ],
+   "title": "Format Text - finds the FINISH's grain line"
+  },
+  {
+   "id": 196,
+   "type": "RegexExtract",
+   "pos": [
+    17225,
+    1443
+   ],
+   "size": [
+    340,
+    230
+   ],
+   "flags": {},
+   "order": 196,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "string",
+     "type": "STRING",
+     "widget": {
+      "name": "string"
+     },
+     "link": 168
+    },
+    {
+     "name": "regex_pattern",
+     "type": "STRING",
+     "widget": {
+      "name": "regex_pattern"
+     },
+     "link": 169
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      183
      ]
     },
     {
@@ -8546,7 +8690,7 @@
    "title": "Extract Text - its grain settings"
   },
   {
-   "id": 194,
+   "id": 197,
    "type": "StringFormat",
    "pos": [
     16744,
@@ -8557,7 +8701,7 @@
     150
    ],
    "flags": {},
-   "order": 194,
+   "order": 197,
    "mode": 0,
    "inputs": [
     {
@@ -8565,21 +8709,21 @@
      "type": "*",
      "shape": 7,
      "label": "a",
-     "link": 167
+     "link": 170
     },
     {
      "name": "values.b",
      "type": "*",
      "shape": 7,
      "label": "b",
-     "link": 168
+     "link": 171
     },
     {
      "name": "values.c",
      "type": "*",
      "shape": 7,
      "label": "c",
-     "link": 169
+     "link": 172
     },
     {
      "name": "values.d",
@@ -8593,7 +8737,7 @@
      "name": "STRING",
      "type": "STRING",
      "links": [
-      175
+      178
      ]
     }
    ],
@@ -8607,7 +8751,7 @@
    "title": "Format Text - puts the flare at FLARE X / Y"
   },
   {
-   "id": 195,
+   "id": 198,
    "type": "ERLensEffects",
    "pos": [
     17719,
@@ -8618,13 +8762,13 @@
     300
    ],
    "flags": {},
-   "order": 195,
+   "order": 198,
    "mode": 0,
    "inputs": [
     {
      "name": "images",
      "type": "IMAGE",
-     "link": 170
+     "link": 173
     },
     {
      "name": "params",
@@ -8632,7 +8776,7 @@
      "widget": {
       "name": "params"
      },
-     "link": 171
+     "link": 174
     }
    ],
    "outputs": [
@@ -8640,7 +8784,7 @@
      "name": "images",
      "type": "IMAGE",
      "links": [
-      172
+      175
      ]
     }
    ],
@@ -8654,7 +8798,7 @@
    "title": "ER Lens Effects - distortion, colour fringes, vignette, halation"
   },
   {
-   "id": 196,
+   "id": 199,
    "type": "ERGlow",
    "pos": [
     17719,
@@ -8665,13 +8809,13 @@
     300
    ],
    "flags": {},
-   "order": 196,
+   "order": 199,
    "mode": 0,
    "inputs": [
     {
      "name": "images",
      "type": "IMAGE",
-     "link": 172
+     "link": 175
     },
     {
      "name": "params",
@@ -8679,7 +8823,7 @@
      "widget": {
       "name": "params"
      },
-     "link": 173
+     "link": 176
     }
    ],
    "outputs": [
@@ -8687,8 +8831,8 @@
      "name": "images",
      "type": "IMAGE",
      "links": [
-      174,
-      177
+      177,
+      180
      ]
     },
     {
@@ -8712,7 +8856,7 @@
    "title": "ER Glow - glow around the lights"
   },
   {
-   "id": 197,
+   "id": 200,
    "type": "ERLensFlare",
    "pos": [
     17719,
@@ -8723,13 +8867,13 @@
     300
    ],
    "flags": {},
-   "order": 197,
+   "order": 200,
    "mode": 0,
    "inputs": [
     {
      "name": "images",
      "type": "IMAGE",
-     "link": 174
+     "link": 177
     },
     {
      "name": "flares",
@@ -8737,7 +8881,7 @@
      "widget": {
       "name": "flares"
      },
-     "link": 175
+     "link": 178
     }
    ],
    "outputs": [
@@ -8745,7 +8889,7 @@
      "name": "images",
      "type": "IMAGE",
      "links": [
-      176
+      179
      ]
     },
     {
@@ -8769,7 +8913,7 @@
    "title": "ER Lens Flare - the flare"
   },
   {
-   "id": 198,
+   "id": 201,
    "type": "ComfySwitchNode",
    "pos": [
     17719,
@@ -8780,19 +8924,19 @@
     100
    ],
    "flags": {},
-   "order": 198,
+   "order": 201,
    "mode": 0,
    "inputs": [
     {
      "name": "on_false",
      "type": "*",
-     "link": 177,
+     "link": 180,
      "shape": 7
     },
     {
      "name": "on_true",
      "type": "*",
-     "link": 176,
+     "link": 179,
      "shape": 7
     },
     {
@@ -8801,7 +8945,7 @@
      "widget": {
       "name": "switch"
      },
-     "link": 178
+     "link": 181
     }
    ],
    "outputs": [
@@ -8809,7 +8953,7 @@
      "name": "output",
      "type": "*",
      "links": [
-      179
+      182
      ]
     }
    ],
@@ -8823,7 +8967,7 @@
    "title": "If/Else Switch - FLARES on = with the flare"
   },
   {
-   "id": 199,
+   "id": 202,
    "type": "ERRegrain",
    "pos": [
     17719,
@@ -8834,13 +8978,13 @@
     300
    ],
    "flags": {},
-   "order": 199,
+   "order": 202,
    "mode": 0,
    "inputs": [
     {
      "name": "images",
      "type": "IMAGE",
-     "link": 179
+     "link": 182
     },
     {
      "name": "params",
@@ -8848,7 +8992,7 @@
      "widget": {
       "name": "params"
      },
-     "link": 180
+     "link": 183
     }
    ],
    "outputs": [
@@ -8856,7 +9000,7 @@
      "name": "images",
      "type": "IMAGE",
      "links": [
-      182
+      185
      ]
     },
     {
@@ -8880,7 +9024,7 @@
    "title": "ER Regrain - film grain (new grain every frame)"
   },
   {
-   "id": 200,
+   "id": 203,
    "type": "ComfyMathExpression",
    "pos": [
     18317,
@@ -8891,7 +9035,7 @@
     110
    ],
    "flags": {},
-   "order": 200,
+   "order": 203,
    "mode": 0,
    "inputs": [
     {
@@ -8899,7 +9043,7 @@
      "type": "FLOAT,INT,BOOLEAN",
      "shape": 7,
      "label": "a",
-     "link": 181
+     "link": 184
     },
     {
      "name": "values.b",
@@ -8923,7 +9067,7 @@
      "name": "BOOL",
      "type": "BOOLEAN",
      "links": [
-      184
+      187
      ]
     }
    ],
@@ -8937,7 +9081,7 @@
    "title": "Math Expression - is FINISH Off?"
   },
   {
-   "id": 201,
+   "id": 204,
    "type": "ComfySwitchNode",
    "pos": [
     18317,
@@ -8948,19 +9092,19 @@
     100
    ],
    "flags": {},
-   "order": 201,
+   "order": 204,
    "mode": 0,
    "inputs": [
     {
      "name": "on_false",
      "type": "*",
-     "link": 182,
+     "link": 185,
      "shape": 7
     },
     {
      "name": "on_true",
      "type": "*",
-     "link": 183,
+     "link": 186,
      "shape": 7
     },
     {
@@ -8969,7 +9113,7 @@
      "widget": {
       "name": "switch"
      },
-     "link": 184
+     "link": 187
     }
    ],
    "outputs": [
@@ -8977,8 +9121,8 @@
      "name": "output",
      "type": "*",
      "links": [
-      185,
-      189
+      188,
+      192
      ]
     }
    ],
@@ -8992,7 +9136,7 @@
    "title": "If/Else Switch - FINISH Off = untouched"
   },
   {
-   "id": 202,
+   "id": 205,
    "type": "GetImageSize",
    "pos": [
     18317,
@@ -9003,13 +9147,13 @@
     100
    ],
    "flags": {},
-   "order": 202,
+   "order": 205,
    "mode": 0,
    "inputs": [
     {
      "name": "image",
      "type": "IMAGE",
-     "link": 185
+     "link": 188
     }
    ],
    "outputs": [
@@ -9017,15 +9161,15 @@
      "name": "width",
      "type": "INT",
      "links": [
-      186,
-      190
+      189,
+      193
      ]
     },
     {
      "name": "height",
      "type": "INT",
      "links": [
-      187
+      190
      ]
     },
     {
@@ -9042,7 +9186,7 @@
    "title": "Get Image Size - its width and height"
   },
   {
-   "id": 203,
+   "id": 206,
    "type": "ComfyMathExpression",
    "pos": [
     18317,
@@ -9053,7 +9197,7 @@
     150
    ],
    "flags": {},
-   "order": 203,
+   "order": 206,
    "mode": 0,
    "inputs": [
     {
@@ -9061,21 +9205,21 @@
      "type": "FLOAT,INT,BOOLEAN",
      "shape": 7,
      "label": "a",
-     "link": 186
+     "link": 189
     },
     {
      "name": "values.b",
      "type": "FLOAT,INT,BOOLEAN",
      "shape": 7,
      "label": "b",
-     "link": 187
+     "link": 190
     },
     {
      "name": "values.c",
      "type": "FLOAT,INT,BOOLEAN",
      "shape": 7,
      "label": "c",
-     "link": 188
+     "link": 191
     },
     {
      "name": "values.d",
@@ -9094,7 +9238,7 @@
      "name": "INT",
      "type": "INT",
      "links": [
-      191
+      194
      ]
     },
     {
@@ -9113,7 +9257,7 @@
    "title": "Math Expression - the height at CINEMA CROP's shape"
   },
   {
-   "id": 204,
+   "id": 207,
    "type": "ImageResizeKJv2",
    "pos": [
     18317,
@@ -9124,13 +9268,13 @@
     330
    ],
    "flags": {},
-   "order": 204,
+   "order": 207,
    "mode": 0,
    "inputs": [
     {
      "name": "image",
      "type": "IMAGE",
-     "link": 189
+     "link": 192
     },
     {
      "name": "mask",
@@ -9144,7 +9288,7 @@
      "widget": {
       "name": "width"
      },
-     "link": 190
+     "link": 193
     },
     {
      "name": "height",
@@ -9152,7 +9296,7 @@
      "widget": {
       "name": "height"
      },
-     "link": 191
+     "link": 194
     }
    ],
    "outputs": [
@@ -9160,7 +9304,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      192
+      195
      ]
     },
     {
@@ -9196,7 +9340,7 @@
    "title": "Resize Image v2 - trims top and bottom to the cinema shape (no scaling)"
   },
   {
-   "id": 205,
+   "id": 208,
    "type": "SetNode",
    "pos": [
     18317,
@@ -9209,13 +9353,13 @@
    "flags": {
     "collapsed": true
    },
-   "order": 205,
+   "order": 208,
    "mode": 0,
    "inputs": [
     {
      "name": "IMAGE",
      "type": "IMAGE",
-     "link": 192
+     "link": 195
     }
    ],
    "outputs": [
@@ -9238,7 +9382,7 @@
    "bgcolor": "#557"
   },
   {
-   "id": 206,
+   "id": 209,
    "type": "MarkdownNote",
    "pos": [
     16393,
@@ -9249,7 +9393,7 @@
     220
    ],
    "flags": {},
-   "order": 206,
+   "order": 209,
    "mode": 0,
    "inputs": [],
    "outputs": [],
@@ -9262,7 +9406,7 @@
    "bgcolor": "#653"
   },
   {
-   "id": 207,
+   "id": 210,
    "type": "GetNode",
    "pos": [
     19149,
@@ -9275,7 +9419,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 207,
+   "order": 210,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -9283,7 +9427,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      193
+      196
      ]
     }
    ],
@@ -9299,7 +9443,7 @@
    "bgcolor": "#557"
   },
   {
-   "id": 208,
+   "id": 211,
    "type": "GetNode",
    "pos": [
     19149,
@@ -9312,7 +9456,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 208,
+   "order": 211,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -9320,7 +9464,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      194
+      197
      ]
     }
    ],
@@ -9336,7 +9480,7 @@
    "bgcolor": "#557"
   },
   {
-   "id": 209,
+   "id": 212,
    "type": "GetNode",
    "pos": [
     19149,
@@ -9349,7 +9493,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 209,
+   "order": 212,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -9357,7 +9501,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      195
+      198
      ]
     }
    ],
@@ -9373,7 +9517,7 @@
    "bgcolor": "#557"
   },
   {
-   "id": 210,
+   "id": 213,
    "type": "SaveImage",
    "pos": [
     19500,
@@ -9384,13 +9528,13 @@
     900
    ],
    "flags": {},
-   "order": 210,
+   "order": 213,
    "mode": 0,
    "inputs": [
     {
      "name": "images",
      "type": "IMAGE",
-     "link": 193
+     "link": 196
     }
    ],
    "outputs": [
@@ -9410,7 +9554,7 @@
    "title": "Save Image - saved to output/models/qwen-image-2.1/"
   },
   {
-   "id": 211,
+   "id": 214,
    "type": "ImageCompare",
    "pos": [
     19500,
@@ -9421,19 +9565,19 @@
     650
    ],
    "flags": {},
-   "order": 211,
+   "order": 214,
    "mode": 0,
    "inputs": [
     {
      "name": "image_a",
      "type": "IMAGE",
-     "link": 194,
+     "link": 197,
      "shape": 7
     },
     {
      "name": "image_b",
      "type": "IMAGE",
-     "link": 195,
+     "link": 198,
      "shape": 7
     }
    ],
@@ -9446,7 +9590,7 @@
    "title": "Compare Images - as made / final (drag)"
   },
   {
-   "id": 212,
+   "id": 215,
    "type": "MarkdownNote",
    "pos": [
     21008,
@@ -9457,7 +9601,7 @@
     600
    ],
    "flags": {},
-   "order": 212,
+   "order": 215,
    "mode": 0,
    "inputs": [],
    "outputs": [],
@@ -9470,7 +9614,7 @@
    "bgcolor": "#653"
   },
   {
-   "id": 213,
+   "id": 216,
    "type": "MarkdownNote",
    "pos": [
     2886,
@@ -9481,7 +9625,7 @@
     900
    ],
    "flags": {},
-   "order": 213,
+   "order": 216,
    "mode": 0,
    "inputs": [],
    "outputs": [],
@@ -9494,7 +9638,7 @@
    "bgcolor": "#653"
   },
   {
-   "id": 214,
+   "id": 217,
    "type": "MarkdownNote",
    "pos": [
     -936,
@@ -9505,7 +9649,7 @@
     1900
    ],
    "flags": {},
-   "order": 214,
+   "order": 217,
    "mode": 0,
    "inputs": [],
    "outputs": [],
@@ -9518,7 +9662,7 @@
    "bgcolor": "#653"
   },
   {
-   "id": 215,
+   "id": 218,
    "type": "MarkdownNote",
    "pos": [
     0,
@@ -9529,7 +9673,7 @@
     417
    ],
    "flags": {},
-   "order": 215,
+   "order": 218,
    "mode": 0,
    "inputs": [],
    "outputs": [],
@@ -9542,7 +9686,7 @@
    "bgcolor": "#653"
   },
   {
-   "id": 216,
+   "id": 219,
    "type": "MarkdownNote",
    "pos": [
     3562,
@@ -9553,7 +9697,7 @@
     144
    ],
    "flags": {},
-   "order": 216,
+   "order": 219,
    "mode": 0,
    "inputs": [],
    "outputs": [],
@@ -9566,87 +9710,15 @@
    "bgcolor": "#653"
   },
   {
-   "id": 217,
-   "type": "MarkdownNote",
-   "pos": [
-    5733,
-    1701
-   ],
-   "size": [
-    1000,
-    207
-   ],
-   "flags": {},
-   "order": 217,
-   "mode": 0,
-   "inputs": [],
-   "outputs": [],
-   "properties": {},
-   "widgets_values": [
-    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Generate Text** ×2: Runs a language model on this GPU to write text: here it turns your short idea into the long, precise prompt the image model was trained on. *Change:* *temperature*: higher = more inventive wording, lower = closer to what you typed. *max_length* caps how much it writes. *Here:* max length 4096.\n- *Wiring* (Format Text ×5, Extract Text ×3, Math Expression ×2, If/Else Switch ×2, Preview as Text): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 04 shows how switches work."
-   ],
-   "title": "Nodes in this step",
-   "color": "#432",
-   "bgcolor": "#653"
-  },
-  {
-   "id": 218,
-   "type": "MarkdownNote",
-   "pos": [
-    8463,
-    986
-   ],
-   "size": [
-    1000,
-    270
-   ],
-   "flags": {},
-   "order": 218,
-   "mode": 0,
-   "inputs": [],
-   "outputs": [],
-   "properties": {},
-   "widgets_values": [
-    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Text Encode Qwen Image 2.1**: Qwen Image 2.1's prompt encoder; it can also see reference pictures, so it handles editing too.\n- **Empty Latent Image**: The blank canvas: a latent full of noise at the chosen size. *Change:* Width and height, if not from the control panel.\n- **KSampler**: Draws: starts from noise and removes it in *steps*, steered by the prompt. The heart of every image model. *Change:* *steps*: more = finer detail, slower (distilled models are tuned for few). *cfg*: how strictly to follow the prompt (distilled models want 1). *seed*: another variation. *denoise* below 1 keeps part of an input image. *Here:* steps 40 · cfg 1 · sampler name euler · scheduler simple · denoise 1.\n- **VAE Decode**: Turns the finished latent back into pixels."
-   ],
-   "title": "Nodes in this step",
-   "color": "#432",
-   "bgcolor": "#653"
-  },
-  {
-   "id": 219,
-   "type": "MarkdownNote",
-   "pos": [
-    10192,
-    1180
-   ],
-   "size": [
-    1000,
-    396
-   ],
-   "flags": {},
-   "order": 219,
-   "mode": 0,
-   "inputs": [],
-   "outputs": [],
-   "properties": {},
-   "widgets_values": [
-    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Resize Image/Mask**: Resizes a picture or mask (by size, factor or megapixels).\n- **Pre-Process SeedVR2 Input**: Prepares the picture for SeedVR2 (pads it to sizes it likes).\n- **VAE Encode (Tiled)**: Turns a big picture or video into latent space in tiles, to fit in memory. *Here:* tile size 512.\n- **Apply SeedVR2 Conditioning**: SeedVR2 restores and enlarges by redrawing from the low-res picture: this feeds it that picture.\n- **KSampler**: Draws: starts from noise and removes it in *steps*, steered by the prompt. The heart of every image model. *Change:* *steps*: more = finer detail, slower (distilled models are tuned for few). *cfg*: how strictly to follow the prompt (distilled models want 1). *seed*: another variation. *denoise* below 1 keeps part of an input image. *Here:* steps 1 · cfg 1 · sampler name euler · scheduler simple · denoise 1.\n- **VAE Decode (Tiled)**: Turns the latent into pixels in tiles, so big images and videos fit in memory. *Change:* Smaller tiles if you run out of memory. *Here:* tile size 512.\n- **Post-Process SeedVR2 Output**: Crops SeedVR2's result back and matches the colour to the original. *Change:* *color_correction*: keep the original's colours.\n- *Wiring* (If/Else Switch): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 04 shows how switches work."
-   ],
-   "title": "Nodes in this step",
-   "color": "#432",
-   "bgcolor": "#653"
-  },
-  {
    "id": 220,
    "type": "MarkdownNote",
    "pos": [
-    12454,
-    2324
+    5733,
+    2306
    ],
    "size": [
     1000,
-    396
+    249
    ],
    "flags": {},
    "order": 220,
@@ -9655,7 +9727,7 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **VRAM Debug**: Frees GPU memory before a heavy step, so the next model has the whole 24 GB.\n- **DepthPro2 Estimate Depth**: Measures depth (metres per pixel) and the camera's focal length.\n- **Remove Background**: Makes a matte of the main subject (white) against the rest (black). *Change:* *resolution*: higher = finer edges, slower.\n- **Create Solid Mask** ×2: A mask of one value (all white or all black).\n- **Combine Masks**: Combines two masks (add, subtract, multiply…). *Here:* operation add.\n- **Convert Mask to Image**: Shows a mask as a grey picture.\n- **Repeat Image Batch**: Copies a picture into a batch.\n- **Convert Image to Mask**: Takes one channel of a picture as a mask. *Here:* channel red.\n- **Realistic Bokeh / Depth of Field (advanced)** ×2: Lens blur driven by depth: things in front of and behind the focus plane blur like a real lens, with round or oval (anamorphic) bokeh. *Change:* *f_stop*: lower = shallower focus, bigger bokeh. The focus point comes from the control panel.\n- *Wiring* (Math Expression ×6, Get Image Size, If/Else Switch ×3): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 04 shows how switches work."
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Replace Text (Regex)** ×3: Replaces every match of a pattern in a text. Here it escapes the brackets in a preset's name, so the name can be looked up in the library.\n- **Generate Text** ×2: Runs a language model on this GPU to write text: here it turns your short idea into the long, precise prompt the image model was trained on. *Change:* *temperature*: higher = more inventive wording, lower = closer to what you typed. *max_length* caps how much it writes. *Here:* max length 4096.\n- *Wiring* (Format Text ×5, Extract Text ×3, Math Expression ×2, If/Else Switch ×2, Preview as Text): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 04 shows how switches work."
    ],
    "title": "Nodes in this step",
    "color": "#432",
@@ -9665,8 +9737,8 @@
    "id": 221,
    "type": "MarkdownNote",
    "pos": [
-    16393,
-    2209
+    8463,
+    986
    ],
    "size": [
     1000,
@@ -9679,7 +9751,7 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **ER Lens Effects**: Lens character: distortion, chromatic aberration, vignette, sharpening. *Change:* Values come from the FINISH preset; edit the preset library to change them.\n- **ER Glow**: Glow and halation: bright parts bleed light, warm in film. *Change:* From the FINISH preset.\n- **ER Lens Flare**: A lens flare at a point in the frame. *Change:* From the FINISH preset; FLARE X / Y place it.\n- **ER Regrain**: Film grain that follows the picture's brightness, like real stock. *Change:* From the FINISH preset.\n- **Resize Image v2**: Resizes with crop or pad options, to a multiple of 8/16/32 the models need.\n- *Wiring* (Format Text ×5, Extract Text ×4, If/Else Switch ×2, Math Expression ×2, Get Image Size): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 04 shows how switches work."
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Text Encode Qwen Image 2.1**: Qwen Image 2.1's prompt encoder; it can also see reference pictures, so it handles editing too.\n- **Empty Latent Image**: The blank canvas: a latent full of noise at the chosen size. *Change:* Width and height, if not from the control panel.\n- **KSampler**: Draws: starts from noise and removes it in *steps*, steered by the prompt. The heart of every image model. *Change:* *steps*: more = finer detail, slower (distilled models are tuned for few). *cfg*: how strictly to follow the prompt (distilled models want 1). *seed*: another variation. *denoise* below 1 keeps part of an input image. *Here:* steps 40 · cfg 1 · sampler name euler · scheduler simple · denoise 1.\n- **VAE Decode**: Turns the finished latent back into pixels."
    ],
    "title": "Nodes in this step",
    "color": "#432",
@@ -9687,6 +9759,78 @@
   },
   {
    "id": 222,
+   "type": "MarkdownNote",
+   "pos": [
+    10192,
+    1180
+   ],
+   "size": [
+    1000,
+    396
+   ],
+   "flags": {},
+   "order": 222,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Resize Image/Mask**: Resizes a picture or mask (by size, factor or megapixels).\n- **Pre-Process SeedVR2 Input**: Prepares the picture for SeedVR2 (pads it to sizes it likes).\n- **VAE Encode (Tiled)**: Turns a big picture or video into latent space in tiles, to fit in memory. *Here:* tile size 512.\n- **Apply SeedVR2 Conditioning**: SeedVR2 restores and enlarges by redrawing from the low-res picture: this feeds it that picture.\n- **KSampler**: Draws: starts from noise and removes it in *steps*, steered by the prompt. The heart of every image model. *Change:* *steps*: more = finer detail, slower (distilled models are tuned for few). *cfg*: how strictly to follow the prompt (distilled models want 1). *seed*: another variation. *denoise* below 1 keeps part of an input image. *Here:* steps 1 · cfg 1 · sampler name euler · scheduler simple · denoise 1.\n- **VAE Decode (Tiled)**: Turns the latent into pixels in tiles, so big images and videos fit in memory. *Change:* Smaller tiles if you run out of memory. *Here:* tile size 512.\n- **Post-Process SeedVR2 Output**: Crops SeedVR2's result back and matches the colour to the original. *Change:* *color_correction*: keep the original's colours.\n- *Wiring* (If/Else Switch): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 04 shows how switches work."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 223,
+   "type": "MarkdownNote",
+   "pos": [
+    12454,
+    2324
+   ],
+   "size": [
+    1000,
+    396
+   ],
+   "flags": {},
+   "order": 223,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **VRAM Debug**: Frees GPU memory before a heavy step, so the next model has the whole 24 GB.\n- **DepthPro2 Estimate Depth**: Measures depth (metres per pixel) and the camera's focal length.\n- **Remove Background**: Makes a matte of the main subject (white) against the rest (black). *Change:* *resolution*: higher = finer edges, slower.\n- **Create Solid Mask** ×2: A mask of one value (all white or all black).\n- **Combine Masks**: Combines two masks (add, subtract, multiply…). *Here:* operation add.\n- **Convert Mask to Image**: Shows a mask as a grey picture.\n- **Repeat Image Batch**: Copies a picture into a batch.\n- **Convert Image to Mask**: Takes one channel of a picture as a mask. *Here:* channel red.\n- **Realistic Bokeh / Depth of Field (advanced)** ×2: Lens blur driven by depth: things in front of and behind the focus plane blur like a real lens, with round or oval (anamorphic) bokeh. *Change:* *f_stop*: lower = shallower focus, bigger bokeh. The focus point comes from the control panel.\n- *Wiring* (Math Expression ×6, Get Image Size, If/Else Switch ×3): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 04 shows how switches work."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 224,
+   "type": "MarkdownNote",
+   "pos": [
+    16393,
+    2209
+   ],
+   "size": [
+    1000,
+    270
+   ],
+   "flags": {},
+   "order": 224,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **ER Lens Effects**: Lens character: distortion, chromatic aberration, vignette, sharpening. *Change:* Values come from the FINISH preset; edit the preset library to change them.\n- **ER Glow**: Glow and halation: bright parts bleed light, warm in film. *Change:* From the FINISH preset.\n- **ER Lens Flare**: A lens flare at a point in the frame. *Change:* From the FINISH preset; FLARE X / Y place it.\n- **ER Regrain**: Film grain that follows the picture's brightness, like real stock. *Change:* From the FINISH preset.\n- **Resize Image v2**: Resizes with crop or pad options, to a multiple of 8/16/32 the models need.\n- *Wiring* (Format Text ×5, Extract Text ×4, If/Else Switch ×2, Math Expression ×2, Get Image Size): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 04 shows how switches work."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 225,
    "type": "MarkdownNote",
    "pos": [
     19149,
@@ -9697,7 +9841,7 @@
     165
    ],
    "flags": {},
-   "order": 222,
+   "order": 225,
    "mode": 0,
    "inputs": [],
    "outputs": [],
@@ -10081,7 +10225,7 @@
   ],
   [
    47,
-   101,
+   102,
    0,
    103,
    0,
@@ -10089,23 +10233,23 @@
   ],
   [
    48,
-   102,
-   0,
-   103,
-   1,
-   "STRING"
-  ],
-  [
-   49,
-   99,
+   101,
    0,
    104,
    0,
    "STRING"
   ],
   [
+   49,
+   103,
+   0,
+   104,
+   1,
+   "STRING"
+  ],
+  [
    50,
-   101,
+   99,
    0,
    105,
    0,
@@ -10113,22 +10257,14 @@
   ],
   [
    51,
-   104,
-   0,
    105,
-   1,
-   "STRING"
-  ],
-  [
-   52,
-   100,
    0,
    106,
    0,
    "STRING"
   ],
   [
-   53,
+   52,
    101,
    0,
    107,
@@ -10136,7 +10272,7 @@
    "STRING"
   ],
   [
-   54,
+   53,
    106,
    0,
    107,
@@ -10144,98 +10280,106 @@
    "STRING"
   ],
   [
-   55,
-   91,
+   54,
+   100,
    0,
    108,
    0,
-   "*"
+   "STRING"
+  ],
+  [
+   55,
+   108,
+   0,
+   109,
+   0,
+   "STRING"
   ],
   [
    56,
-   103,
+   101,
    0,
-   108,
-   1,
+   110,
+   0,
    "STRING"
   ],
   [
    57,
-   105,
+   109,
    0,
-   108,
-   2,
+   110,
+   1,
    "STRING"
   ],
   [
    58,
-   107,
+   91,
    0,
-   108,
-   3,
-   "STRING"
+   111,
+   0,
+   "*"
   ],
   [
    59,
-   93,
+   104,
    0,
-   109,
-   0,
-   "INT"
+   111,
+   1,
+   "STRING"
   ],
   [
    60,
-   94,
+   107,
    0,
-   109,
-   1,
-   "INT"
-  ],
-  [
-   61,
-   108,
-   0,
-   109,
+   111,
    2,
    "STRING"
   ],
   [
-   62,
-   95,
-   0,
+   61,
    110,
    0,
-   "CLIP"
-  ],
-  [
-   63,
-   109,
-   0,
-   110,
-   6,
+   111,
+   3,
    "STRING"
   ],
   [
-   64,
-   97,
+   62,
+   93,
    0,
-   110,
-   4,
+   112,
+   0,
+   "INT"
+  ],
+  [
+   63,
+   94,
+   0,
+   112,
+   1,
+   "INT"
+  ],
+  [
+   64,
+   111,
+   0,
+   112,
+   2,
    "STRING"
   ],
   [
    65,
-   96,
+   95,
    0,
-   111,
+   113,
    0,
    "CLIP"
   ],
   [
    66,
-   109,
+   112,
    0,
-   111,
+   113,
    6,
    "STRING"
   ],
@@ -10243,215 +10387,215 @@
    67,
    97,
    0,
-   111,
+   113,
    4,
    "STRING"
   ],
   [
    68,
-   92,
-   0,
-   112,
-   0,
-   "INT"
-  ],
-  [
-   69,
-   92,
-   0,
-   113,
-   0,
-   "INT"
-  ],
-  [
-   70,
-   110,
+   96,
    0,
    114,
    0,
+   "CLIP"
+  ],
+  [
+   69,
+   112,
+   0,
+   114,
+   6,
+   "STRING"
+  ],
+  [
+   70,
+   97,
+   0,
+   114,
+   4,
    "STRING"
   ],
   [
    71,
-   111,
+   92,
    0,
-   114,
-   1,
-   "STRING"
+   115,
+   0,
+   "INT"
   ],
   [
    72,
-   113,
-   2,
-   114,
-   2,
-   "BOOLEAN"
+   92,
+   0,
+   116,
+   0,
+   "INT"
   ],
   [
    73,
-   114,
+   113,
    0,
-   115,
+   117,
    0,
-   "*"
+   "STRING"
   ],
   [
    74,
-   108,
+   114,
    0,
-   115,
+   117,
    1,
    "STRING"
   ],
   [
    75,
-   112,
+   116,
    2,
-   115,
+   117,
    2,
    "BOOLEAN"
   ],
   [
    76,
-   115,
+   117,
    0,
-   116,
+   118,
    0,
    "*"
   ],
   [
    77,
-   115,
+   111,
    0,
-   117,
-   0,
-   "*"
+   118,
+   1,
+   "STRING"
   ],
   [
    78,
-   121,
-   0,
-   126,
-   0,
-   "CLIP"
+   115,
+   2,
+   118,
+   2,
+   "BOOLEAN"
   ],
   [
    79,
+   118,
+   0,
    119,
    0,
-   126,
-   3,
    "*"
   ],
   [
    80,
-   123,
+   118,
    0,
-   127,
+   120,
    0,
-   "INT"
+   "*"
   ],
   [
    81,
    124,
    0,
-   127,
-   1,
-   "INT"
+   129,
+   0,
+   "CLIP"
   ],
   [
    82,
-   120,
+   122,
    0,
-   128,
-   0,
-   "MODEL"
+   129,
+   3,
+   "*"
   ],
   [
    83,
    126,
    0,
-   128,
+   130,
+   0,
+   "INT"
+  ],
+  [
+   84,
+   127,
+   0,
+   130,
+   1,
+   "INT"
+  ],
+  [
+   85,
+   123,
+   0,
+   131,
+   0,
+   "MODEL"
+  ],
+  [
+   86,
+   129,
+   0,
+   131,
    1,
    "CONDITIONING"
   ],
   [
-   84,
-   126,
+   87,
+   129,
    1,
-   128,
+   131,
    2,
    "CONDITIONING"
   ],
   [
-   85,
-   127,
+   88,
+   130,
    0,
-   128,
+   131,
    3,
    "LATENT"
   ],
   [
-   86,
-   125,
-   0,
+   89,
    128,
+   0,
+   131,
    4,
    "INT"
   ],
   [
-   87,
-   128,
+   90,
+   131,
    0,
-   129,
+   132,
    0,
    "LATENT"
   ],
   [
-   88,
-   122,
+   91,
+   125,
    0,
-   129,
+   132,
    1,
    "VAE"
   ],
   [
-   89,
-   129,
+   92,
+   132,
    0,
-   130,
-   0,
-   "IMAGE"
-  ],
-  [
-   90,
    133,
    0,
-   138,
-   0,
    "IMAGE"
-  ],
-  [
-   91,
-   134,
-   0,
-   138,
-   1,
-   "FLOAT"
-  ],
-  [
-   92,
-   138,
-   0,
-   139,
-   0,
-   "*"
   ],
   [
    93,
-   139,
+   136,
    0,
-   140,
+   141,
    0,
    "IMAGE"
   ],
@@ -10459,708 +10603,692 @@
    94,
    137,
    0,
-   140,
+   141,
    1,
-   "VAE"
+   "FLOAT"
   ],
   [
    95,
-   136,
-   0,
    141,
    0,
-   "MODEL"
+   142,
+   0,
+   "*"
   ],
   [
    96,
-   140,
-   0,
-   141,
-   1,
-   "LATENT"
-  ],
-  [
-   97,
-   136,
-   0,
-   142,
-   0,
-   "MODEL"
-  ],
-  [
-   98,
-   141,
-   0,
-   142,
-   1,
-   "CONDITIONING"
-  ],
-  [
-   99,
-   141,
-   1,
-   142,
-   2,
-   "CONDITIONING"
-  ],
-  [
-   100,
-   140,
-   0,
-   142,
-   3,
-   "LATENT"
-  ],
-  [
-   101,
    142,
    0,
    143,
    0,
-   "LATENT"
+   "IMAGE"
   ],
   [
-   102,
-   137,
+   97,
+   140,
    0,
    143,
    1,
    "VAE"
+  ],
+  [
+   98,
+   139,
+   0,
+   144,
+   0,
+   "MODEL"
+  ],
+  [
+   99,
+   143,
+   0,
+   144,
+   1,
+   "LATENT"
+  ],
+  [
+   100,
+   139,
+   0,
+   145,
+   0,
+   "MODEL"
+  ],
+  [
+   101,
+   144,
+   0,
+   145,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   102,
+   144,
+   1,
+   145,
+   2,
+   "CONDITIONING"
   ],
   [
    103,
    143,
    0,
-   144,
-   0,
-   "IMAGE"
+   145,
+   3,
+   "LATENT"
   ],
   [
    104,
-   138,
-   0,
-   144,
-   1,
-   "*"
-  ],
-  [
-   105,
-   133,
-   0,
-   145,
-   0,
-   "IMAGE"
-  ],
-  [
-   106,
-   144,
-   0,
-   145,
-   1,
-   "IMAGE"
-  ],
-  [
-   107,
-   135,
-   0,
-   145,
-   2,
-   "BOOLEAN"
-  ],
-  [
-   108,
    145,
    0,
    146,
    0,
+   "LATENT"
+  ],
+  [
+   105,
+   140,
+   0,
+   146,
+   1,
+   "VAE"
+  ],
+  [
+   106,
+   146,
+   0,
+   147,
+   0,
+   "IMAGE"
+  ],
+  [
+   107,
+   141,
+   0,
+   147,
+   1,
    "*"
+  ],
+  [
+   108,
+   136,
+   0,
+   148,
+   0,
+   "IMAGE"
   ],
   [
    109,
    147,
    0,
-   155,
+   148,
+   1,
+   "IMAGE"
+  ],
+  [
+   110,
+   138,
+   0,
+   148,
+   2,
+   "BOOLEAN"
+  ],
+  [
+   111,
+   148,
+   0,
+   149,
+   0,
+   "*"
+  ],
+  [
+   112,
+   150,
+   0,
+   158,
    1,
    "*"
   ],
   [
-   110,
-   155,
+   113,
+   158,
    1,
-   156,
+   159,
    1,
    "IMAGE"
   ],
   [
-   111,
-   153,
-   0,
+   114,
    156,
+   0,
+   159,
    0,
    "DEPTHPRO2_MODEL"
   ],
   [
-   112,
-   148,
-   0,
-   157,
-   0,
-   "INT"
-  ],
-  [
-   113,
-   148,
-   0,
-   158,
-   0,
-   "INT"
-  ],
-  [
-   114,
-   150,
-   0,
-   159,
-   0,
-   "INT"
-  ],
-  [
    115,
-   154,
+   151,
    0,
    160,
+   0,
+   "INT"
+  ],
+  [
+   116,
+   151,
+   0,
+   161,
+   0,
+   "INT"
+  ],
+  [
+   117,
+   153,
+   0,
+   162,
+   0,
+   "INT"
+  ],
+  [
+   118,
+   157,
+   0,
+   163,
    0,
    "BACKGROUND_REMOVAL"
   ],
   [
-   116,
-   155,
-   1,
-   160,
-   1,
-   "IMAGE"
-  ],
-  [
-   117,
-   155,
-   1,
-   161,
-   0,
-   "IMAGE"
-  ],
-  [
-   118,
-   161,
-   0,
-   162,
-   0,
-   "INT"
-  ],
-  [
    119,
-   151,
-   0,
+   158,
+   1,
    163,
-   0,
-   "FLOAT"
+   1,
+   "IMAGE"
   ],
   [
    120,
-   161,
-   0,
-   163,
+   158,
    1,
-   "INT"
+   164,
+   0,
+   "IMAGE"
   ],
   [
    121,
-   162,
-   1,
-   163,
-   2,
+   164,
+   0,
+   165,
+   0,
    "INT"
   ],
   [
    122,
-   152,
+   154,
    0,
-   164,
+   166,
    0,
    "FLOAT"
   ],
   [
    123,
-   161,
-   1,
    164,
+   0,
+   166,
    1,
    "INT"
   ],
   [
    124,
-   162,
+   165,
    1,
-   164,
+   166,
    2,
    "INT"
   ],
   [
    125,
-   161,
+   155,
    0,
-   165,
+   167,
    0,
-   "INT"
+   "FLOAT"
   ],
   [
    126,
-   161,
+   164,
    1,
-   165,
+   167,
    1,
    "INT"
   ],
   [
    127,
-   162,
+   165,
    1,
-   166,
-   0,
+   167,
+   2,
    "INT"
   ],
   [
    128,
-   162,
-   1,
-   166,
-   1,
+   164,
+   0,
+   168,
+   0,
    "INT"
   ],
   [
    129,
-   165,
-   0,
-   167,
-   0,
-   "MASK"
+   164,
+   1,
+   168,
+   1,
+   "INT"
   ],
   [
    130,
-   166,
-   0,
-   167,
+   165,
    1,
-   "MASK"
+   169,
+   0,
+   "INT"
   ],
   [
    131,
-   163,
+   165,
    1,
-   167,
-   2,
+   169,
+   1,
    "INT"
   ],
   [
    132,
-   164,
-   1,
-   167,
-   3,
-   "INT"
+   168,
+   0,
+   170,
+   0,
+   "MASK"
   ],
   [
    133,
-   167,
+   169,
    0,
-   168,
-   0,
+   170,
+   1,
    "MASK"
   ],
   [
    134,
-   168,
-   0,
-   169,
-   0,
-   "IMAGE"
+   166,
+   1,
+   170,
+   2,
+   "INT"
   ],
   [
    135,
-   161,
-   2,
-   169,
+   167,
    1,
+   170,
+   3,
    "INT"
   ],
   [
    136,
-   169,
-   0,
    170,
+   0,
+   171,
+   0,
+   "MASK"
+  ],
+  [
+   137,
+   171,
+   0,
+   172,
    0,
    "IMAGE"
   ],
   [
-   137,
-   170,
+   138,
+   164,
+   2,
+   172,
+   1,
+   "INT"
+  ],
+  [
+   139,
+   172,
    0,
-   171,
+   173,
+   0,
+   "IMAGE"
+  ],
+  [
+   140,
+   173,
+   0,
+   174,
    1,
    "MASK"
   ],
   [
-   138,
-   160,
+   141,
+   163,
    0,
-   171,
+   174,
    0,
    "MASK"
   ],
   [
-   139,
-   159,
+   142,
+   162,
    2,
-   171,
+   174,
    2,
    "BOOLEAN"
   ],
   [
-   140,
-   155,
-   1,
-   172,
-   0,
-   "IMAGE"
-  ],
-  [
-   141,
-   156,
-   0,
-   172,
-   1,
-   "IMAGE"
-  ],
-  [
-   142,
-   171,
-   0,
-   172,
-   2,
-   "*"
-  ],
-  [
    143,
-   149,
+   158,
+   1,
+   175,
    0,
-   172,
-   3,
-   "FLOAT"
+   "IMAGE"
   ],
   [
    144,
-   155,
-   1,
-   173,
+   159,
    0,
+   175,
+   1,
    "IMAGE"
   ],
   [
    145,
-   156,
+   174,
    0,
-   173,
-   1,
-   "IMAGE"
-  ],
-  [
-   146,
-   171,
-   0,
-   173,
+   175,
    2,
    "*"
   ],
   [
-   147,
-   149,
+   146,
+   152,
    0,
-   173,
+   175,
    3,
    "FLOAT"
   ],
   [
+   147,
+   158,
+   1,
+   176,
+   0,
+   "IMAGE"
+  ],
+  [
    148,
-   172,
+   159,
    0,
-   174,
-   0,
+   176,
+   1,
    "IMAGE"
   ],
   [
    149,
-   173,
-   0,
    174,
+   0,
+   176,
+   2,
+   "*"
+  ],
+  [
+   150,
+   152,
+   0,
+   176,
+   3,
+   "FLOAT"
+  ],
+  [
+   151,
+   175,
+   0,
+   177,
+   0,
+   "IMAGE"
+  ],
+  [
+   152,
+   176,
+   0,
+   177,
    1,
    "IMAGE"
   ],
   [
-   150,
-   158,
-   2,
-   174,
-   2,
-   "BOOLEAN"
-  ],
-  [
-   151,
-   174,
-   0,
-   175,
-   0,
-   "*"
-  ],
-  [
-   152,
-   147,
-   0,
-   175,
-   1,
-   "*"
-  ],
-  [
    153,
-   157,
+   161,
    2,
-   175,
+   177,
    2,
    "BOOLEAN"
   ],
   [
    154,
-   175,
-   0,
    177,
+   0,
+   178,
    0,
    "*"
   ],
   [
    155,
-   179,
+   150,
    0,
-   186,
-   0,
-   "STRING"
+   178,
+   1,
+   "*"
   ],
   [
    156,
-   181,
-   0,
-   187,
-   0,
-   "STRING"
+   160,
+   2,
+   178,
+   2,
+   "BOOLEAN"
   ],
   [
    157,
-   186,
+   178,
    0,
-   187,
-   1,
-   "STRING"
+   180,
+   0,
+   "*"
   ],
   [
    158,
-   179,
+   182,
    0,
-   188,
+   189,
    0,
    "STRING"
   ],
   [
    159,
-   181,
+   184,
    0,
-   189,
+   190,
    0,
    "STRING"
   ],
   [
    160,
-   188,
-   0,
    189,
+   0,
+   190,
    1,
    "STRING"
   ],
   [
    161,
-   179,
+   182,
    0,
-   190,
+   191,
    0,
    "STRING"
   ],
   [
    162,
-   181,
+   184,
    0,
-   191,
+   192,
    0,
    "STRING"
   ],
   [
    163,
-   190,
-   0,
    191,
+   0,
+   192,
    1,
    "STRING"
   ],
   [
    164,
-   179,
+   182,
    0,
-   192,
+   193,
    0,
    "STRING"
   ],
   [
    165,
-   181,
+   184,
    0,
-   193,
+   194,
    0,
    "STRING"
   ],
   [
    166,
-   192,
-   0,
    193,
+   0,
+   194,
    1,
    "STRING"
   ],
   [
    167,
-   183,
+   182,
    0,
-   194,
+   195,
    0,
-   "FLOAT"
+   "STRING"
   ],
   [
    168,
    184,
    0,
-   194,
-   1,
-   "FLOAT"
+   196,
+   0,
+   "STRING"
   ],
   [
    169,
-   191,
+   195,
    0,
-   194,
-   2,
+   196,
+   1,
    "STRING"
   ],
   [
    170,
-   178,
+   186,
    0,
-   195,
+   197,
    0,
-   "*"
+   "FLOAT"
   ],
   [
    171,
    187,
    0,
-   195,
+   197,
    1,
-   "STRING"
+   "FLOAT"
   ],
   [
    172,
-   195,
-   0,
-   196,
-   0,
-   "IMAGE"
-  ],
-  [
-   173,
-   189,
-   0,
-   196,
-   1,
-   "STRING"
-  ],
-  [
-   174,
-   196,
-   0,
-   197,
-   0,
-   "IMAGE"
-  ],
-  [
-   175,
    194,
    0,
    197,
+   2,
+   "STRING"
+  ],
+  [
+   173,
+   181,
+   0,
+   198,
+   0,
+   "*"
+  ],
+  [
+   174,
+   190,
+   0,
+   198,
    1,
    "STRING"
+  ],
+  [
+   175,
+   198,
+   0,
+   199,
+   0,
+   "IMAGE"
   ],
   [
    176,
-   197,
-   0,
-   198,
-   1,
-   "IMAGE"
-  ],
-  [
-   177,
-   196,
-   0,
-   198,
-   0,
-   "IMAGE"
-  ],
-  [
-   178,
-   182,
-   0,
-   198,
-   2,
-   "BOOLEAN"
-  ],
-  [
-   179,
-   198,
-   0,
-   199,
-   0,
-   "*"
-  ],
-  [
-   180,
-   193,
+   192,
    0,
    199,
    1,
    "STRING"
   ],
   [
-   181,
-   180,
+   177,
+   199,
    0,
    200,
    0,
-   "INT"
+   "IMAGE"
   ],
   [
-   182,
+   178,
+   197,
+   0,
+   200,
+   1,
+   "STRING"
+  ],
+  [
+   179,
+   200,
+   0,
+   201,
+   1,
+   "IMAGE"
+  ],
+  [
+   180,
    199,
    0,
    201,
@@ -11168,106 +11296,146 @@
    "IMAGE"
   ],
   [
-   183,
-   178,
+   181,
+   185,
    0,
-   201,
-   1,
-   "*"
-  ],
-  [
-   184,
-   200,
-   2,
    201,
    2,
    "BOOLEAN"
   ],
   [
-   185,
+   182,
    201,
    0,
    202,
    0,
    "*"
+  ],
+  [
+   183,
+   196,
+   0,
+   202,
+   1,
+   "STRING"
+  ],
+  [
+   184,
+   183,
+   0,
+   203,
+   0,
+   "INT"
+  ],
+  [
+   185,
+   202,
+   0,
+   204,
+   0,
+   "IMAGE"
   ],
   [
    186,
-   202,
+   181,
    0,
-   203,
-   0,
-   "INT"
+   204,
+   1,
+   "*"
   ],
   [
    187,
-   202,
-   1,
    203,
-   1,
-   "INT"
+   2,
+   204,
+   2,
+   "BOOLEAN"
   ],
   [
    188,
-   185,
-   0,
-   203,
-   2,
-   "INT"
-  ],
-  [
-   189,
-   201,
-   0,
    204,
+   0,
+   205,
    0,
    "*"
   ],
   [
-   190,
-   202,
+   189,
+   205,
    0,
-   204,
-   2,
+   206,
+   0,
+   "INT"
+  ],
+  [
+   190,
+   205,
+   1,
+   206,
+   1,
    "INT"
   ],
   [
    191,
-   203,
-   1,
-   204,
-   3,
+   188,
+   0,
+   206,
+   2,
    "INT"
   ],
   [
    192,
    204,
    0,
-   205,
+   207,
    0,
-   "IMAGE"
+   "*"
   ],
   [
    193,
+   205,
+   0,
    207,
-   0,
-   210,
-   0,
-   "IMAGE"
+   2,
+   "INT"
   ],
   [
    194,
-   208,
+   206,
+   1,
+   207,
+   3,
+   "INT"
+  ],
+  [
+   195,
+   207,
    0,
-   211,
+   208,
    0,
    "IMAGE"
   ],
   [
-   195,
-   209,
+   196,
+   210,
    0,
+   213,
+   0,
+   "IMAGE"
+  ],
+  [
+   197,
    211,
+   0,
+   214,
+   0,
+   "IMAGE"
+  ],
+  [
+   198,
+   212,
+   0,
+   214,
    1,
    "IMAGE"
   ]
@@ -11345,7 +11513,7 @@
     5703,
     -90,
     2344,
-    2028
+    2675
    ],
    "color": "#2e6b6b",
    "font_size": 28,

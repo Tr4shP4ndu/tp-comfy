@@ -79,8 +79,11 @@ def game_loaders(g, x, y):
     bir = g.node("LoadBackgroundRemovalModel", (x, yy + 570), (440, 60), [("bg_removal_name", "birefnet_v2_dis5k_bf16.safetensors")],
                  what="loads BiRefNet v2, the cut-out",
                  models=hf("Comfy-Org/BiRefNet-v2", "background_removal/birefnet_v2_dis5k_bf16.safetensors", "background_removal"))
+    patch = g.node("ModelPatchLoader", (x, yy + 680), (440, 60), [("name", "minimax_h3_fun_controlnet_union_pruned_int8_convrot.safetensors")],
+                   what="loads the Fun ControlNet Union (FOLLOW ANIMATION)",
+                   models=hf(H3, "model_patches/minimax_h3_fun_controlnet_union_pruned_int8_convrot.safetensors", "model_patches"))
     g.link(unet, 0, lora, "model")
-    m += [unet, lora, clip, vvae, bir, g.set_("H3_BASE", unet, 0, (x + 470, yy + 10)), g.set_("H3_FAST", lora, 0, (x + 470, yy + 150)),
+    m += [unet, lora, clip, vvae, bir, patch, g.set_("H3_CONTROL", patch, 0, (x + 470, yy + 690)), g.set_("H3_BASE", unet, 0, (x + 470, yy + 10)), g.set_("H3_FAST", lora, 0, (x + 470, yy + 150)),
           g.set_("H3_CLIP", clip, 0, (x + 470, yy + 310)), g.set_("H3_VVAE", vvae, 0, (x + 470, yy + 470)),
           g.set_("CUTOUT_MODEL", bir, 0, (x + 470, yy + 580))]
     return m + helper_loader(g, x, g.bottom(m) + 80)
@@ -156,8 +159,9 @@ Either way, *Remove Background* (BiRefNet) finds the character and *Crop Image t
 def animate_step(g, x, y, num):
     y0 = y + 350
     gets = {n: g.get(n, (x, y0 + i * 50)) for i, n in enumerate(
-        ("BACKING", "KEY_FRAME", "FINAL_PROMPT", "RULES", "ENDING_INDEX", "DURATION", "VIDEO_SIZE", "FAST", "SEED", "H3_BASE", "H3_FAST", "H3_CLIP", "H3_VVAE"))}
-    c1, c2, c3, c4, c5 = (x + 270 + 420 * i for i in range(5))
+        ("BACKING", "KEY_FRAME", "FINAL_PROMPT", "RULES", "ENDING_INDEX", "DURATION", "VIDEO_SIZE", "FAST", "SEED", "H3_BASE", "H3_FAST", "H3_CLIP", "H3_VVAE",
+         "FOLLOW_ANIMATION", "ANIMATION", "FOLLOW_STRENGTH", "H3_CONTROL"))}
+    c1, c2, c3, cf, c4, c5 = (x + 270 + 420 * i for i in range(6))
     fmts = [g.node("StringFormat", (c1, y0 + k * 190), (380, 150), [("f_string", "{a}\n\n{b} " + rule)], what=f"move + RULES + {name}", sockets=str_sockets(2))
             for k, (rule, name) in enumerate(((LOOP_RULE, "loop"), (ONCE_RULE, "once"), (POSE_RULE, "key pose")))]
     is_loop = g.node("ComfyMathExpression", (c1, y0 + 570), (380, 110), [("expression", "a == 0")], what="ENDING Loop?", sockets=MATH1)
@@ -187,6 +191,18 @@ def animate_step(g, x, y, num):
     samp = g.node("SamplerCustomAdvanced", (c5, y0 + 230), (380, 140), [], what="makes the clip")
     vdec = g.node("VAEDecode", (c5, y0 + 410), (380, 60), [], what="the frames")
     shown = g.node("PreviewAny", (c5, y0 + 560), (380, 380), [], what="the whole prompt the model gets")
+    # FOLLOW ANIMATION: the pose video → the Fun ControlNet patched onto the model; the clip takes the video's length
+    comps = g.node("GetVideoComponents", (cf, y0), (380, 140), [], what="the pose video → frames")
+    gfit = g.node("ImageScale", (cf, y0 + 180), (380, 160), [("upscale_method", "lanczos"), ("width", 640), ("height", 640), ("crop", "center")],
+                  what="at VIDEO SIZE")
+    gsize = g.node("GetImageSize", (cf, y0 + 380), (380, 110), [], what="how many frames")
+    glen = g.node("ComfyMathExpression", (cf, y0 + 530), (380, 120), [("expression", "max(5, a - (a - 5) % 17)")], what="on the 17-frame grid",
+                  sockets=MATH1)
+    gcut = g.node("ImageFromBatch", (cf, y0 + 690), (380, 110), [("batch_index", 0), ("length", 22)], what="the frames the clip uses")
+    lsw = g.node("ComfySwitchNode", (cf, y0 + 840), (380, 100), [("switch", False)], what="FOLLOW? the video's length : DURATION's")
+    ctrl = g.node("MiniMaxH3FunControlNetApply", (cf, y0 + 980), (380, 200), [("strength", 0.8), ("start_percent", 0.0), ("end_percent", 1.0)],
+                  what="the pose video steers the model (FOLLOW STRENGTH)")
+    fsw = g.node("ComfySwitchNode", (cf, y0 + 1220), (380, 100), [("switch", False)], what="FOLLOW ANIMATION on = with the ControlNet")
     for f in fmts:
         g.link(gets["FINAL_PROMPT"], 0, f, "values.a")
         g.link(gets["RULES"], 0, f, "values.b")
@@ -206,7 +222,7 @@ def animate_step(g, x, y, num):
         g.link(p_pick, 0, n, "prompt", "STRING")
         g.link(gets["VIDEO_SIZE"], 0, n, "width", "INT")
         g.link(gets["VIDEO_SIZE"], 0, n, "height", "INT")
-        g.link(frames, 1, n, "length", "INT")
+        g.link(lsw, 0, n, "length", "INT")
         g.link(gets["BACKING"], 0, n, "first_frame")
     g.link(gets["BACKING"], 0, loop, "last_frame")
     g.link(gets["KEY_FRAME"], 0, pose, "last_frame")
@@ -223,9 +239,28 @@ def animate_step(g, x, y, num):
     g.link(gets["H3_BASE"], 0, msw, "on_false")
     g.link(gets["H3_FAST"], 0, msw, "on_true")
     g.link(gets["FAST"], 0, msw, "switch", "BOOLEAN")
-    g.link(msw, 0, sched, "model")
+    g.link(gets["ANIMATION"], 0, comps, "video")
+    g.link(comps, 0, gfit, "image")
+    g.link(gets["VIDEO_SIZE"], 0, gfit, "width", "INT")
+    g.link(gets["VIDEO_SIZE"], 0, gfit, "height", "INT")
+    g.link(gfit, 0, gsize, "image")
+    g.link(gsize, 2, glen, "values.a", "INT")
+    g.link(gfit, 0, gcut, "image")
+    g.link(glen, 1, gcut, "length", "INT")
+    g.link(glen, 1, lsw, "on_true")
+    g.link(frames, 1, lsw, "on_false")
+    g.link(gets["FOLLOW_ANIMATION"], 0, lsw, "switch", "BOOLEAN")
+    g.link(msw, 0, ctrl, "model")
+    g.link(gets["H3_CONTROL"], 0, ctrl, "model_patch")
+    g.link(gets["H3_VVAE"], 0, ctrl, "vae")
+    g.link(gets["FOLLOW_STRENGTH"], 0, ctrl, "strength", "FLOAT")
+    g.link(gcut, 0, ctrl, "control_video")
+    g.link(ctrl, 0, fsw, "on_true")
+    g.link(msw, 0, fsw, "on_false")
+    g.link(gets["FOLLOW_ANIMATION"], 0, fsw, "switch", "BOOLEAN")
+    g.link(fsw, 0, sched, "model")
     g.link(ssw, 0, sched, "steps", "INT")
-    g.link(msw, 0, guide, "model")
+    g.link(fsw, 0, guide, "model")
     g.link(sw["conditioning", "pick"], 0, guide, "conditioning")
     g.link(gets["SEED"], 0, noise, "noise_seed", "INT")
     for a, b in ((noise, "noise"), (guide, "guider"), (sel, "sampler"), (sched, "sigmas")):
@@ -238,9 +273,11 @@ def animate_step(g, x, y, num):
 - **Once**: first frame only; the model ends where it likes.
 - **To the KEY POSE**: your key pose is the last frame, and the model animates the way there. Big actions (a strike, a jump) need this: from a still picture alone the model either barely moves or adds swooshes and sparks.
 
-*Format Text* adds the **RULES** (bottom row) and the ending's sentence to your move. **DURATION** × 24 fps, on the model's 17-frame grid (3 s = 73 frames). **FAST**: 8-step turbo LoRA, about a minute. The *If/Else Switch* nodes are lazy: only the chosen encoder runs. The model also makes sound; sprites don't need it, so it isn't decoded.""", h=300)
+*Format Text* adds the **RULES** (bottom row) and the ending's sentence to your move. **DURATION** × 24 fps, on the model's 17-frame grid (3 s = 73 frames). **FAST**: 8-step turbo LoRA, about a minute. The *If/Else Switch* nodes are lazy: only the chosen encoder runs. The model also makes sound; sprites don't need it, so it isn't decoded.
+
+**FOLLOW ANIMATION on**: the pose video (a 3D animation rendered by `tools/rig/render_rig.py`) is scaled to VIDEO SIZE and patched onto the model through the **Fun ControlNet Union**, so the character moves exactly like the skeleton; the clip takes the video's length instead of DURATION. Off, none of it runs.""", h=380)
     members = [note, *gets.values(), *fmts, is_loop, is_pose, p_other, p_pick, *encs, *sw.values(), frames, st_q, st_f, ssw, msw, sched, guide,
-               noise, sel, samp, vdec, shown, g.set_("FRAMES", vdec, 0, (c5, y0 + 1000))]
+               noise, sel, samp, vdec, shown, comps, gfit, gsize, glen, gcut, lsw, ctrl, fsw, g.set_("FRAMES", vdec, 0, (c5, y0 + 1000))]
     g.group(f"{num} Animate (MiniMax H3, first and last frame)", members, G_FLOW)
     return members
 
@@ -538,6 +575,16 @@ Describe **movement, not actions**: *pushes the arm straight forward*, not *punc
 **What works from the picture alone** (our tests): Idle, Ready stance, Walk, Run (Loop), Victory and Cast a spell (Once). **Hit reaction** is mild. **Attack** barely moves: give it a **KEY POSE** (next rows). Never write *as if pushed* or *hit by*: the model draws whoever pushes (we got a giant fist flying in).""", 820,
          [("MOVE", "CustomCombo", 110, combo([n for n, _ in MOVES], 0), "adds its words to the prompt", None),
           ("MOVE_IDEA", "PrimitiveStringMultiline", 160, [("value", "")], "extra words for the move (optional)", None)]),
+        ("Follow a 3D animation", """**FOLLOW ANIMATION** on: the character moves **exactly like a 3D animation** (a mocap punch, a walk cycle) instead of guessing from the words. Best for attacks, which don't animate well from a picture alone.
+
+1. Render the move: `uv run tools/rig/render_rig.py character.glb Punch_Cross out/punch` (free CC0 moves: Quaternius *Universal Animation Library*; Mixamo files work too). It writes **out/punch.mp4** (the skeleton) and **out/punch_pose.png** (the first pose).
+2. Put your character in that pose: **2-edit/edit-ideogram**, IMAGE = `punch_pose.png`, REFERENCE 1 = your character, PRESET *Character from REFERENCE 1 in this pose*.
+3. Load that picture as **CHARACTER** and the video as **ANIMATION**; keep ROOM and VIDEO SIZE as the script's (1.4, 640). ENDING Loop for loops (walk), Once for the rest. MOVE still describes the move.
+
+**FOLLOW STRENGTH**: 0.8 follows closely; lower lets the model add its own motion. The samples: the dwarf in a guard and a cross punch.""", 900,
+         [("FOLLOW_ANIMATION", "PrimitiveBoolean", 70, [("value", False)], "on = follow the pose video", None),
+          ("ANIMATION", "LoadVideo", 420, [("file", "sprite_follow_punch.mp4"), ("upload", "image")], "the pose video (render_rig.py)", None),
+          ("FOLLOW_STRENGTH", "PrimitiveFloat", 90, [("value", 0.8)], "how closely it follows", None)]),
         helper_row("Pick a MOVE and it **looks at the character** and writes the full prompt: the design in detail (so the video keeps it), then the movement beat by beat.", default="Off"),
         ("How it ends, and how long", """**ENDING**:
 - **Loop**: the character picture is also the **last** frame, so it loops (idle, walk, run, ready stance).
