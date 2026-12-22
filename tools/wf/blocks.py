@@ -321,17 +321,23 @@ def prompt_step(g, x, y, pickers=(), title="① Improve the prompt", image=None,
     if pickers:
         words = []
         for k in pickers:
-            fmt = g.node("StringFormat", (bx, by), (340, 130), [("f_string", f"^{k.replace('_', ' ')} · {{a}}::[ \\t]*(.*)$")],
+            # the name is escaped first: a name with brackets, like "Attack (strike)", is otherwise read as a regex group and
+            # never matches its line (the preset's words were silently left out)
+            esc = g.node("RegexReplace", (bx, by), (340, 250), [("string", ""), ("regex_pattern", r"[\\^$.|?*+()\[\]{}]"), ("replace", r"\\\g<0>"),
+                                                              ("case_insensitive", True), ("multiline", False), ("dotall", False), ("count", 0)],
+                         what=f"the {k.replace('_', ' ')} name, brackets escaped")
+            fmt = g.node("StringFormat", (bx + 370, by), (340, 130), [("f_string", f"^{k.replace('_', ' ')} · {{a}}::[ \\t]*(.*)$")],
                          what=f"finds the {k.replace('_', ' ')} line", sockets=STR1)
-            rx = g.node("RegexExtract", (bx + 370, by), (340, 230),
+            rx = g.node("RegexExtract", (bx + 370, by + 170), (340, 230),
                         [("string", ""), ("regex_pattern", ""), ("mode", "First Group"), ("case_insensitive", True), ("multiline", True),
                          ("dotall", False), ("group_index", 1)], what=f"takes its words")
-            g.link(gets[k], 0, fmt, "values.a")
+            g.link(gets[k], 0, esc, "string", "STRING")
+            g.link(esc, 0, fmt, "values.a")
             g.link(gets["PROMPT_LIBRARY"], 0, rx, "string", "STRING")
             g.link(fmt, 0, rx, "regex_pattern", "STRING")
-            members += [fmt, rx]
+            members += [esc, fmt, rx]
             words.append(rx)
-            by += 280
+            by += 450
         join = g.node("StringFormat", (bx, by), (340, 150), [("f_string", " ".join("{%s}" % c for c in LETTERS[:len(words) + 1]))],
                       what="your prompt + the picked words", sockets=str_sockets(len(words) + 1))
         g.link(gets[prompt], 0, join, "values.a")

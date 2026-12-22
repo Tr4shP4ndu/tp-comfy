@@ -8,7 +8,7 @@ comfyctl.py       what they do: one script, run by uv
 essentials.yaml   node packs every machine gets
 comfy/  .venv/    ComfyUI and its Python: code only, rebuilt by make setup (gitignored)
 data/             everything ComfyUI stores (gitignored)
-workflows/        ComfyUI's Workflows sidebar, versioned in the repo: stages 0-tutorials, 1-create, 2-edit, ...
+workflows/        ComfyUI's Workflows sidebar, versioned in the repo: stages 0-tutorials, 1-create, 2-edit, ... 10-game
 tools/wf/         the workflow builder: specs in Python → workflows/ (make build), smoke runs (make try)
 .env              this machine's settings (gitignored, see .env.example)
 _delete/          parked: the old node/model lists and Image Generation workflow
@@ -159,6 +159,7 @@ Changing a generated workflow in ComfyUI: **Workflow → Save As** under a new n
 | `1-create/models/ideogram-4.6` | **Ideogram 4.6 Dev** (bf16), 12 steps, the Magic Prompt LoRA as helper; the best typography. ~1 min. Gated, non-commercial | ~55 GB |
 | `1-create/models/ltx-2.5-still` | **A still from LTX-2.5** (a video model): a one-second shot at 1920 × 1088 with its 2× latent upscaler, **FRAME** picks the frame, then 4K. ~1 min. Gated | ~50 GB |
 | `2-edit/edit` | **Edit (Qwen Image 2.1)**: change an image with a sentence; reference images; paint to limit the change | ~27 GB |
+| `2-edit/edit-ideogram` | **Edit (Ideogram 4.6 bf16)**: change an image with a sentence and up to two reference pictures (replace a person, a face or an outfit, a product in the hand, a character in this pose), text, a new canvas; Snapback or a SAM 3.1 area keeps the rest pixel-identical. Non-commercial | ~45 GB (Ideogram, shared with 1-create/models) |
 | `2-edit/add-fx` | **Add an effect (Qwen Image 2.1 Turbo)**: fire, smoke, explosions, sparks, dust, fog, rain, snow, steam, magic, lightning, drawn into a picture and lit by it; optional painted area | ~27 GB |
 | `2-edit/angles` | **Angles (Qwen Edit 2511)**: the subject from any camera angle, or a front/side/back turnaround | ~31 GB |
 | `3-passes/passes` | **Passes**: Depth Pro 2 depth (PNG + Z EXR in metres), MoGe 3 normals, lines, pose, SAM 3.1 masks, MARIGOLD switch (normals/albedo), all passes on one sheet | ~28 GB |
@@ -184,6 +185,7 @@ Changing a generated workflow in ComfyUI: **Workflow → Save As** under a new n
 | `9-shots/shot-image` | **Shot from sheets, image (Qwen Image 2.1)**: a character sheet + a place picture become one new still | ~27 GB |
 | `9-shots/shot-video` | **Shot from sheets, video (MiniMax H3)**: the same two references become a 5-second shot with sound | ~52 GB |
 | `9-shots/shot-video-ltx` | **Shot from sheets, video (LTX-2.5 Ingredients)**: the same sheets through LTX's reference-sheet IC-LoRA | ~40 GB |
+| `10-game/sprite-animation` | **Sprite animation (MiniMax H3)**: a character picture (or a FLUX-drawn one) on magenta → an animated move → transparent sprite sheets, frames and a looping WebP, plus a team-colour version. Loop (idle, walk, run), once, or to a **key pose** made in 2-edit/edit (attacks), played out and back. PIXEL ART turns it into 32 or 64 px sprites (hard edges, outline, one shared palette). FOLLOW ANIMATION makes the character move exactly like a 3D animation (a pose video from `tools/rig/render_rig.py`, e.g. free CC0 Quaternius moves). ~1 min a move. After Andrew McAlister's anj.me recipe | ~54 GB (MiniMax, shared with 9-shots), +20 GB FLUX 3 [klein] for drawing |
 
 **Named links instead of long wires:** the image workflows use KJNodes' **Set / Get** nodes. A control feeds a `Set_NAME` node; anywhere else, a `Get_NAME` node with the same name receives it, so no wire crosses between groups. Right-click a Get → **Go to setter** to jump to its source, or a Set → **Show connections** / **Getters**. They are frontend-only: ComfyUI turns them back into normal links when it runs.
 

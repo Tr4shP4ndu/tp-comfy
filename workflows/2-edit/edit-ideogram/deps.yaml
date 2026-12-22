@@ -1,0 +1,34 @@
+# Edit with Ideogram 4.6 Dev (bf16): instruction edits with up to two reference pictures, Snapback, SAM 3.1 areas and the
+# prompt helper (Ideogram's Magic Prompt LoRA, or Qwen 3.5 9B). ~45 GB.
+# Ideogram 4.6 is gated: accept its license on Hugging Face and put HF_TOKEN in .env. Non-commercial license.
+
+gated:
+  - https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy
+
+models:
+  diffusion_models:
+    - url: https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy/resolve/main/diffusion_models/ideogram_4.6_bf16.safetensors
+      name: ideogram/ideogram_4.6_bf16.safetensors
+  text_encoders:
+    # The Qwen prompt helper (PROMPT HELPER = Qwen): Qwen 3.5 9B, bf16
+    - url: https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_bf16.safetensors
+      name: qwen3.5/qwen3.5_9b_bf16.safetensors
+    - url: https://huggingface.co/Comfy-Org/Qwen3-VL/resolve/main/text_encoders/qwen3vl_8b_bf16.safetensors
+      name: qwen3-vl/qwen3vl_8b_bf16.safetensors
+  loras:
+    # Magic Prompt: turns the text encoder into Ideogram's prompt writer (PROMPT HELPER = Local)
+    - url: https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy/resolve/main/loras/qwen3vl_8b_ideogram_4.6_magic_prompt_lora_bf16.safetensors
+      name: ideogram/qwen3vl_8b_ideogram_4.6_magic_prompt_lora_bf16.safetensors
+  vae:
+    - url: https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy/resolve/main/vae/flux2-vae.safetensors
+      name: flux/flux2-vae.safetensors
+  checkpoints:
+    # SAM 3.1: finds the AREA word (KEEP: Only the AREA)
+    - url: https://huggingface.co/Comfy-Org/sam3.1/resolve/main/checkpoints/sam3.1_multiplex_fp16.safetensors
+      name: sam/sam3.1_multiplex_fp16.safetensors
+
+# The sample files, copied into data/input
+inputs:
+  - assets/finish_image.jpg
+  - assets/replace_warden.jpg
+  - assets/product_bottle.png
