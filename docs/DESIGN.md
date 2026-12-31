@@ -1,6 +1,8 @@
 # The house design: how every workflow is laid out
 
-Every workflow in `workflows/` follows the same design, so once you can read one you can read them all. They are **generated** from Python specs (`tools/wf/specs/*.py`) by `tools/wf/build.py`, which also checks the rules below. You can still build one by hand in ComfyUI the same way: **0-tutorials/15 Build a workflow in the house style** walks you through it.
+Every workflow in `workflows/` follows the same design, so once you can read one you can read them all. They are **generated** from Python specs (`tools/wf/specs/*.py`) by `tools/wf/build.py`, which also checks the rules below. You can still build one by hand in ComfyUI the same way, following the rules on this page.
+
+> **The tutorials have their own look.** Lessons 01 and 02 are made by hand in ComfyUI, and `make build` leaves them alone; the other lessons are given the same look by `tools/wf/lesson_style.py`: **Load the models** first, one black note above each group, `TYPE-Name` Set/Get nodes (`MODEL-Flux3`, `CLIP-Positive`, `IMG-Out`), colours by what a node does, a large preview, and **Save Image** in its own group, off by default. The rest of this page is about `1-create` onwards.
 
 ## 1. Left to right, like a sentence
 

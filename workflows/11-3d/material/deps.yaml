@@ -1,0 +1,57 @@
+# Texture to material: a flat surface picture (or one MiniMax H3 Image paints) → PBR maps with Comfy Tatami, five LoRAs on
+# Qwen Edit 2509. ~30 GB for the maps (Qwen Edit 2509 shared with 3-passes: ~9 GB new), +49 GB MiniMax H3 Image for Create
+# (shared with 1-create), + the prompt helpers. Core nodes only (KJNodes for the named links).
+# Licences: Comfy Tatami, Marigold v2, Qwen Edit 2509: Apache 2.0; MiniMax H3 Image: MiniMax Community License.
+# FLUX 3 Klein's prompt upsampler (PROMPT HELPER = Local) is gated: accept its license on Hugging Face and put HF_TOKEN in .env.
+
+gated:
+  - https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy
+
+nodes:
+  - https://github.com/kijai/ComfyUI-KJNodes
+
+models:
+  diffusion_models:
+    - url: https://huggingface.co/Comfy-Org/Comfy-Tatami/resolve/main/diffusion_models/qwen_image_edit_2509_int8_convrot.safetensors
+      name: qwen-image/qwen_image_edit_2509_int8_convrot.safetensors
+    # Create the texture first
+    - url: https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/main/diffusion_models/minimax_h3_image_pruned_int8_convrot.safetensors
+      name: minimax-h3/minimax_h3_image_pruned_int8_convrot.safetensors
+  loras:
+    - url: https://huggingface.co/Comfy-Org/Comfy-Tatami/resolve/main/loras/comfy_tatami_basecolor.safetensors
+      name: marigold/comfy_tatami_basecolor.safetensors
+    - url: https://huggingface.co/Comfy-Org/Comfy-Tatami/resolve/main/loras/comfy_tatami_roughness.safetensors
+      name: marigold/comfy_tatami_roughness.safetensors
+    - url: https://huggingface.co/Comfy-Org/Comfy-Tatami/resolve/main/loras/comfy_tatami_normal.safetensors
+      name: marigold/comfy_tatami_normal.safetensors
+    - url: https://huggingface.co/Comfy-Org/Comfy-Tatami/resolve/main/loras/comfy_tatami_height.safetensors
+      name: marigold/comfy_tatami_height.safetensors
+    - url: https://huggingface.co/Comfy-Org/Comfy-Tatami/resolve/main/loras/comfy_tatami_ao.safetensors
+      name: marigold/comfy_tatami_ao.safetensors
+  embeddings:
+    - url: https://huggingface.co/Comfy-Org/Comfy-Tatami/resolve/main/embeddings/marigold_v2_albedo_conditioning.safetensors
+      name: marigold/marigold_v2_albedo_conditioning.safetensors
+    - url: https://huggingface.co/Comfy-Org/Comfy-Tatami/resolve/main/embeddings/marigold_v2_normals_conditioning.safetensors
+      name: marigold/marigold_v2_normals_conditioning.safetensors
+    - url: https://huggingface.co/Comfy-Org/Comfy-Tatami/resolve/main/embeddings/marigold_v2_depth_conditioning.safetensors
+      name: marigold/marigold_v2_depth_conditioning.safetensors
+  vae:
+    - url: https://huggingface.co/Comfy-Org/Comfy-Tatami/resolve/main/vae/marigold_v2_albedo_vae.safetensors
+      name: marigold/marigold_v2_albedo_vae.safetensors
+    - url: https://huggingface.co/Comfy-Org/Comfy-Tatami/resolve/main/vae/marigold_v2_normals_vae.safetensors
+      name: marigold/marigold_v2_normals_vae.safetensors
+    - url: https://huggingface.co/Comfy-Org/Comfy-Tatami/resolve/main/vae/marigold_v2_depth_log_stage2_vae.safetensors
+      name: marigold/marigold_v2_depth_log_stage2_vae.safetensors
+    - url: https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/main/vae/minimax_h3_image_vae_fp16.safetensors
+      name: minimax-h3/minimax_h3_image_vae_fp16.safetensors
+  text_encoders:
+    - url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors
+      name: minimax-h3/qwen3vl_32b_minimax_h3_int8_convrot.safetensors
+    # The prompt helpers: Qwen 3.5 9B (Qwen) and FLUX 3's upsampler (Local)
+    - url: https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_bf16.safetensors
+      name: qwen3.5/qwen3.5_9b_bf16.safetensors
+    - url: https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3.5_9b_flux3_prompt_upsampler_bf16.safetensors
+      name: flux/qwen3.5_9b_flux3_prompt_upsampler_bf16.safetensors
+
+inputs:
+  - assets/material_sandstone.png

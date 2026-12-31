@@ -1,0 +1,48 @@
+# Ripple edit: edit one frame of a shot (Ideogram 4.6 + Snapback, or your own edit) and MiniMax H3 carries the edit
+# through every frame (motion and timing kept), after WepeNerd's H3 Ripple workflow (ComfyUI-WepeNerd, MIT).
+# H3 in int8 (bf16 is 40-66 GB, beyond a 24 GB card; the original's FP4 text encoder doesn't run on a 3090).
+# ~95 GB: H3 shared with 9-shots and 10-game, Ideogram with 2-edit/edit-ideogram.
+# Ideogram 4.6 is gated: accept its license on Hugging Face and put HF_TOKEN in .env.
+# Licences: MiniMax H3 Community License; Pika H3 Flex LoRA (Comfy-Org/MiniMax-H3, same licence); H3 Ripple LoRA:
+# no licence stated on its model page (WepeNerd/H3_Ripple); Ideogram 4.6 Non-Commercial License; Qwen: Apache 2.0.
+nodes:
+  # WepeNerd: H3 Ripple Clip / From Frames / Apply / Output, Save Video (MIT; pip: Pillow, numpy, scipy, av)
+  - https://github.com/WepeNerd/ComfyUI-WepeNerd
+
+gated:
+  - https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy
+
+models:
+  diffusion_models:
+    - url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors
+      name: minimax-h3/minimax_h3_fl2va_pruned_int8_convrot.safetensors
+    # Ideogram 4.6: edits the frame (EDIT WITH Ideogram)
+    - url: https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy/resolve/main/diffusion_models/ideogram_4.6_bf16.safetensors
+      name: ideogram/ideogram_4.6_bf16.safetensors
+  loras:
+    # Pika H3 Flex: 6 steps, LCM
+    - url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/loras/pika_h3_flex_fl2va_v1_bf16.safetensors
+      name: minimax-h3/pika_h3_flex_fl2va_v1_bf16.safetensors
+    # H3 Ripple: carries the edited frame through the shot
+    - url: https://huggingface.co/WepeNerd/H3_Ripple/resolve/main/minimax_H3_Ripple-v1.safetensors
+      name: minimax-h3/minimax_H3_Ripple-v1.safetensors
+    # Magic Prompt: Ideogram's prompt writer (PROMPT HELPER = Local)
+    - url: https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy/resolve/main/loras/qwen3vl_8b_ideogram_4.6_magic_prompt_lora_bf16.safetensors
+      name: ideogram/qwen3vl_8b_ideogram_4.6_magic_prompt_lora_bf16.safetensors
+  text_encoders:
+    - url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors
+      name: minimax-h3/qwen3vl_32b_minimax_h3_int8_convrot.safetensors
+    - url: https://huggingface.co/Comfy-Org/Qwen3-VL/resolve/main/text_encoders/qwen3vl_8b_bf16.safetensors
+      name: qwen3-vl/qwen3vl_8b_bf16.safetensors
+    # The Qwen prompt helper (PROMPT HELPER = Qwen): Qwen 3.5 9B, bf16
+    - url: https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_bf16.safetensors
+      name: qwen3.5/qwen3.5_9b_bf16.safetensors
+  vae:
+    - url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors
+      name: minimax-h3/minimax_h3_video_vae_int8_convrot.safetensors
+    - url: https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy/resolve/main/vae/flux2-vae.safetensors
+      name: flux/flux2-vae.safetensors
+
+# The sample shot (ActionVFX free practice footage, 8.45-16.45 s of PF0028-06 Clip 6), copied into data/input
+inputs:
+  - assets/ripple_hair_whip.mov

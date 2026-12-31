@@ -1,0 +1,51 @@
+# Perform a character: a clip of someone talking → a 3D head (Google's GNM, through ComfyUI-MFM) → MiniMax H3 with the Face
+# Motion LoRA films the character from a picture making the same expressions, with the same voice. ~94 GB, nearly all of it
+# shared with 9-shots and the prompt helpers; new: Pika turbo (2 GB) and Face Motion (44 MB).
+# The GNM models (tracker, head) download on the first run into models/mfm_gnm_v4.
+# Licences: MFM, GNM: Apache 2.0; MiniMax H3, Pika turbo: MiniMax Community License; SAM 3.1: SAM License.
+# FLUX 3 Klein's prompt upsampler (PROMPT HELPER = Local) is gated: accept its license on Hugging Face and put HF_TOKEN in .env.
+
+gated:
+  - https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy
+
+nodes:
+  # MFM (Mesh Face Motion): the 3D head from a video (Apache 2.0; pip: ai-edge-litert, scipy)
+  - https://github.com/alisson-anjos/ComfyUI-MFM
+  # Load Video (Upload): the clip at 24 fps
+  - https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite
+  - https://github.com/kijai/ComfyUI-KJNodes
+
+models:
+  checkpoints:
+    - url: https://huggingface.co/Comfy-Org/sam3.1/resolve/main/checkpoints/sam3.1_multiplex_fp16.safetensors
+      name: sam/sam3.1_multiplex_fp16.safetensors
+  diffusion_models:
+    - url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors
+      name: minimax-h3/minimax_h3_ref2va_pruned_int8_convrot.safetensors
+  loras:
+    - url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/loras/pika_h3_flex_ref2va_v1_bf16.safetensors
+      name: minimax-h3/pika_h3_flex_ref2va_v1_bf16.safetensors
+    - url: https://huggingface.co/Alissonerdx/Minimax-H3-ComfyUI/resolve/main/loras/minimax_h3_face_motion_v1.0_ref2va_fro98_384p.safetensors
+      name: minimax-h3/minimax_h3_face_motion_v1.0_ref2va_fro98_384p.safetensors
+  text_encoders:
+    - url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors
+      name: minimax-h3/qwen3vl_32b_minimax_h3_int8_convrot.safetensors
+    # The prompt helpers: Qwen 3.5 9B (Qwen) and FLUX 3's upsampler (Local)
+    - url: https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_bf16.safetensors
+      name: qwen3.5/qwen3.5_9b_bf16.safetensors
+    - url: https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3.5_9b_flux3_prompt_upsampler_bf16.safetensors
+      name: flux/qwen3.5_9b_flux3_prompt_upsampler_bf16.safetensors
+  vae:
+    - url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors
+      name: minimax-h3/minimax_h3_video_vae_int8_convrot.safetensors
+    - url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors
+      name: minimax-h3/minimax_h3_audio_vae_fp32.safetensors
+  background_removal:
+    - url: https://huggingface.co/Comfy-Org/BiRefNet-v2/resolve/main/background_removal/birefnet_v2_dis5k_bf16.safetensors
+      name: birefnet_v2_dis5k_bf16.safetensors
+
+# The sample files, copied into data/input
+inputs:
+  - assets/lipsync_ada.mp4
+  - assets/replace_warden.jpg
+  - assets/perform_ada.png

@@ -55,6 +55,12 @@ When two models could do a job, we ran both on the RTX 3090 with the same input 
 | 11 | same | another line, seed 11 | its sound → `lipsync_ada_voice.wav` |
 | 12 | 9-shots/shot-video-ltx | defaults | Ada walking in → `matte_waystation` |
 
+`tutorial_poster` (Lesson 9, 2026-12-27) is not a model's output: it's `layers_waystation` cropped to 4:5, with the title, tagline, emblem and frame drawn on top in code, so we know exactly which layers it has.
+
+`tutorial_station` (Lesson 3, 2026-12-31) is a frame of the research station from Lessons 1 and 2 (FLUX 3 Klein, seed 0, 20 steps, CFG 2).
+
+`tutorial_lora_set` (Lesson 10, 2026-12-27) is a contact sheet of 12 of the 28 pictures Ada's LoRA was trained on, made with Qwen Image 2.1 from one close-up of her. `greenscreen_ada` (6-mattes/green-screen, 2026-12-27) is a still of her on a green screen from the same model, animated with **4-video/image-to-video** (MiniMax H3). `splat_ada` (11-3d/image-to-splat, 2026-12-27) is one of the 28 LoRA pictures, cropped to a portrait: *Full body shot of her in her ochre trench coat, olive green scarf and leather satchel, crossing a desert*. `perform_ada` (8-face-body/perform, 2026-12-27) is another of them, a close-up on the dunes. `material_sandstone` (11-3d/material, 2026-12-27) is the workflow's own *Create the texture first*: MATERIAL *Waystation floor (sandstone)*, seed 42, helper Off (MiniMax H3 Image, 2048 × 2048, seamless).
+
 The prompts:
 
 - **A · Ada**: *Full-body studio photograph of a cartographer in her late forties standing straight and facing the camera on a plain light grey seamless background, a sun-weathered face with fine lines, grey-streaked dark hair in a low braid over one shoulder, calm searching eyes. She wears a knee-length ochre waxed-canvas expedition coat over a cream linen shirt, a dark green wool scarf, a worn leather satchel across her body, a small brass compass on a cord around her neck, dark trousers and scuffed brown boots. Soft even studio light, the whole figure in frame from head to boots, sharp detail, true colour.*
@@ -70,4 +76,10 @@ What we learned making it:
 - **Dialogue**: with the helper Off, write the scene, then *says: "…"*; LTX-2.5 speaks the words and makes the room sound.
 - **Too small in frame** = weak passes, mattes and face tracks: ask for *close to the camera, seen from the knees up*.
 - **Face work needs a face**: on the medium shot the bruise from **8-face-body/wounds** was lost; on a close-up it reads. And MediaPipe's *short* detector misses faces in medium shots (it fitted the mesh on the wall beside Ada), so the face workflows use *full*.
-- **A plain fp8 cast is not a small file done right**: 0-tutorials/14 shows a different face from the same seed.
+- **A shot dropdown needs a subject, not only a camera word** (FLUX 3 Klein, 0-tutorials/02, 2026-12-31, same seed): *close-up shot* after a scene with *ice in the foreground, mountains behind* gave the same wide view every time. Moving the shot to the front hardly helped. What worked: the shot line first and naming what the camera sees, and a scene with only place, light and mood.
+- **Opening with *Cinematic film still* can paint black bars** into a 16:9 frame (same tests; not the lens, seed, steps or CFG). Name the film stock at the end instead.
+- **A plain fp8 cast is not a small file done right**: the same FLUX 3 Klein file cast to fp8 while loading gave a different face from the same seed.
+- **Defocus smeared over the subject = depth the wrong way round** (2026-12-31): Depth Pro 2 gives near = bright, Realistic Bokeh reads bright as far unless *depth_invert* is on. It then blurs the background *over* the subject's edges. Fixed for every DEFOCUS (`BOKEH` in tools/wf/blocks.py), along with an F STOP that was always at the blur limit.
+- **Restyling a picture is an edit, not image to image** (0-tutorials/03, same picture): at denoise 0.75 FLUX 3 and Anima both built another station; FLUX 3 with the picture as a reference and Qwen Image 2.1 kept every building.
+- **A longer prompt is not a better one** (0-tutorials/06, FLUX 3 Klein, same seed): the official upsampler's 200 words gave a second lighthouse and a stone arm in mid-air. Under 90 words with one light and one lens (`prompts/director_helper.txt`) was better on all five ideas we tried. The upsampler is trained for its own long format and ignores a shorter brief: use the general Qwen 3.5 9B for that.
+- **An element needs a place in the shot** (0-tutorials/08): size it to its source, hide its base behind something (a holdout), light the scene from it, and darken the plate under the flames before Screen, or they turn pink over a grey sky.

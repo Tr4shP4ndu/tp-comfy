@@ -62,7 +62,7 @@ def guide_text(members, api, object_info, models_row=False):
     if wiring:
         parts = ", ".join(f"{k} ×{v}" if v > 1 else k for k, v in wiring.items())
         lines.append(f"- *Wiring* ({parts}): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; "
-                     "Lesson 04 shows how switches work.")
+                     "Lesson 02 shows how switches work.")
     if not lines:
         return None
     head = ("These load the model files once. Folders follow the model family (`flux/…`, `ltx/…`), "
@@ -198,5 +198,5 @@ def write_nodes_md(path, object_info, workflows_dir):
         out.append(f"| **{name}** (`{t}`) | {cell(does)} | {cell(change) or '·'} | {len(used.get(t, ()))} |")
     out += ["", "## Wiring (the control panel's plumbing)", "",
             "These only carry values from the CONTROL PANEL to the steps: " + ", ".join(f"**{v}**" for v in PLUMBING.values()) + ". "
-            "Lesson **04 Controls** shows how they work; **Set / Get** (KJNodes) carry a value between groups without a wire (Lesson 03).", ""]
+            "Lesson **02 Controls** shows how they work; **Set / Get** (KJNodes) carry a value between groups without a wire (Lesson 02).", ""]
     Path(path).write_text("\n".join(out))

@@ -1,0 +1,64 @@
+# Image to 3D: one picture → a textured, watertight mesh (GLB for games and 3D viewers, STL/OBJ for slicers), after
+# bentay85's ComfyUI-3DPrintNodes workflow: Pixal3D (coarse shape) → Direct3D-V3 1.1 (fine geometry) → remesh and clean →
+# UltraTex on FLUX.2 Klein base 9B (a 4K texture painted from 6 views). All bf16: ~42 GB, plus ~40 GB for
+# Create the picture first (FLUX 3 Klein and the prompt helpers, shared with 1-create).
+# FLUX 3 Klein is gated (CREATE only): accept its licence on Hugging Face.
+# Licences: Pixal3D, TRELLIS.2, Direct3D-V3, MoGe: MIT; DINOv3 (Direct3D-V3's and Pixal3D's image encoders): Meta DINOv3
+# License; UltraTex on FLUX.2 Klein base 9B: FLUX Non-Commercial License; BiRefNet v2: Meta DINOv3 License.
+nodes:
+  # 3DPrintNodes: Clean Mesh (watertight), Crop Image to Mask (Native Size), Pixal3D Camera Info, Save Mesh as OBJ / STL
+  # (MIT; pip: pymeshfix, scipy)
+  - https://github.com/bentay85/ComfyUI-3DPrintNodes
+
+models:
+  diffusion_models:
+    - url: https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/diffusion_models/pixal3d_bf16.safetensors
+      name: trellis/pixal3d_bf16.safetensors
+    - url: https://huggingface.co/Comfy-Org/Direct3D-v3/resolve/main/diffusion_models/direct3d_v3_1.1_1024_bf16.safetensors
+      name: direct3d/direct3d_v3_1.1_1024_bf16.safetensors
+    # the optional 1536 refinement (DETAIL 1536)
+    - url: https://huggingface.co/Comfy-Org/Direct3D-v3/resolve/main/diffusion_models/direct3d_v3_1.1_1536_bf16.safetensors
+      name: direct3d/direct3d_v3_1.1_1536_bf16.safetensors
+    - url: https://huggingface.co/Comfy-Org/UltraTex/resolve/main/diffusion_models/flux-2-klein-base-9b_bf16.safetensors
+      name: flux/flux-2-klein-base-9b_bf16.safetensors
+    # CREATE (Create the picture first): FLUX 3 Klein draws the picture (shared with 1-create)
+    - url: https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3-image-klein-bf16.safetensors
+      name: flux/flux3-image-klein-bf16.safetensors
+  text_encoders:
+    - url: https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3vl_4b_bf16.safetensors
+      name: qwen3-vl/qwen3vl_4b_bf16.safetensors
+    # the prompt helpers: Local (FLUX 3's upsampler) and Qwen
+    - url: https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3.5_9b_flux3_prompt_upsampler_bf16.safetensors
+      name: flux/qwen3.5_9b_flux3_prompt_upsampler_bf16.safetensors
+    - url: https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_bf16.safetensors
+      name: qwen3.5/qwen3.5_9b_bf16.safetensors
+  loras:
+    - url: https://huggingface.co/Comfy-Org/UltraTex/resolve/main/loras/flux-2-klein-9b_distill_lora_avg_rank_345_bf16.safetensors
+      name: flux/flux-2-klein-9b_distill_lora_avg_rank_345_bf16.safetensors
+    - url: https://huggingface.co/Comfy-Org/UltraTex/resolve/main/loras/ultratex_flux2_klein_9b_albedo_lora_bf16.safetensors
+      name: flux/ultratex_flux2_klein_9b_albedo_lora_bf16.safetensors
+  embeddings:
+    - url: https://huggingface.co/Comfy-Org/UltraTex/resolve/main/embeddings/flux-2-klein-9b_empty_prompt.safetensors
+      name: flux/flux-2-klein-9b_empty_prompt.safetensors
+  vae:
+    - url: https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/vae/trellis_2_shape_vae_bf16.safetensors
+      name: trellis/trellis_2_shape_vae_bf16.safetensors
+    - url: https://huggingface.co/Comfy-Org/UltraTex/resolve/main/vae/ultratex_flux2_vae_fp32.safetensors
+      name: flux/ultratex_flux2_vae_fp32.safetensors
+    - url: https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/vae/flux2-vae.safetensors
+      name: flux/flux2-vae.safetensors
+  clip_vision:
+    - url: https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/clip_vision/dino_v3_L_naf_fp32.safetensors
+      name: dino_v3_L_naf_fp32.safetensors
+    - url: https://huggingface.co/Comfy-Org/Direct3D-v3/resolve/main/clip_vision/dino_v3_vit_h_bf16.safetensors
+      name: dino_v3_vit_h_bf16.safetensors
+  geometry_estimation:
+    - url: https://huggingface.co/Comfy-Org/MoGe/resolve/main/geometry_estimation/moge_2_vitl_normal_fp16.safetensors
+      name: moge_2_vitl_normal_fp16.safetensors
+  background_removal:
+    # BiRefNet v2: cuts the object out of its background
+    - url: https://huggingface.co/Comfy-Org/BiRefNet-v2/resolve/main/background_removal/birefnet_v2_dis5k_bf16.safetensors
+      name: birefnet_v2_dis5k_bf16.safetensors
+
+inputs:
+  - assets/fairy_house.png

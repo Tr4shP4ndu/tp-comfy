@@ -1,0 +1,3338 @@
+{
+ "id": "c972a4f1-a511-542b-95db-b0152b776085",
+ "revision": 0,
+ "last_node_id": 74,
+ "last_link_id": 51,
+ "nodes": [
+  {
+   "id": 1,
+   "type": "MarkdownNote",
+   "pos": [
+    -698,
+    -60
+   ],
+   "size": [
+    665,
+    1790
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "# Lesson 9 · Split a design into layers\n\n**Goal:** take a **finished, flat poster** apart into transparent layers (emblem, title, frame, tagline, figure, background), move them around in ComfyUI, and save a **PSD**.\n\nThe model is **Ming-Image 0.2 Design-Layer** (Ant Group, 6B, MIT licence: fine for client work). It was trained on posters, ads, UI and characters. It doesn't cut holes: it **repaints** each element whole, and fills in what was hidden behind it.\n\n## You write the layer list\nThis is the difference from **3-passes/layers** (Qwen-Image-Layered), where you only choose *how many*. Here every layer gets a line:\n\n`Layer 2: The film title at the bottom, reading \"THE\" in small…`\n\n- **Front to back**: Layer 1 is on top, the last one is always the **Background**.\n- **One element per line**: what it is, its colour, where it sits. About 8 to 25 words.\n- **Quote every word** of lettering exactly as it's written.\n- **Keep lettering lines apart**: with the title and the tagline next to each other in the list, the model mixed them up. Put another element between them, as here, or merge them into one line.\n- **Each thing once**: if the satchel is in the woman's line, leave it out of the others.\n- **LAYERS** must equal the number of lines.\n\n## Read it left → right\n**Load the models** → **Control and Logic** → **Write the brief** (your list in the wording the model was trained on) → **Split into layers** → **Separate the frames** → **Your layers**: a preview, a layer editor, a PSD → **Save Image**: the PNGs, off until you want them.\n\n## SIZE\nThe model works at two sizes: **1.0** megapixel (1024 class, the default) or **0.25** (512 class: small, good for testing a list). On an RTX 3090, these six layers took about **5 minutes** at 1.0 and **1 minute** at 0.25. More layers also take longer: each one is a full picture.\n\n## The PSD, honestly\n*D2 Save PSD* writes each layer as a **solid** picture plus a hidden black-and-white **_mask_** layer. Opened as it is, the top layer hides everything. The note above **Your layers** says how to turn the masks on.\n\n**First time?** `make install W=0-tutorials` fetches the model (12 GB), its text encoder (19.5 GB) and the PSD node; then restart ComfyUI.\n\n**License:** MIT (Ming-Image)."
+   ],
+   "title": "START HERE",
+   "color": "#222",
+   "bgcolor": "#000"
+  },
+  {
+   "id": 2,
+   "type": "LoadImage",
+   "pos": [
+    1010,
+    28
+   ],
+   "size": [
+    568,
+    520
+   ],
+   "flags": {},
+   "order": 2,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      6
+     ]
+    },
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LoadImage",
+    "cnr_id": "comfy-core",
+    "tp_key": "IMAGE"
+   },
+   "widgets_values": [
+    "tutorial_poster.jpg",
+    "image"
+   ],
+   "title": "Load Image",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 3,
+   "type": "PrimitiveInt",
+   "pos": [
+    1010,
+    641
+   ],
+   "size": [
+    568,
+    100
+   ],
+   "flags": {},
+   "order": 3,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      3
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveInt",
+    "cnr_id": "comfy-core",
+    "tp_key": "LAYERS"
+   },
+   "widgets_values": [
+    6,
+    "fixed"
+   ],
+   "title": "Int - Layers",
+   "color": "#233",
+   "bgcolor": "#355"
+  },
+  {
+   "id": 4,
+   "type": "PrimitiveStringMultiline",
+   "pos": [
+    1010,
+    834
+   ],
+   "size": [
+    568,
+    460
+   ],
+   "flags": {},
+   "order": 4,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      1
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveStringMultiline",
+    "cnr_id": "comfy-core",
+    "tp_key": "LAYER_LIST"
+   },
+   "widgets_values": [
+    "Layer 1: A round navy-blue emblem with a gold ring and an eight-pointed gold compass star, centered above the title.\nLayer 2: The film title at the bottom, reading \"THE\" in small wide-spaced capitals and \"CARTOGRAPHER\" below it in large cream engraved capitals.\nLayer 3: A thin double gold line forming a rectangular frame just inside the edges of the poster.\nLayer 4: The tagline at the top, reading \"EVERY MAP ENDS SOMEWHERE\" in small wide-spaced gold capitals.\nLayer 5: A woman with a grey-streaked dark braid, a dark green scarf, an ochre coat and a brown leather satchel, one hand resting on the counter.\nLayer 6: Background. A vast sandstone hall at night with arches, a staircase, a curved stone counter with brass lamps, tall windows and a potted palm, darkening towards the bottom."
+   ],
+   "title": "Text (Multiline) - Layer List",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 5,
+   "type": "PrimitiveFloat",
+   "pos": [
+    1010,
+    1387
+   ],
+   "size": [
+    568,
+    90
+   ],
+   "flags": {},
+   "order": 5,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
+      8
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveFloat",
+    "cnr_id": "comfy-core",
+    "tp_key": "SIZE"
+   },
+   "widgets_values": [
+    1.0
+   ],
+   "title": "Float - Size",
+   "color": "#233",
+   "bgcolor": "#355"
+  },
+  {
+   "id": 6,
+   "type": "PrimitiveInt",
+   "pos": [
+    1010,
+    1570
+   ],
+   "size": [
+    568,
+    100
+   ],
+   "flags": {},
+   "order": 6,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      30
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveInt",
+    "cnr_id": "comfy-core",
+    "tp_key": "SEED"
+   },
+   "widgets_values": [
+    42,
+    "fixed"
+   ],
+   "title": "Int - Seed",
+   "color": "#233",
+   "bgcolor": "#355"
+  },
+  {
+   "id": 7,
+   "type": "StringFormat",
+   "pos": [
+    2290,
+    28
+   ],
+   "size": [
+    568,
+    200
+   ],
+   "flags": {},
+   "order": 7,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "values.a",
+     "type": "*",
+     "shape": 7,
+     "label": "a",
+     "link": 4
+    },
+    {
+     "name": "values.b",
+     "type": "*",
+     "shape": 7,
+     "label": "b",
+     "link": 2
+    },
+    {
+     "name": "values.c",
+     "type": "*",
+     "label": "c",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      5,
+      16
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "StringFormat",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "Decompose this image into {a} layers with the following specifications:\n\nNumber of layers: {a}\n{b}"
+   ],
+   "title": "Format Text",
+   "color": "#322",
+   "bgcolor": "#533"
+  },
+  {
+   "id": 8,
+   "type": "PreviewAny",
+   "pos": [
+    2290,
+    488
+   ],
+   "size": [
+    568,
+    360
+   ],
+   "flags": {},
+   "order": 8,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "source",
+     "type": "*",
+     "link": 5
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PreviewAny",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Preview as Text",
+   "color": "#322",
+   "bgcolor": "#533"
+  },
+  {
+   "id": 10,
+   "type": "ImageScaleToTotalPixels",
+   "pos": [
+    3570,
+    28
+   ],
+   "size": [
+    568,
+    130
+   ],
+   "flags": {},
+   "order": 10,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 7
+    },
+    {
+     "name": "megapixels",
+     "type": "FLOAT",
+     "widget": {
+      "name": "megapixels"
+     },
+     "link": 9
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      10,
+      13,
+      41
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageScaleToTotalPixels",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "lanczos",
+    1.0,
+    16
+   ],
+   "title": "Scale Image to Total Pixels",
+   "color": "#322",
+   "bgcolor": "#533"
+  },
+  {
+   "id": 11,
+   "type": "GetImageSize",
+   "pos": [
+    3570,
+    406
+   ],
+   "size": [
+    568,
+    100
+   ],
+   "flags": {},
+   "order": 11,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 10
+    }
+   ],
+   "outputs": [
+    {
+     "name": "width",
+     "type": "INT",
+     "links": [
+      21,
+      23
+     ]
+    },
+    {
+     "name": "height",
+     "type": "INT",
+     "links": [
+      22,
+      24
+     ]
+    },
+    {
+     "name": "batch_size",
+     "type": "INT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetImageSize",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Get Image Size",
+   "color": "#322",
+   "bgcolor": "#533"
+  },
+  {
+   "id": 12,
+   "type": "TextEncodeMingImageEdit",
+   "pos": [
+    3570,
+    754
+   ],
+   "size": [
+    568,
+    200
+   ],
+   "flags": {},
+   "order": 12,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "clip",
+     "type": "CLIP",
+     "link": 12
+    },
+    {
+     "name": "images.image_1",
+     "type": "IMAGE",
+     "shape": 7,
+     "label": "image_1",
+     "link": 13
+    },
+    {
+     "name": "images.image_2",
+     "type": "IMAGE",
+     "shape": 7,
+     "label": "image_2",
+     "link": null
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "shape": 7,
+     "link": 15
+    },
+    {
+     "name": "prompt",
+     "type": "STRING",
+     "widget": {
+      "name": "prompt"
+     },
+     "link": 17
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      18,
+      27
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "TextEncodeMingImageEdit",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    ""
+   ],
+   "title": "Text Encode Ming Image Edit",
+   "color": "#322",
+   "bgcolor": "#533"
+  },
+  {
+   "id": 13,
+   "type": "ConditioningZeroOut",
+   "pos": [
+    3570,
+    1202
+   ],
+   "size": [
+    568,
+    60
+   ],
+   "flags": {},
+   "order": 13,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "conditioning",
+     "type": "CONDITIONING",
+     "link": 18
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      28
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ConditioningZeroOut",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Conditioning Zero Out",
+   "color": "#322",
+   "bgcolor": "#533"
+  },
+  {
+   "id": 14,
+   "type": "EmptyQwenImageLayeredLatentImage",
+   "pos": [
+    3570,
+    1510
+   ],
+   "size": [
+    568,
+    160
+   ],
+   "flags": {},
+   "order": 14,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "width",
+     "type": "INT",
+     "widget": {
+      "name": "width"
+     },
+     "link": 21
+    },
+    {
+     "name": "height",
+     "type": "INT",
+     "widget": {
+      "name": "height"
+     },
+     "link": 22
+    },
+    {
+     "name": "layers",
+     "type": "INT",
+     "widget": {
+      "name": "layers"
+     },
+     "link": 25
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      29
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "EmptyQwenImageLayeredLatentImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    1024,
+    1024,
+    6,
+    1
+   ],
+   "title": "Empty Qwen Image Layered Latent",
+   "color": "#233",
+   "bgcolor": "#355"
+  },
+  {
+   "id": 15,
+   "type": "ModelSamplingFlux",
+   "pos": [
+    4788,
+    28
+   ],
+   "size": [
+    568,
+    160
+   ],
+   "flags": {},
+   "order": 15,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 20
+    },
+    {
+     "name": "width",
+     "type": "INT",
+     "widget": {
+      "name": "width"
+     },
+     "link": 23
+    },
+    {
+     "name": "height",
+     "type": "INT",
+     "widget": {
+      "name": "height"
+     },
+     "link": 24
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      26
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ModelSamplingFlux",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    1.15,
+    0.5,
+    1024,
+    1024
+   ],
+   "title": "ModelSamplingFlux",
+   "color": "#233",
+   "bgcolor": "#355"
+  },
+  {
+   "id": 16,
+   "type": "KSampler",
+   "pos": [
+    4788,
+    448
+   ],
+   "size": [
+    568,
+    300
+   ],
+   "flags": {},
+   "order": 16,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 26
+    },
+    {
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 27
+    },
+    {
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 28
+    },
+    {
+     "name": "latent_image",
+     "type": "LATENT",
+     "link": 29
+    },
+    {
+     "name": "seed",
+     "type": "INT",
+     "widget": {
+      "name": "seed"
+     },
+     "link": 31
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      32
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "KSampler",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    42,
+    "fixed",
+    12,
+    2.0,
+    "euler",
+    "simple",
+    1.0
+   ],
+   "title": "KSampler",
+   "color": "#233",
+   "bgcolor": "#355"
+  },
+  {
+   "id": 18,
+   "type": "LatentCutToBatch",
+   "pos": [
+    6068,
+    28
+   ],
+   "size": [
+    568,
+    100
+   ],
+   "flags": {},
+   "order": 18,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "samples",
+     "type": "LATENT",
+     "link": 33
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      34
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LatentCutToBatch",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "t",
+    1
+   ],
+   "title": "LatentCutToBatch",
+   "color": "#322",
+   "bgcolor": "#533"
+  },
+  {
+   "id": 19,
+   "type": "VAEDecode",
+   "pos": [
+    6068,
+    296
+   ],
+   "size": [
+    568,
+    60
+   ],
+   "flags": {},
+   "order": 19,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "samples",
+     "type": "LATENT",
+     "link": 34
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 35
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      36,
+      37
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAEDecode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "VAE Decode",
+   "color": "#233",
+   "bgcolor": "#355"
+  },
+  {
+   "id": 20,
+   "type": "ImageFromBatch",
+   "pos": [
+    6068,
+    525
+   ],
+   "size": [
+    568,
+    100
+   ],
+   "flags": {},
+   "order": 20,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 36
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      43
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageFromBatch",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    0,
+    1
+   ],
+   "title": "Get Image from Batch - Whole Poster",
+   "color": "#322",
+   "bgcolor": "#533"
+  },
+  {
+   "id": 21,
+   "type": "ImageFromBatch",
+   "pos": [
+    6068,
+    793
+   ],
+   "size": [
+    568,
+    100
+   ],
+   "flags": {},
+   "order": 21,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 37
+    },
+    {
+     "name": "length",
+     "type": "INT",
+     "widget": {
+      "name": "length"
+     },
+     "link": 38
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      39,
+      45
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageFromBatch",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    1,
+    6
+   ],
+   "title": "Get Image from Batch - Layers",
+   "color": "#322",
+   "bgcolor": "#533"
+  },
+  {
+   "id": 22,
+   "type": "ReverseImageBatch",
+   "pos": [
+    6068,
+    1062
+   ],
+   "size": [
+    568,
+    60
+   ],
+   "flags": {},
+   "order": 22,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 39
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      40
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ReverseImageBatch",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Reverse Image Batch",
+   "color": "#322",
+   "bgcolor": "#533"
+  },
+  {
+   "id": 23,
+   "type": "AddLayer",
+   "pos": [
+    6068,
+    1290
+   ],
+   "size": [
+    568,
+    380
+   ],
+   "flags": {},
+   "order": 23,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 40
+    },
+    {
+     "name": "layers",
+     "type": "LAYERS",
+     "link": null,
+     "shape": 7
+    },
+    {
+     "name": "mask",
+     "type": "MASK",
+     "link": null,
+     "shape": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LAYERS",
+     "type": "LAYERS",
+     "links": [
+      47
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "AddLayer",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "",
+    0,
+    0,
+    1.0,
+    "normal",
+    0.0,
+    0,
+    0,
+    0,
+    false,
+    false
+   ],
+   "title": "Add Layer",
+   "color": "#322",
+   "bgcolor": "#533"
+  },
+  {
+   "id": 25,
+   "type": "ImageCompare",
+   "pos": [
+    7348,
+    28
+   ],
+   "size": [
+    900,
+    600
+   ],
+   "flags": {},
+   "order": 25,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image_a",
+     "type": "IMAGE",
+     "link": 42,
+     "shape": 7
+    },
+    {
+     "name": "image_b",
+     "type": "IMAGE",
+     "link": 44,
+     "shape": 7
+    }
+   ],
+   "outputs": [],
+   "properties": {
+    "Node name for S&R": "ImageCompare",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Compare Images",
+   "color": "#223",
+   "bgcolor": "#335"
+  },
+  {
+   "id": 26,
+   "type": "PreviewImage",
+   "pos": [
+    7348,
+    888
+   ],
+   "size": [
+    900,
+    600
+   ],
+   "flags": {},
+   "order": 26,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 46
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": [
+      50
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PreviewImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Preview Image",
+   "color": "#223",
+   "bgcolor": "#335"
+  },
+  {
+   "id": 27,
+   "type": "ImageCompositor",
+   "pos": [
+    8898,
+    28
+   ],
+   "size": [
+    900,
+    600
+   ],
+   "flags": {},
+   "order": 27,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "layers",
+     "type": "LAYERS",
+     "link": 48
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    },
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageCompositor",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    {}
+   ],
+   "title": "Create Layered Image",
+   "color": "#223",
+   "bgcolor": "#335"
+  },
+  {
+   "id": 28,
+   "type": "D2 Save PSD",
+   "pos": [
+    8898,
+    888
+   ],
+   "size": [
+    568,
+    180
+   ],
+   "flags": {},
+   "order": 28,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 49
+    }
+   ],
+   "outputs": [],
+   "properties": {
+    "Node name for S&R": "D2 Save PSD",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "Split-Layers/PSD",
+    "single_file",
+    "_mask_",
+    "simple"
+   ],
+   "title": "D2 Save PSD",
+   "color": "#223",
+   "bgcolor": "#335"
+  },
+  {
+   "id": 30,
+   "type": "UNETLoader",
+   "pos": [
+    30,
+    28
+   ],
+   "size": [
+    568,
+    90
+   ],
+   "flags": {},
+   "order": 30,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      19
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "UNETLoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "ming/ming_image_0.2_design_layer_bf16.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/Ming-Image/resolve/main/diffusion_models/ming_image_0.2_design_layer_bf16.safetensors",
+      "directory": "diffusion_models"
+     }
+    ]
+   },
+   "widgets_values": [
+    "ming/ming_image_0.2_design_layer_bf16.safetensors",
+    "default"
+   ],
+   "title": "Load Diffusion Model",
+   "color": "#323",
+   "bgcolor": "#535"
+  },
+  {
+   "id": 31,
+   "type": "CLIPLoader",
+   "pos": [
+    30,
+    378
+   ],
+   "size": [
+    568,
+    110
+   ],
+   "flags": {},
+   "order": 31,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": [
+      11
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CLIPLoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "ming/ming_image_0.2_ling_mini_2.0_layer_int8_convrot.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/Ming-Image/resolve/main/text_encoders/ming_image_0.2_ling_mini_2.0_layer_int8_convrot.safetensors",
+      "directory": "text_encoders"
+     }
+    ]
+   },
+   "widgets_values": [
+    "ming/ming_image_0.2_ling_mini_2.0_layer_int8_convrot.safetensors",
+    "qwen_image",
+    "default"
+   ],
+   "title": "Load CLIP",
+   "color": "#323",
+   "bgcolor": "#535"
+  },
+  {
+   "id": 32,
+   "type": "VAELoader",
+   "pos": [
+    30,
+    748
+   ],
+   "size": [
+    568,
+    60
+   ],
+   "flags": {},
+   "order": 32,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": [
+      14
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAELoader",
+    "cnr_id": "comfy-core",
+    "models": [
+     {
+      "name": "ming/ming_image_vae_bf16.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/Ming-Image/resolve/main/vae/ming_image_vae_bf16.safetensors",
+      "directory": "vae"
+     }
+    ]
+   },
+   "widgets_values": [
+    "ming/ming_image_vae_bf16.safetensors"
+   ],
+   "title": "Load VAE",
+   "color": "#323",
+   "bgcolor": "#535"
+  },
+  {
+   "id": 33,
+   "type": "SaveImage",
+   "pos": [
+    10220,
+    28
+   ],
+   "size": [
+    1468,
+    958
+   ],
+   "flags": {},
+   "order": 33,
+   "mode": 2,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 51
+    }
+   ],
+   "outputs": [],
+   "properties": {
+    "Node name for S&R": "SaveImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "Split-Layers/Output"
+   ],
+   "title": "Save Image",
+   "color": "#223",
+   "bgcolor": "#335"
+  },
+  {
+   "id": 34,
+   "type": "SetNode",
+   "pos": [
+    1628,
+    862
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 34,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "link": 1
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "TEXT-Layer List"
+   },
+   "widgets_values": [
+    "TEXT-Layer List"
+   ],
+   "title": "Set_TEXT-Layer List",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 35,
+   "type": "GetNode",
+   "pos": [
+    1990,
+    56
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 35,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      2
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "TEXT-Layer List"
+   ],
+   "title": "Get_TEXT-Layer List",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 36,
+   "type": "SetNode",
+   "pos": [
+    1628,
+    669
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 36,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "link": 3
+    }
+   ],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "Layers"
+   },
+   "widgets_values": [
+    "Layers"
+   ],
+   "title": "Set_Layers",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 37,
+   "type": "GetNode",
+   "pos": [
+    1990,
+    102
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 37,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      4
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "Layers"
+   ],
+   "title": "Get_Layers",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 38,
+   "type": "SetNode",
+   "pos": [
+    1628,
+    56
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 38,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 6
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "IMG-Poster"
+   },
+   "widgets_values": [
+    "IMG-Poster"
+   ],
+   "title": "Set_IMG-Poster",
+   "color": "#2a363b",
+   "bgcolor": "#3f5159"
+  },
+  {
+   "id": 39,
+   "type": "GetNode",
+   "pos": [
+    3270,
+    56
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 39,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      7
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "IMG-Poster"
+   ],
+   "title": "Get_IMG-Poster",
+   "color": "#2a363b",
+   "bgcolor": "#3f5159"
+  },
+  {
+   "id": 40,
+   "type": "SetNode",
+   "pos": [
+    1628,
+    1415
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 40,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "link": 8
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "Size"
+   },
+   "widgets_values": [
+    "Size"
+   ],
+   "title": "Set_Size",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 41,
+   "type": "GetNode",
+   "pos": [
+    3270,
+    102
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 41,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
+      9
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "Size"
+   ],
+   "title": "Get_Size",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 42,
+   "type": "SetNode",
+   "pos": [
+    648,
+    406
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 42,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "link": 11
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "CLIP-Ling"
+   },
+   "widgets_values": [
+    "CLIP-Ling"
+   ],
+   "title": "Set_CLIP-Ling",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 43,
+   "type": "GetNode",
+   "pos": [
+    3270,
+    782
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 43,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": [
+      12
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "CLIP-Ling"
+   ],
+   "title": "Get_CLIP-Ling",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 44,
+   "type": "SetNode",
+   "pos": [
+    648,
+    776
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 44,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "link": 14
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "VAE-Ming"
+   },
+   "widgets_values": [
+    "VAE-Ming"
+   ],
+   "title": "Set_VAE-Ming",
+   "color": "#322",
+   "bgcolor": "#533"
+  },
+  {
+   "id": 45,
+   "type": "GetNode",
+   "pos": [
+    3270,
+    828
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 45,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": [
+      15
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "VAE-Ming"
+   ],
+   "title": "Get_VAE-Ming",
+   "color": "#322",
+   "bgcolor": "#533"
+  },
+  {
+   "id": 46,
+   "type": "SetNode",
+   "pos": [
+    2908,
+    56
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 46,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "link": 16
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "TEXT-Brief"
+   },
+   "widgets_values": [
+    "TEXT-Brief"
+   ],
+   "title": "Set_TEXT-Brief",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 47,
+   "type": "GetNode",
+   "pos": [
+    3270,
+    874
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 47,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      17
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "TEXT-Brief"
+   ],
+   "title": "Get_TEXT-Brief",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 48,
+   "type": "SetNode",
+   "pos": [
+    648,
+    56
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 48,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "link": 19
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "MODEL-Ming"
+   },
+   "widgets_values": [
+    "MODEL-Ming"
+   ],
+   "title": "Set_MODEL-Ming",
+   "color": "#223",
+   "bgcolor": "#335"
+  },
+  {
+   "id": 49,
+   "type": "GetNode",
+   "pos": [
+    4488,
+    56
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 49,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      20
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "MODEL-Ming"
+   ],
+   "title": "Get_MODEL-Ming",
+   "color": "#223",
+   "bgcolor": "#335"
+  },
+  {
+   "id": 50,
+   "type": "GetNode",
+   "pos": [
+    3270,
+    1538
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 50,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      25
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "Layers"
+   ],
+   "title": "Get_Layers",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 51,
+   "type": "SetNode",
+   "pos": [
+    1628,
+    1598
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 51,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "link": 30
+    }
+   ],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "Seed"
+   },
+   "widgets_values": [
+    "Seed"
+   ],
+   "title": "Set_Seed",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 52,
+   "type": "GetNode",
+   "pos": [
+    4488,
+    476
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 52,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      31
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "Seed"
+   ],
+   "title": "Get_Seed",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 53,
+   "type": "SetNode",
+   "pos": [
+    5406,
+    476
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 53,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "link": 32
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "LATENT-Layers"
+   },
+   "widgets_values": [
+    "LATENT-Layers"
+   ],
+   "title": "Set_LATENT-Layers",
+   "color": "#323",
+   "bgcolor": "#535"
+  },
+  {
+   "id": 54,
+   "type": "GetNode",
+   "pos": [
+    5768,
+    56
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 54,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      33
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "LATENT-Layers"
+   ],
+   "title": "Get_LATENT-Layers",
+   "color": "#323",
+   "bgcolor": "#535"
+  },
+  {
+   "id": 55,
+   "type": "GetNode",
+   "pos": [
+    5768,
+    324
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 55,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": [
+      35
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "VAE-Ming"
+   ],
+   "title": "Get_VAE-Ming",
+   "color": "#322",
+   "bgcolor": "#533"
+  },
+  {
+   "id": 56,
+   "type": "GetNode",
+   "pos": [
+    5768,
+    821
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 56,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      38
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "Layers"
+   ],
+   "title": "Get_Layers",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 57,
+   "type": "SetNode",
+   "pos": [
+    4188,
+    56
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 57,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 41
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "IMG-Scaled"
+   },
+   "widgets_values": [
+    "IMG-Scaled"
+   ],
+   "title": "Set_IMG-Scaled",
+   "color": "#2a363b",
+   "bgcolor": "#3f5159"
+  },
+  {
+   "id": 58,
+   "type": "GetNode",
+   "pos": [
+    7048,
+    56
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 58,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      42
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "IMG-Scaled"
+   ],
+   "title": "Get_IMG-Scaled",
+   "color": "#2a363b",
+   "bgcolor": "#3f5159"
+  },
+  {
+   "id": 59,
+   "type": "SetNode",
+   "pos": [
+    6686,
+    553
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 59,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 43
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "IMG-Repaint"
+   },
+   "widgets_values": [
+    "IMG-Repaint"
+   ],
+   "title": "Set_IMG-Repaint",
+   "color": "#2a363b",
+   "bgcolor": "#3f5159"
+  },
+  {
+   "id": 60,
+   "type": "GetNode",
+   "pos": [
+    7048,
+    102
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 60,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      44
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "IMG-Repaint"
+   ],
+   "title": "Get_IMG-Repaint",
+   "color": "#2a363b",
+   "bgcolor": "#3f5159"
+  },
+  {
+   "id": 61,
+   "type": "SetNode",
+   "pos": [
+    6686,
+    821
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 61,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 45
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "IMG-Layers"
+   },
+   "widgets_values": [
+    "IMG-Layers"
+   ],
+   "title": "Set_IMG-Layers",
+   "color": "#2a363b",
+   "bgcolor": "#3f5159"
+  },
+  {
+   "id": 62,
+   "type": "GetNode",
+   "pos": [
+    7048,
+    916
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 62,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      46
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "IMG-Layers"
+   ],
+   "title": "Get_IMG-Layers",
+   "color": "#2a363b",
+   "bgcolor": "#3f5159"
+  },
+  {
+   "id": 63,
+   "type": "SetNode",
+   "pos": [
+    6686,
+    1318
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 63,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "LAYERS",
+     "type": "LAYERS",
+     "link": 47
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LAYERS",
+     "type": "LAYERS",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "LAYERS-Stack"
+   },
+   "widgets_values": [
+    "LAYERS-Stack"
+   ],
+   "title": "Set_LAYERS-Stack",
+   "color": "#322",
+   "bgcolor": "#533"
+  },
+  {
+   "id": 64,
+   "type": "GetNode",
+   "pos": [
+    8598,
+    56
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 64,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "LAYERS",
+     "type": "LAYERS",
+     "links": [
+      48
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "LAYERS-Stack"
+   ],
+   "title": "Get_LAYERS-Stack",
+   "color": "#322",
+   "bgcolor": "#533"
+  },
+  {
+   "id": 65,
+   "type": "GetNode",
+   "pos": [
+    8598,
+    916
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 65,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      49
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "IMG-Layers"
+   ],
+   "title": "Get_IMG-Layers",
+   "color": "#2a363b",
+   "bgcolor": "#3f5159"
+  },
+  {
+   "id": 66,
+   "type": "SetNode",
+   "pos": [
+    8298,
+    916
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 66,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "link": 50
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "SAVE-Out"
+   },
+   "widgets_values": [
+    "SAVE-Out"
+   ],
+   "title": "Set_SAVE-Out",
+   "color": "#2a363b",
+   "bgcolor": "#3f5159"
+  },
+  {
+   "id": 67,
+   "type": "GetNode",
+   "pos": [
+    9920,
+    56
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 67,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      51
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "SAVE-Out"
+   ],
+   "title": "Get_SAVE-Out",
+   "color": "#2a363b",
+   "bgcolor": "#3f5159"
+  },
+  {
+   "id": 68,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    -467
+   ],
+   "size": [
+    918,
+    360
+   ],
+   "flags": {},
+   "order": 68,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Load Diffusion Model**: Loads the diffusion model: the network that actually draws, by removing noise step by step. *Change:* Only to try another model or precision. *weight_dtype* default keeps the file's own precision (bf16 = full quality). *Here:* unet name ming/ming_image_0.2_design_layer_bf16.\n- **Load CLIP**: Loads the text encoder: the language model that turns your words into numbers the diffusion model understands. *type* must match the model family. *Change:* Nothing, unless you change the model: each model needs its own encoder and *type*. *Here:* clip name ming/ming_image_0.2_ling_mini_2.0_layer_int8_… · type qwen_image.\n- **Load VAE**: Loads the VAE, the translator between pixels and the model's compressed *latent* space (about 8 to 16 times smaller per side). *Change:* Nothing: each model family has one VAE that matches it. *Here:* vae name ming/ming_image_vae_bf16."
+   ],
+   "title": "What these do",
+   "color": "#222",
+   "bgcolor": "#000"
+  },
+  {
+   "id": 69,
+   "type": "MarkdownNote",
+   "pos": [
+    980,
+    -467
+   ],
+   "size": [
+    918,
+    360
+   ],
+   "flags": {},
+   "order": 69,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Load Image**: Loads a picture from ComfyUI's input folder (click to upload your own). *Change:* The picture.\n- *Wiring* (Int ×2, Text (Multiline), Float): routes your choices to the nodes that use them. Nothing to change here; Lesson 02 shows how switches work."
+   ],
+   "title": "What these do",
+   "color": "#222",
+   "bgcolor": "#000"
+  },
+  {
+   "id": 70,
+   "type": "MarkdownNote",
+   "pos": [
+    1960,
+    -467
+   ],
+   "size": [
+    1218,
+    360
+   ],
+   "flags": {},
+   "order": 70,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**Write the brief.** The model was trained on one exact wording: *Decompose this image into N layers…*, then *Number of layers: N*, then the list. *Format Text* (Lesson 2) writes it for you, so the number is only in one place: **LAYERS**.\n\nIf LAYERS and the list disagree, the model has a frame without a description, or a description without a frame: expect an empty or doubled layer.\n\nIn the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- *Wiring* (Format Text, Preview as Text): routes your choices to the nodes that use them. Nothing to change here; Lesson 02 shows how switches work."
+   ],
+   "title": "What these do",
+   "color": "#222",
+   "bgcolor": "#000"
+  },
+  {
+   "id": 71,
+   "type": "MarkdownNote",
+   "pos": [
+    3240,
+    -467
+   ],
+   "size": [
+    2436,
+    360
+   ],
+   "flags": {},
+   "order": 71,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**Split.** The poster goes in twice: the **text encoder** looks at it while reading your brief, and the **VAE** turns it into a clean reference the model keeps in view.\n\nThe empty latent is like a very short video: frame 0 for the whole poster, then **one frame per layer**. All are painted together, which is how the model knows that what's on one layer must be missing from the others.\n\n**12 steps, CFG 2** are the authors' settings. CFG 2 compares your brief with an empty one, so each step runs the model twice.\n\nIn the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Scale Image to Total Pixels**: Resizes so the picture has a set number of megapixels, keeping its shape. *Change:* *megapixels*.\n- **Text Encode Ming Image Edit**: Ming-Image's text encoder with eyes: reads the prompt while looking at your picture, and passes the picture on as a clean reference. *Change:* Nothing here: the text and the picture come from the control panel.\n- **Conditioning Zero Out**: An empty, neutral prompt. Distilled models run at CFG 1 and don't need a real negative.\n- **Empty Qwen Image Layered Latent**: The blank canvas for Qwen-Image-Layered, with room for several layers. *Change:* *layers*: how many layers to split into.\n- **ModelSamplingFlux**: Sets FLUX's shift from the image size: big images get more composition time. *Here:* max shift 1.15 · base shift 0.5.\n- **KSampler**: Draws: starts from noise and removes it in *steps*, steered by the prompt. The heart of every image model. *Change:* *steps*: more = finer detail, slower (distilled models are tuned for few). *cfg*: how strictly to follow the prompt (distilled models want 1). *seed*: another variation. *denoise* below 1 keeps part of an input image. *Here:* steps 12 · cfg 2 · sampler name euler · scheduler simple · denoise 1.\n- *Wiring* (Get Image Size): routes your choices to the nodes that use them. Nothing to change here; Lesson 02 shows how switches work."
+   ],
+   "title": "What these do",
+   "color": "#222",
+   "bgcolor": "#000"
+  },
+  {
+   "id": 72,
+   "type": "MarkdownNote",
+   "pos": [
+    5738,
+    -467
+   ],
+   "size": [
+    1218,
+    360
+   ],
+   "flags": {},
+   "order": 72,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**Separate the frames.** Ming's VAE decodes to **RGBA**: colour plus transparency.\n\nThe batch comes out **front to back**, like your list. *D2 Save PSD* expects that order. *Add Layer* stacks the other way (the first picture is the bottom one), so its copy goes through **Reverse Image Batch**.\n\nIn the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **LatentCutToBatch**: Splits a latent into separate images (one per layer or frame).\n- **VAE Decode**: Turns the finished latent back into pixels.\n- **Get Image from Batch** ×2: Takes one or more pictures (frames) out of a batch. *Here:* batch index 0 · length 1.\n- **Reverse Image Batch**: Plays a batch of frames backwards: the last frame first. *Change:* Nothing. Here it adds the way back after a move, so an attack returns to idle.\n- **Add Layer**: Puts a picture on a stack of layers. A batch becomes one layer per picture, the first at the bottom. *Change:* *opacity*, *blend_mode*: as in Photoshop, but easier in the editor of Create Layered Image. *Here:* opacity 1 · blend mode normal."
+   ],
+   "title": "What these do",
+   "color": "#222",
+   "bgcolor": "#000"
+  },
+  {
+   "id": 73,
+   "type": "MarkdownNote",
+   "pos": [
+    7018,
+    -467
+   ],
+   "size": [
+    2810,
+    360
+   ],
+   "flags": {},
+   "order": 73,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**Your layers.**\n\n- **Save Image** (the last group, off by default): `Output_00001_.png` is Layer 1 (the front), and so on. Real transparency: drop them into any editor, Nuke or After Effects.\n- **Create Layered Image** (*experimental* in ComfyUI): after a run, open its editor to move, scale, hide or restack the layers, then Run again to get your version.\n- **D2 Save PSD**: a `.psd` in `output/Split-Layers/`. It numbers from the **bottom**: its *Layer 1* is the background, the last line of your list.\n- **Masks in Photoshop**: **File → Scripts → Browse** → `d2_automask.jsx`, in the node pack's *Photoshop script* folder, turns every hidden *_mask_* layer into a real layer mask.\n\nFirst check the comparison: if frame 0 doesn't look like your poster, the layers won't either. Fix the list or try another SEED.\n\nIn the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Compare Images**: Before / after: drag across the node to compare two pictures.\n- **Preview Image**: Shows the picture without saving it.\n- **Create Layered Image**: Stacks the layers into one picture, with an editor to move, scale, hide and restack them. *Change:* Open the editor after a run; Run again for your version.\n- **D2 Save PSD**: Saves a batch as a Photoshop file: each picture a solid layer, its transparency as a hidden mask layer below it. *Change:* *file_mode*: single_file = one PSD with every layer. *alpha_name*: keep _mask_, the pack's Photoshop script looks for it. *Here:* file mode single_file · alpha name _mask_."
+   ],
+   "title": "What these do",
+   "color": "#222",
+   "bgcolor": "#000"
+  },
+  {
+   "id": 74,
+   "type": "MarkdownNote",
+   "pos": [
+    9890,
+    -467
+   ],
+   "size": [
+    1828,
+    360
+   ],
+   "flags": {},
+   "order": 74,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**Off until you want it** (muted). Like the picture? Select **Save Image**, press **Ctrl+M** and Run again: with the seed fixed nothing is redrawn, the file goes to `output/Split-Layers/`.\n\nIn the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Save Image**: Saves the picture to ComfyUI's output folder, with the whole workflow inside the PNG (drag it back in to reload). *Change:* *filename_prefix*: the subfolder/name."
+   ],
+   "title": "What these do",
+   "color": "#222",
+   "bgcolor": "#000"
+  }
+ ],
+ "links": [
+  [
+   1,
+   4,
+   0,
+   34,
+   0,
+   "STRING"
+  ],
+  [
+   2,
+   35,
+   0,
+   7,
+   1,
+   "STRING"
+  ],
+  [
+   3,
+   3,
+   0,
+   36,
+   0,
+   "INT"
+  ],
+  [
+   4,
+   37,
+   0,
+   7,
+   0,
+   "INT"
+  ],
+  [
+   5,
+   7,
+   0,
+   8,
+   0,
+   "STRING"
+  ],
+  [
+   6,
+   2,
+   0,
+   38,
+   0,
+   "IMAGE"
+  ],
+  [
+   7,
+   39,
+   0,
+   10,
+   0,
+   "IMAGE"
+  ],
+  [
+   8,
+   5,
+   0,
+   40,
+   0,
+   "FLOAT"
+  ],
+  [
+   9,
+   41,
+   0,
+   10,
+   1,
+   "FLOAT"
+  ],
+  [
+   10,
+   10,
+   0,
+   11,
+   0,
+   "IMAGE"
+  ],
+  [
+   11,
+   31,
+   0,
+   42,
+   0,
+   "CLIP"
+  ],
+  [
+   12,
+   43,
+   0,
+   12,
+   0,
+   "CLIP"
+  ],
+  [
+   13,
+   10,
+   0,
+   12,
+   1,
+   "IMAGE"
+  ],
+  [
+   14,
+   32,
+   0,
+   44,
+   0,
+   "VAE"
+  ],
+  [
+   15,
+   45,
+   0,
+   12,
+   3,
+   "VAE"
+  ],
+  [
+   16,
+   7,
+   0,
+   46,
+   0,
+   "STRING"
+  ],
+  [
+   17,
+   47,
+   0,
+   12,
+   4,
+   "STRING"
+  ],
+  [
+   18,
+   12,
+   0,
+   13,
+   0,
+   "CONDITIONING"
+  ],
+  [
+   19,
+   30,
+   0,
+   48,
+   0,
+   "MODEL"
+  ],
+  [
+   20,
+   49,
+   0,
+   15,
+   0,
+   "MODEL"
+  ],
+  [
+   21,
+   11,
+   0,
+   14,
+   0,
+   "INT"
+  ],
+  [
+   22,
+   11,
+   1,
+   14,
+   1,
+   "INT"
+  ],
+  [
+   23,
+   11,
+   0,
+   15,
+   1,
+   "INT"
+  ],
+  [
+   24,
+   11,
+   1,
+   15,
+   2,
+   "INT"
+  ],
+  [
+   25,
+   50,
+   0,
+   14,
+   2,
+   "INT"
+  ],
+  [
+   26,
+   15,
+   0,
+   16,
+   0,
+   "MODEL"
+  ],
+  [
+   27,
+   12,
+   0,
+   16,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   28,
+   13,
+   0,
+   16,
+   2,
+   "CONDITIONING"
+  ],
+  [
+   29,
+   14,
+   0,
+   16,
+   3,
+   "LATENT"
+  ],
+  [
+   30,
+   6,
+   0,
+   51,
+   0,
+   "INT"
+  ],
+  [
+   31,
+   52,
+   0,
+   16,
+   4,
+   "INT"
+  ],
+  [
+   32,
+   16,
+   0,
+   53,
+   0,
+   "LATENT"
+  ],
+  [
+   33,
+   54,
+   0,
+   18,
+   0,
+   "LATENT"
+  ],
+  [
+   34,
+   18,
+   0,
+   19,
+   0,
+   "LATENT"
+  ],
+  [
+   35,
+   55,
+   0,
+   19,
+   1,
+   "VAE"
+  ],
+  [
+   36,
+   19,
+   0,
+   20,
+   0,
+   "IMAGE"
+  ],
+  [
+   37,
+   19,
+   0,
+   21,
+   0,
+   "IMAGE"
+  ],
+  [
+   38,
+   56,
+   0,
+   21,
+   1,
+   "INT"
+  ],
+  [
+   39,
+   21,
+   0,
+   22,
+   0,
+   "IMAGE"
+  ],
+  [
+   40,
+   22,
+   0,
+   23,
+   0,
+   "IMAGE"
+  ],
+  [
+   41,
+   10,
+   0,
+   57,
+   0,
+   "IMAGE"
+  ],
+  [
+   42,
+   58,
+   0,
+   25,
+   0,
+   "IMAGE"
+  ],
+  [
+   43,
+   20,
+   0,
+   59,
+   0,
+   "IMAGE"
+  ],
+  [
+   44,
+   60,
+   0,
+   25,
+   1,
+   "IMAGE"
+  ],
+  [
+   45,
+   21,
+   0,
+   61,
+   0,
+   "IMAGE"
+  ],
+  [
+   46,
+   62,
+   0,
+   26,
+   0,
+   "IMAGE"
+  ],
+  [
+   47,
+   23,
+   0,
+   63,
+   0,
+   "LAYERS"
+  ],
+  [
+   48,
+   64,
+   0,
+   27,
+   0,
+   "LAYERS"
+  ],
+  [
+   49,
+   65,
+   0,
+   28,
+   0,
+   "IMAGE"
+  ],
+  [
+   50,
+   26,
+   0,
+   66,
+   0,
+   "IMAGE"
+  ],
+  [
+   51,
+   67,
+   0,
+   33,
+   0,
+   "IMAGE"
+  ]
+ ],
+ "groups": [
+  {
+   "id": 1,
+   "title": "Load the models",
+   "bounding": [
+    0,
+    -90,
+    918,
+    1820
+   ],
+   "color": "#535",
+   "font_size": 24,
+   "flags": {}
+  },
+  {
+   "id": 2,
+   "title": "Control and Logic",
+   "bounding": [
+    980,
+    -90,
+    918,
+    1820
+   ],
+   "color": "#444",
+   "font_size": 24,
+   "flags": {}
+  },
+  {
+   "id": 3,
+   "title": "Write the brief",
+   "bounding": [
+    1960,
+    -90,
+    1218,
+    1820
+   ],
+   "color": "#88A",
+   "font_size": 24,
+   "flags": {}
+  },
+  {
+   "id": 4,
+   "title": "Split into layers",
+   "bounding": [
+    3240,
+    -90,
+    2436,
+    1820
+   ],
+   "color": "#88A",
+   "font_size": 24,
+   "flags": {}
+  },
+  {
+   "id": 5,
+   "title": "Separate the frames",
+   "bounding": [
+    5738,
+    -90,
+    1218,
+    1820
+   ],
+   "color": "#88A",
+   "font_size": 24,
+   "flags": {}
+  },
+  {
+   "id": 6,
+   "title": "Your layers",
+   "bounding": [
+    7018,
+    -90,
+    2810,
+    1820
+   ],
+   "color": "#b58b2a",
+   "font_size": 24,
+   "flags": {}
+  },
+  {
+   "id": 7,
+   "title": "Save Image",
+   "bounding": [
+    9890,
+    -90,
+    1828,
+    1820
+   ],
+   "color": "#b58b2a",
+   "font_size": 24,
+   "flags": {}
+  }
+ ],
+ "config": {},
+ "extra": {
+  "ds": {
+   "scale": 0.55,
+   "offset": [
+    700,
+    120
+   ]
+  }
+ },
+ "version": 0.4
+}

@@ -96,6 +96,7 @@ def segment_body(g, x, y, gets):
     det = g.node("SAM3_Detect", (x, y + 140), (380, 160), [("threshold", 0.5), ("refine_iterations", 2), ("individual_masks", False)], what="finds it: the mask")
     as_img = g.node("MaskToImage", (x, y + 340), (380, 50), [], what="mask → image")
     cut = g.node("JoinImageWithAlpha", (x, y + 430), (380, 70), [], what="cut-out (alpha = mask)")
+    inv = g.node("InvertMask", (x, y + 620), (380, 60), [], what="flip it (Join Image with Alpha expects it flipped)")
     png = save_png(g, (x + 420, y), "mask_sam3", title="mask_sam3.png")
     cpng = save_png(g, (x + 420, y + 380), "cutout_sam3", title="cutout_sam3.png (RGBA)")
     g.link(gets["SAM_CLIP"], 0, txt, "clip")
@@ -107,9 +108,10 @@ def segment_body(g, x, y, gets):
     g.link(det, 0, as_img, "mask")
     g.link(as_img, 0, png, "images")
     g.link(gets["IMAGE"], 0, cut, "image")
-    g.link(det, 0, cut, "alpha")
+    g.link(det, 0, inv, "mask")
+    g.link(inv, 0, cut, "alpha")
     g.link(cut, 0, cpng, "images")
-    return [txt, det, as_img, cut, png, cpng, g.set_("MASK_IMAGE", as_img, 0, (x, y + 540))]
+    return [txt, det, as_img, cut, inv, png, cpng, g.set_("MASK_IMAGE", as_img, 0, (x, y + 540))]
 
 
 def marigold_body(g, x, y, gets):

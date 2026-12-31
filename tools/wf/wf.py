@@ -40,7 +40,8 @@ class Graph:
     def node(self, type_, pos, size, widgets=(), title=None, style=None, models=None, sockets=None, collapsed=False, mode=0,
              what=None, key=None):
         """widgets: [(name, value)] in widget order; control_after_generate entries are UI-only.
-        mode 2 = muted (shown, not run: left out of the API prompt).
+        mode 2 = muted (shown, not run: left out of the API prompt), 4 = bypassed (what goes in comes out; the caller points
+        g.named at the node before it).
         what: titles the node `<ComfyUI's name> - <what>`. key: the control's name for `make try SET='KEY=value'`."""
         info = OBJECT_INFO.get(type_)
         # model files live in family subfolders (families.py): the loader widget and the download entry say where
@@ -66,7 +67,7 @@ class Graph:
         if models:
             n["properties"]["models"] = models
         # socket (non-widget) inputs, in definition order; widget inputs are added when linked.
-        # LOAD_3D (the 3D viewer in Save/Preview 3D) is a widget the frontend draws, not a socket
+        # LOAD_3D (the 3D viewer in Save/Preview 3D) and BOUNDING_BOXES (the box editor) are widgets the frontend draws, not sockets
         if sockets is not None:
             n["inputs"] = [dict(s, link=None) for s in sockets]
         elif info:
@@ -74,7 +75,7 @@ class Graph:
                 for name, spec in info["input"].get(section, {}).items():
                     t = spec[0]
                     opts = spec[1] if len(spec) > 1 and isinstance(spec[1], dict) else {}
-                    if (isinstance(t, str) and t not in ("INT", "FLOAT", "STRING", "BOOLEAN", "COMBO", "LOAD_3D") and not t.startswith("COMFY_DYNAMICCOMBO")
+                    if (isinstance(t, str) and t not in ("INT", "FLOAT", "STRING", "BOOLEAN", "COMBO", "LOAD_3D", "BOUNDING_BOXES", "COLOR") and not t.startswith("COMFY_DYNAMICCOMBO")
                             and not (opts.get("socketless") and not opts.get("forceInput"))) or (isinstance(t, str) and opts.get("forceInput")):
                         s = {"name": name, "type": "*" if t.startswith("COMFY_MATCHTYPE") else t, "link": None}
                         if section == "optional":
@@ -87,7 +88,8 @@ class Graph:
             n["properties"]["tp_key"] = key
         self.nodes.append(n)
         if type_ not in ("MarkdownNote", "SetNode", "GetNode") and mode == 0:
-            self.api[str(nid)] = {"class_type": type_, "inputs": {k: v for k, v in widgets if k != "control_after_generate"},
+            self.api[str(nid)] = {"class_type": type_, "inputs": {k: {"__value__": v} if isinstance(v, list) else v  # a bare list would read as a link
+                                                                    for k, v in widgets if k != "control_after_generate"},
                                   "_meta": {"title": title or type_}}
             if key:
                 self.api[str(nid)]["_meta"]["key"] = key

@@ -1,8 +1,8 @@
 {
  "id": "586c2f0b-a6dc-587b-b173-a90f1d5f00b4",
  "revision": 0,
- "last_node_id": 333,
- "last_link_id": 356,
+ "last_node_id": 321,
+ "last_link_id": 344,
  "nodes": [
   {
    "id": 1,
@@ -1408,7 +1408,7 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "**VIDEO SIZE**: the square the model animates (640 = 0.4 MP, a multiple of 32). **ROOM**: space around the character (1.4; 1.7 for big swings, so nothing leaves the frame).\n\n**EVERY NTH**: keep every Nth frame. 3 = 8 fps, 2 = 12 fps (smoother, more frames).\n\n**SPRITE SIZE**: each frame's size in the sheet. **COLUMNS**: frames per row.\n\n**PIXEL ART** on: hard edges, a 1-pixel outline and **COLOURS** colours, one palette for every frame. Use SPRITE SIZE **32** or **64**, ROOM **1.2** (so the character fills the tile) and EVERY NTH **6** (4 fps: pixel animations have few frames). **32 works; 16 is only a coloured blob**, a start for clean-up by hand (Aseprite)."
+    "**VIDEO SIZE**: the square the model animates (640 = 0.4 MP, a multiple of 32). **ROOM**: space around the character (1.4; 1.7 for big swings, so nothing leaves the frame).\n\n**EVERY NTH**: keep every Nth frame. 3 = 8 fps, 2 = 12 fps (smoother, more frames).\n\n**SPRITE SIZE**: each frame's size in the sheet. **COLUMNS**: frames per row.\n\n**PIXEL ART** on: hard edges, a 1-pixel outline and **COLOURS** colours, one palette for every frame (*GridLock*), plus game files in `output/sprites/base_pixel/`: indexed PNGs, a **.gpl palette** and an **Aseprite sheet** (zip with JSON). Use SPRITE SIZE **32** or **64**, ROOM **1.2** (so the character fills the tile) and EVERY NTH **6** (4 fps: pixel animations have few frames). **32 works; 16 is only a coloured blob**, a start for clean-up by hand (Aseprite)."
    ],
    "title": "Frame and sprites",
    "color": "#432",
@@ -10721,8 +10721,8 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      264,
-      287
+      254,
+      280
      ]
     }
    ],
@@ -10759,8 +10759,8 @@
      "name": "MASK",
      "type": "MASK",
      "links": [
-      255,
-      288
+      253,
+      281
      ]
     }
    ],
@@ -10797,8 +10797,8 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      314,
-      337
+      299,
+      325
      ]
     }
    ],
@@ -10835,8 +10835,8 @@
      "name": "MASK",
      "type": "MASK",
      "links": [
-      305,
-      338
+      298,
+      326
      ]
     }
    ],
@@ -10873,18 +10873,14 @@
      "name": "INT",
      "type": "INT",
      "links": [
-      267,
-      268,
-      269,
-      270,
-      291,
-      292,
+      262,
+      272,
+      284,
+      285,
+      307,
       317,
-      318,
-      319,
-      320,
-      341,
-      342
+      329,
+      330
      ]
     }
    ],
@@ -10921,8 +10917,8 @@
      "name": "INT",
      "type": "INT",
      "links": [
-      297,
-      347
+      290,
+      335
      ]
     }
    ],
@@ -10996,7 +10992,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      355
+      343
      ]
     }
    ],
@@ -11033,8 +11029,18 @@
      "name": "BOOLEAN",
      "type": "BOOLEAN",
      "links": [
-      295,
-      345
+      258,
+      259,
+      277,
+      278,
+      279,
+      288,
+      303,
+      304,
+      322,
+      323,
+      324,
+      333
      ]
     }
    ],
@@ -11071,8 +11077,9 @@
      "name": "INT",
      "type": "INT",
      "links": [
-      275,
-      325
+      252,
+      263,
+      308
      ]
     }
    ],
@@ -11109,10 +11116,7 @@
      "name": "INT",
      "type": "INT",
      "links": [
-      251,
-      252,
-      253,
-      254
+      251
      ]
     }
    ],
@@ -11161,8 +11165,8 @@
      "name": "FLOAT",
      "type": "FLOAT",
      "links": [
-      301,
-      351
+      294,
+      339
      ]
     },
     {
@@ -11205,7 +11209,7 @@
      "type": "FLOAT,INT,BOOLEAN",
      "shape": 7,
      "label": "a",
-     "link": 251
+     "link": 252
     },
     {
      "name": "values.b",
@@ -11218,15 +11222,15 @@
     {
      "name": "FLOAT",
      "type": "FLOAT",
-     "links": [
-      277,
-      327
-     ]
+     "links": null
     },
     {
      "name": "INT",
      "type": "INT",
-     "links": null
+     "links": [
+      273,
+      318
+     ]
     },
     {
      "name": "BOOL",
@@ -11239,16 +11243,16 @@
     "cnr_id": "comfy-core"
    },
    "widgets_values": [
-    "max(1, (64 + a - 1) // a)"
+    "a + 1"
    ],
-   "title": "Math Expression - blow-up for the splitter"
+   "title": "Math Expression - COLOURS + the black outline"
   },
   {
    "id": 260,
    "type": "ComfyMathExpression",
    "pos": [
     16783,
-    819
+    1209
    ],
    "size": [
     360,
@@ -11263,7 +11267,7 @@
      "type": "FLOAT,INT,BOOLEAN",
      "shape": 7,
      "label": "a",
-     "link": 252
+     "link": 251
     },
     {
      "name": "values.b",
@@ -11277,126 +11281,8 @@
      "name": "FLOAT",
      "type": "FLOAT",
      "links": [
-      283,
-      333
-     ]
-    },
-    {
-     "name": "INT",
-     "type": "INT",
-     "links": null
-    },
-    {
-     "name": "BOOL",
-     "type": "BOOLEAN",
-     "links": null
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "ComfyMathExpression",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    "1 / max(1, (64 + a - 1) // a)"
-   ],
-   "title": "Math Expression - and back"
-  },
-  {
-   "id": 261,
-   "type": "ComfyMathExpression",
-   "pos": [
-    16783,
-    1014
-   ],
-   "size": [
-    360,
-    110
-   ],
-   "flags": {},
-   "order": 261,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "values.a",
-     "type": "FLOAT,INT,BOOLEAN",
-     "shape": 7,
-     "label": "a",
-     "link": 253
-    },
-    {
-     "name": "values.b",
-     "type": "FLOAT,INT,BOOLEAN",
-     "label": "b",
-     "link": null
-    }
-   ],
-   "outputs": [
-    {
-     "name": "FLOAT",
-     "type": "FLOAT",
-     "links": null
-    },
-    {
-     "name": "INT",
-     "type": "INT",
-     "links": [
-      279,
-      280,
-      329,
-      330
-     ]
-    },
-    {
-     "name": "BOOL",
-     "type": "BOOLEAN",
-     "links": null
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "ComfyMathExpression",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    "a * max(1, (64 + a - 1) // a)"
-   ],
-   "title": "Math Expression - one frame, blown up"
-  },
-  {
-   "id": 262,
-   "type": "ComfyMathExpression",
-   "pos": [
-    16783,
-    1209
-   ],
-   "size": [
-    360,
-    110
-   ],
-   "flags": {},
-   "order": 262,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "values.a",
-     "type": "FLOAT,INT,BOOLEAN",
-     "shape": 7,
-     "label": "a",
-     "link": 254
-    },
-    {
-     "name": "values.b",
-     "type": "FLOAT,INT,BOOLEAN",
-     "label": "b",
-     "link": null
-    }
-   ],
-   "outputs": [
-    {
-     "name": "FLOAT",
-     "type": "FLOAT",
-     "links": [
-      303,
-      353
+      296,
+      341
      ]
     },
     {
@@ -11420,11 +11306,82 @@
    "title": "Math Expression - preview zoom (whole steps)"
   },
   {
-   "id": 263,
-   "type": "MaskToImage",
+   "id": 261,
+   "type": "EmptyImage",
    "pos": [
     17303,
     429
+   ],
+   "size": [
+    380,
+    130
+   ],
+   "flags": {},
+   "order": 261,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      255
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "EmptyImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    8,
+    8,
+    1,
+    0
+   ],
+   "title": "Empty Image - PIXEL ART off: an 8 px placeholder"
+  },
+  {
+   "id": 262,
+   "type": "SolidMask",
+   "pos": [
+    17303,
+    650
+   ],
+   "size": [
+    380,
+    100
+   ],
+   "flags": {},
+   "order": 262,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": [
+      257
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SolidMask",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    0.0,
+    8,
+    8
+   ],
+   "title": "Create Solid Mask - its mask"
+  },
+  {
+   "id": 263,
+   "type": "InvertMask",
+   "pos": [
+    17303,
+    832
    ],
    "size": [
     380,
@@ -11437,172 +11394,235 @@
     {
      "name": "mask",
      "type": "MASK",
-     "link": 255
+     "link": 253
     }
    ],
    "outputs": [
     {
-     "name": "IMAGE",
-     "type": "IMAGE",
+     "name": "MASK",
+     "type": "MASK",
      "links": [
       256
      ]
     }
    ],
    "properties": {
-    "Node name for S&R": "MaskToImage",
+    "Node name for S&R": "InvertMask",
     "cnr_id": "comfy-core"
    },
    "widgets_values": [],
-   "title": "Convert Mask to Image - pixel art: the alpha as a picture"
+   "title": "Invert Mask - GridLock wants 1 = transparent"
   },
   {
    "id": 264,
-   "type": "ImageScale",
+   "type": "ComfySwitchNode",
    "pos": [
     17303,
-    559
+    962
    ],
    "size": [
     380,
-    160
+    100
    ],
    "flags": {},
    "order": 264,
    "mode": 0,
    "inputs": [
     {
-     "name": "image",
-     "type": "IMAGE",
-     "link": 256
+     "name": "on_false",
+     "type": "*",
+     "link": 255,
+     "shape": 7
     },
     {
-     "name": "width",
-     "type": "INT",
-     "widget": {
-      "name": "width"
-     },
-     "link": 267
+     "name": "on_true",
+     "type": "*",
+     "link": 254,
+     "shape": 7
     },
     {
-     "name": "height",
-     "type": "INT",
+     "name": "switch",
+     "type": "BOOLEAN",
      "widget": {
-      "name": "height"
+      "name": "switch"
      },
-     "link": 268
+     "link": 258
     }
    ],
    "outputs": [
     {
-     "name": "IMAGE",
-     "type": "IMAGE",
+     "name": "output",
+     "type": "*",
      "links": [
-      257
+      260
      ]
     }
    ],
    "properties": {
-    "Node name for S&R": "ImageScale",
+    "Node name for S&R": "ComfySwitchNode",
     "cnr_id": "comfy-core"
    },
    "widgets_values": [
-    "area",
-    32,
-    32,
-    "disabled"
+    false
    ],
-   "title": "Upscale Image - to SPRITE SIZE"
+   "title": "If/Else Switch - PIXEL ART? the frames : the placeholder"
   },
   {
    "id": 265,
-   "type": "ImageToMask",
+   "type": "ComfySwitchNode",
    "pos": [
     17303,
-    819
+    1144
    ],
    "size": [
     380,
-    90
+    100
    ],
    "flags": {},
    "order": 265,
    "mode": 0,
    "inputs": [
     {
-     "name": "image",
-     "type": "IMAGE",
-     "link": 257
+     "name": "on_false",
+     "type": "*",
+     "link": 257,
+     "shape": 7
+    },
+    {
+     "name": "on_true",
+     "type": "*",
+     "link": 256,
+     "shape": 7
+    },
+    {
+     "name": "switch",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "switch"
+     },
+     "link": 259
     }
    ],
    "outputs": [
     {
-     "name": "MASK",
-     "type": "MASK",
+     "name": "output",
+     "type": "*",
      "links": [
-      258
+      261
      ]
     }
    ],
    "properties": {
-    "Node name for S&R": "ImageToMask",
+    "Node name for S&R": "ComfySwitchNode",
     "cnr_id": "comfy-core"
    },
    "widgets_values": [
-    "red"
+    false
    ],
-   "title": "Convert Image to Mask - back to a mask"
+   "title": "If/Else Switch - PIXEL ART? their alpha : the placeholder's"
   },
   {
    "id": 266,
-   "type": "ThresholdMask",
+   "type": "GridLockNormalize",
    "pos": [
-    17303,
-    988
+    17849,
+    429
    ],
    "size": [
     380,
-    90
+    560
    ],
    "flags": {},
    "order": 266,
    "mode": 0,
    "inputs": [
     {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 260
+    },
+    {
      "name": "mask",
      "type": "MASK",
-     "link": 258
+     "link": 261,
+     "shape": 7
+    },
+    {
+     "name": "pixelize_size",
+     "type": "INT",
+     "widget": {
+      "name": "pixelize_size"
+     },
+     "link": 262
+    },
+    {
+     "name": "max_colors",
+     "type": "INT",
+     "widget": {
+      "name": "max_colors"
+     },
+     "link": 263
     }
    ],
    "outputs": [
     {
-     "name": "MASK",
+     "name": "image",
+     "type": "IMAGE",
+     "links": [
+      267
+     ]
+    },
+    {
+     "name": "mask",
      "type": "MASK",
      "links": [
-      259,
-      261
+      264
      ]
+    },
+    {
+     "name": "gridlock_bundle",
+     "type": "GRIDLOCK_BUNDLE",
+     "links": null
+    },
+    {
+     "name": "info_json",
+     "type": "STRING",
+     "links": null
     }
    ],
    "properties": {
-    "Node name for S&R": "ThresholdMask",
+    "Node name for S&R": "GridLockNormalize",
     "cnr_id": "comfy-core"
    },
    "widgets_values": [
-    0.45
+    "pixelize",
+    32,
+    16,
+    "off",
+    0.0,
+    true,
+    "corner",
+    0.06,
+    false,
+    false,
+    0,
+    "isolated",
+    4,
+    false,
+    115
    ],
-   "title": "Threshold Mask - hard edge: a pixel is in or out"
+   "title": "GridLock Normalize - GridLock: shrinks to SPRITE SIZE, COLOURS colours, one palette for all frames"
   },
   {
    "id": 267,
-   "type": "GrowMask",
+   "type": "InvertMask",
    "pos": [
-    17303,
-    1157
+    18395,
+    429
    ],
    "size": [
     380,
-    100
+    60
    ],
    "flags": {},
    "order": 267,
@@ -11611,7 +11631,7 @@
     {
      "name": "mask",
      "type": "MASK",
-     "link": 259
+     "link": 264
     }
    ],
    "outputs": [
@@ -11619,8 +11639,45 @@
      "name": "MASK",
      "type": "MASK",
      "links": [
-      260,
-      284
+      265,
+      266
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "InvertMask",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Invert Mask - the shape (1 = in)"
+  },
+  {
+   "id": 268,
+   "type": "GrowMask",
+   "pos": [
+    18395,
+    559
+   ],
+   "size": [
+    380,
+    100
+   ],
+   "flags": {},
+   "order": 268,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "mask",
+     "type": "MASK",
+     "link": 265
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": [
+      269
      ]
     }
    ],
@@ -11635,57 +11692,11 @@
    "title": "Grow Mask - 1 px out: room for the outline"
   },
   {
-   "id": 268,
-   "type": "MaskComposite",
-   "pos": [
-    17849,
-    429
-   ],
-   "size": [
-    380,
-    170
-   ],
-   "flags": {},
-   "order": 268,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "destination",
-     "type": "MASK",
-     "link": 260
-    },
-    {
-     "name": "source",
-     "type": "MASK",
-     "link": 261
-    }
-   ],
-   "outputs": [
-    {
-     "name": "MASK",
-     "type": "MASK",
-     "links": [
-      262
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "MaskComposite",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    0,
-    0,
-    "subtract"
-   ],
-   "title": "Combine Masks - the outline ring"
-  },
-  {
    "id": 269,
-   "type": "InvertMask",
+   "type": "MaskToImage",
    "pos": [
-    17849,
-    702
+    18395,
+    741
    ],
    "size": [
     380,
@@ -11698,143 +11709,6 @@
     {
      "name": "mask",
      "type": "MASK",
-     "link": 262
-    }
-   ],
-   "outputs": [
-    {
-     "name": "MASK",
-     "type": "MASK",
-     "links": [
-      263
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "InvertMask",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [],
-   "title": "Invert Mask - everything but the ring"
-  },
-  {
-   "id": 270,
-   "type": "MaskToImage",
-   "pos": [
-    17849,
-    832
-   ],
-   "size": [
-    380,
-    60
-   ],
-   "flags": {},
-   "order": 270,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "mask",
-     "type": "MASK",
-     "link": 263
-    }
-   ],
-   "outputs": [
-    {
-     "name": "IMAGE",
-     "type": "IMAGE",
-     "links": [
-      266
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "MaskToImage",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [],
-   "title": "Convert Mask to Image - as a picture"
-  },
-  {
-   "id": 271,
-   "type": "ImageScale",
-   "pos": [
-    17849,
-    962
-   ],
-   "size": [
-    380,
-    160
-   ],
-   "flags": {},
-   "order": 271,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "image",
-     "type": "IMAGE",
-     "link": 264
-    },
-    {
-     "name": "width",
-     "type": "INT",
-     "widget": {
-      "name": "width"
-     },
-     "link": 269
-    },
-    {
-     "name": "height",
-     "type": "INT",
-     "widget": {
-      "name": "height"
-     },
-     "link": 270
-    }
-   ],
-   "outputs": [
-    {
-     "name": "IMAGE",
-     "type": "IMAGE",
-     "links": [
-      265
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "ImageScale",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    "area",
-    32,
-    32,
-    "disabled"
-   ],
-   "title": "Upscale Image - the colours to SPRITE SIZE"
-  },
-  {
-   "id": 272,
-   "type": "ImageBlend",
-   "pos": [
-    17849,
-    1222
-   ],
-   "size": [
-    380,
-    130
-   ],
-   "flags": {},
-   "order": 272,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "image1",
-     "type": "IMAGE",
-     "link": 265
-    },
-    {
-     "name": "image2",
-     "type": "IMAGE",
      "link": 266
     }
    ],
@@ -11843,8 +11717,49 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      271,
-      272
+      268
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "MaskToImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Convert Mask to Image - the shape as a picture"
+  },
+  {
+   "id": 270,
+   "type": "ImageBlend",
+   "pos": [
+    18395,
+    871
+   ],
+   "size": [
+    380,
+    130
+   ],
+   "flags": {},
+   "order": 270,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image1",
+     "type": "IMAGE",
+     "link": 267
+    },
+    {
+     "name": "image2",
+     "type": "IMAGE",
+     "link": 268
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      270
      ]
     }
    ],
@@ -11856,363 +11771,27 @@
     1.0,
     "multiply"
    ],
-   "title": "Blend Images - the ring goes black: the outline"
+   "title": "Blend Images - black outside the shape: the outline"
   },
   {
-   "id": 273,
-   "type": "GetImageSize",
-   "pos": [
-    18395,
-    429
-   ],
-   "size": [
-    380,
-    120
-   ],
-   "flags": {},
-   "order": 273,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "image",
-     "type": "IMAGE",
-     "link": 271
-    }
-   ],
-   "outputs": [
-    {
-     "name": "width",
-     "type": "INT",
-     "links": null
-    },
-    {
-     "name": "height",
-     "type": "INT",
-     "links": null
-    },
-    {
-     "name": "batch_size",
-     "type": "INT",
-     "links": [
-      273
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "GetImageSize",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [],
-   "title": "Get Image Size - how many frames"
-  },
-  {
-   "id": 274,
-   "type": "ImageConcatFromBatch",
-   "pos": [
-    18395,
-    637
-   ],
-   "size": [
-    380,
-    140
-   ],
-   "flags": {},
-   "order": 274,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "images",
-     "type": "IMAGE",
-     "link": 272
-    },
-    {
-     "name": "num_columns",
-     "type": "INT",
-     "widget": {
-      "name": "num_columns"
-     },
-     "link": 273
-    }
-   ],
-   "outputs": [
-    {
-     "name": "IMAGE",
-     "type": "IMAGE",
-     "links": [
-      274
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "ImageConcatFromBatch",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    24,
-    false,
-    32768
-   ],
-   "title": "Image Concatenate From Batch - all frames in one row"
-  },
-  {
-   "id": 275,
-   "type": "ImageQuantize",
-   "pos": [
-    18395,
-    871
-   ],
-   "size": [
-    380,
-    110
-   ],
-   "flags": {},
-   "order": 275,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "image",
-     "type": "IMAGE",
-     "link": 274
-    },
-    {
-     "name": "colors",
-     "type": "INT",
-     "widget": {
-      "name": "colors"
-     },
-     "link": 275
-    }
-   ],
-   "outputs": [
-    {
-     "name": "IMAGE",
-     "type": "IMAGE",
-     "links": [
-      276
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "ImageQuantize",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    16,
-    "none"
-   ],
-   "title": "Quantize Image - COLOURS: one palette for the whole strip"
-  },
-  {
-   "id": 276,
-   "type": "ImageScaleBy",
-   "pos": [
-    18395,
-    1066
-   ],
-   "size": [
-    380,
-    110
-   ],
-   "flags": {},
-   "order": 276,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "image",
-     "type": "IMAGE",
-     "link": 276
-    },
-    {
-     "name": "scale_by",
-     "type": "FLOAT",
-     "widget": {
-      "name": "scale_by"
-     },
-     "link": 277
-    }
-   ],
-   "outputs": [
-    {
-     "name": "IMAGE",
-     "type": "IMAGE",
-     "links": [
-      278
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "ImageScaleBy",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    "nearest-exact",
-    2.0
-   ],
-   "title": "Upscale Image By - blown up (the splitter wants 64 px+)"
-  },
-  {
-   "id": 277,
-   "type": "SplitImageToTileList",
-   "pos": [
-    18395,
-    1261
-   ],
-   "size": [
-    380,
-    140
-   ],
-   "flags": {},
-   "order": 277,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "image",
-     "type": "IMAGE",
-     "link": 278
-    },
-    {
-     "name": "tile_width",
-     "type": "INT",
-     "widget": {
-      "name": "tile_width"
-     },
-     "link": 279
-    },
-    {
-     "name": "tile_height",
-     "type": "INT",
-     "widget": {
-      "name": "tile_height"
-     },
-     "link": 280
-    }
-   ],
-   "outputs": [
-    {
-     "name": "IMAGE",
-     "type": "IMAGE",
-     "links": [
-      281
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "SplitImageToTileList",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    64,
-    64,
-    0
-   ],
-   "title": "Split Image into List of Tiles - cut into the frames"
-  },
-  {
-   "id": 278,
-   "type": "RebatchImages",
-   "pos": [
-    18941,
-    429
-   ],
-   "size": [
-    380,
-    90
-   ],
-   "flags": {},
-   "order": 278,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "images",
-     "type": "IMAGE",
-     "link": 281
-    }
-   ],
-   "outputs": [
-    {
-     "name": "IMAGE",
-     "type": "IMAGE",
-     "links": [
-      282
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "RebatchImages",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    4096
-   ],
-   "title": "Rebatch Images - back into one batch"
-  },
-  {
-   "id": 279,
-   "type": "ImageScaleBy",
-   "pos": [
-    18941,
-    598
-   ],
-   "size": [
-    380,
-    110
-   ],
-   "flags": {},
-   "order": 279,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "image",
-     "type": "IMAGE",
-     "link": 282
-    },
-    {
-     "name": "scale_by",
-     "type": "FLOAT",
-     "widget": {
-      "name": "scale_by"
-     },
-     "link": 283
-    }
-   ],
-   "outputs": [
-    {
-     "name": "IMAGE",
-     "type": "IMAGE",
-     "links": [
-      285
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "ImageScaleBy",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    "nearest-exact",
-    0.5
-   ],
-   "title": "Upscale Image By - back to SPRITE SIZE, pixel for pixel"
-  },
-  {
-   "id": 280,
+   "id": 271,
    "type": "InvertMask",
    "pos": [
-    18941,
-    793
+    18395,
+    1092
    ],
    "size": [
     380,
     60
    ],
    "flags": {},
-   "order": 280,
+   "order": 271,
    "mode": 0,
    "inputs": [
     {
      "name": "mask",
      "type": "MASK",
-     "link": 284
+     "link": 269
     }
    ],
    "outputs": [
@@ -12220,7 +11799,7 @@
      "name": "MASK",
      "type": "MASK",
      "links": [
-      286
+      271
      ]
     }
    ],
@@ -12229,32 +11808,126 @@
     "cnr_id": "comfy-core"
    },
    "widgets_values": [],
-   "title": "Invert Mask - Join wants 1 = transparent"
+   "title": "Invert Mask - shape + outline, 1 = transparent"
   },
   {
-   "id": 281,
+   "id": 272,
+   "type": "GridLockNormalize",
+   "pos": [
+    18941,
+    429
+   ],
+   "size": [
+    380,
+    560
+   ],
+   "flags": {},
+   "order": 272,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 270
+    },
+    {
+     "name": "mask",
+     "type": "MASK",
+     "link": 271,
+     "shape": 7
+    },
+    {
+     "name": "pixelize_size",
+     "type": "INT",
+     "widget": {
+      "name": "pixelize_size"
+     },
+     "link": 272
+    },
+    {
+     "name": "max_colors",
+     "type": "INT",
+     "widget": {
+      "name": "max_colors"
+     },
+     "link": 273
+    }
+   ],
+   "outputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "links": [
+      274
+     ]
+    },
+    {
+     "name": "mask",
+     "type": "MASK",
+     "links": [
+      275
+     ]
+    },
+    {
+     "name": "gridlock_bundle",
+     "type": "GRIDLOCK_BUNDLE",
+     "links": [
+      276
+     ]
+    },
+    {
+     "name": "info_json",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GridLockNormalize",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "snap",
+    32,
+    16,
+    "off",
+    1.0,
+    true,
+    "corner",
+    0.06,
+    false,
+    false,
+    0,
+    "isolated",
+    4,
+    false,
+    115
+   ],
+   "title": "GridLock Normalize - GridLock again, pixel for pixel (snap, pitch 1): the outlined frames re-indexed for the export"
+  },
+  {
+   "id": 273,
    "type": "JoinImageWithAlpha",
    "pos": [
     18941,
-    923
+    1209
    ],
    "size": [
     380,
     80
    ],
    "flags": {},
-   "order": 281,
+   "order": 273,
    "mode": 0,
    "inputs": [
     {
      "name": "image",
      "type": "IMAGE",
-     "link": 285
+     "link": 274
     },
     {
      "name": "alpha",
      "type": "MASK",
-     "link": 286
+     "link": 275
     }
    ],
    "outputs": [
@@ -12262,7 +11935,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      293
+      286
      ]
     }
    ],
@@ -12274,30 +11947,30 @@
    "title": "Join Image with Alpha - pixel art RGBA"
   },
   {
-   "id": 282,
+   "id": 274,
    "type": "ComfySwitchNode",
    "pos": [
     18941,
-    1079
+    1365
    ],
    "size": [
     380,
     100
    ],
    "flags": {},
-   "order": 282,
+   "order": 274,
    "mode": 0,
    "inputs": [
     {
      "name": "on_false",
      "type": "*",
-     "link": 294,
+     "link": 287,
      "shape": 7
     },
     {
      "name": "on_true",
      "type": "*",
-     "link": 293,
+     "link": 286,
      "shape": 7
     },
     {
@@ -12306,7 +11979,7 @@
      "widget": {
       "name": "switch"
      },
-     "link": 295
+     "link": 288
     }
    ],
    "outputs": [
@@ -12314,9 +11987,9 @@
      "name": "output",
      "type": "*",
      "links": [
-      296,
-      299,
-      300
+      289,
+      292,
+      293
      ]
     }
    ],
@@ -12330,7 +12003,71 @@
    "title": "If/Else Switch - PIXEL ART on: these frames"
   },
   {
-   "id": 283,
+   "id": 275,
+   "type": "GridLockSaveAssets",
+   "pos": [
+    19487,
+    1209
+   ],
+   "size": [
+    380,
+    300
+   ],
+   "flags": {},
+   "order": 275,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "gridlock_bundle",
+     "type": "GRIDLOCK_BUNDLE",
+     "link": 276
+    },
+    {
+     "name": "export_png",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "export_png"
+     },
+     "link": 277
+    },
+    {
+     "name": "export_gpl",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "export_gpl"
+     },
+     "link": 278
+    },
+    {
+     "name": "export_sheet_zip",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "export_sheet_zip"
+     },
+     "link": 279
+    }
+   ],
+   "outputs": [
+    {
+     "name": "saved_paths",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GridLockSaveAssets",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "sprites/base_pixel/base",
+    false,
+    false,
+    false
+   ],
+   "title": "GridLock Save Assets - PIXEL ART on: indexed PNGs, the .gpl palette and an Aseprite sheet (zip)"
+  },
+  {
+   "id": 276,
    "type": "InvertMask",
    "pos": [
     19487,
@@ -12341,13 +12078,13 @@
     60
    ],
    "flags": {},
-   "order": 283,
+   "order": 276,
    "mode": 0,
    "inputs": [
     {
      "name": "mask",
      "type": "MASK",
-     "link": 288
+     "link": 281
     }
    ],
    "outputs": [
@@ -12355,7 +12092,7 @@
      "name": "MASK",
      "type": "MASK",
      "links": [
-      289
+      282
      ]
     }
    ],
@@ -12367,7 +12104,7 @@
    "title": "Invert Mask - Join wants 1 = transparent"
   },
   {
-   "id": 284,
+   "id": 277,
    "type": "JoinImageWithAlpha",
    "pos": [
     20007,
@@ -12378,18 +12115,18 @@
     80
    ],
    "flags": {},
-   "order": 284,
+   "order": 277,
    "mode": 0,
    "inputs": [
     {
      "name": "image",
      "type": "IMAGE",
-     "link": 287
+     "link": 280
     },
     {
      "name": "alpha",
      "type": "MASK",
-     "link": 289
+     "link": 282
     }
    ],
    "outputs": [
@@ -12397,7 +12134,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      290
+      283
      ]
     }
    ],
@@ -12409,7 +12146,7 @@
    "title": "Join Image with Alpha - colour + alpha = RGBA"
   },
   {
-   "id": 285,
+   "id": 278,
    "type": "ImageScale",
    "pos": [
     20007,
@@ -12420,13 +12157,13 @@
     160
    ],
    "flags": {},
-   "order": 285,
+   "order": 278,
    "mode": 0,
    "inputs": [
     {
      "name": "image",
      "type": "IMAGE",
-     "link": 290
+     "link": 283
     },
     {
      "name": "width",
@@ -12434,7 +12171,7 @@
      "widget": {
       "name": "width"
      },
-     "link": 291
+     "link": 284
     },
     {
      "name": "height",
@@ -12442,7 +12179,7 @@
      "widget": {
       "name": "height"
      },
-     "link": 292
+     "link": 285
     }
    ],
    "outputs": [
@@ -12450,7 +12187,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      294
+      287
      ]
     }
    ],
@@ -12467,7 +12204,7 @@
    "title": "Upscale Image - to SPRITE SIZE (smooth)"
   },
   {
-   "id": 286,
+   "id": 279,
    "type": "ImageConcatFromBatch",
    "pos": [
     20007,
@@ -12478,13 +12215,13 @@
     140
    ],
    "flags": {},
-   "order": 286,
+   "order": 279,
    "mode": 0,
    "inputs": [
     {
      "name": "images",
      "type": "IMAGE",
-     "link": 296
+     "link": 289
     },
     {
      "name": "num_columns",
@@ -12492,7 +12229,7 @@
      "widget": {
       "name": "num_columns"
      },
-     "link": 297
+     "link": 290
     }
    ],
    "outputs": [
@@ -12500,8 +12237,8 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      298,
-      302
+      291,
+      295
      ]
     }
    ],
@@ -12517,7 +12254,7 @@
    "title": "Image Concatenate From Batch - lays the frames out in COLUMNS"
   },
   {
-   "id": 287,
+   "id": 280,
    "type": "SaveImage",
    "pos": [
     20527,
@@ -12528,13 +12265,13 @@
     560
    ],
    "flags": {},
-   "order": 287,
+   "order": 280,
    "mode": 0,
    "inputs": [
     {
      "name": "images",
      "type": "IMAGE",
-     "link": 298
+     "link": 291
     }
    ],
    "outputs": [
@@ -12554,7 +12291,7 @@
    "title": "Save Image - the base sheet (PNG with transparency)"
   },
   {
-   "id": 288,
+   "id": 281,
    "type": "SaveImage",
    "pos": [
     20007,
@@ -12565,13 +12302,13 @@
     300
    ],
    "flags": {},
-   "order": 288,
+   "order": 281,
    "mode": 0,
    "inputs": [
     {
      "name": "images",
      "type": "IMAGE",
-     "link": 299
+     "link": 292
     }
    ],
    "outputs": [
@@ -12591,7 +12328,7 @@
    "title": "Save Image - every frame as its own PNG"
   },
   {
-   "id": 289,
+   "id": 282,
    "type": "SaveAnimatedWEBP",
    "pos": [
     21619,
@@ -12602,13 +12339,13 @@
     560
    ],
    "flags": {},
-   "order": 289,
+   "order": 282,
    "mode": 0,
    "inputs": [
     {
      "name": "images",
      "type": "IMAGE",
-     "link": 300
+     "link": 293
     },
     {
      "name": "fps",
@@ -12616,7 +12353,7 @@
      "widget": {
       "name": "fps"
      },
-     "link": 301
+     "link": 294
     }
    ],
    "outputs": [
@@ -12640,7 +12377,7 @@
    "title": "Save Animated WEBP - the loop at sprite speed"
   },
   {
-   "id": 290,
+   "id": 283,
    "type": "ImageScaleBy",
    "pos": [
     22217,
@@ -12651,13 +12388,13 @@
     110
    ],
    "flags": {},
-   "order": 290,
+   "order": 283,
    "mode": 0,
    "inputs": [
     {
      "name": "image",
      "type": "IMAGE",
-     "link": 302
+     "link": 295
     },
     {
      "name": "scale_by",
@@ -12665,7 +12402,7 @@
      "widget": {
       "name": "scale_by"
      },
-     "link": 303
+     "link": 296
     }
    ],
    "outputs": [
@@ -12673,7 +12410,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      304
+      297
      ]
     }
    ],
@@ -12688,7 +12425,7 @@
    "title": "Upscale Image By - small sheets blown up to see the pixels"
   },
   {
-   "id": 291,
+   "id": 284,
    "type": "PreviewImage",
    "pos": [
     22217,
@@ -12699,13 +12436,13 @@
     420
    ],
    "flags": {},
-   "order": 291,
+   "order": 284,
    "mode": 0,
    "inputs": [
     {
      "name": "images",
      "type": "IMAGE",
-     "link": 304
+     "link": 297
     }
    ],
    "outputs": [
@@ -12723,10 +12460,318 @@
    "title": "Preview Image - the sheet, zoomed (not saved)"
   },
   {
-   "id": 292,
-   "type": "MaskToImage",
+   "id": 285,
+   "type": "EmptyImage",
    "pos": [
     17303,
+    1573
+   ],
+   "size": [
+    380,
+    130
+   ],
+   "flags": {},
+   "order": 285,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      300
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "EmptyImage",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    8,
+    8,
+    1,
+    0
+   ],
+   "title": "Empty Image - PIXEL ART off: an 8 px placeholder"
+  },
+  {
+   "id": 286,
+   "type": "SolidMask",
+   "pos": [
+    17303,
+    1794
+   ],
+   "size": [
+    380,
+    100
+   ],
+   "flags": {},
+   "order": 286,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": [
+      302
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SolidMask",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    0.0,
+    8,
+    8
+   ],
+   "title": "Create Solid Mask - its mask"
+  },
+  {
+   "id": 287,
+   "type": "InvertMask",
+   "pos": [
+    17303,
+    1976
+   ],
+   "size": [
+    380,
+    60
+   ],
+   "flags": {},
+   "order": 287,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "mask",
+     "type": "MASK",
+     "link": 298
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": [
+      301
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "InvertMask",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Invert Mask - GridLock wants 1 = transparent"
+  },
+  {
+   "id": 288,
+   "type": "ComfySwitchNode",
+   "pos": [
+    17303,
+    2106
+   ],
+   "size": [
+    380,
+    100
+   ],
+   "flags": {},
+   "order": 288,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "on_false",
+     "type": "*",
+     "link": 300,
+     "shape": 7
+    },
+    {
+     "name": "on_true",
+     "type": "*",
+     "link": 299,
+     "shape": 7
+    },
+    {
+     "name": "switch",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "switch"
+     },
+     "link": 303
+    }
+   ],
+   "outputs": [
+    {
+     "name": "output",
+     "type": "*",
+     "links": [
+      305
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfySwitchNode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    false
+   ],
+   "title": "If/Else Switch - PIXEL ART? the frames : the placeholder"
+  },
+  {
+   "id": 289,
+   "type": "ComfySwitchNode",
+   "pos": [
+    17303,
+    2288
+   ],
+   "size": [
+    380,
+    100
+   ],
+   "flags": {},
+   "order": 289,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "on_false",
+     "type": "*",
+     "link": 302,
+     "shape": 7
+    },
+    {
+     "name": "on_true",
+     "type": "*",
+     "link": 301,
+     "shape": 7
+    },
+    {
+     "name": "switch",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "switch"
+     },
+     "link": 304
+    }
+   ],
+   "outputs": [
+    {
+     "name": "output",
+     "type": "*",
+     "links": [
+      306
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ComfySwitchNode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    false
+   ],
+   "title": "If/Else Switch - PIXEL ART? their alpha : the placeholder's"
+  },
+  {
+   "id": 290,
+   "type": "GridLockNormalize",
+   "pos": [
+    17849,
+    1573
+   ],
+   "size": [
+    380,
+    560
+   ],
+   "flags": {},
+   "order": 290,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 305
+    },
+    {
+     "name": "mask",
+     "type": "MASK",
+     "link": 306,
+     "shape": 7
+    },
+    {
+     "name": "pixelize_size",
+     "type": "INT",
+     "widget": {
+      "name": "pixelize_size"
+     },
+     "link": 307
+    },
+    {
+     "name": "max_colors",
+     "type": "INT",
+     "widget": {
+      "name": "max_colors"
+     },
+     "link": 308
+    }
+   ],
+   "outputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "links": [
+      312
+     ]
+    },
+    {
+     "name": "mask",
+     "type": "MASK",
+     "links": [
+      309
+     ]
+    },
+    {
+     "name": "gridlock_bundle",
+     "type": "GRIDLOCK_BUNDLE",
+     "links": null
+    },
+    {
+     "name": "info_json",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GridLockNormalize",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "pixelize",
+    32,
+    16,
+    "off",
+    0.0,
+    true,
+    "corner",
+    0.06,
+    false,
+    false,
+    0,
+    "isolated",
+    4,
+    false,
+    115
+   ],
+   "title": "GridLock Normalize - GridLock: shrinks to SPRITE SIZE, COLOURS colours, one palette for all frames"
+  },
+  {
+   "id": 291,
+   "type": "InvertMask",
+   "pos": [
+    18395,
     1573
    ],
    "size": [
@@ -12734,181 +12779,7 @@
     60
    ],
    "flags": {},
-   "order": 292,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "mask",
-     "type": "MASK",
-     "link": 305
-    }
-   ],
-   "outputs": [
-    {
-     "name": "IMAGE",
-     "type": "IMAGE",
-     "links": [
-      306
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "MaskToImage",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [],
-   "title": "Convert Mask to Image - pixel art: the alpha as a picture"
-  },
-  {
-   "id": 293,
-   "type": "ImageScale",
-   "pos": [
-    17303,
-    1703
-   ],
-   "size": [
-    380,
-    160
-   ],
-   "flags": {},
-   "order": 293,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "image",
-     "type": "IMAGE",
-     "link": 306
-    },
-    {
-     "name": "width",
-     "type": "INT",
-     "widget": {
-      "name": "width"
-     },
-     "link": 317
-    },
-    {
-     "name": "height",
-     "type": "INT",
-     "widget": {
-      "name": "height"
-     },
-     "link": 318
-    }
-   ],
-   "outputs": [
-    {
-     "name": "IMAGE",
-     "type": "IMAGE",
-     "links": [
-      307
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "ImageScale",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    "area",
-    32,
-    32,
-    "disabled"
-   ],
-   "title": "Upscale Image - to SPRITE SIZE"
-  },
-  {
-   "id": 294,
-   "type": "ImageToMask",
-   "pos": [
-    17303,
-    1963
-   ],
-   "size": [
-    380,
-    90
-   ],
-   "flags": {},
-   "order": 294,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "image",
-     "type": "IMAGE",
-     "link": 307
-    }
-   ],
-   "outputs": [
-    {
-     "name": "MASK",
-     "type": "MASK",
-     "links": [
-      308
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "ImageToMask",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    "red"
-   ],
-   "title": "Convert Image to Mask - back to a mask"
-  },
-  {
-   "id": 295,
-   "type": "ThresholdMask",
-   "pos": [
-    17303,
-    2132
-   ],
-   "size": [
-    380,
-    90
-   ],
-   "flags": {},
-   "order": 295,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "mask",
-     "type": "MASK",
-     "link": 308
-    }
-   ],
-   "outputs": [
-    {
-     "name": "MASK",
-     "type": "MASK",
-     "links": [
-      309,
-      311
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "ThresholdMask",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    0.45
-   ],
-   "title": "Threshold Mask - hard edge: a pixel is in or out"
-  },
-  {
-   "id": 296,
-   "type": "GrowMask",
-   "pos": [
-    17303,
-    2301
-   ],
-   "size": [
-    380,
-    100
-   ],
-   "flags": {},
-   "order": 296,
+   "order": 291,
    "mode": 0,
    "inputs": [
     {
@@ -12923,7 +12794,44 @@
      "type": "MASK",
      "links": [
       310,
-      334
+      311
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "InvertMask",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Invert Mask - the shape (1 = in)"
+  },
+  {
+   "id": 292,
+   "type": "GrowMask",
+   "pos": [
+    18395,
+    1703
+   ],
+   "size": [
+    380,
+    100
+   ],
+   "flags": {},
+   "order": 292,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "mask",
+     "type": "MASK",
+     "link": 310
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": [
+      314
      ]
     }
    ],
@@ -12938,107 +12846,24 @@
    "title": "Grow Mask - 1 px out: room for the outline"
   },
   {
-   "id": 297,
-   "type": "MaskComposite",
-   "pos": [
-    17849,
-    1573
-   ],
-   "size": [
-    380,
-    170
-   ],
-   "flags": {},
-   "order": 297,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "destination",
-     "type": "MASK",
-     "link": 310
-    },
-    {
-     "name": "source",
-     "type": "MASK",
-     "link": 311
-    }
-   ],
-   "outputs": [
-    {
-     "name": "MASK",
-     "type": "MASK",
-     "links": [
-      312
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "MaskComposite",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    0,
-    0,
-    "subtract"
-   ],
-   "title": "Combine Masks - the outline ring"
-  },
-  {
-   "id": 298,
-   "type": "InvertMask",
-   "pos": [
-    17849,
-    1846
-   ],
-   "size": [
-    380,
-    60
-   ],
-   "flags": {},
-   "order": 298,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "mask",
-     "type": "MASK",
-     "link": 312
-    }
-   ],
-   "outputs": [
-    {
-     "name": "MASK",
-     "type": "MASK",
-     "links": [
-      313
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "InvertMask",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [],
-   "title": "Invert Mask - everything but the ring"
-  },
-  {
-   "id": 299,
+   "id": 293,
    "type": "MaskToImage",
    "pos": [
-    17849,
-    1976
+    18395,
+    1885
    ],
    "size": [
     380,
     60
    ],
    "flags": {},
-   "order": 299,
+   "order": 293,
    "mode": 0,
    "inputs": [
     {
      "name": "mask",
      "type": "MASK",
-     "link": 313
+     "link": 311
     }
    ],
    "outputs": [
@@ -13046,7 +12871,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      316
+      313
      ]
     }
    ],
@@ -13055,43 +12880,32 @@
     "cnr_id": "comfy-core"
    },
    "widgets_values": [],
-   "title": "Convert Mask to Image - as a picture"
+   "title": "Convert Mask to Image - the shape as a picture"
   },
   {
-   "id": 300,
-   "type": "ImageScale",
+   "id": 294,
+   "type": "ImageBlend",
    "pos": [
-    17849,
-    2106
+    18395,
+    2015
    ],
    "size": [
     380,
-    160
+    130
    ],
    "flags": {},
-   "order": 300,
+   "order": 294,
    "mode": 0,
    "inputs": [
     {
-     "name": "image",
+     "name": "image1",
      "type": "IMAGE",
-     "link": 314
+     "link": 312
     },
     {
-     "name": "width",
-     "type": "INT",
-     "widget": {
-      "name": "width"
-     },
-     "link": 319
-    },
-    {
-     "name": "height",
-     "type": "INT",
-     "widget": {
-      "name": "height"
-     },
-     "link": 320
+     "name": "image2",
+     "type": "IMAGE",
+     "link": 313
     }
    ],
    "outputs": [
@@ -13104,54 +12918,6 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "ImageScale",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    "area",
-    32,
-    32,
-    "disabled"
-   ],
-   "title": "Upscale Image - the colours to SPRITE SIZE"
-  },
-  {
-   "id": 301,
-   "type": "ImageBlend",
-   "pos": [
-    17849,
-    2366
-   ],
-   "size": [
-    380,
-    130
-   ],
-   "flags": {},
-   "order": 301,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "image1",
-     "type": "IMAGE",
-     "link": 315
-    },
-    {
-     "name": "image2",
-     "type": "IMAGE",
-     "link": 316
-    }
-   ],
-   "outputs": [
-    {
-     "name": "IMAGE",
-     "type": "IMAGE",
-     "links": [
-      321,
-      322
-     ]
-    }
-   ],
-   "properties": {
     "Node name for S&R": "ImageBlend",
     "cnr_id": "comfy-core"
    },
@@ -13159,235 +12925,163 @@
     1.0,
     "multiply"
    ],
-   "title": "Blend Images - the ring goes black: the outline"
+   "title": "Blend Images - black outside the shape: the outline"
   },
   {
-   "id": 302,
-   "type": "GetImageSize",
+   "id": 295,
+   "type": "InvertMask",
    "pos": [
     18395,
+    2236
+   ],
+   "size": [
+    380,
+    60
+   ],
+   "flags": {},
+   "order": 295,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "mask",
+     "type": "MASK",
+     "link": 314
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": [
+      316
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "InvertMask",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Invert Mask - shape + outline, 1 = transparent"
+  },
+  {
+   "id": 296,
+   "type": "GridLockNormalize",
+   "pos": [
+    18941,
     1573
    ],
    "size": [
     380,
-    120
+    560
    ],
    "flags": {},
-   "order": 302,
+   "order": 296,
    "mode": 0,
    "inputs": [
     {
      "name": "image",
      "type": "IMAGE",
-     "link": 321
-    }
-   ],
-   "outputs": [
-    {
-     "name": "width",
-     "type": "INT",
-     "links": null
+     "link": 315
     },
     {
-     "name": "height",
-     "type": "INT",
-     "links": null
+     "name": "mask",
+     "type": "MASK",
+     "link": 316,
+     "shape": 7
     },
     {
-     "name": "batch_size",
-     "type": "INT",
-     "links": [
-      323
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "GetImageSize",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [],
-   "title": "Get Image Size - how many frames"
-  },
-  {
-   "id": 303,
-   "type": "ImageConcatFromBatch",
-   "pos": [
-    18395,
-    1781
-   ],
-   "size": [
-    380,
-    140
-   ],
-   "flags": {},
-   "order": 303,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "images",
-     "type": "IMAGE",
-     "link": 322
-    },
-    {
-     "name": "num_columns",
+     "name": "pixelize_size",
      "type": "INT",
      "widget": {
-      "name": "num_columns"
+      "name": "pixelize_size"
      },
-     "link": 323
+     "link": 317
+    },
+    {
+     "name": "max_colors",
+     "type": "INT",
+     "widget": {
+      "name": "max_colors"
+     },
+     "link": 318
     }
    ],
    "outputs": [
-    {
-     "name": "IMAGE",
-     "type": "IMAGE",
-     "links": [
-      324
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "ImageConcatFromBatch",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    24,
-    false,
-    32768
-   ],
-   "title": "Image Concatenate From Batch - all frames in one row"
-  },
-  {
-   "id": 304,
-   "type": "ImageQuantize",
-   "pos": [
-    18395,
-    2015
-   ],
-   "size": [
-    380,
-    110
-   ],
-   "flags": {},
-   "order": 304,
-   "mode": 0,
-   "inputs": [
     {
      "name": "image",
      "type": "IMAGE",
-     "link": 324
+     "links": [
+      319
+     ]
     },
     {
-     "name": "colors",
-     "type": "INT",
-     "widget": {
-      "name": "colors"
-     },
-     "link": 325
-    }
-   ],
-   "outputs": [
-    {
-     "name": "IMAGE",
-     "type": "IMAGE",
+     "name": "mask",
+     "type": "MASK",
      "links": [
-      326
+      320
      ]
+    },
+    {
+     "name": "gridlock_bundle",
+     "type": "GRIDLOCK_BUNDLE",
+     "links": [
+      321
+     ]
+    },
+    {
+     "name": "info_json",
+     "type": "STRING",
+     "links": null
     }
    ],
    "properties": {
-    "Node name for S&R": "ImageQuantize",
+    "Node name for S&R": "GridLockNormalize",
     "cnr_id": "comfy-core"
    },
    "widgets_values": [
+    "snap",
+    32,
     16,
-    "none"
+    "off",
+    1.0,
+    true,
+    "corner",
+    0.06,
+    false,
+    false,
+    0,
+    "isolated",
+    4,
+    false,
+    115
    ],
-   "title": "Quantize Image - COLOURS: one palette for the whole strip"
+   "title": "GridLock Normalize - GridLock again, pixel for pixel (snap, pitch 1): the outlined frames re-indexed for the export"
   },
   {
-   "id": 305,
-   "type": "ImageScaleBy",
+   "id": 297,
+   "type": "JoinImageWithAlpha",
    "pos": [
-    18395,
-    2210
+    18941,
+    2353
    ],
    "size": [
     380,
-    110
+    80
    ],
    "flags": {},
-   "order": 305,
+   "order": 297,
    "mode": 0,
    "inputs": [
     {
      "name": "image",
      "type": "IMAGE",
-     "link": 326
+     "link": 319
     },
     {
-     "name": "scale_by",
-     "type": "FLOAT",
-     "widget": {
-      "name": "scale_by"
-     },
-     "link": 327
-    }
-   ],
-   "outputs": [
-    {
-     "name": "IMAGE",
-     "type": "IMAGE",
-     "links": [
-      328
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "ImageScaleBy",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    "nearest-exact",
-    2.0
-   ],
-   "title": "Upscale Image By - blown up (the splitter wants 64 px+)"
-  },
-  {
-   "id": 306,
-   "type": "SplitImageToTileList",
-   "pos": [
-    18395,
-    2405
-   ],
-   "size": [
-    380,
-    140
-   ],
-   "flags": {},
-   "order": 306,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "image",
-     "type": "IMAGE",
-     "link": 328
-    },
-    {
-     "name": "tile_width",
-     "type": "INT",
-     "widget": {
-      "name": "tile_width"
-     },
-     "link": 329
-    },
-    {
-     "name": "tile_height",
-     "type": "INT",
-     "widget": {
-      "name": "tile_height"
-     },
-     "link": 330
+     "name": "alpha",
+     "type": "MASK",
+     "link": 320
     }
    ],
    "outputs": [
@@ -13400,176 +13094,6 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "SplitImageToTileList",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    64,
-    64,
-    0
-   ],
-   "title": "Split Image into List of Tiles - cut into the frames"
-  },
-  {
-   "id": 307,
-   "type": "RebatchImages",
-   "pos": [
-    18941,
-    1573
-   ],
-   "size": [
-    380,
-    90
-   ],
-   "flags": {},
-   "order": 307,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "images",
-     "type": "IMAGE",
-     "link": 331
-    }
-   ],
-   "outputs": [
-    {
-     "name": "IMAGE",
-     "type": "IMAGE",
-     "links": [
-      332
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "RebatchImages",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    4096
-   ],
-   "title": "Rebatch Images - back into one batch"
-  },
-  {
-   "id": 308,
-   "type": "ImageScaleBy",
-   "pos": [
-    18941,
-    1742
-   ],
-   "size": [
-    380,
-    110
-   ],
-   "flags": {},
-   "order": 308,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "image",
-     "type": "IMAGE",
-     "link": 332
-    },
-    {
-     "name": "scale_by",
-     "type": "FLOAT",
-     "widget": {
-      "name": "scale_by"
-     },
-     "link": 333
-    }
-   ],
-   "outputs": [
-    {
-     "name": "IMAGE",
-     "type": "IMAGE",
-     "links": [
-      335
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "ImageScaleBy",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    "nearest-exact",
-    0.5
-   ],
-   "title": "Upscale Image By - back to SPRITE SIZE, pixel for pixel"
-  },
-  {
-   "id": 309,
-   "type": "InvertMask",
-   "pos": [
-    18941,
-    1937
-   ],
-   "size": [
-    380,
-    60
-   ],
-   "flags": {},
-   "order": 309,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "mask",
-     "type": "MASK",
-     "link": 334
-    }
-   ],
-   "outputs": [
-    {
-     "name": "MASK",
-     "type": "MASK",
-     "links": [
-      336
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "InvertMask",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [],
-   "title": "Invert Mask - Join wants 1 = transparent"
-  },
-  {
-   "id": 310,
-   "type": "JoinImageWithAlpha",
-   "pos": [
-    18941,
-    2067
-   ],
-   "size": [
-    380,
-    80
-   ],
-   "flags": {},
-   "order": 310,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "image",
-     "type": "IMAGE",
-     "link": 335
-    },
-    {
-     "name": "alpha",
-     "type": "MASK",
-     "link": 336
-    }
-   ],
-   "outputs": [
-    {
-     "name": "IMAGE",
-     "type": "IMAGE",
-     "links": [
-      343
-     ]
-    }
-   ],
-   "properties": {
     "Node name for S&R": "JoinImageWithAlpha",
     "cnr_id": "comfy-core"
    },
@@ -13577,30 +13101,30 @@
    "title": "Join Image with Alpha - pixel art RGBA"
   },
   {
-   "id": 311,
+   "id": 298,
    "type": "ComfySwitchNode",
    "pos": [
     18941,
-    2223
+    2509
    ],
    "size": [
     380,
     100
    ],
    "flags": {},
-   "order": 311,
+   "order": 298,
    "mode": 0,
    "inputs": [
     {
      "name": "on_false",
      "type": "*",
-     "link": 344,
+     "link": 332,
      "shape": 7
     },
     {
      "name": "on_true",
      "type": "*",
-     "link": 343,
+     "link": 331,
      "shape": 7
     },
     {
@@ -13609,7 +13133,7 @@
      "widget": {
       "name": "switch"
      },
-     "link": 345
+     "link": 333
     }
    ],
    "outputs": [
@@ -13617,9 +13141,9 @@
      "name": "output",
      "type": "*",
      "links": [
-      346,
-      349,
-      350
+      334,
+      337,
+      338
      ]
     }
    ],
@@ -13633,7 +13157,71 @@
    "title": "If/Else Switch - PIXEL ART on: these frames"
   },
   {
-   "id": 312,
+   "id": 299,
+   "type": "GridLockSaveAssets",
+   "pos": [
+    19487,
+    2353
+   ],
+   "size": [
+    380,
+    300
+   ],
+   "flags": {},
+   "order": 299,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "gridlock_bundle",
+     "type": "GRIDLOCK_BUNDLE",
+     "link": 321
+    },
+    {
+     "name": "export_png",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "export_png"
+     },
+     "link": 322
+    },
+    {
+     "name": "export_gpl",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "export_gpl"
+     },
+     "link": 323
+    },
+    {
+     "name": "export_sheet_zip",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "export_sheet_zip"
+     },
+     "link": 324
+    }
+   ],
+   "outputs": [
+    {
+     "name": "saved_paths",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GridLockSaveAssets",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "sprites/team_pixel/team",
+    false,
+    false,
+    false
+   ],
+   "title": "GridLock Save Assets - PIXEL ART on: indexed PNGs, the .gpl palette and an Aseprite sheet (zip)"
+  },
+  {
+   "id": 300,
    "type": "InvertMask",
    "pos": [
     19487,
@@ -13644,13 +13232,13 @@
     60
    ],
    "flags": {},
-   "order": 312,
+   "order": 300,
    "mode": 0,
    "inputs": [
     {
      "name": "mask",
      "type": "MASK",
-     "link": 338
+     "link": 326
     }
    ],
    "outputs": [
@@ -13658,7 +13246,7 @@
      "name": "MASK",
      "type": "MASK",
      "links": [
-      339
+      327
      ]
     }
    ],
@@ -13670,7 +13258,7 @@
    "title": "Invert Mask - Join wants 1 = transparent"
   },
   {
-   "id": 313,
+   "id": 301,
    "type": "JoinImageWithAlpha",
    "pos": [
     20007,
@@ -13681,18 +13269,18 @@
     80
    ],
    "flags": {},
-   "order": 313,
+   "order": 301,
    "mode": 0,
    "inputs": [
     {
      "name": "image",
      "type": "IMAGE",
-     "link": 337
+     "link": 325
     },
     {
      "name": "alpha",
      "type": "MASK",
-     "link": 339
+     "link": 327
     }
    ],
    "outputs": [
@@ -13700,7 +13288,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      340
+      328
      ]
     }
    ],
@@ -13712,7 +13300,7 @@
    "title": "Join Image with Alpha - colour + alpha = RGBA"
   },
   {
-   "id": 314,
+   "id": 302,
    "type": "ImageScale",
    "pos": [
     20007,
@@ -13723,13 +13311,13 @@
     160
    ],
    "flags": {},
-   "order": 314,
+   "order": 302,
    "mode": 0,
    "inputs": [
     {
      "name": "image",
      "type": "IMAGE",
-     "link": 340
+     "link": 328
     },
     {
      "name": "width",
@@ -13737,7 +13325,7 @@
      "widget": {
       "name": "width"
      },
-     "link": 341
+     "link": 329
     },
     {
      "name": "height",
@@ -13745,7 +13333,7 @@
      "widget": {
       "name": "height"
      },
-     "link": 342
+     "link": 330
     }
    ],
    "outputs": [
@@ -13753,7 +13341,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      344
+      332
      ]
     }
    ],
@@ -13770,7 +13358,7 @@
    "title": "Upscale Image - to SPRITE SIZE (smooth)"
   },
   {
-   "id": 315,
+   "id": 303,
    "type": "ImageConcatFromBatch",
    "pos": [
     20007,
@@ -13781,13 +13369,13 @@
     140
    ],
    "flags": {},
-   "order": 315,
+   "order": 303,
    "mode": 0,
    "inputs": [
     {
      "name": "images",
      "type": "IMAGE",
-     "link": 346
+     "link": 334
     },
     {
      "name": "num_columns",
@@ -13795,7 +13383,7 @@
      "widget": {
       "name": "num_columns"
      },
-     "link": 347
+     "link": 335
     }
    ],
    "outputs": [
@@ -13803,8 +13391,8 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      348,
-      352
+      336,
+      340
      ]
     }
    ],
@@ -13820,7 +13408,7 @@
    "title": "Image Concatenate From Batch - lays the frames out in COLUMNS"
   },
   {
-   "id": 316,
+   "id": 304,
    "type": "SaveImage",
    "pos": [
     20527,
@@ -13831,13 +13419,13 @@
     560
    ],
    "flags": {},
-   "order": 316,
+   "order": 304,
    "mode": 0,
    "inputs": [
     {
      "name": "images",
      "type": "IMAGE",
-     "link": 348
+     "link": 336
     }
    ],
    "outputs": [
@@ -13857,7 +13445,7 @@
    "title": "Save Image - the team sheet (PNG with transparency)"
   },
   {
-   "id": 317,
+   "id": 305,
    "type": "SaveImage",
    "pos": [
     20007,
@@ -13868,13 +13456,13 @@
     300
    ],
    "flags": {},
-   "order": 317,
+   "order": 305,
    "mode": 0,
    "inputs": [
     {
      "name": "images",
      "type": "IMAGE",
-     "link": 349
+     "link": 337
     }
    ],
    "outputs": [
@@ -13894,7 +13482,7 @@
    "title": "Save Image - every frame as its own PNG"
   },
   {
-   "id": 318,
+   "id": 306,
    "type": "SaveAnimatedWEBP",
    "pos": [
     21619,
@@ -13905,13 +13493,13 @@
     560
    ],
    "flags": {},
-   "order": 318,
+   "order": 306,
    "mode": 0,
    "inputs": [
     {
      "name": "images",
      "type": "IMAGE",
-     "link": 350
+     "link": 338
     },
     {
      "name": "fps",
@@ -13919,7 +13507,7 @@
      "widget": {
       "name": "fps"
      },
-     "link": 351
+     "link": 339
     }
    ],
    "outputs": [
@@ -13943,7 +13531,7 @@
    "title": "Save Animated WEBP - the loop at sprite speed"
   },
   {
-   "id": 319,
+   "id": 307,
    "type": "ImageScaleBy",
    "pos": [
     22217,
@@ -13954,13 +13542,13 @@
     110
    ],
    "flags": {},
-   "order": 319,
+   "order": 307,
    "mode": 0,
    "inputs": [
     {
      "name": "image",
      "type": "IMAGE",
-     "link": 352
+     "link": 340
     },
     {
      "name": "scale_by",
@@ -13968,7 +13556,7 @@
      "widget": {
       "name": "scale_by"
      },
-     "link": 353
+     "link": 341
     }
    ],
    "outputs": [
@@ -13976,7 +13564,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      354
+      342
      ]
     }
    ],
@@ -13991,7 +13579,7 @@
    "title": "Upscale Image By - small sheets blown up to see the pixels"
   },
   {
-   "id": 320,
+   "id": 308,
    "type": "PreviewImage",
    "pos": [
     22217,
@@ -14002,13 +13590,13 @@
     420
    ],
    "flags": {},
-   "order": 320,
+   "order": 308,
    "mode": 0,
    "inputs": [
     {
      "name": "images",
      "type": "IMAGE",
-     "link": 354
+     "link": 342
     }
    ],
    "outputs": [
@@ -14026,7 +13614,7 @@
    "title": "Preview Image - the sheet, zoomed (not saved)"
   },
   {
-   "id": 321,
+   "id": 309,
    "type": "CreateVideo",
    "pos": [
     16783,
@@ -14037,13 +13625,13 @@
     130
    ],
    "flags": {},
-   "order": 321,
+   "order": 309,
    "mode": 0,
    "inputs": [
     {
      "name": "images",
      "type": "IMAGE",
-     "link": 355
+     "link": 343
     },
     {
      "name": "audio",
@@ -14057,7 +13645,7 @@
      "name": "VIDEO",
      "type": "VIDEO",
      "links": [
-      356
+      344
      ]
     }
    ],
@@ -14071,7 +13659,7 @@
    "title": "Create Video - the raw clip, 24 fps"
   },
   {
-   "id": 322,
+   "id": 310,
    "type": "SaveVideo",
    "pos": [
     16783,
@@ -14082,13 +13670,13 @@
     500
    ],
    "flags": {},
-   "order": 322,
+   "order": 310,
    "mode": 0,
    "inputs": [
     {
      "name": "video",
      "type": "VIDEO",
-     "link": 356
+     "link": 344
     }
    ],
    "outputs": [
@@ -14110,7 +13698,7 @@
    "title": "Save Video - the clip on magenta, before cutting"
   },
   {
-   "id": 323,
+   "id": 311,
    "type": "MarkdownNote",
    "pos": [
     16432,
@@ -14121,20 +13709,20 @@
     300
    ],
    "flags": {},
-   "order": 323,
+   "order": 311,
    "mode": 0,
    "inputs": [],
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "Each colour becomes a **sheet** (PNG with transparency, COLUMNS frames a row), **every frame as a PNG** and a looping **WebP** at sprite speed (24 fps ÷ EVERY NTH), in `output/sprites/`. The raw clip on magenta is saved too.\n\n**PIXEL ART** (left columns): the frames are shrunk to SPRITE SIZE (32 or 64), the alpha made **hard** (*Threshold Mask*: a pixel is in or out), a **1-pixel black outline** added around it (*Grow Mask* + 1, minus the shape), and the colours cut down to **COLOURS** (*Quantize*). The palette is made **once for all frames** (they are laid in one strip first, then cut back into frames), so colours don't flicker from frame to frame. The zoomed preview on the right shows the pixels; the saved files stay at true size."
+    "Each colour becomes a **sheet** (PNG with transparency, COLUMNS frames a row), **every frame as a PNG** and a looping **WebP** at sprite speed (24 fps ÷ EVERY NTH), in `output/sprites/`. The raw clip on magenta is saved too.\n\n**PIXEL ART** (left columns): *GridLock* shrinks the frames to SPRITE SIZE (32 or 64) with **COLOURS** colours, **one palette for all frames** (no flicker), picked by eye-like colour distance (brighter, cleaner colours than a plain Quantize), and a hard alpha (a pixel is in or out). A **1-pixel black outline** goes around the shape (*Grow Mask* + 1), then GridLock reads the frames again pixel for pixel to save them as game files in `output/sprites/base_pixel/` and `team_pixel/`: **indexed PNGs**, the **.gpl palette** (Aseprite, Pixelorama, GIMP) and a **sheet zip** with Aseprite's JSON. The zoomed preview on the right shows the pixels; the saved files stay at true size."
    ],
    "title": "What happens here",
    "color": "#432",
    "bgcolor": "#653"
   },
   {
-   "id": 324,
+   "id": 312,
    "type": "MarkdownNote",
    "pos": [
     23101,
@@ -14145,7 +13733,7 @@
     640
    ],
    "flags": {},
-   "order": 324,
+   "order": 312,
    "mode": 0,
    "inputs": [],
    "outputs": [],
@@ -14158,7 +13746,7 @@
    "bgcolor": "#653"
   },
   {
-   "id": 325,
+   "id": 313,
    "type": "MarkdownNote",
    "pos": [
     7176,
@@ -14169,20 +13757,20 @@
     800
    ],
    "flags": {},
-   "order": 325,
+   "order": 313,
    "mode": 0,
    "inputs": [],
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "## How this was built\n\nThe recipe is Andrew McAlister's (*2D Game Animation with Free, Locally Hosted AI (ComfyUI)*, anj.me, December 2026): magenta backing, the same picture as first and last frame, MiniMax H3, every 3rd frame, a blue base colour for teams. His workflow has 50 nodes and three node packs; rebuilt here with:\n\n- **One node for the backing**: *Crop Image to Mask* replaces nine (scale, resize, mask, invert, canvas, composite…), and BiRefNet in front of it means any picture works, not only a transparent PNG.\n- **BiRefNet cut-out** per frame instead of a magenta key plus a pink clean-up branch (the key stays as an option).\n- **Premultiplied frames** before shrinking, so no pink rim.\n- **Team colour from core nodes** (blue − red selection, blue-channel shading × colour) instead of the LayerStyle pack.\n- **Key-pose endings** (our addition): MiniMax barely animates big actions from one picture, so a pose drawn in Edit becomes the last frame; *Reverse Image Batch* plays it back to idle.\n- **A motion check and two trims**: the model moves in part of the clip and stands still the rest; the check shows where, the trims cut it.\n- **The int8 text model** instead of NVFP4 (that one needs an RTX 50), a looping WebP preview, the frames as files, and the house prompt helper.\n\n**Try this**: MAKE CHARACTER with your own idea; MOVE Run in place with EVERY NTH 2; MOVE Attack, ENDING To the KEY POSE and back, DURATION 2 (the sample pose is the dwarf's punch); CUTOUT Magenta key for crisp pixel edges."
+    "## How this was built\n\nThe recipe is Andrew McAlister's (*2D Game Animation with Free, Locally Hosted AI (ComfyUI)*, anj.me, December 2026): magenta backing, the same picture as first and last frame, MiniMax H3, every 3rd frame, a blue base colour for teams. His workflow has 50 nodes and three node packs; rebuilt here with:\n\n- **One node for the backing**: *Crop Image to Mask* replaces nine (scale, resize, mask, invert, canvas, composite…), and BiRefNet in front of it means any picture works, not only a transparent PNG.\n- **BiRefNet cut-out** per frame instead of a magenta key plus a pink clean-up branch (the key stays as an option).\n- **Premultiplied frames** before shrinking, so no pink rim.\n- **Team colour from core nodes** (blue − red selection, blue-channel shading × colour) instead of the LayerStyle pack.\n- **Key-pose endings** (our addition): MiniMax barely animates big actions from one picture, so a pose drawn in Edit becomes the last frame; *Reverse Image Batch* plays it back to idle.\n- **A motion check and two trims**: the model moves in part of the clip and stands still the rest; the check shows where, the trims cut it.\n- **PIXEL ART with GridLock** (rt030627-rgb/gridlock-, MIT): its palette keeps skin and highlights brighter than *Quantize*, one palette for all frames; our 1-pixel outline goes on after, then GridLock re-indexes the frames pixel for pixel (snap, pitch 1) and exports indexed PNGs, the .gpl palette and an Aseprite sheet.\n- **The int8 text model** instead of NVFP4 (that one needs an RTX 50), a looping WebP preview, the frames as files, and the house prompt helper.\n\n**Try this**: MAKE CHARACTER with your own idea; MOVE Run in place with EVERY NTH 2; MOVE Attack, ENDING To the KEY POSE and back, DURATION 2 (the sample pose is the dwarf's punch); CUTOUT Magenta key for crisp pixel edges."
    ],
    "title": "How this was built",
    "color": "#432",
    "bgcolor": "#653"
   },
   {
-   "id": 326,
+   "id": 314,
    "type": "MarkdownNote",
    "pos": [
     -936,
@@ -14193,20 +13781,20 @@
     1500
    ],
    "flags": {},
-   "order": 326,
+   "order": 314,
    "mode": 0,
    "inputs": [],
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "# Sprite animation · a character to a game sprite sheet\n\nOne character picture becomes an **animated sprite**: a transparent sprite sheet, every frame as a PNG and a looping preview, in two team colours. Idle, walk, run, attack, hit, victory, a spell: pick a MOVE.\n\n## Read it left to right\n1. **CONTROL PANEL**: your CHARACTER (or MAKE CHARACTER from an idea), the MOVE, the ENDING (loop, once, or to a KEY POSE) and DURATION, sprite size and frame rate, the cut-out and TEAM COLOUR.\n2. **① Your character on the backing**: cropped, given room, put on flat magenta → **② Write the move** → **③ Animate** (MiniMax H3, ~2 min) → **④ Frames to sprites** (every 3rd frame, cut out) → **⑤ Team colour** → **⑥ Result** in `output/sprites/`.\n\n## Why magenta, why first = last frame\nVideo models handle transparency badly, so the character is animated on a colour that appears nowhere on it (a green screen, in magenta) and cut out afterwards. Giving the model the same picture as the first **and** last frame makes the clip end where it began: a seamless loop.\n\n**License:** MiniMax H3 model license (revenue cap: read it before selling a game with these sprites). FLUX 3 [klein] licence for drawn characters. BiRefNet v2: Meta DINOv3 licence.\n\n---\n**Your own version:** this file is rebuilt by `make build`, so use **Workflow → Save As** (e.g. into `my/`) before changing it."
+    "# Sprite animation · a character to a game sprite sheet\n\nOne character picture becomes an **animated sprite**: a transparent sprite sheet, every frame as a PNG and a looping preview, in two team colours. Idle, walk, run, attack, hit, victory, a spell: pick a MOVE.\n\n## Read it left to right\n1. **CONTROL PANEL**: your CHARACTER (or MAKE CHARACTER from an idea), the MOVE, the ENDING (loop, once, or to a KEY POSE) and DURATION, sprite size and frame rate, the cut-out and TEAM COLOUR.\n2. **① Your character on the backing**: cropped, given room, put on flat magenta → **② Write the move** → **③ Animate** (MiniMax H3, ~2 min) → **④ Frames to sprites** (every 3rd frame, cut out) → **⑤ Team colour** → **⑥ Result** in `output/sprites/`.\n\n## Why magenta, why first = last frame\nVideo models handle transparency badly, so the character is animated on a colour that appears nowhere on it (a green screen, in magenta) and cut out afterwards. Giving the model the same picture as the first **and** last frame makes the clip end where it began: a seamless loop.\n\n**License:** MiniMax H3 model license (revenue cap: read it before selling a game with these sprites). FLUX 3 [klein] licence for drawn characters. BiRefNet v2: Meta DINOv3 licence. GridLock nodes: MIT.\n\n---\n**Your own version:** this file is rebuilt by `make build`, so use **Workflow → Save As** (e.g. into `my/`) before changing it."
    ],
    "title": "START HERE",
    "color": "#432",
    "bgcolor": "#653"
   },
   {
-   "id": 327,
+   "id": 315,
    "type": "MarkdownNote",
    "pos": [
     0,
@@ -14217,7 +13805,7 @@
     459
    ],
    "flags": {},
-   "order": 327,
+   "order": 315,
    "mode": 0,
    "inputs": [],
    "outputs": [],
@@ -14230,7 +13818,7 @@
    "bgcolor": "#653"
   },
   {
-   "id": 328,
+   "id": 316,
    "type": "MarkdownNote",
    "pos": [
     1872,
@@ -14241,20 +13829,20 @@
     543
    ],
    "flags": {},
-   "order": 328,
+   "order": 316,
    "mode": 0,
    "inputs": [],
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **CLIP Text Encode (Prompt)**: Turns a prompt into conditioning: the numbers that steer the drawing. *Change:* The text, when it isn't fed from the control panel.\n- **Conditioning Zero Out**: An empty, neutral prompt. Distilled models run at CFG 1 and don't need a real negative.\n- **Empty Flux 2 Latent**: The blank canvas for FLUX-family models (FLUX 3, Krea 2, MOSS, Ideogram), at the chosen size. *Change:* Size: more pixels = more detail and time; the models are trained around 1–4 megapixels. *Here:* width 1024 · height 1024.\n- **Upscale Image**: Resizes a picture to an exact size. *Here:* upscale method lanczos.\n- **KSampler**: Draws: starts from noise and removes it in *steps*, steered by the prompt. The heart of every image model. *Change:* *steps*: more = finer detail, slower (distilled models are tuned for few). *cfg*: how strictly to follow the prompt (distilled models want 1). *seed*: another variation. *denoise* below 1 keeps part of an input image. *Here:* steps 15 · cfg 1 · sampler name er_sde · scheduler simple · denoise 1.\n- **VAE Decode**: Turns the finished latent back into pixels.\n- **Save Image**: Saves the picture to ComfyUI's output folder, with the whole workflow inside the PNG (drag it back in to reload). *Change:* *filename_prefix*: the subfolder/name. *Here:* filename prefix sprites/first_frame.\n- **Remove Background**: Makes a matte of the main subject (white) against the rest (black). *Change:* *resolution*: higher = finer edges, slower.\n- **Crop Image to Mask**: Crops a picture to its mask's bounding box as a centred square, puts the subject on a flat *background* colour and resizes it: a whole framing step in one node. *Change:* *pad_factor*: room around the subject (1.4 = the square is 1.4× the subject; more for wide movements). *background*: the colour behind it. *Here:* background #FF00FF.\n- **Preview Image**: Shows the picture without saving it.\n- *Wiring* (Format Text, If/Else Switch): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 04 shows how switches work."
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **CLIP Text Encode (Prompt)**: Turns a prompt into conditioning: the numbers that steer the drawing. *Change:* The text, when it isn't fed from the control panel.\n- **Conditioning Zero Out**: An empty, neutral prompt. Distilled models run at CFG 1 and don't need a real negative.\n- **Empty Flux 2 Latent**: The blank canvas for FLUX-family models (FLUX 3, Krea 2, MOSS, Ideogram), at the chosen size. *Change:* Size: more pixels = more detail and time; the models are trained around 1–4 megapixels. *Here:* width 1024 · height 1024.\n- **Upscale Image**: Resizes a picture to an exact size. *Here:* upscale method lanczos.\n- **KSampler**: Draws: starts from noise and removes it in *steps*, steered by the prompt. The heart of every image model. *Change:* *steps*: more = finer detail, slower (distilled models are tuned for few). *cfg*: how strictly to follow the prompt (distilled models want 1). *seed*: another variation. *denoise* below 1 keeps part of an input image. *Here:* steps 15 · cfg 1 · sampler name er_sde · scheduler simple · denoise 1.\n- **VAE Decode**: Turns the finished latent back into pixels.\n- **Save Image**: Saves the picture to ComfyUI's output folder, with the whole workflow inside the PNG (drag it back in to reload). *Change:* *filename_prefix*: the subfolder/name. *Here:* filename prefix sprites/first_frame.\n- **Remove Background**: Makes a matte of the main subject (white) against the rest (black). *Change:* *resolution*: higher = finer edges, slower.\n- **Crop Image to Mask**: Crops a picture to its mask's bounding box as a centred square, puts the subject on a flat *background* colour and resizes it: a whole framing step in one node. *Change:* *pad_factor*: room around the subject (1.4 = the square is 1.4× the subject; more for wide movements). *background*: the colour behind it. *Here:* background #FF00FF.\n- **Preview Image**: Shows the picture without saving it.\n- *Wiring* (Format Text, If/Else Switch): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 02 shows how switches work."
    ],
    "title": "Nodes in this step",
    "color": "#432",
    "bgcolor": "#653"
   },
   {
-   "id": 329,
+   "id": 317,
    "type": "MarkdownNote",
    "pos": [
     4147,
@@ -14265,20 +13853,20 @@
     249
    ],
    "flags": {},
-   "order": 329,
+   "order": 317,
    "mode": 0,
    "inputs": [],
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Replace Text (Regex)**: Replaces every match of a pattern in a text. Here it escapes the brackets in a preset's name, so the name can be looked up in the library.\n- **Generate Text** ×2: Runs a language model on this GPU to write text: here it turns your short idea into the long, precise prompt the image model was trained on. *Change:* *temperature*: higher = more inventive wording, lower = closer to what you typed. *max_length* caps how much it writes. *Here:* max length 3584.\n- *Wiring* (Format Text ×2, Extract Text, Math Expression ×2, If/Else Switch ×2, Preview as Text): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 04 shows how switches work."
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Replace Text (Regex)**: Replaces every match of a pattern in a text. Here it escapes the brackets in a preset's name, so the name can be looked up in the library.\n- **Generate Text** ×2: Runs a language model on this GPU to write text: here it turns your short idea into the long, precise prompt the image model was trained on. *Change:* *temperature*: higher = more inventive wording, lower = closer to what you typed. *max_length* caps how much it writes. *Here:* max length 3584.\n- *Wiring* (Format Text ×2, Extract Text, Math Expression ×2, If/Else Switch ×2, Preview as Text): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 02 shows how switches work."
    ],
    "title": "Nodes in this step",
    "color": "#432",
    "bgcolor": "#653"
   },
   {
-   "id": 330,
+   "id": 318,
    "type": "MarkdownNote",
    "pos": [
     6877,
@@ -14289,20 +13877,20 @@
     459
    ],
    "flags": {},
-   "order": 330,
+   "order": 318,
    "mode": 0,
    "inputs": [],
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **MiniMax H3 Image to Video** ×3: Sets up MiniMax H3 to animate from a start (and optional end) picture. *Change:* Length and size, from the control panel.\n- **Get Video Components**: Splits a video into frames, sound and frame rate.\n- **Upscale Image**: Resizes a picture to an exact size. *Here:* upscale method lanczos.\n- **Get Image from Batch**: Takes one or more pictures (frames) out of a batch. *Here:* batch index 0.\n- **Apply MiniMax H3 Fun ControlNet**: Makes MiniMax follow a control video (depth, pose). *Change:* *strength*: how closely.\n- **BasicScheduler**: Makes the list of noise levels from a step count. *Change:* *steps*: more = finer, slower. *Here:* scheduler simple.\n- **Basic Guider**: Steers the sampler with the prompt only (CFG 1: distilled models).\n- **RandomNoise**: The starting noise. Same seed = same picture. *Change:* *noise_seed*: change it for another take.\n- **KSamplerSelect**: Picks the sampler: the maths of each step. *Change:* *euler* is the safe default; others change texture slightly. *Here:* sampler name res_multistep.\n- **SamplerCustomAdvanced**: Draws, like KSampler, but built from parts: noise, guider, sampler and a list of noise levels (sigmas). Video models need that control.\n- **VAE Decode**: Turns the finished latent back into pixels.\n- *Wiring* (Format Text ×3, Math Expression ×4, If/Else Switch ×10, Get Image Size, Int ×2, Preview as Text): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 04 shows how switches work."
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **MiniMax H3 Image to Video** ×3: Sets up MiniMax H3 to animate from a start (and optional end) picture. *Change:* Length and size, from the control panel.\n- **Get Video Components**: Splits a video into frames, sound and frame rate.\n- **Upscale Image**: Resizes a picture to an exact size. *Here:* upscale method lanczos.\n- **Get Image from Batch**: Takes one or more pictures (frames) out of a batch. *Here:* batch index 0.\n- **Apply MiniMax H3 Fun ControlNet**: Makes MiniMax follow a control video (depth, pose). *Change:* *strength*: how closely.\n- **BasicScheduler**: Makes the list of noise levels from a step count. *Change:* *steps*: more = finer, slower. *Here:* scheduler simple.\n- **Basic Guider**: Steers the sampler with the prompt only (CFG 1: distilled models).\n- **RandomNoise**: The starting noise. Same seed = same picture. *Change:* *noise_seed*: change it for another take.\n- **KSamplerSelect**: Picks the sampler: the maths of each step. *Change:* *euler* is the safe default; others change texture slightly. *Here:* sampler name res_multistep.\n- **SamplerCustomAdvanced**: Draws, like KSampler, but built from parts: noise, guider, sampler and a list of noise levels (sigmas). Video models need that control.\n- **VAE Decode**: Turns the finished latent back into pixels.\n- *Wiring* (Format Text ×3, Math Expression ×4, If/Else Switch ×10, Get Image Size, Int ×2, Preview as Text): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 02 shows how switches work."
    ],
    "title": "Nodes in this step",
    "color": "#432",
    "bgcolor": "#653"
   },
   {
-   "id": 331,
+   "id": 319,
    "type": "MarkdownNote",
    "pos": [
     10790,
@@ -14313,20 +13901,20 @@
     627
    ],
    "flags": {},
-   "order": 331,
+   "order": 319,
    "mode": 0,
    "inputs": [],
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Select Every Nth Image 🎥🅥🅗🅢**: Keeps every Nth frame (thins a video).\n- **Get Image from Batch** ×4: Takes one or more pictures (frames) out of a batch.\n- **Reverse Image Batch**: Plays a batch of frames backwards: the last frame first. *Change:* Nothing. Here it adds the way back after a move, so an attack returns to idle.\n- **Batch Images (DEPRECATED)**: Joins two pictures into a batch.\n- **Remove Background**: Makes a matte of the main subject (white) against the rest (black). *Change:* *resolution*: higher = finer edges, slower.\n- **Color To Mask**: Makes a mask from one colour: every pixel close to *red/green/blue* (within *threshold*). A colour key, like a green screen. *Change:* *threshold*: how far from the colour still counts (higher catches the blurred edge, too high eats into the subject). *invert* on = everything that is NOT that colour. *Here:* threshold 80 · invert on.\n- **Grow Mask**: Grows (positive) or shrinks (negative) a mask by a number of pixels. *Change:* *expand* −1 or −2 pulls a cut-out's edge in, away from a coloured fringe; positive values cover more. *Here:* expand -1.\n- **Convert Mask to Image** ×2: Shows a mask as a grey picture.\n- **Blend Images** ×3: Mixes two pictures (opacity and blend mode). *Change:* *blend_factor*, *blend_mode*. *Here:* blend factor 1 · blend mode multiply.\n- **Preview Image** ×2: Shows the picture without saving it.\n- **Upscale Image**: Resizes a picture to an exact size. *Here:* upscale method area · width 160 · height 160.\n- **Convert Image to Mask** ×2: Takes one channel of a picture as a mask. *Here:* channel red.\n- **Combine Masks**: Combines two masks (add, subtract, multiply…). *Here:* operation add.\n- **Threshold Mask**: Turns a soft mask into a hard one: above *value* = selected, below = not. *Change:* *value*: where the cut is (0.2 catches faint areas, 0.5 only strong ones). *Here:* value 0.12.\n- **Image Concatenate From Batch**: Lays a batch of pictures out as a grid. *Here:* num columns 12.\n- **Empty Image**: A plain coloured picture (backgrounds, placeholders). *Here:* width 160 · height 160 · color 5263440.\n- *Wiring* (Math Expression ×5, If/Else Switch ×2): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 04 shows how switches work."
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Select Every Nth Image 🎥🅥🅗🅢**: Keeps every Nth frame (thins a video).\n- **Get Image from Batch** ×4: Takes one or more pictures (frames) out of a batch.\n- **Reverse Image Batch**: Plays a batch of frames backwards: the last frame first. *Change:* Nothing. Here it adds the way back after a move, so an attack returns to idle.\n- **Batch Images (DEPRECATED)**: Joins two pictures into a batch.\n- **Remove Background**: Makes a matte of the main subject (white) against the rest (black). *Change:* *resolution*: higher = finer edges, slower.\n- **Color To Mask**: Makes a mask from one colour: every pixel close to *red/green/blue* (within *threshold*). A colour key, like a green screen. *Change:* *threshold*: how far from the colour still counts (higher catches the blurred edge, too high eats into the subject). *invert* on = everything that is NOT that colour. *Here:* threshold 80 · invert on.\n- **Grow Mask**: Grows (positive) or shrinks (negative) a mask by a number of pixels. *Change:* *expand* −1 or −2 pulls a cut-out's edge in, away from a coloured fringe; positive values cover more. *Here:* expand -1.\n- **Convert Mask to Image** ×2: Shows a mask as a grey picture.\n- **Blend Images** ×3: Mixes two pictures (opacity and blend mode). *Change:* *blend_factor*, *blend_mode*. *Here:* blend factor 1 · blend mode multiply.\n- **Preview Image** ×2: Shows the picture without saving it.\n- **Upscale Image**: Resizes a picture to an exact size. *Here:* upscale method area · width 160 · height 160.\n- **Convert Image to Mask** ×2: Takes one channel of a picture as a mask. *Here:* channel red.\n- **Combine Masks**: Combines two masks (add, subtract, multiply…). *Here:* operation add.\n- **Threshold Mask**: Turns a soft mask into a hard one: above *value* = selected, below = not. *Change:* *value*: where the cut is (0.2 catches faint areas, 0.5 only strong ones). *Here:* value 0.12.\n- **Image Concatenate From Batch**: Lays a batch of pictures out as a grid. *Here:* num columns 12.\n- **Empty Image**: A plain coloured picture (backgrounds, placeholders). *Here:* width 160 · height 160 · color 5263440.\n- *Wiring* (Math Expression ×5, If/Else Switch ×2): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 02 shows how switches work."
    ],
    "title": "Nodes in this step",
    "color": "#432",
    "bgcolor": "#653"
   },
   {
-   "id": 332,
+   "id": 320,
    "type": "MarkdownNote",
    "pos": [
     14703,
@@ -14337,7 +13925,7 @@
     291
    ],
    "flags": {},
-   "order": 332,
+   "order": 320,
    "mode": 0,
    "inputs": [],
    "outputs": [],
@@ -14350,24 +13938,24 @@
    "bgcolor": "#653"
   },
   {
-   "id": 333,
+   "id": 321,
    "type": "MarkdownNote",
    "pos": [
     16432,
-    2595
+    2703
    ],
    "size": [
     1000,
-    690
+    627
    ],
    "flags": {},
-   "order": 333,
+   "order": 321,
    "mode": 0,
    "inputs": [],
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Create Video**: Puts frames (and sound) together into a video at a frame rate. *Change:* *fps*. *Here:* fps 24.\n- **Save Video**: Saves the video to the output folder. *Change:* *format* / *codec*. *Here:* filename prefix sprites/clip.\n- **Convert Mask to Image** ×4: Shows a mask as a grey picture.\n- **Upscale Image** ×6: Resizes a picture to an exact size. *Here:* upscale method area.\n- **Convert Image to Mask** ×2: Takes one channel of a picture as a mask. *Here:* channel red.\n- **Threshold Mask** ×2: Turns a soft mask into a hard one: above *value* = selected, below = not. *Change:* *value*: where the cut is (0.2 catches faint areas, 0.5 only strong ones). *Here:* value 0.45.\n- **Grow Mask** ×2: Grows (positive) or shrinks (negative) a mask by a number of pixels. *Change:* *expand* −1 or −2 pulls a cut-out's edge in, away from a coloured fringe; positive values cover more. *Here:* expand 1.\n- **Combine Masks** ×2: Combines two masks (add, subtract, multiply…). *Here:* operation subtract.\n- **Invert Mask** ×6: Swaps black and white in a mask.\n- **Blend Images** ×2: Mixes two pictures (opacity and blend mode). *Change:* *blend_factor*, *blend_mode*. *Here:* blend factor 1 · blend mode multiply.\n- **Image Concatenate From Batch** ×4: Lays a batch of pictures out as a grid.\n- **Quantize Image** ×2: Cuts a picture down to a few colours (a palette). Dither off keeps flat areas flat, as pixel art wants. *Change:* Colours: 16 for pixel art. Dither: none.\n- **Upscale Image By** ×6: Resizes a picture by a factor.\n- **Split Image into List of Tiles** ×2: Cuts a picture into equal tiles, left to right. Here it cuts the quantised strip back into frames. *Change:* Tile width and height: one frame. Overlap: 0.\n- **Rebatch Images** ×2: Regroups a batch into smaller batches.\n- **Join Image with Alpha** ×4: Adds a mask as the alpha channel (for PNG/EXR cut-outs).\n- **Save Image** ×4: Saves the picture to ComfyUI's output folder, with the whole workflow inside the PNG (drag it back in to reload). *Change:* *filename_prefix*: the subfolder/name. *Here:* filename prefix sprites/base_frames/frame.\n- **Save Animated WEBP** ×2: Saves a batch of frames as an animated WebP that loops, with transparency: a quick way to watch a sprite or a short loop. *Change:* *fps*: playback speed. *lossless* on keeps every pixel (bigger file). *Here:* lossless on.\n- **Preview Image** ×2: Shows the picture without saving it.\n- *Wiring* (Math Expression ×5, Get Image Size ×2, If/Else Switch ×2): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 04 shows how switches work."
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Create Video**: Puts frames (and sound) together into a video at a frame rate. *Change:* *fps*. *Here:* fps 24.\n- **Save Video**: Saves the video to the output folder. *Change:* *format* / *codec*. *Here:* filename prefix sprites/clip.\n- **Empty Image** ×2: A plain coloured picture (backgrounds, placeholders). *Here:* width 8 · height 8 · color 0.\n- **Create Solid Mask** ×2: A mask of one value (all white or all black).\n- **Invert Mask** ×8: Swaps black and white in a mask.\n- **GridLock Normalize** ×4: GridLock: recover the pixel grid (Snap) or pixelize large images, clean topology, reduce the palette and return a true 1x indexed sprite with a transparent mask and a lossless bundle for GridLockSaveAssets.\n- **Grow Mask** ×2: Grows (positive) or shrinks (negative) a mask by a number of pixels. *Change:* *expand* −1 or −2 pulls a cut-out's edge in, away from a coloured fringe; positive values cover more. *Here:* expand 1.\n- **Convert Mask to Image** ×2: Shows a mask as a grey picture.\n- **Blend Images** ×2: Mixes two pictures (opacity and blend mode). *Change:* *blend_factor*, *blend_mode*. *Here:* blend factor 1 · blend mode multiply.\n- **Join Image with Alpha** ×4: Adds a mask as the alpha channel (for PNG/EXR cut-outs).\n- **GridLock Save Assets** ×2: GridLock: save true 1x indexed PNG (mode=P, tRNS index 0), .gpl palette and optionally the multi-frame Sheet ZIP into the ComfyUI output folder.\n- **Upscale Image** ×2: Resizes a picture to an exact size. *Here:* upscale method area.\n- **Image Concatenate From Batch** ×2: Lays a batch of pictures out as a grid.\n- **Save Image** ×4: Saves the picture to ComfyUI's output folder, with the whole workflow inside the PNG (drag it back in to reload). *Change:* *filename_prefix*: the subfolder/name. *Here:* filename prefix sprites/base_frames/frame.\n- **Save Animated WEBP** ×2: Saves a batch of frames as an animated WebP that loops, with transparency: a quick way to watch a sprite or a short loop. *Change:* *fps*: playback speed. *lossless* on keeps every pixel (bigger file). *Here:* lossless on.\n- **Upscale Image By** ×2: Resizes a picture by a factor.\n- **Preview Image** ×2: Shows the picture without saving it.\n- *Wiring* (Math Expression ×3, If/Else Switch ×6): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 02 shows how switches work."
    ],
    "title": "Nodes in this step",
    "color": "#432",
@@ -16379,847 +15967,751 @@
    251,
    257,
    0,
-   259,
+   260,
    0,
    "INT"
   ],
   [
    252,
-   257,
+   256,
    0,
-   260,
+   259,
    0,
    "INT"
   ],
   [
    253,
-   257,
+   248,
    0,
-   261,
+   263,
    0,
-   "INT"
+   "MASK"
   ],
   [
    254,
-   257,
+   247,
    0,
-   262,
-   0,
-   "INT"
+   264,
+   1,
+   "IMAGE"
   ],
   [
    255,
-   248,
+   261,
    0,
-   263,
+   264,
    0,
-   "MASK"
+   "IMAGE"
   ],
   [
    256,
    263,
    0,
-   264,
-   0,
-   "IMAGE"
+   265,
+   1,
+   "MASK"
   ],
   [
    257,
-   264,
+   262,
    0,
    265,
    0,
-   "IMAGE"
+   "MASK"
   ],
   [
    258,
-   265,
-   0,
-   266,
-   0,
-   "MASK"
-  ],
-  [
-   259,
-   266,
-   0,
-   267,
-   0,
-   "MASK"
-  ],
-  [
-   260,
-   267,
-   0,
-   268,
-   0,
-   "MASK"
-  ],
-  [
-   261,
-   266,
-   0,
-   268,
-   1,
-   "MASK"
-  ],
-  [
-   262,
-   268,
-   0,
-   269,
-   0,
-   "MASK"
-  ],
-  [
-   263,
-   269,
-   0,
-   270,
-   0,
-   "MASK"
-  ],
-  [
-   264,
-   247,
-   0,
-   271,
-   0,
-   "IMAGE"
-  ],
-  [
-   265,
-   271,
-   0,
-   272,
-   0,
-   "IMAGE"
-  ],
-  [
-   266,
-   270,
-   0,
-   272,
-   1,
-   "IMAGE"
-  ],
-  [
-   267,
-   251,
-   0,
-   264,
-   1,
-   "INT"
-  ],
-  [
-   268,
-   251,
-   0,
-   264,
-   2,
-   "INT"
-  ],
-  [
-   269,
-   251,
-   0,
-   271,
-   1,
-   "INT"
-  ],
-  [
-   270,
-   251,
-   0,
-   271,
-   2,
-   "INT"
-  ],
-  [
-   271,
-   272,
-   0,
-   273,
-   0,
-   "IMAGE"
-  ],
-  [
-   272,
-   272,
-   0,
-   274,
-   0,
-   "IMAGE"
-  ],
-  [
-   273,
-   273,
-   2,
-   274,
-   1,
-   "INT"
-  ],
-  [
-   274,
-   274,
-   0,
-   275,
-   0,
-   "IMAGE"
-  ],
-  [
-   275,
-   256,
-   0,
-   275,
-   1,
-   "INT"
-  ],
-  [
-   276,
-   275,
-   0,
-   276,
-   0,
-   "IMAGE"
-  ],
-  [
-   277,
-   259,
-   0,
-   276,
-   1,
-   "FLOAT"
-  ],
-  [
-   278,
-   276,
-   0,
-   277,
-   0,
-   "IMAGE"
-  ],
-  [
-   279,
-   261,
-   1,
-   277,
-   1,
-   "INT"
-  ],
-  [
-   280,
-   261,
-   1,
-   277,
-   2,
-   "INT"
-  ],
-  [
-   281,
-   277,
-   0,
-   278,
-   0,
-   "IMAGE"
-  ],
-  [
-   282,
-   278,
-   0,
-   279,
-   0,
-   "IMAGE"
-  ],
-  [
-   283,
-   260,
-   0,
-   279,
-   1,
-   "FLOAT"
-  ],
-  [
-   284,
-   267,
-   0,
-   280,
-   0,
-   "MASK"
-  ],
-  [
-   285,
-   279,
-   0,
-   281,
-   0,
-   "IMAGE"
-  ],
-  [
-   286,
-   280,
-   0,
-   281,
-   1,
-   "MASK"
-  ],
-  [
-   287,
-   247,
-   0,
-   284,
-   0,
-   "IMAGE"
-  ],
-  [
-   288,
-   248,
-   0,
-   283,
-   0,
-   "MASK"
-  ],
-  [
-   289,
-   283,
-   0,
-   284,
-   1,
-   "MASK"
-  ],
-  [
-   290,
-   284,
-   0,
-   285,
-   0,
-   "IMAGE"
-  ],
-  [
-   291,
-   251,
-   0,
-   285,
-   1,
-   "INT"
-  ],
-  [
-   292,
-   251,
-   0,
-   285,
-   2,
-   "INT"
-  ],
-  [
-   293,
-   281,
-   0,
-   282,
-   1,
-   "IMAGE"
-  ],
-  [
-   294,
-   285,
-   0,
-   282,
-   0,
-   "IMAGE"
-  ],
-  [
-   295,
    255,
    0,
-   282,
+   264,
    2,
    "BOOLEAN"
   ],
   [
-   296,
-   282,
+   259,
+   255,
    0,
-   286,
+   265,
+   2,
+   "BOOLEAN"
+  ],
+  [
+   260,
+   264,
+   0,
+   266,
    0,
    "*"
   ],
   [
-   297,
-   252,
+   261,
+   265,
    0,
-   286,
+   266,
    1,
+   "*"
+  ],
+  [
+   262,
+   251,
+   0,
+   266,
+   2,
    "INT"
   ],
   [
-   298,
-   286,
+   263,
+   256,
    0,
-   287,
+   266,
+   3,
+   "INT"
+  ],
+  [
+   264,
+   266,
+   1,
+   267,
+   0,
+   "MASK"
+  ],
+  [
+   265,
+   267,
+   0,
+   268,
+   0,
+   "MASK"
+  ],
+  [
+   266,
+   267,
+   0,
+   269,
+   0,
+   "MASK"
+  ],
+  [
+   267,
+   266,
+   0,
+   270,
    0,
    "IMAGE"
   ],
   [
-   299,
-   282,
+   268,
+   269,
    0,
+   270,
+   1,
+   "IMAGE"
+  ],
+  [
+   269,
+   268,
+   0,
+   271,
+   0,
+   "MASK"
+  ],
+  [
+   270,
+   270,
+   0,
+   272,
+   0,
+   "IMAGE"
+  ],
+  [
+   271,
+   271,
+   0,
+   272,
+   1,
+   "MASK"
+  ],
+  [
+   272,
+   251,
+   0,
+   272,
+   2,
+   "INT"
+  ],
+  [
+   273,
+   259,
+   1,
+   272,
+   3,
+   "INT"
+  ],
+  [
+   274,
+   272,
+   0,
+   273,
+   0,
+   "IMAGE"
+  ],
+  [
+   275,
+   272,
+   1,
+   273,
+   1,
+   "MASK"
+  ],
+  [
+   276,
+   272,
+   2,
+   275,
+   0,
+   "GRIDLOCK_BUNDLE"
+  ],
+  [
+   277,
+   255,
+   0,
+   275,
+   1,
+   "BOOLEAN"
+  ],
+  [
+   278,
+   255,
+   0,
+   275,
+   2,
+   "BOOLEAN"
+  ],
+  [
+   279,
+   255,
+   0,
+   275,
+   3,
+   "BOOLEAN"
+  ],
+  [
+   280,
+   247,
+   0,
+   277,
+   0,
+   "IMAGE"
+  ],
+  [
+   281,
+   248,
+   0,
+   276,
+   0,
+   "MASK"
+  ],
+  [
+   282,
+   276,
+   0,
+   277,
+   1,
+   "MASK"
+  ],
+  [
+   283,
+   277,
+   0,
+   278,
+   0,
+   "IMAGE"
+  ],
+  [
+   284,
+   251,
+   0,
+   278,
+   1,
+   "INT"
+  ],
+  [
+   285,
+   251,
+   0,
+   278,
+   2,
+   "INT"
+  ],
+  [
+   286,
+   273,
+   0,
+   274,
+   1,
+   "IMAGE"
+  ],
+  [
+   287,
+   278,
+   0,
+   274,
+   0,
+   "IMAGE"
+  ],
+  [
    288,
+   255,
+   0,
+   274,
+   2,
+   "BOOLEAN"
+  ],
+  [
+   289,
+   274,
+   0,
+   279,
    0,
    "*"
+  ],
+  [
+   290,
+   252,
+   0,
+   279,
+   1,
+   "INT"
+  ],
+  [
+   291,
+   279,
+   0,
+   280,
+   0,
+   "IMAGE"
+  ],
+  [
+   292,
+   274,
+   0,
+   281,
+   0,
+   "*"
+  ],
+  [
+   293,
+   274,
+   0,
+   282,
+   0,
+   "*"
+  ],
+  [
+   294,
+   258,
+   0,
+   282,
+   1,
+   "FLOAT"
+  ],
+  [
+   295,
+   279,
+   0,
+   283,
+   0,
+   "IMAGE"
+  ],
+  [
+   296,
+   260,
+   0,
+   283,
+   1,
+   "FLOAT"
+  ],
+  [
+   297,
+   283,
+   0,
+   284,
+   0,
+   "IMAGE"
+  ],
+  [
+   298,
+   250,
+   0,
+   287,
+   0,
+   "MASK"
+  ],
+  [
+   299,
+   249,
+   0,
+   288,
+   1,
+   "IMAGE"
   ],
   [
    300,
-   282,
+   285,
    0,
-   289,
+   288,
    0,
-   "*"
+   "IMAGE"
   ],
   [
    301,
-   258,
+   287,
    0,
    289,
    1,
-   "FLOAT"
+   "MASK"
   ],
   [
    302,
    286,
    0,
-   290,
+   289,
    0,
-   "IMAGE"
+   "MASK"
   ],
   [
    303,
-   262,
+   255,
    0,
-   290,
-   1,
-   "FLOAT"
+   288,
+   2,
+   "BOOLEAN"
   ],
   [
    304,
-   290,
+   255,
    0,
-   291,
-   0,
-   "IMAGE"
+   289,
+   2,
+   "BOOLEAN"
   ],
   [
    305,
-   250,
+   288,
    0,
-   292,
+   290,
    0,
-   "MASK"
+   "*"
   ],
   [
    306,
-   292,
+   289,
    0,
-   293,
-   0,
-   "IMAGE"
+   290,
+   1,
+   "*"
   ],
   [
    307,
-   293,
+   251,
    0,
-   294,
-   0,
-   "IMAGE"
+   290,
+   2,
+   "INT"
   ],
   [
    308,
-   294,
+   256,
    0,
-   295,
-   0,
-   "MASK"
+   290,
+   3,
+   "INT"
   ],
   [
    309,
-   295,
-   0,
-   296,
+   290,
+   1,
+   291,
    0,
    "MASK"
   ],
   [
    310,
-   296,
+   291,
    0,
-   297,
+   292,
    0,
    "MASK"
   ],
   [
    311,
-   295,
+   291,
    0,
-   297,
-   1,
+   293,
+   0,
    "MASK"
   ],
   [
    312,
-   297,
+   290,
    0,
-   298,
-   0,
-   "MASK"
-  ],
-  [
-   313,
-   298,
-   0,
-   299,
-   0,
-   "MASK"
-  ],
-  [
-   314,
-   249,
-   0,
-   300,
+   294,
    0,
    "IMAGE"
   ],
   [
-   315,
-   300,
+   313,
+   293,
    0,
-   301,
+   294,
+   1,
+   "IMAGE"
+  ],
+  [
+   314,
+   292,
+   0,
+   295,
+   0,
+   "MASK"
+  ],
+  [
+   315,
+   294,
+   0,
+   296,
    0,
    "IMAGE"
   ],
   [
    316,
-   299,
+   295,
    0,
-   301,
+   296,
    1,
-   "IMAGE"
+   "MASK"
   ],
   [
    317,
    251,
    0,
-   293,
-   1,
+   296,
+   2,
    "INT"
   ],
   [
    318,
-   251,
-   0,
-   293,
-   2,
+   259,
+   1,
+   296,
+   3,
    "INT"
   ],
   [
    319,
-   251,
+   296,
    0,
-   300,
-   1,
-   "INT"
+   297,
+   0,
+   "IMAGE"
   ],
   [
    320,
-   251,
-   0,
-   300,
-   2,
-   "INT"
+   296,
+   1,
+   297,
+   1,
+   "MASK"
   ],
   [
    321,
-   301,
+   296,
+   2,
+   299,
    0,
-   302,
-   0,
-   "IMAGE"
+   "GRIDLOCK_BUNDLE"
   ],
   [
    322,
-   301,
+   255,
    0,
-   303,
-   0,
-   "IMAGE"
+   299,
+   1,
+   "BOOLEAN"
   ],
   [
    323,
-   302,
+   255,
+   0,
+   299,
    2,
-   303,
-   1,
-   "INT"
+   "BOOLEAN"
   ],
   [
    324,
-   303,
+   255,
    0,
-   304,
-   0,
-   "IMAGE"
+   299,
+   3,
+   "BOOLEAN"
   ],
   [
    325,
-   256,
+   249,
    0,
-   304,
-   1,
-   "INT"
-  ],
-  [
-   326,
-   304,
-   0,
-   305,
+   301,
    0,
    "IMAGE"
   ],
   [
-   327,
-   259,
+   326,
+   250,
    0,
-   305,
+   300,
+   0,
+   "MASK"
+  ],
+  [
+   327,
+   300,
+   0,
+   301,
    1,
-   "FLOAT"
+   "MASK"
   ],
   [
    328,
-   305,
+   301,
    0,
-   306,
+   302,
    0,
    "IMAGE"
   ],
   [
    329,
-   261,
-   1,
-   306,
+   251,
+   0,
+   302,
    1,
    "INT"
   ],
   [
    330,
-   261,
-   1,
-   306,
+   251,
+   0,
+   302,
    2,
    "INT"
   ],
   [
    331,
-   306,
+   297,
    0,
-   307,
-   0,
+   298,
+   1,
    "IMAGE"
   ],
   [
    332,
-   307,
+   302,
    0,
-   308,
+   298,
    0,
    "IMAGE"
   ],
   [
    333,
-   260,
+   255,
    0,
-   308,
+   298,
+   2,
+   "BOOLEAN"
+  ],
+  [
+   334,
+   298,
+   0,
+   303,
+   0,
+   "*"
+  ],
+  [
+   335,
+   252,
+   0,
+   303,
+   1,
+   "INT"
+  ],
+  [
+   336,
+   303,
+   0,
+   304,
+   0,
+   "IMAGE"
+  ],
+  [
+   337,
+   298,
+   0,
+   305,
+   0,
+   "*"
+  ],
+  [
+   338,
+   298,
+   0,
+   306,
+   0,
+   "*"
+  ],
+  [
+   339,
+   258,
+   0,
+   306,
    1,
    "FLOAT"
   ],
   [
-   334,
-   296,
-   0,
-   309,
-   0,
-   "MASK"
-  ],
-  [
-   335,
-   308,
-   0,
-   310,
-   0,
-   "IMAGE"
-  ],
-  [
-   336,
-   309,
-   0,
-   310,
-   1,
-   "MASK"
-  ],
-  [
-   337,
-   249,
-   0,
-   313,
-   0,
-   "IMAGE"
-  ],
-  [
-   338,
-   250,
-   0,
-   312,
-   0,
-   "MASK"
-  ],
-  [
-   339,
-   312,
-   0,
-   313,
-   1,
-   "MASK"
-  ],
-  [
    340,
-   313,
+   303,
    0,
-   314,
+   307,
    0,
    "IMAGE"
   ],
   [
    341,
-   251,
+   260,
    0,
-   314,
+   307,
    1,
-   "INT"
+   "FLOAT"
   ],
   [
    342,
-   251,
+   307,
    0,
-   314,
-   2,
-   "INT"
+   308,
+   0,
+   "IMAGE"
   ],
   [
    343,
-   310,
+   254,
    0,
-   311,
-   1,
+   309,
+   0,
    "IMAGE"
   ],
   [
    344,
-   314,
+   309,
    0,
-   311,
-   0,
-   "IMAGE"
-  ],
-  [
-   345,
-   255,
-   0,
-   311,
-   2,
-   "BOOLEAN"
-  ],
-  [
-   346,
-   311,
-   0,
-   315,
-   0,
-   "*"
-  ],
-  [
-   347,
-   252,
-   0,
-   315,
-   1,
-   "INT"
-  ],
-  [
-   348,
-   315,
-   0,
-   316,
-   0,
-   "IMAGE"
-  ],
-  [
-   349,
-   311,
-   0,
-   317,
-   0,
-   "*"
-  ],
-  [
-   350,
-   311,
-   0,
-   318,
-   0,
-   "*"
-  ],
-  [
-   351,
-   258,
-   0,
-   318,
-   1,
-   "FLOAT"
-  ],
-  [
-   352,
-   315,
-   0,
-   319,
-   0,
-   "IMAGE"
-  ],
-  [
-   353,
-   262,
-   0,
-   319,
-   1,
-   "FLOAT"
-  ],
-  [
-   354,
-   319,
-   0,
-   320,
-   0,
-   "IMAGE"
-  ],
-  [
-   355,
-   254,
-   0,
-   321,
-   0,
-   "IMAGE"
-  ],
-  [
-   356,
-   321,
-   0,
-   322,
+   310,
    0,
    "VIDEO"
   ]
@@ -17375,7 +16867,7 @@
     16402,
     -90,
     6265,
-    3405
+    3450
    ],
    "color": "#8A8",
    "font_size": 28,

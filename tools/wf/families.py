@@ -31,20 +31,24 @@ MODEL_FILE = re.compile(r"\.(safetensors|pt|pth|ckpt|gguf)$")
 # (pattern on the file name, family): first match wins
 RULES = [
     (r"ideogram", "ideogram"),               # before qwen3-vl: the Magic Prompt LoRA is named qwen3vl_8b_ideogram…
-    (r"^flux|_flux3_", "flux"),               # FLUX 3 Klein, the FLUX 2 VAE, the FLUX prompt writer
+    (r"^flux|_flux3_|^ultratex_flux2", "flux"),  # FLUX 3 Klein, the FLUX 2 VAE, the FLUX prompt writer, UltraTex (on FLUX.2 Klein)
+    (r"^t5xxl_|^clip_l\.|^ae\.safetensors$", "flux"),  # FLUX.1's T5-XXL, CLIP-L and VAE (2-edit/studio-light)
     (r"^krea", "krea"),
+    (r"^pixal3d|^trellis_2", "trellis"),      # Pixal3D runs on TRELLIS.2 and its shape VAE (11-3d)
+    (r"^direct3d", "direct3d"),
     (r"^moss", "moss"),
     (r"^ming", "ming"),
     (r"^anima|^qwen_3_06b", "anima"),         # Anima and its Qwen 3 0.6B text encoder
     (r"ltx", "ltx"),                          # LTX-2.5 and its IC-LoRAs, VAEs, upscaler, Gemma 4 encoder
-    (r"minimax", "minimax-h3"),
+    (r"minimax|^pika_h3", "minimax-h3"),     # MiniMax H3, its LoRAs (Pika H3 Flex, H3 Ripple)
     (r"(?i)^qwen[_-]image|qwen_image_2\.1_pe|^qwen_2\.5_vl", "qwen-image"),  # Qwen Image 2.1, Edit 2511, Layered
     (r"^qwen3vl_(4b|8b)_(bf16|int8|fp8|w4a8)", "qwen3-vl"),                  # shared text encoders
     (r"^qwen3\.5_9b_(bf16|int8)", "qwen3.5"),                                 # MOSS's encoder and the Qwen helper
     (r"seedvr2", "seedvr2"),
+    (r"(?i)^kandinsky", "kandinsky"),
     (r"relayvsr", "relayvsr"),
     (r"(?i)^wan|scail|lightx2v|umt5|bernini", "wan"),                         # SCAIL-2, Bernini-R and their parts
-    (r"marigold", "marigold"),
+    (r"marigold|^comfy_tatami", "marigold"),   # Marigold v2 and Comfy Tatami, trained from it
     (r"^sam3", "sam"),
     (r"sdpose|rt_detr", "sdpose"),            # SDPose and the RT-DETR person finder it uses
 ]

@@ -7731,25 +7731,25 @@
     "disk",
     "mask",
     0.5,
-    0.15,
-    0.1,
+    0.25,
+    0.2,
     2.8,
     40.0,
     36.0,
     1.0,
-    48,
-    12,
+    64,
+    24,
     "physical",
     1.0,
     0.5,
     0.5,
-    false,
+    true,
     "inverse (disparity)",
-    0.3,
-    20.0,
+    0.5,
+    100.0,
     true,
     true,
-    0.75,
+    0.6,
     4.0,
     0.0,
     6,
@@ -7834,25 +7834,25 @@
     "anamorphic",
     "mask",
     0.5,
-    0.15,
-    0.1,
+    0.25,
+    0.2,
     2.8,
     40.0,
     36.0,
     1.0,
-    48,
-    12,
+    64,
+    24,
     "physical",
     1.0,
     0.5,
     0.5,
-    false,
+    true,
     "inverse (disparity)",
-    0.3,
-    20.0,
+    0.5,
+    100.0,
     true,
     true,
-    0.75,
+    0.6,
     4.0,
     0.0,
     6,
@@ -9793,7 +9793,7 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- *Wiring* (Format Text, Extract Text, Math Expression, If/Else Switch): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 04 shows how switches work."
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- *Wiring* (Format Text, Extract Text, Math Expression, If/Else Switch): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 02 shows how switches work."
    ],
    "title": "Nodes in this step",
    "color": "#432",
@@ -9817,7 +9817,7 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Replace Text (Regex)** ×3: Replaces every match of a pattern in a text. Here it escapes the brackets in a preset's name, so the name can be looked up in the library.\n- **Ideogram 4.6 Magic Prompt**: Ideogram's own prompt writer (Magic Prompt): rewrites your idea into the structured caption Ideogram expects.\n- **Generate Text**: Runs a language model on this GPU to write text: here it turns your short idea into the long, precise prompt the image model was trained on. *Change:* *temperature*: higher = more inventive wording, lower = closer to what you typed. *max_length* caps how much it writes. *Here:* max length 4096.\n- *Wiring* (Format Text ×5, Extract Text ×3, Math Expression ×2, If/Else Switch ×2, Preview as Text): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 04 shows how switches work."
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Replace Text (Regex)** ×3: Replaces every match of a pattern in a text. Here it escapes the brackets in a preset's name, so the name can be looked up in the library.\n- **Ideogram 4.6 Magic Prompt**: Ideogram's own prompt writer (Magic Prompt): rewrites your idea into the structured caption Ideogram expects.\n- **Generate Text**: Runs a language model on this GPU to write text: here it turns your short idea into the long, precise prompt the image model was trained on. *Change:* *temperature*: higher = more inventive wording, lower = closer to what you typed. *max_length* caps how much it writes. *Here:* max length 4096.\n- *Wiring* (Format Text ×5, Extract Text ×3, Math Expression ×2, If/Else Switch ×2, Preview as Text): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 02 shows how switches work."
    ],
    "title": "Nodes in this step",
    "color": "#432",
@@ -9865,7 +9865,7 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Resize Image/Mask**: Resizes a picture or mask (by size, factor or megapixels).\n- **Pre-Process SeedVR2 Input**: Prepares the picture for SeedVR2 (pads it to sizes it likes).\n- **VAE Encode (Tiled)**: Turns a big picture or video into latent space in tiles, to fit in memory. *Here:* tile size 512.\n- **Apply SeedVR2 Conditioning**: SeedVR2 restores and enlarges by redrawing from the low-res picture: this feeds it that picture.\n- **KSampler**: Draws: starts from noise and removes it in *steps*, steered by the prompt. The heart of every image model. *Change:* *steps*: more = finer detail, slower (distilled models are tuned for few). *cfg*: how strictly to follow the prompt (distilled models want 1). *seed*: another variation. *denoise* below 1 keeps part of an input image. *Here:* steps 1 · cfg 1 · sampler name euler · scheduler simple · denoise 1.\n- **VAE Decode (Tiled)**: Turns the latent into pixels in tiles, so big images and videos fit in memory. *Change:* Smaller tiles if you run out of memory. *Here:* tile size 512.\n- **Post-Process SeedVR2 Output**: Crops SeedVR2's result back and matches the colour to the original. *Change:* *color_correction*: keep the original's colours.\n- *Wiring* (If/Else Switch): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 04 shows how switches work."
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Resize Image/Mask**: Resizes a picture or mask (by size, factor or megapixels).\n- **Pre-Process SeedVR2 Input**: Prepares the picture for SeedVR2 (pads it to sizes it likes).\n- **VAE Encode (Tiled)**: Turns a big picture or video into latent space in tiles, to fit in memory. *Here:* tile size 512.\n- **Apply SeedVR2 Conditioning**: SeedVR2 restores and enlarges by redrawing from the low-res picture: this feeds it that picture.\n- **KSampler**: Draws: starts from noise and removes it in *steps*, steered by the prompt. The heart of every image model. *Change:* *steps*: more = finer detail, slower (distilled models are tuned for few). *cfg*: how strictly to follow the prompt (distilled models want 1). *seed*: another variation. *denoise* below 1 keeps part of an input image. *Here:* steps 1 · cfg 1 · sampler name euler · scheduler simple · denoise 1.\n- **VAE Decode (Tiled)**: Turns the latent into pixels in tiles, so big images and videos fit in memory. *Change:* Smaller tiles if you run out of memory. *Here:* tile size 512.\n- **Post-Process SeedVR2 Output**: Crops SeedVR2's result back and matches the colour to the original. *Change:* *color_correction*: keep the original's colours.\n- *Wiring* (If/Else Switch): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 02 shows how switches work."
    ],
    "title": "Nodes in this step",
    "color": "#432",
@@ -9889,7 +9889,7 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **VRAM Debug**: Frees GPU memory before a heavy step, so the next model has the whole 24 GB.\n- **DepthPro2 Estimate Depth**: Measures depth (metres per pixel) and the camera's focal length.\n- **Remove Background**: Makes a matte of the main subject (white) against the rest (black). *Change:* *resolution*: higher = finer edges, slower.\n- **Create Solid Mask** ×2: A mask of one value (all white or all black).\n- **Combine Masks**: Combines two masks (add, subtract, multiply…). *Here:* operation add.\n- **Convert Mask to Image**: Shows a mask as a grey picture.\n- **Repeat Image Batch**: Copies a picture into a batch.\n- **Convert Image to Mask**: Takes one channel of a picture as a mask. *Here:* channel red.\n- **Realistic Bokeh / Depth of Field (advanced)** ×2: Lens blur driven by depth: things in front of and behind the focus plane blur like a real lens, with round or oval (anamorphic) bokeh. *Change:* *f_stop*: lower = shallower focus, bigger bokeh. The focus point comes from the control panel.\n- *Wiring* (Math Expression ×6, Get Image Size, If/Else Switch ×3): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 04 shows how switches work."
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **VRAM Debug**: Frees GPU memory before a heavy step, so the next model has the whole 24 GB.\n- **DepthPro2 Estimate Depth**: Measures depth (metres per pixel) and the camera's focal length.\n- **Remove Background**: Makes a matte of the main subject (white) against the rest (black). *Change:* *resolution*: higher = finer edges, slower.\n- **Create Solid Mask** ×2: A mask of one value (all white or all black).\n- **Combine Masks**: Combines two masks (add, subtract, multiply…). *Here:* operation add.\n- **Convert Mask to Image**: Shows a mask as a grey picture.\n- **Repeat Image Batch**: Copies a picture into a batch.\n- **Convert Image to Mask**: Takes one channel of a picture as a mask. *Here:* channel red.\n- **Realistic Bokeh / Depth of Field (advanced)** ×2: Lens blur driven by depth: things in front of and behind the focus plane blur like a real lens, with round or oval (anamorphic) bokeh. *Change:* *f_stop*: lower = shallower focus, bigger bokeh. The focus point comes from the control panel.\n- *Wiring* (Math Expression ×6, Get Image Size, If/Else Switch ×3): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 02 shows how switches work."
    ],
    "title": "Nodes in this step",
    "color": "#432",
@@ -9913,7 +9913,7 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **ER Lens Effects**: Lens character: distortion, chromatic aberration, vignette, sharpening. *Change:* Values come from the FINISH preset; edit the preset library to change them.\n- **ER Glow**: Glow and halation: bright parts bleed light, warm in film. *Change:* From the FINISH preset.\n- **ER Lens Flare**: A lens flare at a point in the frame. *Change:* From the FINISH preset; FLARE X / Y place it.\n- **ER Regrain**: Film grain that follows the picture's brightness, like real stock. *Change:* From the FINISH preset.\n- **Resize Image v2**: Resizes with crop or pad options, to a multiple of 8/16/32 the models need.\n- *Wiring* (Format Text ×5, Extract Text ×4, If/Else Switch ×2, Math Expression ×2, Get Image Size): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 04 shows how switches work."
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **ER Lens Effects**: Lens character: distortion, chromatic aberration, vignette, sharpening. *Change:* Values come from the FINISH preset; edit the preset library to change them.\n- **ER Glow**: Glow and halation: bright parts bleed light, warm in film. *Change:* From the FINISH preset.\n- **ER Lens Flare**: A lens flare at a point in the frame. *Change:* From the FINISH preset; FLARE X / Y place it.\n- **ER Regrain**: Film grain that follows the picture's brightness, like real stock. *Change:* From the FINISH preset.\n- **Resize Image v2**: Resizes with crop or pad options, to a multiple of 8/16/32 the models need.\n- *Wiring* (Format Text ×5, Extract Text ×4, If/Else Switch ×2, Math Expression ×2, Get Image Size): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 02 shows how switches work."
    ],
    "title": "Nodes in this step",
    "color": "#432",

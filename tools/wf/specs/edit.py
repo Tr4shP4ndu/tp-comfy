@@ -92,7 +92,7 @@ def edit_keep_step(g, x, y, num):
     g.link(gets["EDITED"], 0, pick, "on_false")
     g.link(comp, 0, pick, "on_true")
     g.link(gets["ONLY_MASKED"], 0, pick, "switch", "BOOLEAN")
-    note = flow_note(g, x, y, cx + 370 - x, """Only with **ONLY CHANGE PAINTED AREA** on: the edit is resized to your image and pasted through your painted mask, grown and softened (Lesson 6's technique), so nothing outside it moves. Off: the full edit.""")
+    note = flow_note(g, x, y, cx + 370 - x, """Only with **ONLY CHANGE PAINTED AREA** on: the edit is resized to your image and pasted through your painted mask, grown and softened (Lesson 4's technique), so nothing outside it moves. Off: the full edit.""")
     members = [note, *gets.values(), fit, grow, comp, pick, g.set_("FINAL_IMAGE", pick, 0, (cx, y0 + 350))]
     g.group(f"{num} Keep the rest (ONLY CHANGE PAINTED AREA on)", members, G_FLOW)
     return members
@@ -164,6 +164,7 @@ Load the result (*Load Image (from Outputs)* → `edit/`) and give the next inst
 
 - **Two reference pictures, a person or a face from a reference, text, pixel-exact keep**: **2-edit/edit-ideogram** (Ideogram 4.6, slower).
 - **Same subject from other angles**: **2-edit/angles**.
+- **New studio light on the same picture** (key, fill, rim in 3D): **2-edit/studio-light**.
 - **Fire, smoke, rain, lit by the scene**: **2-edit/add-fx**.
 - **The lens and film look**: **7-finish/lens-film-finish (image)**.
 - **VFX passes** of the edited image: **3-passes/passes**.""",

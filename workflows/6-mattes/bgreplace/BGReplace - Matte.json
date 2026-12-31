@@ -1,8 +1,8 @@
 {
   "id": "a8c42f8e-4d0b-4f39-8d99-1a086b0f90cb",
   "revision": 0,
-  "last_node_id": 74,
-  "last_link_id": 106,
+  "last_node_id": 77,
+  "last_link_id": 110,
   "nodes": [
     {
       "id": 1,
@@ -683,7 +683,7 @@
       "outputs": [],
       "properties": {},
       "widgets_values": [
-        "## Matte Model\n\n- **BiRefNet**: per-frame, seconds per 100 frames. Pick the weights in its loader: `birefnet_matting` (soft edges, made for hair) or `birefnet` (general cut-out).\n- **LTX-Alpha-Gen**: LTX-2.5 IC-LoRA that generates the matte as video, so edges stay steady between frames. Minutes per 81-frame chunk on a 3090. It picks the foreground itself (no prompt).\n\nOnly the selected branch runs."
+        "## Matte Model\n\n- **BiRefNet**: per-frame, seconds per 100 frames. Pick the weights in its loader: `birefnet_matting` (soft edges, made for hair) or `birefnet` (general cut-out).\n- **LTX-Alpha-Gen**: LTX-2.5 IC-LoRA that generates the matte as video, so edges stay steady between frames. Minutes per 81-frame chunk on a 3090. It picks the foreground itself (no prompt). BiRefNet runs too, to keep the body solid (**LTX SOLID CENTRE**).\n- On a **green or blue screen**, use **6-mattes/green-screen** instead.\n\nOnly the selected branch runs."
       ],
       "color": "#432",
       "bgcolor": "#653"
@@ -789,7 +789,8 @@
           "name": "IMAGE",
           "type": "IMAGE",
           "links": [
-            85
+            85,
+            108
           ]
         }
       ],
@@ -2819,7 +2820,7 @@
           "name": "IMAGE",
           "type": "IMAGE",
           "links": [
-            86
+            107
           ]
         }
       ],
@@ -2853,7 +2854,7 @@
       "outputs": [],
       "properties": {},
       "widgets_values": [
-        "## LTX-2.5 Alpha-Gen\n\nFrom Lightricks' chunked Alpha-Gen example, on the **distilled int8** model (8 steps) so it fits a 24 GB card.\n\n- The plate is resized so its short side is **LTX SHORT SIDE** (768 fits 24 GB; 1088 is the model's best) and split into 81-frame chunks. Each chunk is pinned to the previous chunk's last matte frame, so they join.\n- The matte is scaled back to the plate size at the end.\n- Out of memory: lower **LTX SHORT SIDE**, or the decode tile sizes."
+        "## LTX-2.5 Alpha-Gen\n\nFrom Lightricks' chunked Alpha-Gen example, on the **distilled int8** model (8 steps) so it fits a 24 GB card.\n\n- The plate is resized so its short side is **LTX SHORT SIDE** (768 takes about 2 minutes per chunk on a 3090; 1088 is the model's best and also fits 24 GB on a 2K clip, about 5 minutes) and split into 81-frame chunks. Each chunk is pinned to the previous chunk's last matte frame, so they join.\n- The matte is scaled back to the plate size at the end.\n- **LTX SOLID CENTRE**: LTX draws the finest hair, but where hair crosses the face it can go half see-through. BiRefNet fills the inside, this many pixels in from the edge; the edges stay LTX's. 0 = off.\n- Out of memory: lower **LTX SHORT SIDE**, or the decode tile sizes."
       ],
       "color": "#432",
       "bgcolor": "#653"
@@ -3571,6 +3572,184 @@
       ],
       "color": "#432",
       "bgcolor": "#653"
+    },
+    {
+      "id": 75,
+      "type": "PrimitiveFloat",
+      "pos": [
+        6584,
+        1053
+      ],
+      "size": [
+        380,
+        80
+      ],
+      "flags": {},
+      "order": 26,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "FLOAT",
+          "type": "FLOAT",
+          "links": [
+            109
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PrimitiveFloat",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        15.0
+      ],
+      "title": "LTX SOLID CENTRE (px, 0 = off)",
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 76,
+      "type": "GLSLShader",
+      "pos": [
+        6584,
+        1235
+      ],
+      "size": [
+        380,
+        300
+      ],
+      "flags": {},
+      "order": 68,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images.image0",
+          "type": "IMAGE",
+          "shape": 7,
+          "label": "image0",
+          "link": 107
+        },
+        {
+          "name": "images.image1",
+          "type": "IMAGE",
+          "shape": 7,
+          "label": "image1",
+          "link": 108
+        },
+        {
+          "name": "images.image2",
+          "type": "IMAGE",
+          "label": "image2",
+          "link": null
+        },
+        {
+          "name": "floats.u_float0",
+          "type": "FLOAT",
+          "shape": 7,
+          "label": "u_float0",
+          "link": 109
+        },
+        {
+          "name": "floats.u_float1",
+          "type": "FLOAT",
+          "label": "u_float1",
+          "link": null
+        },
+        {
+          "name": "ints.u_int0",
+          "type": "INT",
+          "label": "u_int0",
+          "link": null
+        },
+        {
+          "name": "bools.u_bool0",
+          "type": "BOOLEAN",
+          "label": "u_bool0",
+          "link": null
+        },
+        {
+          "name": "curves.u_curve0",
+          "type": "CURVE",
+          "label": "u_curve0",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE0",
+          "type": "IMAGE",
+          "links": [
+            110
+          ]
+        },
+        {
+          "name": "IMAGE1",
+          "type": "IMAGE",
+          "links": []
+        },
+        {
+          "name": "IMAGE2",
+          "type": "IMAGE",
+          "links": []
+        },
+        {
+          "name": "IMAGE3",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GLSLShader",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        "#version 300 es\nprecision highp float;\n\n// Solid centre: LTX draws the finest hair, but can leave hair over the face half see-through.\n// Well inside the subject (BiRefNet says solid for u_float0 pixels around), the matte becomes 1. The edges stay LTX's.\nuniform sampler2D u_image0;  // LTX matte\nuniform sampler2D u_image1;  // BiRefNet matte\nuniform vec2 u_resolution;\nuniform float u_float0;      // distance from the edge, in pixels (0 = off)\n\nin vec2 v_texCoord;\nlayout(location = 0) out vec4 fragColor0;\n\nvoid main() {\n    float a = texture(u_image0, v_texCoord).r;\n    if (u_float0 > 0.5) {\n        float inside = 0.0;\n        // average of a few \"is it solid all around\" tests, so the filled area has a soft border\n        for (int k = 0; k < 4; k++) {\n            float r = u_float0 * (0.55 + 0.3 * float(k)), m = 1.0;\n            for (int i = 0; i < 40; i++) {\n                float t = float(i) * 2.39996323;\n                m = min(m, texture(u_image1, v_texCoord + vec2(cos(t), sin(t)) * sqrt((float(i) + 0.5) / 40.0) * r / u_resolution).r);\n            }\n            inside += smoothstep(0.93, 0.98, m) * 0.25;\n        }\n        a = max(a, inside);\n    }\n    fragColor0 = vec4(vec3(a), 1.0);\n}\n",
+        "from_input"
+      ],
+      "title": "Solid centre from BiRefNet"
+    },
+    {
+      "id": 77,
+      "type": "SplitImageWithAlpha",
+      "pos": [
+        6584,
+        1600
+      ],
+      "size": [
+        300,
+        60
+      ],
+      "flags": {},
+      "order": 69,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 110
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            86
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SplitImageWithAlpha",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [],
+      "title": "Drop alpha"
     }
   ],
   "links": [
@@ -4256,7 +4435,7 @@
     ],
     [
       86,
-      60,
+      77,
       0,
       62,
       1,
@@ -4421,6 +4600,38 @@
       73,
       1,
       "AUDIO"
+    ],
+    [
+      107,
+      60,
+      0,
+      76,
+      0,
+      "IMAGE"
+    ],
+    [
+      108,
+      19,
+      0,
+      76,
+      1,
+      "IMAGE"
+    ],
+    [
+      109,
+      75,
+      0,
+      76,
+      3,
+      "FLOAT"
+    ],
+    [
+      110,
+      76,
+      0,
+      77,
+      0,
+      "IMAGE"
     ]
   ],
   "groups": [
@@ -4482,7 +4693,7 @@
       "bounding": [
         3068,
         572,
-        3458,
+        3942,
         1807
       ],
       "color": "#a1309b",

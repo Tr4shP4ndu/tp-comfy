@@ -1,8 +1,8 @@
 {
  "id": "889e1cc9-3ce2-5166-a659-36fa3c37800a",
  "revision": 0,
- "last_node_id": 85,
- "last_link_id": 63,
+ "last_node_id": 86,
+ "last_link_id": 64,
  "nodes": [
   {
    "id": 1,
@@ -2103,7 +2103,7 @@
      "links": [
       41,
       45,
-      52
+      53
      ]
     }
    ],
@@ -2141,8 +2141,8 @@
      "type": "IMAGE",
      "links": [
       44,
-      46,
-      51
+      47,
+      52
      ]
     }
    ],
@@ -2180,7 +2180,7 @@
      "type": "FLOAT",
      "links": [
       43,
-      54
+      55
      ]
     }
    ],
@@ -2222,7 +2222,7 @@
      "type": "IMAGE",
      "links": [
       42,
-      55
+      56
      ]
     }
    ],
@@ -2273,7 +2273,7 @@
      "name": "VIDEO",
      "type": "VIDEO",
      "links": [
-      56
+      57
      ]
     }
    ],
@@ -2309,7 +2309,7 @@
     {
      "name": "alpha",
      "type": "MASK",
-     "link": 45
+     "link": 46
     }
    ],
    "outputs": [
@@ -2317,7 +2317,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      57
+      58
      ]
     }
    ],
@@ -2330,6 +2330,43 @@
   },
   {
    "id": 59,
+   "type": "InvertMask",
+   "pos": [
+    7332,
+    650
+   ],
+   "size": [
+    300,
+    60
+   ],
+   "flags": {},
+   "order": 59,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "mask",
+     "type": "MASK",
+     "link": 45
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": [
+      46
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "InvertMask",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Invert Mask - flip it (Join Image with Alpha expects it flipped)"
+  },
+  {
+   "id": 60,
    "type": "GetImageSize",
    "pos": [
     6812,
@@ -2340,13 +2377,13 @@
     100
    ],
    "flags": {},
-   "order": 59,
+   "order": 60,
    "mode": 0,
    "inputs": [
     {
      "name": "image",
      "type": "IMAGE",
-     "link": 46
+     "link": 47
     }
    ],
    "outputs": [
@@ -2354,21 +2391,21 @@
      "name": "width",
      "type": "INT",
      "links": [
-      47
+      48
      ]
     },
     {
      "name": "height",
      "type": "INT",
      "links": [
-      48
+      49
      ]
     },
     {
      "name": "batch_size",
      "type": "INT",
      "links": [
-      49
+      50
      ]
     }
    ],
@@ -2380,7 +2417,7 @@
    "title": "Get Image Size - the frames' size"
   },
   {
-   "id": 60,
+   "id": 61,
    "type": "EmptyImage",
    "pos": [
     6812,
@@ -2391,7 +2428,7 @@
     160
    ],
    "flags": {},
-   "order": 60,
+   "order": 61,
    "mode": 0,
    "inputs": [
     {
@@ -2400,7 +2437,7 @@
      "widget": {
       "name": "width"
      },
-     "link": 47
+     "link": 48
     },
     {
      "name": "height",
@@ -2408,7 +2445,7 @@
      "widget": {
       "name": "height"
      },
-     "link": 48
+     "link": 49
     },
     {
      "name": "batch_size",
@@ -2416,7 +2453,7 @@
      "widget": {
       "name": "batch_size"
      },
-     "link": 49
+     "link": 50
     }
    ],
    "outputs": [
@@ -2424,7 +2461,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      50
+      51
      ]
     }
    ],
@@ -2441,7 +2478,7 @@
    "title": "Empty Image - a red plate"
   },
   {
-   "id": 61,
+   "id": 62,
    "type": "ImageCompositeMasked",
    "pos": [
     6812,
@@ -2452,23 +2489,23 @@
     160
    ],
    "flags": {},
-   "order": 61,
+   "order": 62,
    "mode": 0,
    "inputs": [
     {
      "name": "destination",
      "type": "IMAGE",
-     "link": 50
+     "link": 51
     },
     {
      "name": "source",
      "type": "IMAGE",
-     "link": 51
+     "link": 52
     },
     {
      "name": "mask",
      "type": "MASK",
-     "link": 52,
+     "link": 53,
      "shape": 7
     }
    ],
@@ -2477,7 +2514,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      53
+      54
      ]
     }
    ],
@@ -2493,7 +2530,7 @@
    "title": "Image Composite Masked - subject over red"
   },
   {
-   "id": 62,
+   "id": 63,
    "type": "CreateVideo",
    "pos": [
     6812,
@@ -2504,13 +2541,13 @@
     100
    ],
    "flags": {},
-   "order": 62,
+   "order": 63,
    "mode": 0,
    "inputs": [
     {
      "name": "images",
      "type": "IMAGE",
-     "link": 53
+     "link": 54
     },
     {
      "name": "audio",
@@ -2524,7 +2561,7 @@
      "widget": {
       "name": "fps"
      },
-     "link": 54
+     "link": 55
     }
    ],
    "outputs": [
@@ -2532,7 +2569,7 @@
      "name": "VIDEO",
      "type": "VIDEO",
      "links": [
-      58
+      59
      ]
     }
    ],
@@ -2546,7 +2583,7 @@
    "title": "Create Video - check video"
   },
   {
-   "id": 63,
+   "id": 64,
    "type": "SetNode",
    "pos": [
     7332,
@@ -2559,13 +2596,13 @@
    "flags": {
     "collapsed": true
    },
-   "order": 63,
+   "order": 64,
    "mode": 0,
    "inputs": [
     {
      "name": "IMAGE",
      "type": "IMAGE",
-     "link": 55
+     "link": 56
     }
    ],
    "outputs": [
@@ -2588,7 +2625,7 @@
    "bgcolor": "#557"
   },
   {
-   "id": 64,
+   "id": 65,
    "type": "SetNode",
    "pos": [
     7332,
@@ -2601,13 +2638,13 @@
    "flags": {
     "collapsed": true
    },
-   "order": 64,
+   "order": 65,
    "mode": 0,
    "inputs": [
     {
      "name": "VIDEO",
      "type": "VIDEO",
-     "link": 56
+     "link": 57
     }
    ],
    "outputs": [
@@ -2630,7 +2667,7 @@
    "bgcolor": "#555"
   },
   {
-   "id": 65,
+   "id": 66,
    "type": "SetNode",
    "pos": [
     7332,
@@ -2643,13 +2680,13 @@
    "flags": {
     "collapsed": true
    },
-   "order": 65,
+   "order": 66,
    "mode": 0,
    "inputs": [
     {
      "name": "IMAGE",
      "type": "IMAGE",
-     "link": 57
+     "link": 58
     }
    ],
    "outputs": [
@@ -2672,7 +2709,7 @@
    "bgcolor": "#557"
   },
   {
-   "id": 66,
+   "id": 67,
    "type": "SetNode",
    "pos": [
     7332,
@@ -2685,13 +2722,13 @@
    "flags": {
     "collapsed": true
    },
-   "order": 66,
+   "order": 67,
    "mode": 0,
    "inputs": [
     {
      "name": "VIDEO",
      "type": "VIDEO",
-     "link": 58
+     "link": 59
     }
    ],
    "outputs": [
@@ -2714,7 +2751,7 @@
    "bgcolor": "#555"
   },
   {
-   "id": 67,
+   "id": 68,
    "type": "MarkdownNote",
    "pos": [
     6461,
@@ -2725,7 +2762,7 @@
     220
    ],
    "flags": {},
-   "order": 67,
+   "order": 68,
    "mode": 0,
    "inputs": [],
    "outputs": [],
@@ -2738,48 +2775,11 @@
    "bgcolor": "#653"
   },
   {
-   "id": 68,
-   "type": "GetNode",
-   "pos": [
-    7956,
-    0
-   ],
-   "size": [
-    220,
-    60
-   ],
-   "flags": {
-    "collapsed": true
-   },
-   "order": 68,
-   "mode": 0,
-   "inputs": [],
-   "outputs": [
-    {
-     "name": "VIDEO",
-     "type": "VIDEO",
-     "links": [
-      59
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "GetNode",
-    "aux_id": "kijai/ComfyUI-KJNodes"
-   },
-   "widgets_values": [
-    "CHECK_VIDEO"
-   ],
-   "title": "Get_CHECK_VIDEO",
-   "color": "#333",
-   "bgcolor": "#555"
-  },
-  {
    "id": 69,
    "type": "GetNode",
    "pos": [
-    7956,
-    728
+    8060,
+    0
    ],
    "size": [
     220,
@@ -2805,9 +2805,9 @@
     "aux_id": "kijai/ComfyUI-KJNodes"
    },
    "widgets_values": [
-    "MATTE_VIDEO"
+    "CHECK_VIDEO"
    ],
-   "title": "Get_MATTE_VIDEO",
+   "title": "Get_CHECK_VIDEO",
    "color": "#333",
    "bgcolor": "#555"
   },
@@ -2815,8 +2815,8 @@
    "id": 70,
    "type": "GetNode",
    "pos": [
-    7956,
-    1456
+    8060,
+    728
    ],
    "size": [
     220,
@@ -2830,11 +2830,10 @@
    "inputs": [],
    "outputs": [
     {
-     "name": "IMAGE",
-     "type": "IMAGE",
+     "name": "VIDEO",
+     "type": "VIDEO",
      "links": [
-      61,
-      62
+      61
      ]
     }
    ],
@@ -2843,18 +2842,18 @@
     "aux_id": "kijai/ComfyUI-KJNodes"
    },
    "widgets_values": [
-    "MATTE_IMAGES"
+    "MATTE_VIDEO"
    ],
-   "title": "Get_MATTE_IMAGES",
-   "color": "#335",
-   "bgcolor": "#557"
+   "title": "Get_MATTE_VIDEO",
+   "color": "#333",
+   "bgcolor": "#555"
   },
   {
    "id": 71,
    "type": "GetNode",
    "pos": [
-    7956,
-    1521
+    8060,
+    1456
    ],
    "size": [
     220,
@@ -2871,7 +2870,45 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
+      62,
       63
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "MATTE_IMAGES"
+   ],
+   "title": "Get_MATTE_IMAGES",
+   "color": "#335",
+   "bgcolor": "#557"
+  },
+  {
+   "id": 72,
+   "type": "GetNode",
+   "pos": [
+    8060,
+    1521
+   ],
+   "size": [
+    220,
+    60
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 72,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      64
      ]
     }
    ],
@@ -2887,50 +2924,11 @@
    "bgcolor": "#557"
   },
   {
-   "id": 72,
-   "type": "SaveVideo",
-   "pos": [
-    8307,
-    0
-   ],
-   "size": [
-    840,
-    520
-   ],
-   "flags": {},
-   "order": 72,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "video",
-     "type": "VIDEO",
-     "link": 59
-    }
-   ],
-   "outputs": [
-    {
-     "name": "video",
-     "type": "VIDEO",
-     "links": null
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "SaveVideo",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    "mattes/check",
-    "auto",
-    "auto"
-   ],
-   "title": "Save Video - CHECK: subject over red (saved)"
-  },
-  {
    "id": 73,
    "type": "SaveVideo",
    "pos": [
-    8307,
-    728
+    8411,
+    0
    ],
    "size": [
     840,
@@ -2958,6 +2956,45 @@
     "cnr_id": "comfy-core"
    },
    "widgets_values": [
+    "mattes/check",
+    "auto",
+    "auto"
+   ],
+   "title": "Save Video - CHECK: subject over red (saved)"
+  },
+  {
+   "id": 74,
+   "type": "SaveVideo",
+   "pos": [
+    8411,
+    728
+   ],
+   "size": [
+    840,
+    520
+   ],
+   "flags": {},
+   "order": 74,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "link": 61
+    }
+   ],
+   "outputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveVideo",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
     "mattes/matte",
     "auto",
     "auto"
@@ -2965,55 +3002,15 @@
    "title": "Save Video - the matte video (saved)"
   },
   {
-   "id": 74,
+   "id": 75,
    "type": "SaveImageAdvanced",
    "pos": [
-    8307,
+    8411,
     1456
    ],
    "size": [
     400,
     340
-   ],
-   "flags": {},
-   "order": 74,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "images",
-     "type": "IMAGE",
-     "link": 61
-    }
-   ],
-   "outputs": [
-    {
-     "name": "images",
-     "type": "IMAGE",
-     "links": null
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "SaveImageAdvanced",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    "mattes/matte_seq/matte",
-    "png",
-    "16-bit",
-    "sRGB"
-   ],
-   "title": "Save Image (Advanced) - matte PNG sequence (16-bit)"
-  },
-  {
-   "id": 75,
-   "type": "SaveImageAdvanced",
-   "pos": [
-    8307,
-    1950
-   ],
-   "size": [
-    400,
-    280
    ],
    "flags": {},
    "order": 75,
@@ -3037,23 +3034,23 @@
     "cnr_id": "comfy-core"
    },
    "widgets_values": [
-    "mattes/matte_exr/matte",
-    "exr",
-    "16-bit float",
-    "linear"
+    "mattes/matte_seq/matte",
+    "png",
+    "16-bit",
+    "sRGB"
    ],
-   "title": "Save Image (Advanced) - matte EXR sequence (half float)"
+   "title": "Save Image (Advanced) - matte PNG sequence (16-bit)"
   },
   {
    "id": 76,
-   "type": "SaveImage",
+   "type": "SaveImageAdvanced",
    "pos": [
-    8879,
-    1456
+    8411,
+    1950
    ],
    "size": [
     400,
-    340
+    280
    ],
    "flags": {},
    "order": 76,
@@ -3073,6 +3070,46 @@
     }
    ],
    "properties": {
+    "Node name for S&R": "SaveImageAdvanced",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "mattes/matte_exr/matte",
+    "exr",
+    "16-bit float",
+    "linear"
+   ],
+   "title": "Save Image (Advanced) - matte EXR sequence (half float)"
+  },
+  {
+   "id": 77,
+   "type": "SaveImage",
+   "pos": [
+    8983,
+    1456
+   ],
+   "size": [
+    400,
+    340
+   ],
+   "flags": {},
+   "order": 77,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 64
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
     "Node name for S&R": "SaveImage",
     "cnr_id": "comfy-core"
    },
@@ -3082,10 +3119,10 @@
    "title": "Save Image - cut-out RGBA sequence"
   },
   {
-   "id": 77,
+   "id": 78,
    "type": "MarkdownNote",
    "pos": [
-    9737,
+    9841,
     0
    ],
    "size": [
@@ -3093,7 +3130,7 @@
     640
    ],
    "flags": {},
-   "order": 77,
+   "order": 78,
    "mode": 0,
    "inputs": [],
    "outputs": [],
@@ -3106,7 +3143,7 @@
    "bgcolor": "#653"
   },
   {
-   "id": 78,
+   "id": 79,
    "type": "MarkdownNote",
    "pos": [
     1235,
@@ -3117,7 +3154,7 @@
     800
    ],
    "flags": {},
-   "order": 78,
+   "order": 79,
    "mode": 0,
    "inputs": [],
    "outputs": [],
@@ -3130,7 +3167,7 @@
    "bgcolor": "#653"
   },
   {
-   "id": 79,
+   "id": 80,
    "type": "MarkdownNote",
    "pos": [
     -936,
@@ -3141,7 +3178,7 @@
     1500
    ],
    "flags": {},
-   "order": 79,
+   "order": 80,
    "mode": 0,
    "inputs": [],
    "outputs": [],
@@ -3154,7 +3191,7 @@
    "bgcolor": "#653"
   },
   {
-   "id": 80,
+   "id": 81,
    "type": "MarkdownNote",
    "pos": [
     0,
@@ -3165,7 +3202,7 @@
     186
    ],
    "flags": {},
-   "order": 80,
+   "order": 81,
    "mode": 0,
    "inputs": [],
    "outputs": [],
@@ -3178,7 +3215,7 @@
    "bgcolor": "#653"
   },
   {
-   "id": 81,
+   "id": 82,
    "type": "MarkdownNote",
    "pos": [
     1872,
@@ -3189,7 +3226,7 @@
     228
    ],
    "flags": {},
-   "order": 81,
+   "order": 82,
    "mode": 0,
    "inputs": [],
    "outputs": [],
@@ -3202,7 +3239,7 @@
    "bgcolor": "#653"
   },
   {
-   "id": 82,
+   "id": 83,
    "type": "MarkdownNote",
    "pos": [
     3107,
@@ -3213,20 +3250,20 @@
     249
    ],
    "flags": {},
-   "order": 82,
+   "order": 83,
    "mode": 0,
    "inputs": [],
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **CLIP Text Encode (Prompt)**: Turns a prompt into conditioning: the numbers that steer the drawing. *Change:* The text, when it isn't fed from the control panel.\n- **Run SAM3 Video Track** ×2: SAM 3.1 tracks what you named through every frame of a video. *Change:* The words.\n- **SAM3 Track to Mask**: Turns a track into masks per frame.\n- **SAM3 Track Preview**: Shows the track over the video.\n- *Wiring* (If/Else Switch): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 04 shows how switches work."
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **CLIP Text Encode (Prompt)**: Turns a prompt into conditioning: the numbers that steer the drawing. *Change:* The text, when it isn't fed from the control panel.\n- **Run SAM3 Video Track** ×2: SAM 3.1 tracks what you named through every frame of a video. *Change:* The words.\n- **SAM3 Track to Mask**: Turns a track into masks per frame.\n- **SAM3 Track Preview**: Shows the track over the video.\n- *Wiring* (If/Else Switch): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 02 shows how switches work."
    ],
    "title": "Nodes in this step",
    "color": "#432",
    "bgcolor": "#653"
   },
   {
-   "id": 83,
+   "id": 84,
    "type": "MarkdownNote",
    "pos": [
     4784,
@@ -3237,37 +3274,13 @@
     312
    ],
    "flags": {},
-   "order": 83,
-   "mode": 0,
-   "inputs": [],
-   "outputs": [],
-   "properties": {},
-   "widgets_values": [
-    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Remove Background**: Makes a matte of the main subject (white) against the rest (black). *Change:* *resolution*: higher = finer edges, slower.\n- **Grow Mask With Blur**: Grows (or shrinks) a mask and blurs its edge, so a paste blends in. *Change:* *expand* in pixels, *blur_radius*. *Here:* expand 16 · blur radius 4.\n- **Convert Mask to Image** ×2: Shows a mask as a grey picture.\n- **Blend Images**: Mixes two pictures (opacity and blend mode). *Change:* *blend_factor*, *blend_mode*. *Here:* blend factor 1 · blend mode multiply.\n- **Convert Image to Mask**: Takes one channel of a picture as a mask. *Here:* channel red.\n- *Wiring* (If/Else Switch): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 04 shows how switches work."
-   ],
-   "title": "Nodes in this step",
-   "color": "#432",
-   "bgcolor": "#653"
-  },
-  {
-   "id": 84,
-   "type": "MarkdownNote",
-   "pos": [
-    6461,
-    1645
-   ],
-   "size": [
-    1000,
-    249
-   ],
-   "flags": {},
    "order": 84,
    "mode": 0,
    "inputs": [],
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Convert Mask to Image**: Shows a mask as a grey picture.\n- **Create Video** ×2: Puts frames (and sound) together into a video at a frame rate. *Change:* *fps*.\n- **Join Image with Alpha**: Adds a mask as the alpha channel (for PNG/EXR cut-outs).\n- **Empty Image**: A plain coloured picture (backgrounds, placeholders). *Here:* color 14680064.\n- **Image Composite Masked**: Puts one picture over another through a mask (a Merge over).\n- *Wiring* (Get Image Size): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 04 shows how switches work."
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Remove Background**: Makes a matte of the main subject (white) against the rest (black). *Change:* *resolution*: higher = finer edges, slower.\n- **Grow Mask With Blur**: Grows (or shrinks) a mask and blurs its edge, so a paste blends in. *Change:* *expand* in pixels, *blur_radius*. *Here:* expand 16 · blur radius 4.\n- **Convert Mask to Image** ×2: Shows a mask as a grey picture.\n- **Blend Images**: Mixes two pictures (opacity and blend mode). *Change:* *blend_factor*, *blend_mode*. *Here:* blend factor 1 · blend mode multiply.\n- **Convert Image to Mask**: Takes one channel of a picture as a mask. *Here:* channel red.\n- *Wiring* (If/Else Switch): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 02 shows how switches work."
    ],
    "title": "Nodes in this step",
    "color": "#432",
@@ -3277,7 +3290,31 @@
    "id": 85,
    "type": "MarkdownNote",
    "pos": [
-    7956,
+    6461,
+    1645
+   ],
+   "size": [
+    1000,
+    270
+   ],
+   "flags": {},
+   "order": 85,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Convert Mask to Image**: Shows a mask as a grey picture.\n- **Create Video** ×2: Puts frames (and sound) together into a video at a frame rate. *Change:* *fps*.\n- **Join Image with Alpha**: Adds a mask as the alpha channel (for PNG/EXR cut-outs).\n- **Empty Image**: A plain coloured picture (backgrounds, placeholders). *Here:* color 14680064.\n- **Image Composite Masked**: Puts one picture over another through a mask (a Merge over).\n- **Invert Mask**: Swaps black and white in a mask.\n- *Wiring* (Get Image Size): routes your CONTROL PANEL choices to the nodes above. Nothing to change here; Lesson 02 shows how switches work."
+   ],
+   "title": "Nodes in this step",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 86,
+   "type": "MarkdownNote",
+   "pos": [
+    8060,
     2280
    ],
    "size": [
@@ -3285,7 +3322,7 @@
     207
    ],
    "flags": {},
-   "order": 85,
+   "order": 86,
    "mode": 0,
    "inputs": [],
    "outputs": [],
@@ -3655,119 +3692,119 @@
    45,
    53,
    0,
-   58,
-   1,
+   59,
+   0,
    "*"
   ],
   [
    46,
+   59,
+   0,
+   58,
+   1,
+   "MASK"
+  ],
+  [
+   47,
    54,
    0,
-   59,
+   60,
    0,
    "IMAGE"
   ],
   [
-   47,
-   59,
-   0,
-   60,
-   0,
-   "INT"
-  ],
-  [
    48,
-   59,
-   1,
    60,
-   1,
+   0,
+   61,
+   0,
    "INT"
   ],
   [
    49,
-   59,
-   2,
    60,
-   2,
+   1,
+   61,
+   1,
    "INT"
   ],
   [
    50,
    60,
-   0,
+   2,
    61,
-   0,
-   "IMAGE"
+   2,
+   "INT"
   ],
   [
    51,
-   54,
-   0,
    61,
-   1,
+   0,
+   62,
+   0,
    "IMAGE"
   ],
   [
    52,
+   54,
+   0,
+   62,
+   1,
+   "IMAGE"
+  ],
+  [
+   53,
    53,
    0,
-   61,
+   62,
    2,
    "*"
   ],
   [
-   53,
-   61,
-   0,
-   62,
-   0,
-   "IMAGE"
-  ],
-  [
    54,
-   55,
-   0,
    62,
-   2,
-   "FLOAT"
-  ],
-  [
-   55,
-   56,
    0,
    63,
    0,
    "IMAGE"
   ],
   [
-   56,
-   57,
+   55,
+   55,
    0,
-   64,
-   0,
-   "VIDEO"
+   63,
+   2,
+   "FLOAT"
   ],
   [
-   57,
-   58,
+   56,
+   56,
    0,
-   65,
+   64,
    0,
    "IMAGE"
   ],
   [
-   58,
-   62,
+   57,
+   57,
    0,
-   66,
+   65,
    0,
    "VIDEO"
   ],
   [
-   59,
-   68,
+   58,
+   58,
    0,
-   72,
+   66,
+   0,
+   "IMAGE"
+  ],
+  [
+   59,
+   63,
+   0,
+   67,
    0,
    "VIDEO"
   ],
@@ -3785,11 +3822,11 @@
    0,
    74,
    0,
-   "IMAGE"
+   "VIDEO"
   ],
   [
    62,
-   70,
+   71,
    0,
    75,
    0,
@@ -3800,6 +3837,14 @@
    71,
    0,
    76,
+   0,
+   "IMAGE"
+  ],
+  [
+   64,
+   72,
+   0,
+   77,
    0,
    "IMAGE"
   ]
@@ -3876,8 +3921,8 @@
    "bounding": [
     6431,
     -90,
-    1151,
-    2014
+    1231,
+    2035
    ],
    "color": "#2e6b6b",
    "font_size": 28,
@@ -3887,7 +3932,7 @@
    "id": 7,
    "title": "⑤ Result (everything in output/mattes/)",
    "bounding": [
-    7926,
+    8030,
     -90,
     1383,
     2607

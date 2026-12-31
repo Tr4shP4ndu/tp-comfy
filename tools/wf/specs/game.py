@@ -431,29 +431,29 @@ Core nodes only: no colour-shift node pack needed.""")
 def sprite_outputs(g, x, y, rgb, alpha, size, cols, fps, sh, name):
     """One colour's outputs. sh: the shared Gets and maths (PIXEL_ART, COLOURS, k, 1/k, tile, zoom)."""
     p1, p2, p3, p4 = (x - 2080 + 420 * i for i in range(4))
-    # --- pixel art: hard alpha and a 1 px outline
-    amimg = g.node("MaskToImage", (p1, y), (380, 60), [], what="pixel art: the alpha as a picture")
-    ascale = g.node("ImageScale", (p1, y + 100), (380, 160), [("upscale_method", "area"), ("width", 32), ("height", 32), ("crop", "disabled")], what="to SPRITE SIZE")
-    amask = g.node("ImageToMask", (p1, y + 300), (380, 90), [("channel", "red")], what="back to a mask")
-    hard = g.node("ThresholdMask", (p1, y + 430), (380, 90), [("value", 0.45)], what="hard edge: a pixel is in or out")
-    grow = g.node("GrowMask", (p1, y + 560), (380, 100), [("expand", 1), ("tapered_corners", True)], what="1 px out: room for the outline")
-    edge = g.node("MaskComposite", (p2, y), (380, 170), [("x", 0), ("y", 0), ("operation", "subtract")], what="the outline ring")
-    einv = g.node("InvertMask", (p2, y + 210), (380, 60), [], what="everything but the ring")
-    eimg = g.node("MaskToImage", (p2, y + 310), (380, 60), [], what="as a picture")
-    rscale = g.node("ImageScale", (p2, y + 410), (380, 160), [("upscale_method", "area"), ("width", 32), ("height", 32), ("crop", "disabled")], what="the colours to SPRITE SIZE")
-    dark = g.node("ImageBlend", (p2, y + 610), (380, 130), [("blend_factor", 1.0), ("blend_mode", "multiply")], what="the ring goes black: the outline")
-    # --- one palette for every frame: all frames in one strip, quantised once, cut back into frames
-    n = g.node("GetImageSize", (p3, y), (380, 120), [], what="how many frames")
-    strip = g.node("ImageConcatFromBatch", (p3, y + 160), (380, 140), [("num_columns", 24), ("match_image_size", False), ("max_resolution", 32768)],
-                   what="all frames in one row")
-    quant = g.node("ImageQuantize", (p3, y + 340), (380, 110), [("colors", 16), ("dither", "none")], what="COLOURS: one palette for the whole strip")
-    up = g.node("ImageScaleBy", (p3, y + 490), (380, 110), [("upscale_method", "nearest-exact"), ("scale_by", 2.0)], what="blown up (the splitter wants 64 px+)")
-    split = g.node("SplitImageToTileList", (p3, y + 640), (380, 140), [("tile_width", 64), ("tile_height", 64), ("overlap", 0)], what="cut into the frames")
-    rebatch = g.node("RebatchImages", (p4, y), (380, 90), [("batch_size", 4096)], what="back into one batch")
-    down = g.node("ImageScaleBy", (p4, y + 130), (380, 110), [("upscale_method", "nearest-exact"), ("scale_by", 0.5)], what="back to SPRITE SIZE, pixel for pixel")
-    ainv = g.node("InvertMask", (p4, y + 280), (380, 60), [], what="Join wants 1 = transparent")
-    pjoin = g.node("JoinImageWithAlpha", (p4, y + 380), (380, 80), [], what="pixel art RGBA")
-    psw = g.node("ComfySwitchNode", (p4, y + 500), (380, 100), [("switch", False)], what="PIXEL ART on: these frames")
+    # --- pixel art (GridLock): shrink + one palette for every frame, then a 1 px outline, then re-indexed for the export.
+    #     PIXEL ART off: GridLock gets an 8 px placeholder and exports nothing (an output node always runs).
+    blank = g.node("EmptyImage", (p1, y), (380, 130), [("width", 8), ("height", 8), ("batch_size", 1), ("color", 0)], what="PIXEL ART off: an 8 px placeholder")
+    solid = g.node("SolidMask", (p1, y + 170), (380, 100), [("value", 0.0), ("width", 8), ("height", 8)], what="its mask")
+    ainv0 = g.node("InvertMask", (p1, y + 310), (380, 60), [], what="GridLock wants 1 = transparent")
+    pin = g.node("ComfySwitchNode", (p1, y + 410), (380, 100), [("switch", False)], what="PIXEL ART? the frames : the placeholder")
+    min_ = g.node("ComfySwitchNode", (p1, y + 550), (380, 100), [("switch", False)], what="PIXEL ART? their alpha : the placeholder's")
+    gl_w = [("mode", "pixelize"), ("pixelize_size", 32), ("max_colors", 16), ("bg_remove", "off"), ("manual_pitch", 0.0), ("lock_batch_palette", True),
+            ("bg_model", "corner"), ("bg_tolerance", 0.06), ("remove_corner_watermark", False), ("remove_enclosed_holes", False), ("remove_specks_max_px", 0),
+            ("speck_mode", "isolated"), ("speck_min_gap_px", 4), ("remove_shadows", False), ("alpha_cutoff", 115)]
+    gl1 = g.node("GridLockNormalize", (p2, y), (380, 560), gl_w, what="GridLock: shrinks to SPRITE SIZE, COLOURS colours, one palette for all frames")
+    hard = g.node("InvertMask", (p3, y), (380, 60), [], what="the shape (1 = in)")
+    grow = g.node("GrowMask", (p3, y + 100), (380, 100), [("expand", 1), ("tapered_corners", True)], what="1 px out: room for the outline")
+    himg = g.node("MaskToImage", (p3, y + 240), (380, 60), [], what="the shape as a picture")
+    dark = g.node("ImageBlend", (p3, y + 340), (380, 130), [("blend_factor", 1.0), ("blend_mode", "multiply")], what="black outside the shape: the outline")
+    ginv = g.node("InvertMask", (p3, y + 510), (380, 60), [], what="shape + outline, 1 = transparent")
+    gl2 = g.node("GridLockNormalize", (p4, y), (380, 560), [(k, v) if k not in ("mode", "manual_pitch") else (k, {"mode": "snap", "manual_pitch": 1.0}[k]) for k, v in gl_w],
+                 what="GridLock again, pixel for pixel (snap, pitch 1): the outlined frames re-indexed for the export")
+    pjoin = g.node("JoinImageWithAlpha", (p4, y + 600), (380, 80), [], what="pixel art RGBA")
+    psw = g.node("ComfySwitchNode", (p4, y + 720), (380, 100), [("switch", False)], what="PIXEL ART on: these frames")
+    assets = g.node("GridLockSaveAssets", (p4 + 420, y + 600), (380, 300), [("filename_prefix", f"sprites/{name}_pixel/{name}"), ("export_png", False),
+                                                                         ("export_gpl", False), ("export_sheet_zip", False)],
+                    what="PIXEL ART on: indexed PNGs, the .gpl palette and an Aseprite sheet (zip)")
     # --- the usual path
     inv = g.node("InvertMask", (x - 400, y + 120), (360, 60), [], what="Join wants 1 = transparent")
     join = g.node("JoinImageWithAlpha", (x, y), (360, 80), [], what="colour + alpha = RGBA")
@@ -467,38 +467,32 @@ def sprite_outputs(g, x, y, rgb, alpha, size, cols, fps, sh, name):
                                                                ("quality", 90), ("method", "default")], what="the loop at sprite speed")
     zoom = g.node("ImageScaleBy", (x + 1700, y), (380, 110), [("upscale_method", "nearest-exact"), ("scale_by", 1.0)], what="small sheets blown up to see the pixels")
     look = g.node("PreviewImage", (x + 1700, y + 150), (420, 420), [], what="the sheet, zoomed (not saved)")
-    for a, sock in ((alpha, "mask"),):
-        g.link(a, 0, amimg, sock)
-    g.link(amimg, 0, ascale, "image")
-    g.link(ascale, 0, amask, "image")
-    g.link(amask, 0, hard, "mask")
+    g.link(alpha, 0, ainv0, "mask")
+    g.link(rgb, 0, pin, "on_true")
+    g.link(blank, 0, pin, "on_false")
+    g.link(ainv0, 0, min_, "on_true")
+    g.link(solid, 0, min_, "on_false")
+    for sw in (pin, min_):
+        g.link(sh["PIXEL_ART"], 0, sw, "switch", "BOOLEAN")
+    g.link(pin, 0, gl1, "image")
+    g.link(min_, 0, gl1, "mask")
+    g.link(size, 0, gl1, "pixelize_size", "INT")
+    g.link(sh["COLOURS"], 0, gl1, "max_colors", "INT")
+    g.link(gl1, 1, hard, "mask")
     g.link(hard, 0, grow, "mask")
-    g.link(grow, 0, edge, "destination")
-    g.link(hard, 0, edge, "source")
-    g.link(edge, 0, einv, "mask")
-    g.link(einv, 0, eimg, "mask")
-    g.link(rgb, 0, rscale, "image")
-    g.link(rscale, 0, dark, "image1")
-    g.link(eimg, 0, dark, "image2")
-    for node in (ascale, rscale):
-        g.link(size, 0, node, "width", "INT")
-        g.link(size, 0, node, "height", "INT")
-    g.link(dark, 0, n, "image")
-    g.link(dark, 0, strip, "images")
-    g.link(n, 2, strip, "num_columns", "INT")
-    g.link(strip, 0, quant, "image")
-    g.link(sh["COLOURS"], 0, quant, "colors", "INT")
-    g.link(quant, 0, up, "image")
-    g.link(sh["k"], 0, up, "scale_by", "FLOAT")
-    g.link(up, 0, split, "image")
-    g.link(sh["tile"], 1, split, "tile_width", "INT")
-    g.link(sh["tile"], 1, split, "tile_height", "INT")
-    g.link(split, 0, rebatch, "images")
-    g.link(rebatch, 0, down, "image")
-    g.link(sh["1/k"], 0, down, "scale_by", "FLOAT")
-    g.link(grow, 0, ainv, "mask")
-    g.link(down, 0, pjoin, "image")
-    g.link(ainv, 0, pjoin, "alpha")
+    g.link(hard, 0, himg, "mask")
+    g.link(gl1, 0, dark, "image1")
+    g.link(himg, 0, dark, "image2")
+    g.link(grow, 0, ginv, "mask")
+    g.link(dark, 0, gl2, "image")
+    g.link(ginv, 0, gl2, "mask")
+    g.link(size, 0, gl2, "pixelize_size", "INT")
+    g.link(sh["COLOURS+1"], 1, gl2, "max_colors", "INT")
+    g.link(gl2, 0, pjoin, "image")
+    g.link(gl2, 1, pjoin, "alpha")
+    g.link(gl2, 2, assets, "gridlock_bundle")
+    for w_ in ("export_png", "export_gpl", "export_sheet_zip"):
+        g.link(sh["PIXEL_ART"], 0, assets, w_, "BOOLEAN")
     g.link(rgb, 0, join, "image")
     g.link(alpha, 0, inv, "mask")
     g.link(inv, 0, join, "alpha")
@@ -517,7 +511,7 @@ def sprite_outputs(g, x, y, rgb, alpha, size, cols, fps, sh, name):
     g.link(sheet, 0, zoom, "image")
     g.link(sh["zoom"], 0, zoom, "scale_by", "FLOAT")
     g.link(zoom, 0, look, "images")
-    return [amimg, ascale, amask, hard, grow, edge, einv, eimg, rscale, dark, n, strip, quant, up, split, rebatch, down, ainv, pjoin, psw,
+    return [blank, solid, ainv0, pin, min_, gl1, hard, grow, himg, dark, ginv, gl2, pjoin, psw, assets,
             inv, join, scale, sheet, save, frames, anim, zoom, look]
 
 
@@ -527,14 +521,12 @@ def result_step(g, x, y, num):
     gets = [g.get(n, (x, y0 + i * 50)) for i, n in enumerate(names)]
     rgb, alpha, team, alpha2, size, cols, nth, clip, pix, colours, size2 = gets
     fps = g.node("ComfyMathExpression", (x + 270, y0), (360, 110), [("expression", "24 / a")], what="sprite fps = 24 ÷ EVERY NTH", sockets=MATH1)
-    k = g.node("ComfyMathExpression", (x + 270, y0 + 150), (360, 110), [("expression", "max(1, (64 + a - 1) // a)")], what="blow-up for the splitter", sockets=MATH1)
-    k_inv = g.node("ComfyMathExpression", (x + 270, y0 + 300), (360, 110), [("expression", "1 / max(1, (64 + a - 1) // a)")], what="and back", sockets=MATH1)
-    tile = g.node("ComfyMathExpression", (x + 270, y0 + 450), (360, 110), [("expression", "a * max(1, (64 + a - 1) // a)")], what="one frame, blown up", sockets=MATH1)
+    plus1 = g.node("ComfyMathExpression", (x + 270, y0 + 150), (360, 110), [("expression", "a + 1")], what="COLOURS + the black outline", sockets=MATH1)
     zoom = g.node("ComfyMathExpression", (x + 270, y0 + 600), (360, 110), [("expression", "max(1, min(8, 256 // a))")], what="preview zoom (whole steps)", sockets=MATH1)
     g.link(nth, 0, fps, "values.a", "INT")
-    for m in (k, k_inv, tile, zoom):
-        g.link(size2, 0, m, "values.a", "INT")
-    sh = {"PIXEL_ART": pix, "COLOURS": colours, "k": k, "1/k": k_inv, "tile": tile, "zoom": zoom}
+    g.link(size2, 0, zoom, "values.a", "INT")
+    g.link(colours, 0, plus1, "values.a", "INT")
+    sh = {"PIXEL_ART": pix, "COLOURS": colours, "COLOURS+1": plus1, "zoom": zoom}
     bx = x + 2750
     base = sprite_outputs(g, bx, y0, rgb, alpha, size, cols, fps, sh, "base")
     teamed = sprite_outputs(g, bx, y0 + 880, team, alpha2, size, cols, fps, sh, "team")
@@ -545,8 +537,8 @@ def result_step(g, x, y, num):
     g.link(make, 0, vid, "video")
     note = flow_note(g, x, y, bx + 2120 - x, """Each colour becomes a **sheet** (PNG with transparency, COLUMNS frames a row), **every frame as a PNG** and a looping **WebP** at sprite speed (24 fps ÷ EVERY NTH), in `output/sprites/`. The raw clip on magenta is saved too.
 
-**PIXEL ART** (left columns): the frames are shrunk to SPRITE SIZE (32 or 64), the alpha made **hard** (*Threshold Mask*: a pixel is in or out), a **1-pixel black outline** added around it (*Grow Mask* + 1, minus the shape), and the colours cut down to **COLOURS** (*Quantize*). The palette is made **once for all frames** (they are laid in one strip first, then cut back into frames), so colours don't flicker from frame to frame. The zoomed preview on the right shows the pixels; the saved files stay at true size.""", h=300)
-    members = gets + [fps, k, k_inv, tile, zoom, *base, *teamed, make, vid, note]
+**PIXEL ART** (left columns): *GridLock* shrinks the frames to SPRITE SIZE (32 or 64) with **COLOURS** colours, **one palette for all frames** (no flicker), picked by eye-like colour distance (brighter, cleaner colours than a plain Quantize), and a hard alpha (a pixel is in or out). A **1-pixel black outline** goes around the shape (*Grow Mask* + 1), then GridLock reads the frames again pixel for pixel to save them as game files in `output/sprites/base_pixel/` and `team_pixel/`: **indexed PNGs**, the **.gpl palette** (Aseprite, Pixelorama, GIMP) and a **sheet zip** with Aseprite's JSON. The zoomed preview on the right shows the pixels; the saved files stay at true size.""", h=300)
+    members = gets + [fps, plus1, zoom, *base, *teamed, make, vid, note]
     g.group(f"{num} Result: sheets, frames, loop previews (output/sprites/)", members, G_RESULT)
     return members
 
@@ -606,7 +598,7 @@ Describe **movement, not actions**: *pushes the arm straight forward*, not *punc
 
 **SPRITE SIZE**: each frame's size in the sheet. **COLUMNS**: frames per row.
 
-**PIXEL ART** on: hard edges, a 1-pixel outline and **COLOURS** colours, one palette for every frame. Use SPRITE SIZE **32** or **64**, ROOM **1.2** (so the character fills the tile) and EVERY NTH **6** (4 fps: pixel animations have few frames). **32 works; 16 is only a coloured blob**, a start for clean-up by hand (Aseprite).""", 900,
+**PIXEL ART** on: hard edges, a 1-pixel outline and **COLOURS** colours, one palette for every frame (*GridLock*), plus game files in `output/sprites/base_pixel/`: indexed PNGs, a **.gpl palette** and an **Aseprite sheet** (zip with JSON). Use SPRITE SIZE **32** or **64**, ROOM **1.2** (so the character fills the tile) and EVERY NTH **6** (4 fps: pixel animations have few frames). **32 works; 16 is only a coloured blob**, a start for clean-up by hand (Aseprite).""", 900,
          [("VIDEO_SIZE", "PrimitiveInt", 100, [("value", 640), ("control_after_generate", "fixed")], "the square the model animates", None),
           ("ROOM", "PrimitiveFloat", 90, [("value", 1.4)], "space around the character", None),
           ("EVERY_NTH", "PrimitiveInt", 100, [("value", 3), ("control_after_generate", "fixed")], "3 = 8 fps", None),
@@ -662,10 +654,11 @@ The recipe is Andrew McAlister's (*2D Game Animation with Free, Locally Hosted A
 - **Team colour from core nodes** (blue − red selection, blue-channel shading × colour) instead of the LayerStyle pack.
 - **Key-pose endings** (our addition): MiniMax barely animates big actions from one picture, so a pose drawn in Edit becomes the last frame; *Reverse Image Batch* plays it back to idle.
 - **A motion check and two trims**: the model moves in part of the clip and stands still the rest; the check shows where, the trims cut it.
+- **PIXEL ART with GridLock** (rt030627-rgb/gridlock-, MIT): its palette keeps skin and highlights brighter than *Quantize*, one palette for all frames; our 1-pixel outline goes on after, then GridLock re-indexes the frames pixel for pixel (snap, pitch 1) and exports indexed PNGs, the .gpl palette and an Aseprite sheet.
 - **The int8 text model** instead of NVFP4 (that one needs an RTX 50), a looping WebP preview, the frames as files, and the house prompt helper.
 
 **Try this**: MAKE CHARACTER with your own idea; MOVE Run in place with EVERY NTH 2; MOVE Attack, ENDING To the KEY POSE and back, DURATION 2 (the sample pose is the dwarf's punch); CUTOUT Magenta key for crisp pixel edges.""",
-        license_="MiniMax H3 model license (revenue cap: read it before selling a game with these sprites). FLUX 3 [klein] licence for drawn characters. BiRefNet v2: Meta DINOv3 licence.")
+        license_="MiniMax H3 model license (revenue cap: read it before selling a game with these sprites). FLUX 3 [klein] licence for drawn characters. BiRefNet v2: Meta DINOv3 licence. GridLock nodes: MIT.")
 
 
 def build():

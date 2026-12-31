@@ -17,7 +17,7 @@ from functools import partial
 
 from blocks import (FILM_LOOKS, FLUX3_SAMPLER, FLUX3_STEPS, G_FLOW, LENSES, MATH1, SHOTS, UPSAMPLER_SYSTEM, flow_note, helper_loader, helper_text, image_workflow,
                     ltx_loaders, textgen)
-from wf import WORKFLOWS, hf
+from wf import USER, WORKFLOWS, hf
 
 ROOT = WORKFLOWS / "1-create/models"
 SEEDVR2_FP16 = "seedvr2_7b_fp16.safetensors"
@@ -225,7 +225,7 @@ The newest open FLUX: **FLUX 3 Image Klein**, the **distilled checkpoint at full
 The same SAMPLE names exist in every model workflow here only by theme; each model's prompts are written for that model.""",
     "built_note": """## How this was built
 
-- **③**: ComfyUI's template **FLUX.3 [klein] distilled: Text to Image**, with the bf16 files instead of int8, 15 steps er_sde/simple at CFG 1 (the template's own values, the same as every other FLUX 3 workflow here; **0-tutorials/13** compares them with euler and two others).
+- **③**: ComfyUI's template **FLUX.3 [klein] distilled: Text to Image**, with the bf16 files instead of int8, 15 steps er_sde/simple at CFG 1 (the template's own values, the same as every other FLUX 3 workflow here).
 - **②**: the template's prompt upsampler and system prompt, in bf16.
 - **④–⑥**: SeedVR2 7B fp16, Depth Pro 2 + Realistic Bokeh, ER VFX lens, glow, flare, grain.""",
     "next_note": """## Next →
@@ -356,9 +356,18 @@ def moss_loaders(g, x, y):
         ("CLIPLoader", [("clip_name", "qwen3.5_9b_bf16.safetensors"), ("type", "moss_image"), ("device", "default")],
          "loads the text encoder (Qwen 3.5 9B, bf16), also the Local helper", MO, "text_encoders/qwen3.5_9b_bf16.safetensors", "text_encoders"),
         ("VAELoader", [("vae_name", "flux2-vae.safetensors")], "loads the full FLUX 2 VAE", MO, "vae/flux2-vae.safetensors", "vae"),
-    ], [("MODEL", 0, 0), ("CLIP", 1, 0), ("HELPER_CLIP", 1, 0), ("VAE", 2, 0)])
-    return nodes + sets
+    ], [("CLIP", 1, 0), ("HELPER_CLIP", 1, 0), ("VAE", 2, 0)])
+    # Your own LoRA: bypassed, not on a switch, because ComfyUI refuses to run a workflow that names a missing file, used or not
+    y2 = g.bottom(nodes) + 60
+    lora = g.node("LoraLoaderModelOnly", (x, y2), (440, 110), [("lora_name", MOSS_LORA), ("strength_model", 1.0)], mode=4, style=USER,
+                  title="Load LoRA (Model) - YOUR LORA: off, select it and press Ctrl+B to turn it on")
+    g.link(nodes[0], 0, lora, "model")
+    made = g.set_("MODEL", lora, 0, (x + 470, y2 + 10))
+    g.named["MODEL"] = (nodes[0], 0, "MODEL")       # what the API prompt gets while it's bypassed
+    return nodes + [lora] + sets + [made]
 
+
+MOSS_LORA = "moss/ada_adareyne_moss.safetensors"        # what Lesson 10 trains
 
 MOSS_SAMPLES = [
         ("Night ferryman", '''Cinematic film still of a weary ferryman in his fifties standing on a wooden dock at night, rain dripping from the brim of his oilskin hat, a hand on the rope of a small lantern-lit boat. Above the ticket booth behind him a glowing red sign reads "LAST CROSSING". Fog over black water, the sign's red light on the wet planks, 50mm lens, shallow depth of field, Kodak 500T night look with soft halation.'''),
@@ -414,7 +423,8 @@ About 4 minutes per image with the upscale on the RTX 3090: 50 steps, and CFG ru
     "next_note": """## Next →
 
 - Same idea, other models: **1-create/models/**.
-- Posters and layouts with exact text: **1-create/ming**.
+- Posters and layouts with exact text: **1-create/ming**. Draw where each thing goes: **1-create/moss-layout**.
+- **Your own LoRA** (a person, a product, a style): train it in **0-tutorials/10**, then turn on **YOUR LORA** in the models row at the bottom (select it, Ctrl+B), pick your file and put its trigger word in **MY PROMPT**, with **SAMPLE** on **My prompt** and the helper **Off**.
 
 Results: `output/models/moss-image/`.""",
 }

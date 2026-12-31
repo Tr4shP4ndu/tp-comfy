@@ -1,0 +1,54 @@
+# Image to splat: one picture → a Gaussian splat, after tazmannner's ComfyUI-H3-Splat v2: MiniMax H3 films four orbits,
+# VGGT-1B finds the cameras, gsplat trains the splat. File 2 (polish) redraws the orbits at 2 MP and trains again.
+# Needs the CUDA compiler, nvcc (Manjaro/Arch: sudo pacman -S cuda): the trainer builds itself on the first run, which also
+# downloads VGGT-1B (5 GB) into the node pack's folder.
+# Licences: the node packs, BiRefNet, TAEH3: MIT; MiniMax H3: MiniMax Community License; VGGT-1B: CC-BY-NC 4.0
+# (non-commercial); RelayVSR: Apache 2.0; Real-ESRGAN: BSD-3.
+nodes:
+  # H3 Splat: the trainer, the camera guides, the 3D viewer (MIT)
+  - https://github.com/tazmannner/ComfyUI-H3-Splat
+  # H3 Relay Hires: the 2 MP redraw (file 2; MIT)
+  - https://github.com/tazmannner/ComfyUI-H3-RelayHires
+  # H3 FastDerope: loads the tiny VAE (file 2; MIT)
+  - https://github.com/tazmannner/ComfyUI-H3-FastDerope
+  # Video Combine: the orbits and mattes, as the trainer reads them
+  - https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite
+  - https://github.com/kijai/ComfyUI-KJNodes
+
+models:
+  diffusion_models:
+    - url: https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/main/diffusion_models/minimax_h3_image_pruned_int8_convrot.safetensors
+      name: minimax-h3/minimax_h3_image_pruned_int8_convrot.safetensors
+    - url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors
+      name: minimax-h3/minimax_h3_fl2va_pruned_int8_convrot.safetensors
+    - url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors
+      name: minimax-h3/minimax_h3_ref2va_pruned_int8_convrot.safetensors
+    - url: https://huggingface.co/Comfy-Org/RelayVSR/resolve/main/diffusion_models/relayvsr_x2_lightx2v_int8_convrot.safetensors
+      name: relayvsr/relayvsr_x2_lightx2v_int8_convrot.safetensors
+  text_encoders:
+    - url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors
+      name: minimax-h3/qwen3vl_32b_minimax_h3_int8_convrot.safetensors
+  vae:
+    - url: https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/main/vae/minimax_h3_image_vae_fp16.safetensors
+      name: minimax-h3/minimax_h3_image_vae_fp16.safetensors
+    - url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_fp16.safetensors
+      name: minimax-h3/minimax_h3_video_vae_fp16.safetensors
+    - url: https://huggingface.co/Comfy-Org/RelayVSR/resolve/main/vae/relayvsr_flash_vae_x2_fp32.safetensors
+      name: relayvsr/relayvsr_flash_vae_x2_fp32.safetensors
+  background_removal:
+    - url: https://huggingface.co/1038lab/BiRefNet/resolve/main/BiRefNet-general.safetensors
+      name: BiRefNet-general.safetensors
+  # File 2 (polish)
+  loras:
+    - url: https://huggingface.co/Kijai/MiniMax-H3-experimental/resolve/main/loras/minimax_h3_DMAD_4step_full_lora_avg_rank_39_bf16.safetensors
+      name: minimax-h3/minimax_h3_DMAD_4step_full_lora_avg_rank_39_bf16.safetensors
+  vae_approx:
+    - url: https://github.com/madebyollin/taehv/raw/main/safetensors/taeh3.safetensors
+      name: taeh3_full.safetensors
+  upscale_models:
+    - url: https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.1/RealESRGAN_x2plus.pth
+      name: RealESRGAN_x2plus.pth
+
+# The sample picture, copied into data/input
+inputs:
+  - assets/splat_ada.png

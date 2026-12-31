@@ -6,6 +6,7 @@
 
   uv run tools/rig/render_rig.py CHARACTER.glb --list
   uv run tools/rig/render_rig.py CHARACTER.glb Punch_Cross out/punch [--seconds 1] [--room 1.4] [--size 640] [--facing right]
+  uv run tools/rig/render_rig.py CHARACTER.glb Sitting_Idle_Loop out/sit --still [--at 0.5] [--facing three-quarter]
 
 No Blender install needed: uv fetches Blender's Python module (bpy) the first time (~400 MB).
 Reads .glb / .gltf / .fbx with a Quaternius (DEF-…) or Mixamo (mixamorig:…) skeleton.
@@ -19,6 +20,11 @@ Writes:
 The camera is orthographic, level and side-on, and the first pose is framed exactly as the sprite workflow frames your
 character (Crop Image to Mask: the figure's box, times ROOM, centred in a square), so the skeleton lands on the character
 when ROOM and VIDEO SIZE match the workflow's.
+
+--still writes only OUT_pose.png and OUT_skeleton.png: one moment of the move (--at, 0 = its start, 1 = its end) as a clay
+mannequin on grey and as an OpenPose skeleton, 1024 px, seen from --facing front, three-quarter, right or left. The
+skeleton is the pose picture for 2-edit/edit-ideogram (PRESET "Person into this scene, in this pose": IMAGE = the scene,
+REFERENCE 1 = who, REFERENCE 2 = OUT_skeleton.png); with the mannequin, the person took on its padded shoulders.
 """
 import argparse
 import math
@@ -83,8 +89,16 @@ def main():
     ap.add_argument("--seconds", type=float, help="length of the clip (default: the animation's own, at least 1.6 s; loops repeat to about 2 s)")
     ap.add_argument("--room", type=float, default=1.4, help="ROOM in the sprite workflow (default 1.4)")
     ap.add_argument("--size", type=int, default=640, help="VIDEO SIZE in the sprite workflow (default 640)")
-    ap.add_argument("--facing", choices=("right", "left"), default="right")
+    ap.add_argument("--facing", choices=("right", "left", "front", "three-quarter"), default=None,
+                    help="where the camera stands (default: right for a video, three-quarter for --still)")
+    ap.add_argument("--still", action="store_true", help="only a pose picture of one moment (for 2-edit/edit-ideogram)")
+    ap.add_argument("--at", type=float, default=0.0, help="--still: the moment, 0 = the start of the move, 1 = its end")
     a = ap.parse_args()
+    if a.facing is None:
+        a.facing = "three-quarter" if a.still else "right"
+    if a.still:
+        a.size = a.size if a.size != 640 else 1024
+        a.room = a.room if a.room != 1.4 else 1.3
 
     scene, arm, meshes, bones = load(a.file)
     if a.list or not a.animation:
@@ -118,7 +132,7 @@ def main():
         return f0 + t * (f1 - f0)
 
     def go(i):
-        f = src(i)
+        f = f0 + min(max(a.at, 0.0), 1.0) * (f1 - f0) if a.still else src(i)
         scene.frame_set(int(f), subframe=f - int(f))
 
     # camera: orthographic, level, from the character's side
@@ -126,7 +140,7 @@ def main():
     cam.data.type = "ORTHO"
     scene.collection.objects.link(cam)
     scene.camera = cam
-    az = math.radians(90 if a.facing == "right" else -90)   # glTF/FBX characters face -Y in Blender
+    az = math.radians({"right": 90, "left": -90, "front": 0, "three-quarter": 35}[a.facing])   # glTF/FBX characters face -Y in Blender
     look = Vector((-math.sin(az), -math.cos(az), 0.0))       # from the camera towards the character is -look
     cam.rotation_euler = (math.pi / 2, 0, math.atan2(look.x, -look.y))
     bpy.context.view_layer.update()
@@ -188,17 +202,24 @@ def main():
 
     a.out.parent.mkdir(parents=True, exist_ok=True)
     video = a.out.with_suffix(".mp4")
-    ff = subprocess.Popen([imageio_ffmpeg.get_ffmpeg_exe(), "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
+    if a.still:
+        frames = 0
+    ff = None if a.still else subprocess.Popen([imageio_ffmpeg.get_ffmpeg_exe(), "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
                            "-s", f"{a.size}x{a.size}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "12",
                            str(video)], stdin=subprocess.PIPE)
-    for i in range(frames):
-        go(i)
-        ff.stdin.write(draw(keypoints()).tobytes())
-    ff.stdin.close()
-    if ff.wait():
-        sys.exit("✗ ffmpeg failed")
+    if a.still:   # the same moment as an OpenPose skeleton: no body shape for the model to copy
+        go(0)
+        skeleton = a.out.parent / f"{a.out.name}_skeleton.png"
+        draw(keypoints()).save(skeleton)
+    if not a.still:
+        for i in range(frames):
+            go(i)
+            ff.stdin.write(draw(keypoints()).tobytes())
+        ff.stdin.close()
+        if ff.wait():
+            sys.exit("✗ ffmpeg failed")
 
-    # the first pose as a grey clay figure on magenta (shaded by distance to the camera)
+    # the first pose (or the --still moment) as a grey clay figure on magenta, or on grey for --still (shaded by distance to the camera)
     go(0)
     scene.render.engine = "CYCLES"
     scene.cycles.samples = 16
@@ -227,8 +248,11 @@ def main():
     scene.render.filepath = str(png)
     bpy.ops.render.render(write_still=True)
     fig = Image.open(png).convert("RGBA")
-    bg = Image.new("RGBA", fig.size, (255, 0, 255, 255))
+    bg = Image.new("RGBA", fig.size, (128, 128, 128, 255) if a.still else (255, 0, 255, 255))
     Image.alpha_composite(bg, fig).convert("RGB").save(png)
+    if a.still:
+        print(f"✓ {png} and {skeleton.name} ({act.name} at {a.at:.2f}, from the {a.facing})")
+        return
     print(f"✓ {video} ({frames} frames, {frames / FPS:.2f} s{', ' + str(cycles) + ' cycle(s), loops' if loop else ''})")
     print(f"✓ {png}")
 

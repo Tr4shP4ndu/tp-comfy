@@ -295,7 +295,7 @@ LOCAL_NOTE = "*Generate Text* runs a 9B language model (Qwen 3.5, FLUX 3's promp
 
 
 def prompt_step(g, x, y, pickers=(), title="① Improve the prompt", image=None, canvas=True, prompt="PROMPT", out="FINAL_PROMPT", what_for="the image",
-                stack=None, stack_when=None, local=None, local_note=LOCAL_NOTE):
+                stack=None, stack_when=None, local=None, local_note=LOCAL_NOTE, instructions="HELPER_INSTRUCTIONS", off=None, lead=None, note=None):
     """Reads PROMPT, PROMPT_HELPER, WIDTH, HEIGHT, HELPER_CLIP, HELPER_INSTRUCTIONS (+ each picker and PROMPT_LIBRARY);
     sets FINAL_PROMPT. Each picker (SHOT, LENS, LOOK, …) adds the words of its line in PROMPT LIBRARY (`KEY · Name:: words`).
     The switches are lazy: with the helper Off neither language model runs, and only the picked one runs otherwise.
@@ -305,12 +305,16 @@ def prompt_step(g, x, y, pickers=(), title="① Improve the prompt", image=None,
     stack_when (a BOOLEAN Set) the helper sees the stack only when it is on, else just image.
     local(g, x, y, gets, text, canvas) → (nodes, node whose output 0 is the rewritten prompt): a model's own prompt
     enhancer in place of the default Generate Text (text: the prompt without the canvas line; canvas: with it);
-    local_note describes it in the step's note."""
+    local_note describes it in the step's note.
+    instructions: the Set with what the helper is told. off: a Set whose text is used with the helper Off (instead of prompt).
+    lead=(Set name, "… {a} … {b}"): one value told to the helper before the prompt ({b}), in place of the canvas line.
+    note replaces the step's note."""
     labels = ", ".join(f"**{k.replace('_', ' ')}**" for k in pickers)
     y0 = y + 270
-    names = ([prompt, "PROMPT_HELPER"] + (["WIDTH", "HEIGHT"] if canvas else []) + ([image] if image else [])
+    canvas = canvas and not lead
+    names = ([prompt, "PROMPT_HELPER"] + ([off] if off else []) + ([lead[0]] if lead else []) + (["WIDTH", "HEIGHT"] if canvas else []) + ([image] if image else [])
              + [n for n in (stack or ()) if n != image] + ([stack_when] if stack_when else [])
-             + ["HELPER_CLIP", "QWEN_HELPER_CLIP", "HELPER_INSTRUCTIONS"]
+             + ["HELPER_CLIP", "QWEN_HELPER_CLIP", instructions]
              + list(pickers) + (["PROMPT_LIBRARY"] if pickers else []))
     gets = {n: g.get(n, (x, y0 + i * 50)) for i, n in enumerate(names)}
     members = list(gets.values())
@@ -355,6 +359,11 @@ def prompt_step(g, x, y, pickers=(), title="① Improve the prompt", image=None,
         g.link(gets["HEIGHT"], 0, canvas, "values.b")
         g.link(text_src, 0, canvas, "values.c")
         members.append(canvas)
+    elif lead:
+        canvas = g.node("StringFormat", (cx_canvas, by), (340, 150), [("f_string", lead[1])], what=f"tells the helper the {lead[0].lower()}", sockets=str_sockets(2))
+        g.link(gets[lead[0]], 0, canvas, "values.a")
+        g.link(text_src, 0, canvas, "values.b")
+        members.append(canvas)
     else:
         canvas = text_src
 
@@ -369,13 +378,13 @@ def prompt_step(g, x, y, pickers=(), title="① Improve the prompt", image=None,
         local = textgen(g, (cx, y0), (420, 460), "Local: rewrites the prompt on this GPU", image=has_image)
         g.link(gets["HELPER_CLIP"], 0, local, "clip")
         g.link(canvas, 0, local, "prompt", "STRING")
-        g.link(gets["HELPER_INSTRUCTIONS"], 0, local, "system_prompt")
+        g.link(gets[instructions], 0, local, "system_prompt")
         members.append(local)
         cy, lx = y0 + 500, cx + 460
     qwen = qwen_writer(g, (cx, cy), (420, 460), "Qwen: Qwen 3.5 9B rewrites the prompt on this GPU", image=has_image)
     g.link(gets["QWEN_HELPER_CLIP"], 0, qwen, "clip")
     g.link(canvas, 0, qwen, "prompt", "STRING")
-    g.link(gets["HELPER_INSTRUCTIONS"], 0, qwen, "system_prompt")
+    g.link(gets[instructions], 0, qwen, "system_prompt")
     seen = gets[image] if image else None
     if stack:
         seen = g.node("ImageStitch", (bx, by + 200), (340, 170), [("direction", "down"), ("match_image_size", True), ("spacing_width", 16),
@@ -408,7 +417,7 @@ def prompt_step(g, x, y, pickers=(), title="① Improve the prompt", image=None,
     g.link(qwen, 0, pick, "on_true")
     g.link(is_qwen, 2, pick, "switch", "BOOLEAN")
     g.link(pick, 0, final, "on_false")
-    g.link(text_src, 0, final, "on_true")
+    g.link(gets[off] if off else text_src, 0, final, "on_true")
     g.link(is_off, 2, final, "switch", "BOOLEAN")
     g.link(final, 0, shown, "source")
     members += [is_off, is_qwen, pick, final, shown, g.set_(out, final, 0, (dx, y0 + 1000))]
@@ -420,7 +429,7 @@ def prompt_step(g, x, y, pickers=(), title="① Improve the prompt", image=None,
               f"the {stack[0].replace('_', ' ').lower()} and the {stack[1].replace('_', ' ').lower()} (stacked)" if stack else "")
     sees = f" The helper also **looks at {looked}**, so a short idea is enough: it describes what it sees." if looked else ""
     shape = "\n- *Format Text* tells the helper the canvas shape (TARGET CANVAS), so it composes for wide or tall." if canvas is not text_src else ""
-    note = flow_note(g, x, y, dx + 360 - x, f"""{picked} is turned into the text the model gets for {what_for}.{sees}
+    note = flow_note(g, x, y, dx + 360 - x, note or f"""{picked} is turned into the text the model gets for {what_for}.{sees}
 
 - **PROMPT HELPER = Off**: it goes as typed. **Local** (free): {local_note}. **Qwen** (free): *Qwen 3.5 9B* on this GPU does the same with **HELPER INSTRUCTIONS**.{shape}
 - The two *If/Else Switch* nodes pick the path; the other paths **don't run**. **Preview as Text** shows what the model got.""")
@@ -607,6 +616,13 @@ CROPS = ["Off (keep the frame)", "2.39:1 scope", "1.85:1 flat", "2:1"]
 FINISH_LICENSES_NOTE = ("Depth Pro 2 (Apple sample-code and research licences), BiRefNet v2 (Meta DINOv3 licence), Realistic Bokeh and ER VFX Nodepack (MIT).")
 
 
+# Realistic Bokeh's lens. depth_invert: Depth Pro 2 gives near = bright, the node wants near = dark. Without it the node takes
+# the background for the foreground and smears it over the subject's edges (seen 2026-12-31). 0.5 to 100 m puts F STOP 1.4 to 5.6
+# inside the blur range instead of always at the cap; 24 depth layers keep the falloff smooth.
+BOKEH = dict(focus_mode="mask", depth_invert=True, near_distance_m=0.5, far_distance_m=100.0, focus_range=0.25, focus_transition=0.2, focal_length_mm=40.0,
+             max_blur_px=64, quality_layers=24, anamorphic_ratio=1.6, catseye=True, highlight_bloom=True, bloom_threshold=0.6)
+
+
 def finish_library():
     lines = []
     for name, parts in FINISHES:
@@ -745,8 +761,7 @@ def defocus_step(g, x, y, src="FINAL_IMAGE", video=False, title="④ Defocus (DE
     bok = {}
     for cx, by, shape, what in ((c3, y0 + 140, "disk", "round bokeh (spherical lens)"), (c4, y0, "anamorphic", "oval bokeh (anamorphic lens)")):
         b = g.node("RealisticBokehDOF", (cx, by), (400, 1150),
-                   defaults("RealisticBokehDOF", bokeh_shape=shape, focus_mode="mask", focus_range=0.15, f_stop=2.8, focal_length_mm=40.0,
-                            max_blur_px=48, anamorphic_ratio=1.6, catseye=True, highlight_bloom=True),
+                   defaults("RealisticBokehDOF", bokeh_shape=shape, f_stop=2.8, **BOKEH),
                    what=what, sockets=[{"name": "image", "type": "IMAGE"}, {"name": "depth_map", "type": "IMAGE"},
                                        {"name": "focus_mask", "type": "MASK", "shape": 7}])
         g.link(img, IMG, b, "image")

@@ -1,6 +1,9 @@
-# Tutorials: twelve small lessons on FLUX 3 Klein, the library's image model (~19 GB, shared with 1-create).
-# Lesson 9 adds FLUX 3's prompt upsampler (the local prompt helper, 6.7 GB). Lesson 10 adds the lens and film finish
-# (Depth Pro 2, Realistic Bokeh, ER VFX Nodepack, BiRefNet). Lesson 12 adds Anima (~5 GB, non-commercial licence).
+# Tutorials: ten small lessons (01 and 02 are made by hand, see tools/wf/specs/tutorials.py) on FLUX 3 Klein, the library's image model (~19 GB, shared with 1-create).
+# Lesson 3 adds Anima (~5 GB) and Qwen Image 2.1 (shared with 2-edit), both for non-commercial work.
+# Lesson 6 adds FLUX 3's prompt upsampler and Qwen 3.5 9B (the prompt helpers). Lesson 7 adds the lens and film finish
+# (Depth Pro 2, Realistic Bokeh, ER VFX Nodepack, BiRefNet). Lesson 8 adds SAM 3.1 (1.7 GB).
+# Lesson 9 adds Ming-Image 0.2 Design-Layer (~32 GB, MIT) and the D2 Save PSD node.
+# Lesson 10 adds MOSS-Image Base (10 GB, Apache 2.0; its text encoder and VAE are shared) and ZenTrainer, the LoRA trainer.
 # FLUX 3 Klein is gated: accept its license on Hugging Face and put HF_TOKEN in .env.
 
 gated:
@@ -14,18 +17,42 @@ nodes:
   - https://github.com/marcsole96/ComfyUI-RealisticBokeh
   # ER VFX Nodepack: lens effects, glow, flares, film grain (MIT)
   - https://github.com/esperandoelrender/ComfyUI-ER-VFX-Nodepack
+  # D2 Save PSD: the layers as a Photoshop file (Lesson 9)
+  - https://github.com/da2el-ai/D2-SavePSD-ComfyUI
+  # ZenTrainer: trains LoRAs inside ComfyUI, open it at /zentrainer/ (Lesson 10, MIT)
+  - https://github.com/Nynxz/ZenTrainer
+
+pip:
+  # D2 Save PSD needs it, but has no requirements.txt
+  - psd-tools
 
 models:
   diffusion_models:
+    # Lesson 10: MOSS-Image Base, the version to train LoRAs on (Apache 2.0). 10.2 GB
+    - url: https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/diffusion_models/moss_image_base_bf16.safetensors
+      name: moss/moss_image_base_bf16.safetensors
     - url: https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3-image-klein-bf16.safetensors
       name: flux/flux3-image-klein-bf16.safetensors
     - url: https://huggingface.co/circlestone-labs/Anima/resolve/main/split_files/diffusion_models/anima-base-v1.0.safetensors
       name: anima/anima-base-v1.0.safetensors
+    # Lesson 9: splits a design into layers
+    - url: https://huggingface.co/Comfy-Org/Ming-Image/resolve/main/diffusion_models/ming_image_0.2_design_layer_bf16.safetensors
+      name: ming/ming_image_0.2_design_layer_bf16.safetensors
+    # Lesson 3: the edit model that keeps the picture (Qwen Research License: non-commercial)
+    - url: https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/diffusion_models/qwen_image_2.1_bf16.safetensors
+      name: qwen-image/qwen_image_2.1_bf16.safetensors
+  checkpoints:
+    # Lesson 8: SAM 3.1 finds the drum, so the fire goes behind its rim
+    - url: https://huggingface.co/Comfy-Org/sam3.1/resolve/main/checkpoints/sam3.1_multiplex_fp16.safetensors
+      name: sam/sam3.1_multiplex_fp16.safetensors
   loras:
     # The official turbo LoRA: QUALITY Fast, 8 steps
     - url: https://huggingface.co/circlestone-labs/Anima-Official-LoRAs/resolve/main/anima-turbo-lora-v0.2.safetensors
       name: anima/anima-turbo-lora-v0.2.safetensors
   text_encoders:
+    # Lesson 3: Qwen Image 2.1's text encoder
+    - url: https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/text_encoders/qwen3vl_8b_bf16.safetensors
+      name: qwen3-vl/qwen3vl_8b_bf16.safetensors
     # The Qwen prompt helper (PROMPT HELPER = Qwen): Qwen 3.5 9B, bf16
     - url: https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_bf16.safetensors
       name: qwen3.5/qwen3.5_9b_bf16.safetensors
@@ -36,7 +63,14 @@ models:
       name: flux/qwen3.5_9b_flux3_prompt_upsampler_bf16.safetensors
     - url: https://huggingface.co/circlestone-labs/Anima/resolve/main/split_files/text_encoders/qwen_3_06b_base.safetensors
       name: anima/qwen_3_06b_base.safetensors
+    # Lesson 9: the Layer version of Ming's encoder (1-create/ming uses the Design version). 19.5 GB; bf16 is 37 GB
+    - url: https://huggingface.co/Comfy-Org/Ming-Image/resolve/main/text_encoders/ming_image_0.2_ling_mini_2.0_layer_int8_convrot.safetensors
+      name: ming/ming_image_0.2_ling_mini_2.0_layer_int8_convrot.safetensors
   vae:
+    - url: https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/vae/qwen_image_2.1_vae_bf16.safetensors
+      name: qwen-image/qwen_image_2.1_vae_bf16.safetensors
+    - url: https://huggingface.co/Comfy-Org/Ming-Image/resolve/main/vae/ming_image_vae_bf16.safetensors
+      name: ming/ming_image_vae_bf16.safetensors
     - url: https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/vae/flux2-vae.safetensors
       name: flux/flux2-vae.safetensors
     - url: https://huggingface.co/circlestone-labs/Anima/resolve/main/split_files/vae/qwen_image_vae.safetensors
@@ -48,5 +82,8 @@ models:
 
 # The sample files, copied into data/input
 inputs:
+  - assets/tutorial_station.jpg
   - assets/tutorial_teashop.jpg
   - assets/tutorial_teashop_mask.png
+  - assets/tutorial_poster.jpg
+  - assets/tutorial_lora_set.jpg

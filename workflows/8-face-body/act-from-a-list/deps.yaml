@@ -1,0 +1,46 @@
+# Act from a list: a sentence → a list of expressions → a grey 3D head performs it (Google's GNM, PixelEasel's face kit) → MiniMax
+# H3 films a person from one picture making the same moves. ~93 GB, all of it shared with 8-face-body/perform except the kit (55 MB).
+# Licences: GNM: Apache 2.0; face kit: free download, no licence stated for its script; MiniMax H3, Pika turbo: MiniMax Community License.
+# FLUX 3 Klein's prompt upsampler (PROMPT HELPER = Local) is gated: accept its license on Hugging Face and put HF_TOKEN in .env.
+
+gated:
+  - https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy
+
+nodes:
+  # Face Moves: this repo's own node, linked into custom_nodes
+  - ./tools/face-moves
+
+pip:
+  - numba
+  - opencv-python
+
+models:
+  diffusion_models:
+    - url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors
+      name: minimax-h3/minimax_h3_ref2va_pruned_int8_convrot.safetensors
+  loras:
+    - url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/loras/pika_h3_flex_ref2va_v1_bf16.safetensors
+      name: minimax-h3/pika_h3_flex_ref2va_v1_bf16.safetensors
+  text_encoders:
+    - url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors
+      name: minimax-h3/qwen3vl_32b_minimax_h3_int8_convrot.safetensors
+    # The prompt helpers: Qwen 3.5 9B (Qwen) and FLUX 3's upsampler (Local)
+    - url: https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_bf16.safetensors
+      name: qwen3.5/qwen3.5_9b_bf16.safetensors
+    - url: https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3.5_9b_flux3_prompt_upsampler_bf16.safetensors
+      name: flux/qwen3.5_9b_flux3_prompt_upsampler_bf16.safetensors
+  vae:
+    - url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors
+      name: minimax-h3/minimax_h3_video_vae_int8_convrot.safetensors
+    - url: https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors
+      name: minimax-h3/minimax_h3_audio_vae_fp32.safetensors
+  # PixelEasel's face kit (the script that draws the head; checked by its fingerprint before it runs) and Google's GNM head
+  face_kit:
+    - url: https://drive.usercontent.google.com/download?id=1vFjDoYa50fy3a7nchRpU2VU8zF7kn92u&export=download&confirm=t
+      name: face_kit.zip
+    - url: https://huggingface.co/google/gnm-v4/resolve/main/v4_0/gnm_head.npz
+      name: gnm_head.npz
+
+# The sample files, copied into data/input
+inputs:
+  - assets/perform_ada.png

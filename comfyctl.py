@@ -224,6 +224,14 @@ def cmd_setup(args):
 
 def install_node(url: str):
     dest = DATA / "custom_nodes" / repo_name(url)
+    if url.startswith("./"):  # a node of this repo (tools/...): linked, so it stays in step with the repo
+        src = ROOT / url
+        if not src.is_dir():
+            die(f"{url} is not in this repo")
+        if not dest.is_symlink() and not dest.exists():
+            dest.symlink_to(os.path.relpath(src, dest.parent), target_is_directory=True)
+        ok(f"{dest.name} (from {url})")
+        return
     if dest.exists():
         ok(f"{dest.name} ('make update' pulls it)")
     else:
@@ -341,6 +349,8 @@ def cmd_run(args):
     os.environ.setdefault("TORCH_HOME", str(DATA / "cache" / "torch"))
     # OpenCV's EXR reader/writer (used by HDR/EXR nodes) is off unless this is set before it loads
     os.environ.setdefault("OPENCV_IO_ENABLE_OPENEXR", "1")
+    if Path("/opt/cuda/bin/nvcc").exists():  # Arch and Manjaro keep the CUDA compiler here (11-3d/image-to-splat builds its trainer with it)
+        os.environ.setdefault("CUDA_HOME", "/opt/cuda")
     say(f"Starting ComfyUI: http://localhost:{PORT} here, http://{lan_ip()}:{PORT} from other computers")
     os.chdir(COMFY)
     os.execv(cmd[0], cmd)

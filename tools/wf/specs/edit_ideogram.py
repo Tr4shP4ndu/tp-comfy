@@ -13,6 +13,7 @@ PRESETS = [
     ("Replace the person (REFERENCE 1)", "Replace the person in image 1 with the person from image 2: their face, hair, build and clothes come from image 2, and they take exactly the same pose, position and size in the frame. Keep the background, the props and the light of image 1 unchanged."),
     ("Face from REFERENCE 1", "Give the person in image 1 the face of the person in image 2: the same facial features, eyes, skin tone and hair. Keep their expression, the head angle, the light on the face, the clothes and everything else of image 1 unchanged."),
     ("Character from REFERENCE 1 in this pose (KEEP: Everything)", "Put the character from image 2 into the exact pose of the figure in image 1, in the same place, facing the same way. Keep the character's own face, proportions, outfit, colours and drawing style from image 2, and the flat background of image 1, with no shadow."),
+    ("Person into this scene, in this pose (REFERENCE 1 and 2)", "Place the person from image 2 in the scene of image 1, in the open space in the foreground, full body, at a natural size for where they stand. Image 3 is only a pose guide (a coloured stick figure, a mannequin or a person): copy the position of the body, head, arms, hands and legs, nothing else. Do not copy its body shape, proportions, muscles, shoulders or surface: the person keeps exactly the build, face, hair and clothes of image 2, fitting naturally as in image 2. If the pose sits or leans, give them something from the scene to sit or lean on. Light them like the scene, with their shadow on the floor. Keep the scene of image 1 unchanged."),
     ("Outfit from REFERENCE 1", "Dress the person in image 1 in the outfit from image 2, fitted to their body and pose, with the folds and the light of the scene. Keep their face, hair, pose and the background unchanged."),
     ("Product in hand (REFERENCE 1)", "The person in image 1 holds the product from image 2 naturally in one hand, its shape, colours and label exactly as in image 2, lit by the light of the scene. Keep everything else of image 1 unchanged."),
     ("Change the text", "Replace the main text in the picture with the words in quotes, in the same lettering style, colour, size and perspective, as if it had always been there."),
@@ -167,7 +168,7 @@ def model_step(g, x, y, num):
 
 def keep_step(g, x, y, num):
     y0 = y + 270
-    gets = {n: g.get(n, (x, y0 + i * 50)) for i, n in enumerate(("EDITED", "PICTURE", "MASK", "AREA", "KEEP", "NEW_CANVAS", "SAM_MODEL", "SAM_CLIP"))}
+    gets = {n: g.get(n, (x, y0 + i * 50)) for i, n in enumerate(("EDITED", "PICTURE", "MASK", "AREA", "KEEP", "NEW_CANVAS", "SAM_MODEL", "SAM_CLIP", "GROW"))}
     bx, cx, dx = x + 270, x + 670, x + 1070
     word = g.node("CLIPTextEncode", (bx, y0), (370, 160), [("text", "")], what="the AREA word for SAM 3.1")
     g.link(gets["SAM_CLIP"], 0, word, "clip")
@@ -189,6 +190,10 @@ def keep_step(g, x, y, num):
         g.link(gets["KEEP"], 0, m, "values.a", "INT")
     g.link(gets["NEW_CANVAS"], 0, is_raw, "values.b", "BOOLEAN")
     mask = switch(g, (cx, y0 + 460), "Only the AREA? SAM's mask : your painting", det, fit, is_area, when_slot=2)
+    grow = g.node("GrowMask", (cx, y0 + 600), (360, 110), [("expand", 24), ("tapered_corners", True)],
+                  what="grows it by GROW pixels at full size: the edit may spill past the old outline")
+    g.link(mask, 0, grow, "mask")
+    g.link(gets["GROW"], 0, grow, "expand", "INT")
     snaps = []
     for k, (thr, feather, what) in enumerate(((15.0, 60.0, "keeps only the pixels that changed"), (255.0, 24.0, "keeps the edit only inside the mask"))):
         s = g.node("Ideogram46Snapback", (dx, y0 + k * 270), (370, 230), [("change_threshold", thr), ("blur", 8.0), ("feather", feather), ("shade_match", True)],
@@ -196,11 +201,11 @@ def keep_step(g, x, y, num):
         g.link(gets["EDITED"], 0, s, "image")
         g.link(gets["PICTURE"], 0, s, "reference")
         snaps.append(s)
-    g.link(mask, 0, snaps[1], "mask")
+    g.link(grow, 0, snaps[1], "mask")
     s1 = switch(g, (dx, y0 + 560), "automatic? : inside the mask", snaps[0], snaps[1], is_auto, when_slot=2, w=370)
     final = switch(g, (dx, y0 + 700), "Everything / NEW CANVAS? the raw edit", gets["EDITED"], s1, is_raw, when_slot=2, w=370)
-    note = flow_note(g, x, y, dx + 370 - x, """Ideogram redraws the whole picture, so a little of everything drifts. **Snapback** puts your original pixels back wherever the edit did not change anything (a blurred difference above 15 out of 255), blending the border and matching the shade. With **KEEP: Only the AREA**, *SAM 3.1* finds the **AREA** word in your image and the edit is kept only there; **Only the painted area** uses your painting instead. **Everything** (and every **NEW CANVAS**) keeps the raw edit. The switches run only the path **KEEP** picks: SAM never loads otherwise.""")
-    members = [note, *gets.values(), word, det, fit, is_auto, is_area, is_raw, mask, *snaps, s1, final, g.set_("FINAL_IMAGE", final, 0, (dx, y0 + 840))]
+    note = flow_note(g, x, y, dx + 370 - x, """Ideogram redraws the whole picture, so a little of everything drifts. **Snapback** puts your original pixels back wherever the edit did not change anything (a blurred difference above 15 out of 255), blending the border and matching the shade. With **KEEP: Only the AREA**, *SAM 3.1* finds the **AREA** word in your image and the edit is kept only there; **Only the painted area** uses your painting instead. Either mask first **grows by GROW pixels** (at full size, rounded corners), so a bigger collar or loose hair isn't cut off at the old outline. **Everything** (and every **NEW CANVAS**) keeps the raw edit. The switches run only the path **KEEP** picks: SAM never loads otherwise.""")
+    members = [note, *gets.values(), word, det, fit, is_auto, is_area, is_raw, mask, grow, *snaps, s1, final, g.set_("FINAL_IMAGE", final, 0, (dx, y0 + 840))]
     g.group(f"{num} Keep the rest (Snapback)", members, G_FLOW)
     return members
 
@@ -225,7 +230,7 @@ def edit_ideogram_workflow():
            [("IMAGE", 0), ("MASK", 1)])]),
         ("The change", """**INSTRUCTION**: what to change, in plain words: **what**, **where**, and **from which picture** (*image 1* is your image, *image 2* is REFERENCE 1, *image 3* REFERENCE 2). With the helper on, a short note is enough.
 
-**PRESET**: a ready-made instruction added to yours: replace a person, a face or an outfit from a reference, put a character in this pose, a product in the hand, change the text, remove something, night, rain, a film poster.
+**PRESET**: a ready-made instruction added to yours: replace a person, a face or an outfit from a reference, put a character in this pose, **put a person into this scene in a pose** (image 1 the scene, image 2 who, image 3 the pose), a product in the hand, change the text, remove something, night, rain, a film poster.
 
 To change **text** in the picture, write the new words in double quotes.""", 640,
          [("INSTRUCTION", "PrimitiveStringMultiline", 200,
@@ -242,7 +247,9 @@ Its result shows in **② → Preview as Text**; to keep it exactly, paste it in
          [("PROMPT_HELPER", "CustomCombo", 110, combo(["Off", "Local", "Qwen"], 1), "Off, Local (Magic Prompt) or Qwen", [("PROMPT_HELPER", 1)])]),
         ("Other pictures", """**REFERENCES**: how many other pictures the model sees: *None*, *REFERENCE 1* (= *image 2*) or *REFERENCE 1 and 2* (*image 3*). Only the ones you pick are used.
 
-A reference brings in **a person** (to replace someone, or just their face), **a character** to put in this pose, **an outfit**, **a product** to hold, a prop. The examples: the Warden from *The Cartographer* and our perfume bottle.""", 960,
+A reference brings in **a person** (to replace someone, or just their face), **a character** to put in this pose, **an outfit**, **a product** to hold, a prop, **a pose**. The examples: the Warden from *The Cartographer* and our perfume bottle.
+
+**A pose picture**: a coloured stick figure (OpenPose skeleton) from a 3D move: `pose_sit.png`, `pose_kneel.png`, `pose_present.png`, or your own with `tools/rig/render_rig.py … --still`. A photo of anyone in the pose works too. The skeleton works best: it has no body, so none is copied (with a grey mannequin the person got its padded shoulders). For a seated or leaning pose, say **where** in INSTRUCTION (*He sits on the edge of the counter on the left*), or they stand.""", 1100,
          [("REFERENCES", "CustomCombo", 110, combo(REFS), "how many references", [("REFERENCES", 1)]),
           ("REFERENCE_1", "LoadImage", 380, [("image", "replace_warden.jpg"), ("upload", "image")], "image 2", [("REF_1", 0)]),
           ("REFERENCE_2", "LoadImage", 380, [("image", "product_bottle.png"), ("upload", "image")], "image 3", [("REF_2", 0)])]),
@@ -252,9 +259,12 @@ A reference brings in **a person** (to replace someone, or just their face), **a
 - **Only the painted area**: the same with your painting on **IMAGE**.
 - **Everything**: the raw edit, for changes of the whole picture (night, rain, a style), which Snapback would partly undo.
 
-If nothing changes with *Only the AREA*, SAM didn't find the word: try a simpler one.""", 640,
+**GROW**: how many pixels the area grows past its outline, so an edit that is bigger than the old thing (a fur collar, a hat, longer hair) isn't trimmed flat. 0 = the exact outline.
+
+If nothing changes with *Only the AREA*, SAM didn't find the word: try a simpler one.""", 760,
          [("KEEP", "CustomCombo", 110, combo(KEEPS), "what may change", [("KEEP", 1)]),
-          ("AREA", "PrimitiveString", 70, [("value", "coat")], "one word SAM finds (KEEP: Only the AREA)", None)]),
+          ("AREA", "PrimitiveString", 70, [("value", "coat")], "one word SAM finds (KEEP: Only the AREA)", None),
+          ("GROW", "PrimitiveInt", 70, [("value", 24)], "pixels the area grows past its outline", None)]),
         ("Options", """**NEW CANVAS**: on = a new frame of the **CANVAS** shape (a poster, a vertical version) that still uses your image and the references; Snapback is off.
 
 **OUTPUT SIZE**: megapixels of the result (2 = about 1920 × 1080 for a wide image). Larger is slower.
@@ -289,6 +299,7 @@ Load the result (*Load Image (from Outputs)* → `edit-ideogram/`) and give the 
 
 - **Faster, no references needed**: **2-edit/edit** (Qwen Image 2.1).
 - **Same subject from other angles**: **2-edit/angles**.
+- **New studio light on the same picture** (key, fill, rim in 3D): **2-edit/studio-light**.
 - **Replace a person in a video**: **8-face-body/replace**.
 - **The lens and film look**: **7-finish/lens-film-finish (image)**.""",
         built="""## How this was built
@@ -297,7 +308,9 @@ From Ideogram's ComfyUI edit example, and a community *Ideogram 4.6 all in one* 
 
 Replaced: their loaders from typed-in paths by *Load Image*, their SAM 3 pack by core *SAM 3 Detect*, their group bypassers by the REFERENCES / KEEP / NEW CANVAS switches (lazy: what isn't picked doesn't run), their comparer by core *Image Compare*. Added: the Qwen helper, presets, painted masks.
 
-**Try this**: KEEP *Only the AREA* with AREA *coat*; REFERENCES *REFERENCE 1* + PRESET *Replace the person*; NEW CANVAS on + PRESET *Film poster* with *"THE CARTOGRAPHER"* in the instruction; Snapback's *change_threshold* 15 → 8 (keeps more of the edit).""",
+Also added: **GROW** (their note warns not to grow SAM's mask, because their SAM pack grew it at its low resolution, into a block; core *SAM 3 Detect* returns a full-size mask, which *Grow Mask* grows smoothly), and pose skeletons from `tools/rig/render_rig.py --still` for their chapter 7 (background + person + pose): any moment of any 3D move, from the front, three-quarter or side, in place of hunting for a photo of someone in the pose.
+
+**Try this**: IMAGE *scene_waystation.jpg*, REFERENCES *REFERENCE 1 and 2*, REFERENCE 2 *pose_sit.png*, PRESET *Person into this scene, in this pose*, INSTRUCTION *He sits on the edge of the counter on the left*; KEEP *Only the AREA* with AREA *coat*; REFERENCES *REFERENCE 1* + PRESET *Replace the person*; NEW CANVAS on + PRESET *Film poster* with *"THE CARTOGRAPHER"* in the instruction; Snapback's *change_threshold* 15 → 8 (keeps more of the edit).""",
         license_="Ideogram 4.6 Non-Commercial License (non-commercial use only); SAM License (SAM 3.1); Apache 2.0 (Qwen 3.5).")
 
 
