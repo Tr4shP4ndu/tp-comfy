@@ -17,6 +17,10 @@ CHANGES = [
     ("Rain", "Make it rain: falling rain, wet shiny surfaces, puddles with reflections, a grey sky."),
     ("Fog", "Fill the scene with thick atmospheric fog: the background fading into haze, the lights blooming softly."),
     ("Winter", "Change the season to winter: fresh snow on the ground and ledges, cold blue light, breath fog."),
+    ("Bomb damage, same light", "Add heavy bomb damage to this exact photo, as if just after an air raid, and change nothing else about it: the same light, sky, clouds, "
+     "shadows and colours. Collapsed roofs, cracked brick walls, blown-out windows black inside, scorch marks, rubble, broken bricks and dust over the road and "
+     "the pavements. Every vehicle stays where it is in its own colour, dented and dusty with shattered windows. Nobody is in the picture: the place is deserted. "
+     "Clear air: no smoke, no fire, no haze. Every object stays in exactly the same place."),
     ("Period fix", "Remove every modern object (cars, signs, antennas, cables, plastic) and replace it with a period-correct equivalent."),
     ("Remove people", "Remove all the people, filling in the background naturally where they were."),
     ("Clean plate", "Remove the main subject completely and fill in the background behind it naturally: a clean plate."),

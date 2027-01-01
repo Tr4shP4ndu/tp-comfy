@@ -95,8 +95,6 @@ GLOSSARY = {
     "ReferenceLatent": ("Shows the model a reference picture to edit or follow.", ""),
     "RegexReplace": ("Replaces every match of a pattern in a text. Here it escapes the brackets in a preset's name, so the name can be looked up in the library.", ""),
     "ReferenceMultiLatent": ("Shows the model several reference pictures at once.", ""),
-    "EmptySD3LatentImage": ("A blank 16-channel canvas of noise at the given size, the start for FLUX.1.", ""),
-    "FluxGuidance": ("How closely FLUX.1 follows the prompt (FLUX.1 [dev] is guidance-distilled: this replaces CFG).", "*guidance*: 2.5–3.5 for photos.", ["guidance"]),
     "KSamplerAdvanced": ("A sampler that can stop early or start late (here: a soft draft that stops after part of the steps).", "*end_at_step*: where it stops.", ["end_at_step"]),
     "Krea2EditModelPatch": ("Krea2Edit: lets Krea 2 see your picture as extra tokens while it draws, so the face and clothes stay (the identity lock).", "*ref_boost*: how strongly it holds on to your picture (1.15 here).", ["ref_boost"]),
     "Krea2EditGroundedEncode": ("Krea2Edit: reads the prompt while looking at your picture (Qwen3-VL), as the identity LoRA was trained.", "*grounding_px*: the size it looks at.", []),

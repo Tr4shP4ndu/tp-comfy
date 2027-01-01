@@ -7,6 +7,7 @@ from wf import G_RESULT, WORKFLOWS, hf
 
 CHARACTER, PLACE = "shots_hunter_sheet.jpg", "shots_forge.jpg"
 M1 = [{"name": "values.a", "type": "FLOAT,INT,BOOLEAN", "shape": 7, "label": "a"}]
+PAGE = [("direction", "down"), ("match_image_size", True), ("spacing_width", 8), ("spacing_color", "black")]
 STITCH = [("direction", "down"), ("match_image_size", True), ("spacing_width", 16), ("spacing_color", "white")]
 
 IMAGE_PROMPT = ("The Dragon Hunter stands left of centre, seen from the knees up, holding a long red-hot sword level in front of her chest, one hand on the hilt and the other "
@@ -238,9 +239,9 @@ LTX = "Lightricks/LTX-2.5"
 def ltx_ingredients_loaders(g, x, y):
     unet = g.node("UNETLoader", (x, y), (440, 90), [("unet_name", "ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors"), ("weight_dtype", "default")],
                   what="loads LTX-2.5, the video model", models=hf(LTX, "diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors", "diffusion_models"))
-    lora = g.node("LTXICLoRALoaderModelOnly", (x, y + 140), (440, 110), [("lora_name", "ltx-2.3-22b-ic-lora-ingredients-0.9.safetensors"), ("strength_model", 1.3)],
-                  what="adds the Ingredients IC-LoRA (strength 1.3)",
-                  models=hf("Lightricks/LTX-2.3-22b-IC-LoRA-Ingredients", "ltx-2.3-22b-ic-lora-ingredients-0.9.safetensors", "loras"))
+    lora = g.node("LTXICLoRALoaderModelOnly", (x, y + 140), (440, 110), [("lora_name", "ltx-2.5-22b-ic-lora-ingredients-0.9.safetensors"), ("strength_model", 1.0)],
+                  what="adds the Ingredients IC-LoRA (made for LTX-2.5)",
+                  models=hf("Lightricks/LTX-2.5-22b-IC-LoRA-Ingredients", "ltx-2.5-22b-ic-lora-ingredients-0.9.safetensors", "loras"))
     clip = g.node("CLIPLoader", (x, y + 300), (440, 110), [("clip_name", "gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors"), ("type", "ltxv"), ("device", "default")],
                   what="loads the text model (Gemma 4 12B)", models=hf(LTX, "text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors", "text_encoders"))
     vvae = g.node("VAELoader", (x, y + 460), (440, 60), [("vae_name", "ltx-2.5-video-vae-bf16.safetensors")], what="the video VAE",
@@ -269,11 +270,21 @@ def sheet_step(g, x, y, num):
         rows_.append(r)
     g.link(gets["CHARACTER"], 0, size, "image")
     g.link(size, 1, half, "values.a")
-    side = g.node("ImageStitch", (bx + 410, y0), (360, 170), [("direction", "right")] + STITCH[1:], what="the two rows side by side")
+    side = g.node("ImageStitch", (bx + 410, y0), (360, 170), [("direction", "right")] + PAGE[1:], what="the two rows side by side")
     split = g.node("ComfySwitchNode", (bx + 410, y0 + 210), (360, 100), [("switch", True)], what="SPLIT SHEET on = rows side by side")
-    stitch = g.node("ImageStitch", (bx + 410, y0 + 350), (360, 170), STITCH, what="the place on top, the character below")
-    pad = g.node("ResizeAndPadImage", (bx + 410, y0 + 560), (360, 150), [("target_width", 960), ("target_height", 544), ("padding_color", "white"),
-                                                                         ("interpolation", "lanczos")], what="fitted on a white 960 × 544 page")
+    stitch = g.node("ImageStitch", (bx + 410, y0 + 350), (360, 170), PAGE, what="the place on top, the character below")
+    pad = g.node("ResizeAndPadImage", (bx + 410, y0 + 560), (360, 150), [("target_width", 960), ("target_height", 544), ("padding_color", "black"),
+                                                                         ("interpolation", "lanczos")], what="fitted on a black 960 × 544 page")
+    row_h = g.node("ComfyMathExpression", (bx + 1230, y0), (380, 110), [("expression", "min(floor(960 * b / a / 2) * 2, 264)")],
+                   what="how tall the character row is at 960 wide", sockets=[{**M1[0]}, {**M1[0], "name": "values.b", "label": "b"}])
+    rs = g.node("GetImageSize", (bx + 820, y0 + 820), (360, 100), [], what="the character row's size")
+    row = g.node("ImageResizeKJv2", (bx + 1230, y0 + 150), (380, 230),
+                 defaults("ImageResizeKJv2", width=960, height=176, upscale_method="lanczos", keep_proportion="pad", pad_color="0, 0, 0", divisible_by=2),
+                 what="the character row, 960 wide")
+    rest = g.node("ComfyMathExpression", (bx + 1230, y0 + 420), (380, 110), [("expression", "544 - 8 - a")], what="the height left for the place", sockets=M1)
+    top = g.node("ImageResizeKJv2", (bx + 1230, y0 + 570), (380, 230),
+                 defaults("ImageResizeKJv2", width=960, height=360, upscale_method="lanczos", keep_proportion="crop", crop_position="center", divisible_by=2),
+                 what="the place, trimmed to fill the rest: no empty margins")
     pre = g.node("LTXVPreprocess", (bx + 410, y0 + 750), (360, 80), [("img_compression", 18)], what="light compression, like video")
     flen = g.node("ComfyMathExpression", (bx + 820, y0), (360, 110), [("expression", "1 + floor(a * 24 / 8) * 8")], what="seconds → frames (8n + 1)",
                   sockets=M1)
@@ -281,22 +292,30 @@ def sheet_step(g, x, y, num):
     g.link(rows_[0], 0, side, "image1")
     g.link(rows_[1], 0, side, "image2")
     g.link(side, 0, split, "on_true")
-    two = g.node("ImageStitch", (bx + 820, y0 + 400), (360, 170), [("direction", "right")] + STITCH[1:], what="a single picture, twice")
-    four = g.node("ImageStitch", (bx + 820, y0 + 610), (360, 170), [("direction", "right")] + STITCH[1:], what="and twice again: a wide row")
+    two = g.node("ImageStitch", (bx + 820, y0 + 400), (360, 170), [("direction", "right")] + PAGE[1:], what="a single picture, twice")
+    four = g.node("ImageStitch", (bx + 820, y0 + 610), (360, 170), [("direction", "right")] + PAGE[1:], what="and twice again: a wide row")
     for dst, src in ((two, gets["CHARACTER"]), (four, two)):
         g.link(src, 0, dst, "image1")
         g.link(src, 0, dst, "image2")
     g.link(four, 0, split, "on_false")
     g.link(gets["SPLIT_SHEET"], 0, split, "switch", "BOOLEAN")
-    g.link(gets["PLACE"], 0, stitch, "image1")
-    g.link(split, 0, stitch, "image2")
+    g.link(split, 0, rs, "image")
+    g.link(rs, 0, row_h, "values.a")
+    g.link(rs, 1, row_h, "values.b")
+    g.link(split, 0, row, "image")
+    g.link(row_h, 1, row, "height", "INT")
+    g.link(row_h, 1, rest, "values.a")
+    g.link(gets["PLACE"], 0, top, "image")
+    g.link(rest, 1, top, "height", "INT")
+    g.link(top, 0, stitch, "image1")
+    g.link(row, 0, stitch, "image2")
     g.link(stitch, 0, pad, "image")
     g.link(pad, 0, pre, "image")
     g.link(gets["DURATION"], 0, flen, "values.a", "FLOAT")
     g.link(pre, 0, rep, "image")
     g.link(flen, 1, rep, "amount", "INT")
-    note = flow_note(g, x, y, 1180, "The **reference sheet** is built for you: a 5-sheets character sheet is cut into its two rows, laid side by side (**SPLIT SHEET**; a single picture is repeated four times instead), put under the place and fitted onto a white 16:9 page, lightly compressed like a video frame and repeated for every frame of the shot. A wide layout keeps the page's empty margins small: the video tends to copy big margins as bars.")
-    members = [note, *gets.values(), size, half, *rows_, side, two, four, split, stitch, pad, pre, flen, rep, g.set_("SHEET", pre, 0, (bx + 410, y0 + 870)),
+    note = flow_note(g, x, y, 1880, "The **reference sheet** is built for you: a 5-sheets character sheet is cut into its two rows, laid side by side (**SPLIT SHEET**; a single picture is repeated four times instead), put under the place on a 16:9 page, lightly compressed like a video frame and repeated for every frame of the shot. The place is **trimmed at the top and bottom** so the page is full: the video copies empty margins as black bars.")
+    members = [note, *gets.values(), size, half, *rows_, side, two, four, split, rs, row_h, row, rest, top, stitch, pad, pre, flen, rep, g.set_("SHEET", pre, 0, (bx + 410, y0 + 870)),
                g.set_("GUIDE", rep, 0, (bx + 820, y0 + 280)), g.set_("LENGTH", flen, 1, (bx + 820, y0 + 330))]
     g.group(f"{num} The reference sheet (LTX-2.5)", members, G_FLOW)
     return members
@@ -403,7 +422,7 @@ def shot_video():
         "**SPLIT SHEET** (only LTX-2.5): on for a two-row 5-sheets character sheet, off for a single picture.", split=True) + shot_rows(
         VIDEO_PROMPT, CAMERA_PICKERS, "what happens (an idea is enough with the helper)", "The camera",
         "**CAMERA** adds a camera move to the prompt, in film language (the words are in **PROMPT LIBRARY**, bottom row). **None** = only what you wrote.", helper="Qwen") + [
-        ("Model, length and quality", """**MODEL**: *MiniMax H3* keeps the face, armour and jewellery closest to the sheet. *LTX-2.5* keeps the place closest to your picture, but simplifies the clothes. Only the one you pick is loaded.
+        ("Model, length and quality", """**MODEL**: *MiniMax H3* keeps the face, armour and jewellery closest to the sheet. *LTX-2.5* keeps the place closest to your picture, and now the face and war paint too, with simpler armour. Only the one you pick is loaded.
 
 **DURATION**: seconds (5 is the sweet spot).
 
@@ -442,7 +461,7 @@ Your **character sheet** and a **picture of the place** go in, you describe the 
 ## Which one?
 We gave both the same Hunter, the same forge and the same idea:
 - **MiniMax H3** (about 2 minutes): the war paint, the armour and the tooth necklace stay as on the sheet. The default.
-- **LTX-2.5** (about 2½ minutes): the forge stays closer to the picture, the armour gets simpler. Free for commercial use under $10M yearly revenue.
+- **LTX-2.5** (about 2½ minutes): the forge stays almost exactly as in the picture, face paint and jewellery hold, the armour gets simpler. Free for commercial use under $10M yearly revenue.
 
 Compared with **shot-image → 4-video**: freer camera and action, less control over the exact first frame.""" + VIDEO_FINISH_START,
         next_note="""## Next →
@@ -455,7 +474,7 @@ Compared with **shot-image → 4-video**: freer camera and action, less control 
 
 **MiniMax H3**: ComfyUI's template *MiniMax H3 Reference to Video*. Changed: the int8 32B text model instead of NVFP4 (that one needs an RTX 50), FAST on by default, and a fixed line in front of the prompt that says which picture is which.
 
-**LTX-2.5**: Lightricks' example *IC-LoRA Ingredients (single stage, distilled)*. Changed: int8 models, and the one reference sheet it reads is **built in the graph** from your two pictures. The character's two rows go side by side so the page stays wide: big empty margins come back as white bars in the video. A single picture is repeated four times for the same reason. The LoRA is from LTX-2.3, used at strength **1.3**.
+**LTX-2.5**: Lightricks' example *IC-LoRA Ingredients (single stage, distilled)*. Changed: int8 models, and the one reference sheet it reads is **built in the graph** from your two pictures. The character's two rows go side by side and the place is trimmed to fill the page: empty margins come back as black bars in the video. A single picture is repeated four times for the same reason. The LoRA is the one made for LTX-2.5, at its maker's strength (**1.0**), with the sheet on a black page and the prompt in the two parts it was trained on (*Reference sheet: … Generated video: …*).
 
 **Worth knowing**: say which way the character faces (*seen from the front*). With only *walks towards the camera*, both models sometimes began with a back view.
 

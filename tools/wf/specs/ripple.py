@@ -236,6 +236,8 @@ The example: ActionVFX's free green-screen practice plate, a hair whip from 8.45
 - **Ideogram 4.6**: the frame at marker 1 is changed by your **INSTRUCTION** (and PRESET) right here; look at its before/after in ③.
 - **My own edit**: download the frame from its card on SHOT, change it in any editor (Photoshop, Krita, 2-edit/edit), and drop it back on the card.
 
+**A big change to the whole frame** (a bombed street, winter, night): make the frame in **2-edit/edit** with **Qwen Image 2.1**, KEEP *Everything new*, and use *My own edit*. Ideogram is careful and changes too little. Put marker 1 in the **middle** of the shot, on a frame that shows as much of the place as possible.
+
 **INSTRUCTION**: what to change in that frame, and what to keep. **One marker is best**: a second marker needs an edit showing exactly the same change (the same place, the same colour), or the shot drifts between the two.""", 760,
          [("EDIT_WITH", "CustomCombo", 110, combo(EDIT_WITH, 0), "Ideogram here, or your own edit on the card", [("EDIT_WITH", 1)]),
           ("INSTRUCTION", "PrimitiveStringMultiline", 200, [("value", "")], "what to change in the frame (Ideogram)", None),

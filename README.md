@@ -111,7 +111,7 @@ inputs:             # sample files from this folder (assets/, not in git) copied
   - placeholder.wav
 ```
 
-A workflow sits in a stage folder, one or two levels deep (`1-create/cinematic`, `LondonWW/1-…`); `W=1-create` means every workflow in that stage.
+A workflow sits in a stage folder, one or two levels deep (`1-create/cinematic`); `W=1-create` means every workflow in that stage.
 
 **Sample inputs aren't in the repo.** The images and clips a workflow opens with live in its `assets/` folder, which git ignores (they stay on the machines that have them). On a fresh clone `make install` skips them and the workflow opens with an empty loader: upload your own image or clip there.
 
@@ -151,7 +151,7 @@ Changing a generated workflow in ComfyUI: **Workflow → Save As** under a new n
 | `1-create/moss-layout` | **Layout (MOSS-Image)**: draw boxes, say what goes in each (exact text too), and MOSS paints the picture around them. Apache 2.0 | ~30 GB (shared with `cinematic`) |
 | `1-create/ming` | **Design Image (Ming-Image 0.2)**: posters, UI, infographics, exact text; same PROMPT HELPER | ~41 GB |
 | `2-edit/edit` | **Edit a picture (pick your model)**: change a picture with a sentence; **MODEL** switches between Ideogram 4.6, FLUX 3 Klein and Qwen Image 2.1 (full or Turbo). **Copy the light and colours of another picture** (REFERENCES). CHANGE (night, weather, styles, removing), EFFECT (fire, smoke, explosion… lit by the scene), up to two REFERENCES (a person, a face, an outfit, a product, a pose); KEEP brings your own pixels back outside the change (Snapback, a SAM 3.1 area, or your painting). Each step shows its picture. Qwen Image and Ideogram are non-commercial. | ~115 GB (shared with `1-create/cinematic`) |
-| `2-edit/studio-light` | **Studio light (Krea 2, FLUX 3 Klein or FLUX.1 Krea dev)**: relight a picture (or one drawn from a prompt) with a key, fill and rim light placed in 3D (angle, height, power, kelvin, softbox, beauty dish, Fresnel, snoot, strip box), shadows traced through the depth, then a re-render that keeps the face. Five presets (Film Noir, Rembrandt, Golden Hour, Beauty, Flash) or the sliders. One workflow: MODE relight/create, MODEL Krea 2 Turbo / Raw (identity lock), FLUX 3 Klein (default) or FLUX.1 Krea dev. After Maciej Tajber's ComfyUI-StudioLight. Krea 2 identity LoRA and FLUX.1 [dev] are non-commercial | ~130 GB (all four models must be on disk; Krea 2 Turbo, Klein and the helpers shared with 1-create), +5 GB Marigold |
+| `2-edit/studio-light` | **Studio light (Krea 2 or FLUX 3 Klein)**: relight a picture (or one drawn from a prompt) with a key, fill and rim light placed in 3D (angle, height, power, kelvin, softbox, beauty dish, Fresnel, snoot, strip box), shadows traced through the depth, then a re-render that keeps the face. Five presets (Film Noir, Rembrandt, Golden Hour, Beauty, Flash) or the sliders. One workflow: MODE relight/create, MODEL Krea 2 Turbo / Raw (identity lock) or FLUX 3 Klein (default). After Maciej Tajber's ComfyUI-StudioLight. Krea 2 identity LoRA is non-commercial | ~100 GB (all three models must be on disk; Krea 2 Turbo, Klein and the helpers shared with 1-create), +5 GB Marigold |
 | `2-edit/angles` | **Angles (Qwen Edit 2511)**: the subject from any camera angle, or a front/side/back turnaround | ~31 GB |
 | `3-passes/passes` | **Passes**: Depth Pro 2 depth (PNG + Z EXR in metres), MoGe 3 normals, lines, pose, SAM 3.1 masks, MARIGOLD switch (normals/albedo), all passes on one sheet | ~28 GB |
 | `3-passes/use-the-passes` | **Use the passes (Qwen Image 2.1)**: redraw a shot keeping its depth, lines or pose (the guide as a reference image, no ControlNet); depth fog by compositing; prompt helper | ~40 GB |
@@ -186,30 +186,6 @@ Changing a generated workflow in ComfyUI: **Workflow → Save As** under a new n
 | `11-3d/image-to-splat` | **Image to splat (MiniMax H3)**: one picture → a **Gaussian splat**, photographic from every side. File 1 films the subject from four heights in an empty grey space and trains the splat; file 2 (optional) redraws the orbits at 2 MP and trains again. Slow: the author measured 18–22 min per file on an RTX 5090; **not run on the 3090 yet**. Needs the CUDA compiler (`sudo pacman -S cuda`). After tazmannner's ComfyUI-H3-Splat. VGGT-1B is non-commercial. Splats in Blender (SkySplat, SAM3 Splat Segmentation): [docs/SPLATS.md](docs/SPLATS.md) | ~103 GB (91 GB of it MiniMax, shared with 1-create, 4-video and 9-shots), +5 GB VGGT |
 
 **Named links instead of long wires:** the image workflows use KJNodes' **Set / Get** nodes. A control feeds a `Set_NAME` node; anywhere else, a `Get_NAME` node with the same name receives it, so no wire crosses between groups. Right-click a Get → **Go to setter** to jump to its source, or a Set → **Show connections** / **Getters**. They are frontend-only: ComfyUI turns them back into normal links when it runs.
-
-### LondonWW (a lookdev pipeline, outside the tutorial stages)
-
-`workflows/LondonWW/` turns a 4-second plate of London (street or drone) into the same shot in WW2 / Blitz damage, keeping the plate's camera move. The move needs no tracker: the plate's **Depth Pro 2** depth video carries it, and LTX's **Union Control IC-LoRA** follows it. There are three small steps, one model family each (step 3 comes in three versions), so run them in order and only one sits on the GPU at a time:
-
-| Workflow | What | Models |
-|---|---|---|
-| `LondonWW/1-prep-plate` | **Prep the plate (Depth Pro 2)**: 4 s at 24 fps (resampled, read at 1080p), 1920 × 1080, its depth video, and the first and last frame for step 2 | ~4.7 GB |
-| `LondonWW/2-ww2-look` | **WW2 look frames (Qwen Image 2.1 Edit)**: the first frame as wartime London, several variations, layout kept; optionally a last frame too | ~27 GB (shared with 2-edit) |
-| `LondonWW/3-plate-to-video` | **Plate to video (LTX-2.5 + Union Control)**: the picked look + depth video → 4 s at 1920 × 1080 that moves like the plate, with sound (default: start look only, the steadiest). FOLLOW THE PLATE off goes from a first to a last frame instead | ~40 GB (shared with 4-video) |
-| `LondonWW/3b-plate-to-video-h3` | **Plate to video (MiniMax H3 + Fun ControlNet)**: the alternative to step 3. Follows the depth video, or with FOLLOW THE PLATE off takes any still (a screenshot) and moves as the prompt says. ~1280 × 720, with sound | ~45 GB (shared with 4-video) |
-| `LondonWW/3c-plate-to-video-matched-end` | **Plate to video, matching end frame (LTX-2.5)**: step 3 run twice: the start look following the plate, then its own last frame (sharpened) as the end frame for a second run, so the last second is held without the mid-shot fade a separately made end look causes. ~5–6 min | ~40 GB (same models as step 3) |
-| `LondonWW/2b-touch-up-look` | **Touch up the look (NKD VFX Tools)**: between steps 2 and 3. Flatten a wall or sign, paint on it head-on with Qwen Image 2.1 (posters, period signs, quoted words spelled right) and warp it back; relight the look from its MoGe 3 normals and depth (a low sun, fire glow) without moving anything | ~29 GB (shared with step 2 and 3-passes) |
-| `LondonWW/4-lens-finish` | **Lens finish (NKD VFX Tools)**: after step 3. Depth of field from the plate's depth video (click the focus point) and a real lens (barrel distortion, colour fringing, vignette, or the plate's own lens traced from its straight lines), on every frame, sound kept; saved into the take's folder as `…_lens` | none (no model) |
-
-Everything is filed by name: a **SHOT** name (same in every step) gives `output/londonww/SHOT/plate/` and `…/SHOT/looks/`, and each video run goes to `…/SHOT/LOOK/TAKE/` (LOOK NAME and TAKE are typed in step 3's result). Step 2 also saves a labelled **contact sheet** of the original and every variation; steps 3, 3b and 3c save a **review sheet** (the plate and the shot at 5 moments, start → end), a plate | shot side-by-side video, the start look used and a notes file with the settings and prompt.
-
-The specs are in `tools/wf/specs/londonww.py`. Footage taken from YouTube is for internal lookdev only: don't commit it.
-
-**LondonWW2** (work in progress, built one step at a time next to LondonWW, which stays as is; spec `tools/wf/specs/londonww2.py`):
-
-| Workflow | What it does | Download |
-|---|---|---|
-| `LondonWW2/1-frames` | **Frames (Qwen Image 2.1 + Depth Pro 2)**: one hub for the start picture. SOURCE = generate from text / my image / a frame of my video; CHANGE IT = as is / WW2 look (same layout) / my edit, with variations. From a video it also saves first, middle and last frames, the plate, its depth video and optionally a matching last frame. Switches run only what you pick | ~32 GB (shared with 2-edit and depth-pro) |
 
 **Licenses:** Z-Image-Turbo (3-passes/use-the-passes) and SeedVR2 are Apache 2.0, Kandinsky ImageSR is MIT, Ming-Image is MIT, RealESRGAN is BSD-3. BiRefNet, Realistic Bokeh and the ER VFX Nodepack are MIT, SAM 3.1 and SAM 3D Body are under the SAM License, MoGe is MIT, Qwen-Image-Layered is Apache 2.0. CorridorKey 2.0 is free, also for paid work, but not to be sold or offered as a paid service (companies above $20M a year need plugin seats). Depth Pro 2's weights are under Apple's ML research licence (research use). SCAIL-2, Wan and Bernini-R are Apache 2.0. MiniMax H3 has its own model license; Qwen Image 2.1 is under the Qwen Research License (research and non-commercial use); Anima is under the CircleStone Labs Non-Commercial License; FLUX 3 Klein has the Black Forest Labs FLUX.3 [klein] license. LTX-2.3/2.5 and their LoRAs are under the LTX-2.x Community License (commercial use allowed for entities under $10M annual revenue). Check before client work.
 

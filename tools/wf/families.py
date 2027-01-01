@@ -32,7 +32,7 @@ MODEL_FILE = re.compile(r"\.(safetensors|pt|pth|ckpt|gguf)$")
 RULES = [
     (r"ideogram", "ideogram"),               # before qwen3-vl: the Magic Prompt LoRA is named qwen3vl_8b_ideogram…
     (r"^flux|_flux3_|^ultratex_flux2", "flux"),  # FLUX 3 Klein, the FLUX 2 VAE, the FLUX prompt writer, UltraTex (on FLUX.2 Klein)
-    (r"^t5xxl_|^clip_l\.|^ae\.safetensors$", "flux"),  # FLUX.1's T5-XXL, CLIP-L and VAE (2-edit/studio-light)
+    (r"^ae\.safetensors$", "flux"),  # the FLUX.1 VAE (7-finish/restore-image)
     (r"^krea", "krea"),
     (r"^pixal3d|^trellis_2", "trellis"),      # Pixal3D runs on TRELLIS.2 and its shape VAE (11-3d)
     (r"^direct3d", "direct3d"),

@@ -21,7 +21,7 @@ START HERE  │ Load the      │ Control ·     │ step          │ step     
 - **Save Image**: off until you want to keep a picture. Workflows that make clips, 3D or several files save by themselves, every Run.
 - **One black note above each group** says what it does and why, then every node in it.
 
-How it's made: a spec is still written with a control panel, numbered steps ① ② ③ and a models row at the bottom (`blocks.house_workflow`; LondonWW with coloured groups), and `new_look()` turns that into the row above when it is built. So the layout never has to be drawn by hand, and a change to the look reaches every workflow at once. Node heights are measured in ComfyUI (`tools/wf/heights.json`), so nothing overlaps. `1-create/cinematic` and `2-edit/edit` have a **MODEL** dropdown in place of one workflow per model.
+How it's made: a spec is still written with a control panel, numbered steps ① ② ③ and a models row at the bottom (`blocks.house_workflow`), and `new_look()` turns that into the row above when it is built. So the layout never has to be drawn by hand, and a change to the look reaches every workflow at once. Node heights are measured in ComfyUI (`tools/wf/heights.json`), so nothing overlaps. `1-create/cinematic` and `2-edit/edit` have a **MODEL** dropdown in place of one workflow per model.
 
 ## 2. Names that explain themselves
 

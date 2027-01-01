@@ -29,10 +29,10 @@ IDEOGRAM, FLUX, QWEN, TURBO = range(4)
 _old, _ideo = dict(CHANGES), dict(PRESETS)
 CHANGE = [("My words only", "")] + [(n, _old[n]) for n in ("Night", "Blue hour", "Golden hour", "Overcast", "Rain", "Fog", "Winter")] + [
     ("Black and white noir", _old["Black and white noir"]), ("Concept art painting", _old["Concept art painting"]), ("Anime background", _old["Anime background"]),
-    ("Film poster (NEW CANVAS on)", _ideo["Film poster (NEW CANVAS on)"]),
+    ("Film poster (NEW CANVAS on)", _ideo["Film poster (NEW CANVAS on)"]), ("Bomb damage, same light", _old["Bomb damage, same light"]),
     ("Remove it", _ideo["Remove it"]), ("Remove people", _old["Remove people"]), ("Clean plate", _old["Clean plate"]), ("Period fix", _old["Period fix"]),
     ("Change the text", _ideo["Change the text"])]
-WHOLE = range(1, 12)     # these change the whole picture: KEEP Automatic leaves them alone
+WHOLE = range(1, 13)     # these change the whole picture: KEEP Automatic leaves them alone
 LIT = " Light the scene with it realistically: its glow, coloured light, reflections and shadows on everything nearby. Keep the framing, the camera, the objects and the colours the same."
 EFFECT = [("None", "")] + [(n, t + "." + LIT) for n, t in EFFECTS if n not in ("Rain", "Snow", "Fog")]     # those three are in CHANGE
 # what the Light Migration LoRA for Qwen Edit 2509 did; Qwen Image 2.1 does it with words alone (tested 2026-12-31)

@@ -1,13 +1,12 @@
 # Studio light: relight a picture (or one drawn from a prompt) with key, fill and rim lights placed in 3D, after
 # Maciej Tajber's ComfyUI-StudioLight (MIT). One workflow, a MODEL switch for the model that finishes the picture:
-# Krea 2 (Turbo or Raw, with the Krea2Edit identity lock), FLUX 3 Klein, FLUX.1 Krea [dev].
-# All must be on disk (ComfyUI checks every model a workflow names): ~130 GB, much of it shared with 1-create. StudioLight downloads Marigold Normals and Marigold IID Lighting (~5 GB) on first use.
-# FLUX.1 Krea [dev] and FLUX 3 Klein are gated: accept their licences on Hugging Face and put HF_TOKEN in .env.
+# Krea 2 (Turbo or Raw, with the Krea2Edit identity lock), or FLUX 3 Klein.
+# All must be on disk (ComfyUI checks every model a workflow names): ~100 GB, much of it shared with 1-create. StudioLight downloads Marigold Normals and Marigold IID Lighting (~5 GB) on first use.
+# FLUX 3 Klein is gated: accept its licence on Hugging Face and put HF_TOKEN in .env.
 # Licences: Krea 2 Community License (revenue cap); Krea 2 Identity Edit v1.2 (its own terms, see the model card);
-# FLUX.1 [dev] Non-Commercial License; FLUX 3 [klein] licence; Marigold CreativeML Open RAIL++-M.
+# FLUX 3 [klein] licence; Marigold CreativeML Open RAIL++-M.
 
 gated:
-  - https://huggingface.co/black-forest-labs/FLUX.1-Krea-dev
   - https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy
 
 nodes:
@@ -27,8 +26,6 @@ models:
       name: krea/krea2_raw_bf16.safetensors
     - url: https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3-image-klein-bf16.safetensors
       name: flux/flux3-image-klein-bf16.safetensors
-    - url: https://huggingface.co/black-forest-labs/FLUX.1-Krea-dev/resolve/main/flux1-krea-dev.safetensors
-      name: flux/flux1-krea-dev.safetensors
   loras:
     - url: https://huggingface.co/Comfy-Org/Krea-2/resolve/main/loras/krea2_turbo_lora_rank_64_bf16.safetensors
       name: krea/krea2_turbo_lora_rank_64_bf16.safetensors
@@ -38,10 +35,6 @@ models:
   text_encoders:
     - url: https://huggingface.co/Comfy-Org/Krea-2/resolve/main/text_encoders/qwen3vl_4b_bf16.safetensors
       name: qwen3-vl/qwen3vl_4b_bf16.safetensors
-    - url: https://huggingface.co/comfyanonymous/flux_text_encoders/resolve/main/t5xxl_fp16.safetensors
-      name: flux/t5xxl_fp16.safetensors
-    - url: https://huggingface.co/comfyanonymous/flux_text_encoders/resolve/main/clip_l.safetensors
-      name: flux/clip_l.safetensors
     # The Qwen prompt helper (PROMPT HELPER = Qwen): Qwen 3.5 9B, bf16
     - url: https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_bf16.safetensors
       name: qwen3.5/qwen3.5_9b_bf16.safetensors
@@ -50,8 +43,6 @@ models:
       name: qwen-image/qwen_image_vae.safetensors
     - url: https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/vae/flux2-vae.safetensors
       name: flux/flux2-vae.safetensors
-    - url: https://huggingface.co/black-forest-labs/FLUX.1-Krea-dev/resolve/main/ae.safetensors
-      name: flux/ae.safetensors
   background_removal:
     # BiRefNet v2: the subject mask (in place of comfyui-rmbg)
     - url: https://huggingface.co/Comfy-Org/BiRefNet-v2/resolve/main/background_removal/birefnet_v2_dis5k_bf16.safetensors

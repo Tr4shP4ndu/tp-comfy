@@ -685,8 +685,7 @@ def new_look(g, path):
         if n["type"] == "VHS_LoadVideo" and isinstance(n["widgets_values"], list):
             keys = [k for k, v in g.api[str(n["id"])]["inputs"].items() if not isinstance(v, list)]
             n["widgets_values"] = dict(zip(keys, n["widgets_values"]), **{"choose video to upload": "image", "videopreview": {"hidden": False, "paused": False, "params": {}}})
-    boxes = path.parts[-3].startswith("LondonWW")
-    if not boxes and not any(b["title"].startswith("CONTROL PANEL") for b in g.groups):
+    if not any(b["title"].startswith("CONTROL PANEL") for b in g.groups):
         return g
     saves = [n["widgets_values"][0] for n in g.nodes if n["type"].startswith("Save") and "filename_prefix" in g.api.get(str(n["id"]), {}).get("inputs", {})]
     prefix = saves[-1] if saves else f"{SAVES_IN.get(path.parent.name, path.parent.name)}/result"
@@ -694,65 +693,13 @@ def new_look(g, path):
         shared = os.path.commonpath([os.path.dirname(s) for s in saves])
         prefix = f"{shared}/{prefix.removeprefix(shared + '/')}" if shared else prefix
         if shared:
-            return house(g, prefix, topics=True, boxes=boxes, folder=shared)
-    return house(g, prefix, topics=True, boxes=boxes)
+            return house(g, prefix, topics=True, folder=shared)
+    return house(g, prefix, topics=True)
 
 
-def _by_colour(g, inside):
-    """The plan of a LondonWW workflow: its blue groups are what you change, the grey ones the work, the green ones the result."""
-    from wf import G_HOOD, G_RESULT
-    colour = {b["title"]: b["color"] for b in g.groups}
-    models, controls, work, look, named = [], [], [], [], [[], []]
-    for title, members in inside:
-        nodes = [n for n in members if n["type"] not in ("SetNode", "GetNode", "MarkdownNote")]
-        notes = sorted((n for n in members if n["type"] == "MarkdownNote"), key=lambda n: n["pos"][1])
-        said = "\n\n".join(n["widgets_values"][0] for n in notes)
-        short = re.sub(r"^[①-⑨] ", "", title)
-        if " · " in short and len(re.sub(r" \(.*?\)$", "", short)) > 34:      # a long title doesn't fit its group
-            short = short.split(" · ")[0]
-        if colour[title] == G_RESULT:
-            names = [n for n in nodes if n["type"].startswith("Primitive")]     # SHOT, LOOK NAME, TAKE: you type them, so they are controls
-            named[0] += names
-            named[1] += [n for n in notes if names and "SHOT" in n["widgets_values"][0] and "TAKE" in n["widgets_values"][0]]
-            notes = [n for n in notes if n not in named[1]]
-            look.append(["Look at it" if not look else re.sub(r" \(.*?\)$", "", short), G_LOOK, [n for n in nodes if n not in names] + notes,
-                         "\n\n".join(n["widgets_values"][0] for n in notes)])
-        elif colour[title] == G_HOOD:
-            loads = all("Load" in n["type"] or n["type"] in ("QwenImage21Cache", "PrimitiveFloat") for n in nodes)
-            (models if loads else work).append(["Load the models" if loads else short, G_LOAD if loads else G_WORK, nodes + notes, said])
-        else:
-            for n in nodes:
-                if n["type"] in WIRING:
-                    n["flags"] = dict(n["flags"], collapsed=True)
-            controls.append([f"Control · {re.sub(r' [(].*?[)]$', '', short)}", G_CONTROL, nodes + notes, said])
-    if named[0]:
-        controls.append(["Control · Names", G_CONTROL, named[0] + named[1], "\n\n".join(n["widgets_values"][0] for n in named[1])
-                         or "What the files are called and the folder they go to. Use the **same SHOT** in every step."])
-    # the work in the order it runs
-    home = {n["id"]: i for i, p in enumerate(work) for n in p[2]}
-    needs = {i: set() for i in range(len(work))}
-    by_id = {n["id"]: n for n in g.nodes}
-    setter = {n["widgets_values"][0]: n["id"] for n in g.nodes if n["type"] == "SetNode"}
-    feeds = {}
-    for l in g.links:
-        feeds.setdefault(l[3], []).append(l[1])
-
-    def behind(i, seen):
-        for s in ([setter[by_id[i]["widgets_values"][0]]] if by_id[i]["type"] == "GetNode" else feeds.get(i, [])):
-            if s not in seen:
-                seen.add(s)
-                behind(s, seen)
-        return seen
-    for nid, i in home.items():
-        needs[i] |= {home[s] for s in behind(nid, set()) if s in home} - {i}
-    order = sorted(range(len(work)), key=lambda i: (len(needs[i]), i))
-    return models, controls, [], [work[i] for i in order], look
-
-
-def house(g, prefix, topics=False, boxes=False, folder=None):
+def house(g, prefix, topics=False, folder=None):
     """A workflow of blocks.image_workflow / house_workflow in the look of the tutorials. prefix: where it saves (film-still/still).
-    topics: one Control group per row of the old panel, instead of the few of 1-create.
-    boxes: LondonWW, whose groups are told apart by their colour."""
+    topics: one Control group per row of the old panel, instead of the few of 1-create."""
     folder, save = (folder, prefix.removeprefix(folder + "/")) if folder else prefix.rsplit("/", 1)
     by_title = lambda t: next((n for n in g.nodes if n["type"] == "MarkdownNote" and n.get("title") == t), None)
     start, built, nxt = by_title("START HERE"), by_title("How this was built"), by_title("Next →")
@@ -766,15 +713,6 @@ def house(g, prefix, topics=False, boxes=False, folder=None):
         inside.remove((t, m))
     steps = {t[0]: re.sub(r" \(.*?\)$|:.*$", "", t[2:]) for t, _ in inside if t[0] in "①②③④⑤⑥⑦⑧⑨"}
     steps = {k: "Look at it" if v.startswith("Result") else v for k, v in steps.items()}
-
-    if boxes:
-        text = start["widgets_values"][0]
-        text = re.sub(r"[①-⑨] (?=\*{0,2}(SHOT|SOURCE|CHANGE))", "", text)
-        start["widgets_values"] = [text + "\n\n## Read it left to right\n-"]
-        hood = by_title("Under the hood")
-        if built and hood:
-            built["widgets_values"] = [hood["widgets_values"][0] + "\n\n" + built["widgets_values"][0]]
-            g.nodes.remove(hood)
 
     # the Set names, by where they come from
     by_id = {n["id"]: n for n in g.nodes}
@@ -801,11 +739,7 @@ def house(g, prefix, topics=False, boxes=False, folder=None):
 
     # the plan
     models, controls, texts, work, look = [], [], [], [], []
-    if boxes:
-        models, controls, texts, work, look = _by_colour(g, inside)
-        for p in models + controls + work + look:
-            p[3] = _reword(p[3], steps)
-    for title, members in [] if boxes else inside:
+    for title, members in inside:
         nodes = [n for n in members if n["type"] not in ("SetNode", "GetNode", "MarkdownNote")]
         notes = sorted((n for n in members if n["type"] == "MarkdownNote"), key=lambda n: n["pos"][1])
         said = _reword("\n\n".join(n["widgets_values"][0] for n in notes), steps)

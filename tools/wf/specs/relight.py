@@ -1,9 +1,9 @@
 """2-edit/studio-light, in the house layout: relight a picture, or one drawn from a prompt, with a key, a fill and a rim
 light placed in 3D, after Maciej Tajber's ComfyUI-StudioLight (MIT). The pack's four example workflows (FLUX.1 Krea [dev]
 Create and Relight, Krea 2 Turbo and Raw) become one, with a MODE switch (relight / create) and a MODEL switch for the
-model that draws and re-renders: Krea 2 Turbo or Raw (with the Krea2Edit identity lock, as the pack's Krea 2 studios),
-FLUX 3 Klein (not in the pack: Klein sees the lit picture as a reference) or FLUX.1 Krea [dev] (as the pack's FLUX
-workflows). The switches are lazy: only the picked model loads, but every model must be on disk (ComfyUI checks them all).
+model that draws and re-renders: Krea 2 Turbo or Raw (with the Krea2Edit identity lock, as the pack's Krea 2 studios)
+or FLUX 3 Klein (not in the pack: Klein sees the lit picture as a reference). The pack's FLUX.1 Krea [dev] was taken
+out on 2027-01-01 (the oldest model, and it changed the face). The switches are lazy: only the picked model loads, but every model must be on disk (ComfyUI checks them all).
 
 The analysis is shared: Marigold normals and de-light (StudioLight), Depth Pro 2 for the depth (in place of Depth Anything
 V2 from comfyui_controlnet_aux) and BiRefNet v2 for the subject mask (in place of comfyui-rmbg).
@@ -18,20 +18,19 @@ from wf import G_RESULT, WORKFLOWS, hf
 KR = "Comfy-Org/Krea-2"
 ID_LORA = "krea2_identity_edit_v1_2_r128.safetensors"
 TURBO_LORA = "krea2_turbo_lora_rank_64_bf16.safetensors"
-FLUX1 = "black-forest-labs/FLUX.1-Krea-dev"
 
 MODES = ["Relight my picture", "Create from the prompt"]
-MODELS = ["Krea 2 Turbo", "Krea 2 Raw", "FLUX 3 Klein", "FLUX.1 Krea dev"]
+MODELS = ["Krea 2 Turbo", "Krea 2 Raw", "FLUX 3 Klein"]
 DEFAULT_MODEL = 2
 OPERATIONS = ["Add studio light", "Replace subject light"]
 DETAILS = ["None (Neutral / Product)", "Portrait (Natural Skin & Film)"]
 LIGHT = "Rembrandt Classic"
-# REFINE and STRENGTH 0 = each model's own value: (Krea 2, FLUX 3 Klein, FLUX.1 Krea dev)
-AUTO_REFINE = (0.65, 0.55, 0.4)
-AUTO_STRENGTH = (1.3, 1.0, 1.0)
-FILE = "Studio light (Krea 2, FLUX 3 Klein or FLUX.1 Krea dev).json"
+# REFINE and STRENGTH 0 = each model's own value: (Krea 2, FLUX 3 Klein)
+AUTO_REFINE = (0.65, 0.55)
+AUTO_STRENGTH = (1.3, 1.0)
+FILE = "Studio light (Krea 2 or FLUX 3 Klein).json"
 LICENSE = ("Krea 2 Community License (free only under a revenue cap); Krea 2 Identity Edit v1.2 (non-commercial without the author's "
-           "licence); FLUX 3 [klein] License; FLUX.1 [dev] Non-Commercial License; Marigold CreativeML Open RAIL++-M; Meta DINOv3 License "
+           "licence); FLUX 3 [klein] License; Marigold CreativeML Open RAIL++-M; Meta DINOv3 License "
            "(BiRefNet v2); Apple ML Research (Depth Pro 2); Apache 2.0 (Qwen); MIT (StudioLight). Check the licence of the MODEL you pick.")
 
 SUBJECTS = [
@@ -60,12 +59,12 @@ def switch(g, pos, what, on_true, on_false, when, slot_t=0, slot_f=0, when_slot=
 
 
 # ============================================================================
-# Loaders: the four models, the helper, Depth Pro 2 and BiRefNet v2 (only the picked model loads)
+# Loaders: the three models, the helper, Depth Pro 2 and BiRefNet v2 (only the picked model loads)
 # ============================================================================
 
 def studio_loaders(g, x, y):
     """Krea 2: KREA_TURBO, PASS1_RAW (Raw + Turbo LoRA), PASS2_TURBO (Turbo + identity LoRA), PASS2_RAW (Raw + identity + Turbo LoRA),
-    K_CLIP (also HELPER_CLIP), K_VAE. FLUX 3 Klein: KLEIN_MODEL, KLEIN_CLIP, KLEIN_VAE. FLUX.1 Krea dev: F1_MODEL, F1_CLIP, F1_VAE."""
+    K_CLIP (also HELPER_CLIP), K_VAE. FLUX 3 Klein: KLEIN_MODEL, KLEIN_CLIP, KLEIN_VAE."""
     turbo = g.node("UNETLoader", (x, y), (440, 90), [("unet_name", "krea2_turbo_bf16.safetensors"), ("weight_dtype", "default")],
                    what="loads Krea 2 Turbo (bf16)", models=hf(KR, "diffusion_models/krea2_turbo_bf16.safetensors", "diffusion_models"))
     raw = g.node("UNETLoader", (x, y + 140), (440, 90), [("unet_name", "krea2_raw_bf16.safetensors"), ("weight_dtype", "default")],
@@ -102,17 +101,6 @@ def studio_loaders(g, x, y):
                    models=hf(FLUX3_REPO, f"vae/{FLUX3_VAE}", "vae"))
     m += [k_unet, k_clip, k_vae, g.set_("KLEIN_MODEL", k_unet, 0, (x + 470, ky + 10)), g.set_("KLEIN_CLIP", k_clip, 0, (x + 470, ky + 150)),
           g.set_("KLEIN_VAE", k_vae, 0, (x + 470, ky + 310))]
-    fy = g.bottom(m) + 80
-    f_unet = g.node("UNETLoader", (x, fy), (440, 90), [("unet_name", "flux1-krea-dev.safetensors"), ("weight_dtype", "default")],
-                    what="loads FLUX.1 Krea [dev] (bf16)", models=hf(FLUX1, "flux1-krea-dev.safetensors", "diffusion_models"))
-    f_clip = g.node("DualCLIPLoader", (x, fy + 140), (440, 130), [("clip_name1", "clip_l.safetensors"), ("clip_name2", "t5xxl_fp16.safetensors"),
-                                                                 ("type", "flux"), ("device", "default")],
-                    what="loads FLUX.1's text encoders (CLIP-L + T5-XXL fp16)",
-                    models=hf("comfyanonymous/flux_text_encoders", "clip_l.safetensors", "text_encoders")
-                    + hf("comfyanonymous/flux_text_encoders", "t5xxl_fp16.safetensors", "text_encoders"))
-    f_vae = g.node("VAELoader", (x, fy + 320), (440, 60), [("vae_name", "ae.safetensors")], what="loads FLUX.1's VAE", models=hf(FLUX1, "ae.safetensors", "vae"))
-    m += [f_unet, f_clip, f_vae, g.set_("F1_MODEL", f_unet, 0, (x + 470, fy + 10)), g.set_("F1_CLIP", f_clip, 0, (x + 470, fy + 150)),
-          g.set_("F1_VAE", f_vae, 0, (x + 470, fy + 330))]
     m += qwen_loader(g, x, g.bottom(m) + 80)
     m += depth_loader(g, x, g.bottom(m) + 80)
     return m
@@ -123,9 +111,9 @@ def studio_loaders(g, x, y):
 # ============================================================================
 
 def auto(values, what):
-    """0 = the model's own value: a + (a <= 0) * (Krea 2 | Klein | FLUX.1 value by the MODEL index b)."""
-    k, f3, f1 = values
-    return f"a + (a <= 0) * ((b <= 1) * {k} + (b == 2) * {f3} + (b == 3) * {f1})", what
+    """0 = the model's own value: a + (a <= 0) * (Krea 2 | Klein value by the MODEL index b)."""
+    k, f3 = values
+    return f"a + (a <= 0) * ((b <= 1) * {k} + (b == 2) * {f3})", what
 
 
 def prepare_step(g, x, y, num):
@@ -148,7 +136,7 @@ def prepare_step(g, x, y, num):
     h_sw = switch(g, (cx, y0 + 140), "CREATE? the CANVAS height : your picture's", gets["CANVAS_H"], size, create, slot_f=1, when_slot=2)
     seen = switch(g, (cx, y0 + 280), "what the helper sees: your picture (RELIGHT), nothing (CREATE)", None, scale, create, when_slot=2)
     which = []
-    for i, (expr, what) in enumerate((("a <= 1", "MODEL Krea 2?"), ("a == 1", "MODEL Krea 2 Raw?"), ("a == 2", "MODEL FLUX 3 Klein?"))):
+    for i, (expr, what) in enumerate((("a <= 1", "MODEL Krea 2?"), ("a == 1", "MODEL Krea 2 Raw?"))):
         m = g.node("ComfyMathExpression", (dx, y0 + i * 150), (370, 110), [("expression", expr)], what=what, sockets=MATH1)
         g.link(gets["MODEL"], 0, m, "values.a", "INT")
         which.append(m)
@@ -161,10 +149,10 @@ def prepare_step(g, x, y, num):
         autos.append(m)
     note = flow_note(g, x, y, dx + 370 - x, f"""Your picture is scaled to **OUTPUT SIZE** (megapixels, sides a multiple of 16). **MODE** decides the rest: to **relight**, the size is your picture's and the helper **looks at it** to describe it; to **create**, the size is the **CANVAS** shape and the helper writes from your words alone. CREATE draws with a seed of its own (**SEED** + 424200): the pack's author found that the same seed in both drawings leaves bright speckles on dark cloth.
 
-**MODEL** becomes three yes/no answers for the switches in ③ and ⑥. **REFINE** and **STRENGTH** at **0** take the model's own value: REFINE {AUTO_REFINE[0]} for Krea 2, {AUTO_REFINE[1]} for Klein, {AUTO_REFINE[2]} for FLUX.1; STRENGTH {AUTO_STRENGTH[0]} for Krea 2, {AUTO_STRENGTH[1]} for the others.""")
+**MODEL** becomes two yes/no answers for the switches in ③ and ⑥. **REFINE** and **STRENGTH** at **0** take the model's own value: REFINE {AUTO_REFINE[0]} for Krea 2, {AUTO_REFINE[1]} for Klein; STRENGTH {AUTO_STRENGTH[0]} for Krea 2, {AUTO_STRENGTH[1]} for Klein.""")
     sets = [g.set_("PICTURE", scale, 0, (bx, y0 + 630)), g.set_("IS_CREATE", create, 2, (bx, y0 + 680)), g.set_("SEED_CREATE", seed1, 1, (bx, y0 + 730)),
             g.set_("WIDTH", w_sw, 0, (cx, y0 + 420)), g.set_("HEIGHT", h_sw, 0, (cx, y0 + 470)), g.set_("SEEN", seen, 0, (cx, y0 + 520)),
-            g.set_("IS_KREA", which[0], 2, (dx, y0 + 800)), g.set_("IS_RAW", which[1], 2, (dx, y0 + 850)), g.set_("IS_KLEIN", which[2], 2, (dx, y0 + 900)),
+            g.set_("IS_KREA", which[0], 2, (dx, y0 + 800)), g.set_("IS_RAW", which[1], 2, (dx, y0 + 850)),
             g.set_("REFINE_USED", autos[0], 0, (dx, y0 + 950)), g.set_("STRENGTH_USED", autos[1], 0, (dx, y0 + 1000))]
     members = [note, *gets.values(), scale, size, create, seed1, w_sw, h_sw, seen, *which, *autos, *sets]
     g.group(f"{num} Prepare", members, G_FLOW)
@@ -211,11 +199,8 @@ def draw(engine, g, bx, y0, gets):
         model = switch(g, (bx, y0), "Krea 2 Raw? Raw + Turbo LoRA : Turbo", gets["PASS1_RAW"], gets["KREA_TURBO"], gets["IS_RAW"], w=380)
         clip, vae, lat_type, steps, sampler, end, label = "K_CLIP", "K_VAE", "EmptyLatentImage", 14, "euler", 10000, "Krea 2"
         ey = y0 + 140
-    elif engine == "flux3":
-        model, clip, vae, lat_type, steps, sampler, end, label = gets["KLEIN_MODEL"], "KLEIN_CLIP", "KLEIN_VAE", "EmptyFlux2LatentImage", FLUX3_STEPS, FLUX3_SAMPLER, 10000, "FLUX 3 Klein"
-        ey = y0
     else:
-        model, clip, vae, lat_type, steps, sampler, end, label = gets["F1_MODEL"], "F1_CLIP", "F1_VAE", "EmptySD3LatentImage", 30, "euler", 20, "FLUX.1 Krea dev"
+        model, clip, vae, lat_type, steps, sampler, end, label = gets["KLEIN_MODEL"], "KLEIN_CLIP", "KLEIN_VAE", "EmptyFlux2LatentImage", FLUX3_STEPS, FLUX3_SAMPLER, 10000, "FLUX 3 Klein"
         ey = y0
     enc = g.node("CLIPTextEncode", (bx, ey), (380, 160), [("text", "")], what=f"{label}: reads the flat-lit prompt")
     lat = g.node(lat_type, (bx, ey + 200), (380, 130), [("width", 1024), ("height", 1024), ("batch_size", 1)], what="the blank canvas")
@@ -224,19 +209,14 @@ def draw(engine, g, bx, y0, gets):
     g.link(gets["WIDTH"], 0, lat, "width", "INT")
     g.link(gets["HEIGHT"], 0, lat, "height", "INT")
     cx = bx + 420
-    pos, extra = enc, []
-    if engine == "flux1":
-        gd = g.node("FluxGuidance", (bx, ey + 370), (380, 90), [("guidance", 2.8)], what="guidance 2.8, as the pack's Create")
-        g.link(enc, 0, gd, "conditioning")
-        pos, extra = gd, [gd]
     zero = g.node("ConditioningZeroOut", (cx, y0), (380, 60), [], what="empty negative (CFG 1)")
     g.link(enc, 0, zero, "conditioning")
     ks = g.node("KSamplerAdvanced", (cx, y0 + 100), (380, 400),
                 [("add_noise", "enable"), ("noise_seed", 424242), ("control_after_generate", "fixed"), ("steps", steps), ("cfg", 1.0),
                  ("sampler_name", sampler), ("scheduler", "simple"), ("start_at_step", 0), ("end_at_step", end), ("return_with_leftover_noise", "disable")],
-                what=f"{label}: draws it flat-lit ({end} of {steps} steps)" if end < steps else f"{label}: draws it flat-lit ({steps} steps)")
+                what=f"{label}: draws it flat-lit ({steps} steps)")
     g.link(model, 0, ks, "model")
-    g.link(pos, 0, ks, "positive")
+    g.link(enc, 0, ks, "positive")
     g.link(zero, 0, ks, "negative")
     g.link(lat, 0, ks, "latent_image")
     g.link(gets["SEED_CREATE"], 0, ks, "noise_seed", "INT")
@@ -244,29 +224,28 @@ def draw(engine, g, bx, y0, gets):
     g.link(ks, 0, dec, "samples")
     g.link(gets[vae], 0, dec, "vae")
     own = [model] if engine == "krea2" else []
-    return own + [enc, lat, *extra, zero, ks, dec], dec
+    return own + [enc, lat, zero, ks, dec], dec
 
 
 def start_step(g, x, y, num):
     y0 = y + 270
-    names = ["PICTURE", "IS_CREATE", "IS_KREA", "IS_KLEIN", "IS_RAW", "PASS1_PROMPT", "WIDTH", "HEIGHT", "SEED_CREATE",
-             "KREA_TURBO", "PASS1_RAW", "K_CLIP", "K_VAE", "KLEIN_MODEL", "KLEIN_CLIP", "KLEIN_VAE", "F1_MODEL", "F1_CLIP", "F1_VAE"]
+    names = ["PICTURE", "IS_CREATE", "IS_KREA", "IS_RAW", "PASS1_PROMPT", "WIDTH", "HEIGHT", "SEED_CREATE",
+             "KREA_TURBO", "PASS1_RAW", "K_CLIP", "K_VAE", "KLEIN_MODEL", "KLEIN_CLIP", "KLEIN_VAE"]
     gets = {n: g.get(n, (x, y0 + i * 50)) for i, n in enumerate(names)}
     bx = x + 270
     nodes, decs, yy = [], [], y0
-    for engine in ("krea2", "flux3", "flux1"):
+    for engine in ("krea2", "flux3"):
         made, dec = draw(engine, g, bx, yy, gets)
         nodes += made
         decs.append(dec)
         yy = g.bottom(made) + 120
     ex = g.right(nodes) + 40
-    flux = switch(g, (ex, y0), "Klein? Klein's drawing : FLUX.1's", decs[1], decs[2], gets["IS_KLEIN"], w=380)
-    drawn = switch(g, (ex, y0 + 140), "Krea 2? Krea's drawing : FLUX's", decs[0], flux, gets["IS_KREA"], w=380)
-    src = switch(g, (ex, y0 + 280), "CREATE? the flat-lit drawing : your picture", drawn, gets["PICTURE"], gets["IS_CREATE"], w=380)
-    prev = g.node("PreviewImage", (ex, y0 + 420), (380, 480), [], what="the starting picture")
+    drawn = switch(g, (ex, y0), "Krea 2? Krea's drawing : Klein's", decs[0], decs[1], gets["IS_KREA"], w=380)
+    src = switch(g, (ex, y0 + 140), "CREATE? the flat-lit drawing : your picture", drawn, gets["PICTURE"], gets["IS_CREATE"], w=380)
+    prev = g.node("PreviewImage", (ex, y0 + 280), (380, 480), [], what="the starting picture")
     g.link(src, 0, prev, "images")
-    note = flow_note(g, x, y, ex + 380 - x, """**RELIGHT**: the starting picture is yours. **CREATE**: the **MODEL** draws it from the **flat, shadowless** prompt of ②, so the rig has no old shadows to fight: **Krea 2** (Turbo, or Raw with the Turbo LoRA) in 14 steps, as the pack's Krea 2 studios; **FLUX 3 Klein** in 15 steps; **FLUX.1 Krea dev** at guidance 2.8, stopping after 20 of 30 steps (a soft draft), as the pack's Create workflow. The *If/Else Switch* nodes run only what **MODE** and **MODEL** pick: when relighting, nothing is drawn here.""")
-    members = [note, *gets.values(), *nodes, flux, drawn, src, prev, g.set_("SOURCE", src, 0, (ex, y0 + 940))]
+    note = flow_note(g, x, y, ex + 380 - x, """**RELIGHT**: the starting picture is yours. **CREATE**: the **MODEL** draws it from the **flat, shadowless** prompt of ②, so the rig has no old shadows to fight: **Krea 2** (Turbo, or Raw with the Turbo LoRA) in 14 steps, as the pack's Krea 2 studios; **FLUX 3 Klein** in 15 steps. The *If/Else Switch* nodes run only what **MODE** and **MODEL** pick: when relighting, nothing is drawn here.""")
+    members = [note, *gets.values(), *nodes, drawn, src, prev, g.set_("SOURCE", src, 0, (ex, y0 + 800))]
     g.group(f"{num} The starting picture", members, G_FLOW)
     return members
 
@@ -415,8 +394,7 @@ def encode(g, pos, image, vae, what):
 def rerender_step(g, x, y, num):
     y0 = y + 410
     names = ["LIT", "SOURCE", "CONTRACT", "PASS2_KREA", "PASS2_FLUX", "LIGHT_PROMPT", "TELEMETRY", "DETAIL", "RERENDER", "SEED", "REFINE_USED",
-             "IS_KREA", "IS_KLEIN", "IS_RAW", "PASS2_TURBO", "PASS2_RAW", "K_CLIP", "K_VAE", "KLEIN_MODEL", "KLEIN_CLIP", "KLEIN_VAE",
-             "F1_MODEL", "F1_CLIP", "F1_VAE"]
+             "IS_KREA", "IS_RAW", "PASS2_TURBO", "PASS2_RAW", "K_CLIP", "K_VAE", "KLEIN_MODEL", "KLEIN_CLIP", "KLEIN_VAE"]
     gets = {n: g.get(n, (x, y0 + i * 50)) for i, n in enumerate(names)}
     bx, cx, dx, ex = x + 270, x + 690, x + 1110, x + 1530
 
@@ -472,32 +450,18 @@ def rerender_step(g, x, y, num):
     f3_dec = decode(g, (dx, ky + 440), f3_ks, gets["KLEIN_VAE"])
     klein = [f3_enc, f3_lat, ref, *f3_s, f3_dec]
 
-    # FLUX.1 Krea dev: as the pack's FLUX workflows
-    fy = g.bottom(klein) + 120
-    f1_enc = g.node("CLIPTextEncode", (bx, fy), (390, 160), [("text", "")], what="FLUX.1 Krea dev: reads the prompt")
-    g.link(gets["F1_CLIP"], 0, f1_enc, "clip")
-    g.link(gets["PASS2_FLUX"], 0, f1_enc, "text", "STRING")
-    f1_lat = encode(g, (bx, fy + 200), gets["LIT"], gets["F1_VAE"], "the lit picture → latent (the start)")
-    gd = g.node("FluxGuidance", (cx, fy), (390, 90), [("guidance", 2.5)], what="guidance 2.5, as the pack's FLUX workflows")
-    g.link(f1_enc, 0, gd, "conditioning")
-    f1_s, f1_ks = sampler(g, (dx, fy), gets["F1_MODEL"], gd, f1_lat, 30, "euler", gets, "FLUX.1 Krea dev: re-renders the lit picture (30 steps × REFINE)")
-    f1_dec = decode(g, (dx, fy + 440), f1_ks, gets["F1_VAE"])
-    flux1 = [f1_enc, f1_lat, gd, *f1_s, f1_dec]
-
-    flux = switch(g, (ex, y0), "Klein? Klein's : FLUX.1's", f3_dec, f1_dec, gets["IS_KLEIN"], w=390)
-    model_out = switch(g, (ex, y0 + 140), "Krea 2? Krea's : FLUX's", k_dec, flux, gets["IS_KREA"], w=390)
-    final = switch(g, (ex, y0 + 280), "RE-RENDER off? the lit picture as it is", model_out, gets["LIT"], gets["RERENDER"], w=390)
-    prompt = switch(g, (ex, y0 + 420), "the prompt the MODEL gets: Krea 2 : FLUX", p2k, gets["PASS2_FLUX"], gets["IS_KREA"], w=390)
-    shown = g.node("PreviewAny", (ex, y0 + 560), (390, 300), [], what="the prompt the model gets")
+    model_out = switch(g, (ex, y0), "Krea 2? Krea's : Klein's", k_dec, f3_dec, gets["IS_KREA"], w=390)
+    final = switch(g, (ex, y0 + 140), "RE-RENDER off? the lit picture as it is", model_out, gets["LIT"], gets["RERENDER"], w=390)
+    prompt = switch(g, (ex, y0 + 280), "the prompt the MODEL gets: Krea 2 : FLUX", p2k, gets["PASS2_FLUX"], gets["IS_KREA"], w=390)
+    shown = g.node("PreviewAny", (ex, y0 + 420), (390, 300), [], what="the prompt the model gets")
     g.link(prompt, 0, shown, "source")
-    note = flow_note(g, x, y, ex + 390 - x, f"""The lit picture is a good guide but looks composited. The **MODEL** **re-renders** it from **REFINE** of the way (0 in the panel = the model's own value) so skin, cloth and shadows look photographed. Three paths, the switches run only the one **MODEL** picks:
+    note = flow_note(g, x, y, ex + 390 - x, f"""The lit picture is a good guide but looks composited. The **MODEL** **re-renders** it from **REFINE** of the way (0 in the panel = the model's own value) so skin, cloth and shadows look photographed. Two paths, the switches run only the one **MODEL** picks:
 
 - **Krea 2** (top; Turbo, or Raw with the Turbo LoRA) with the **identity lock** of *Krea2Edit*: the *Krea 2 Identity Edit* LoRA, *Model Patch* (your picture as extra tokens, boost 1.15) and *Grounded Encode*. 14 steps; REFINE **0.64–0.70** (below 0.6 Krea turns plastic). Its prompt carries the rig's light words; **DETAIL** *Portrait* adds skin and film words.
-- **FLUX 3 Klein** (middle), {FLUX3_STEPS} steps: *Reference Multi Latent* shows it the **lit** picture, so the face and the new light stay (shown your original, it brought the old light back). REFINE **0.5–0.6**.
-- **FLUX.1 Krea dev** (bottom), guidance 2.5, 30 steps, as the pack's FLUX workflows. No identity lock: REFINE **0.35–0.45**, above that the face changes.
+- **FLUX 3 Klein** (bottom), {FLUX3_STEPS} steps: *Reference Multi Latent* shows it the **lit** picture, so the face and the new light stay (shown your original, it brought the old light back). REFINE **0.5–0.6**.
 
 **RE-RENDER off** keeps the lit picture as it is (fast, exact, a little flat).""", h=360)
-    members = [note, *gets.values(), *krea, *klein, *flux1, flux, model_out, final, prompt, shown, g.set_("FINAL_IMAGE", final, 0, (ex, y0 + 900))]
+    members = [note, *gets.values(), *krea, *klein, model_out, final, prompt, shown, g.set_("FINAL_IMAGE", final, 0, (ex, y0 + 760))]
     g.group(f"{num} Re-render (the MODEL)", members, G_FLOW)
     return members
 
@@ -531,10 +495,9 @@ The example is the pack's own demo portrait (a dusk meadow). Try **edit_bone_bea
 - **Krea 2 Turbo** (the pack's recommended studio): an **identity lock** keeps the face exactly; it can grey a blue sky a little. ~2 min.
 - **Krea 2 Raw**: Krea's undistilled model with the Turbo LoRA, a slightly different look.
 - **FLUX 3 Klein** (default): keeps the face and the colours, the fastest (~80 s).
-- **FLUX.1 Krea dev** (the pack's original FLUX workflows): no identity lock, the face can change; keep REFINE low.
 
 Licences differ: check the one of the model you use (bottom of START HERE).""", 620,
-         [("MODEL", "CustomCombo", 110, combo(MODELS, DEFAULT_MODEL), "Krea 2 Turbo or Raw, FLUX 3 Klein, FLUX.1 Krea dev", [("MODEL", 1)])]),
+         [("MODEL", "CustomCombo", 110, combo(MODELS, DEFAULT_MODEL), "Krea 2 Turbo or Raw, or FLUX 3 Klein", [("MODEL", 1)])]),
         ("What's in it", """**PROMPT**: what is in the picture: who, what they wear, where, the lens. **Never the light**: the rig decides it, and lighting words are removed anyway.
 
 - **RELIGHT**: with the helper on, leave it **empty** or add what the picture can't show (a name, the kind of shot): the helper **looks at your picture** and describes it. With the helper **Off**, describe the picture yourself, for example the pack's own words for its demo portrait: *Outdoor editorial portrait of a young East Asian woman with windswept dark shoulder-length hair wearing a dark navy wool overcoat, hand raised near the collar, open meadow and dusk sky horizon in soft focus background, 85mm shallow depth of field.*
@@ -558,7 +521,7 @@ Both follow **HELPER INSTRUCTIONS** (bottom row). The result shows in **② → 
 
 **OPERATION**: **Add studio light** keeps the picture's own light and adds the new one; **Replace subject light** rebuilds the light on the subject, for erasing harsh old shadows.
 
-**STRENGTH**: how strong the new light is; **0** = the model's own ({AUTO_STRENGTH[0]} for Krea 2, {AUTO_STRENGTH[1]} for the FLUX models). **DE-LIGHT**: how much of the old light is taken out first (0–1).""", 1600,
+**STRENGTH**: how strong the new light is; **0** = the model's own ({AUTO_STRENGTH[0]} for Krea 2, {AUTO_STRENGTH[1]} for Klein). **DE-LIGHT**: how much of the old light is taken out first (0–1).""", 1600,
          [("LIGHTS", "StudioLightRig", 1300, rig_widgets("Krea 2", LIGHT), "a preset, or Custom = the sliders",
            [("PROBE", 1), ("LIGHT_PROMPT", 2), ("TELEMETRY", 4)]),
           ("OPERATION", "CustomCombo", 110, combo(OPERATIONS, 0), "add to the light, or replace it", [("OPERATION", 1)]),
@@ -566,7 +529,7 @@ Both follow **HELPER INSTRUCTIONS** (bottom row). The result shows in **② → 
           ("DE_LIGHT", "PrimitiveFloat", 70, [("value", 0.75)], "0–1: how much old light goes", [("DELIGHT", 0)])]),
         ("The re-render", f"""**RE-RENDER**: on = the **MODEL** redraws the lit picture so it looks photographed; off = the lit picture as it is (fast).
 
-**REFINE**: how much it redraws (0–1); **0** = the model's own: **{AUTO_REFINE[0]}** for Krea 2 (it wants 0.64–0.70), **{AUTO_REFINE[1]}** for Klein, **{AUTO_REFINE[2]}** for FLUX.1 (above 0.45 the face changes).
+**REFINE**: how much it redraws (0–1); **0** = the model's own: **{AUTO_REFINE[0]}** for Krea 2 (it wants 0.64–0.70), **{AUTO_REFINE[1]}** for Klein.
 
 **DETAIL** (Krea 2 only): *Portrait* adds natural skin and film words to the re-render prompt.""", 520,
          [("RERENDER", "PrimitiveBoolean", 70, [("value", True)], "on = the model redraws it", None),
@@ -587,13 +550,13 @@ Both follow **HELPER INSTRUCTIONS** (bottom row). The result shows in **② → 
             ("HELPER_INSTRUCTIONS", helper_text("studio_light_helper"), "HELPER INSTRUCTIONS: what the helper is told (describe, never the light)"),
             ("PROMPT_LIBRARY", library_text(PICKERS), "PROMPT LIBRARY: one line per subject, SUBJECT · Name:: the words")]),
         [prepare_step, describe_step, start_step, read_step, lights_step, rerender_step, result_step],
-        f"""# Studio light · Krea 2, FLUX 3 Klein or FLUX.1 Krea dev
+        f"""# Studio light · Krea 2 or FLUX 3 Klein
 
 Light a picture like a photographer: a **key**, a **fill** and a **rim** light placed around the subject in 3D, with real modifiers (softbox, beauty dish, Fresnel spot, strip box, flash) and colour temperatures, shadows cast through the picture's depth. Then the **MODEL** you pick re-renders it so the new light looks photographed, not painted on. **Relight your picture**, or **create** one from a prompt and light it.
 
 It is Maciej Tajber's *ComfyUI-StudioLight*: it reads the picture as a 3D scene (surfaces, depth, colours without the old light), so the same subject takes any light without the face changing, which prompting "Rembrandt lighting" can't promise.
 
-The example is the pack's demo portrait with **{LIGHT}**, re-rendered by FLUX 3 Klein. **All four models must be on disk** (~150 GB, `make install W=2-edit/studio-light`): ComfyUI checks every model a workflow names before it runs, even the ones not picked.
+The example is the pack's demo portrait with **{LIGHT}**, re-rendered by FLUX 3 Klein. **All three models must be on disk** (~100 GB, `make install W=2-edit/studio-light`): ComfyUI checks every model a workflow names before it runs, even the ones not picked.
 
 ## Read it left to right
 1. **CONTROL PANEL**: relight or create, the **MODEL**, what's in it, the helper, **the light** (the LIGHTS console), the re-render, size and seed.
@@ -612,7 +575,9 @@ Run once, then change the **LIGHTS** preset (or set it to **Custom** and move th
 
 From the four example workflows of *ComfyUI-StudioLight* v1.5 (MIT): *StudioLight Create* and *Relight* (FLUX.1 Krea [dev]), *StudioLight Krea2 Turbo* and *Raw*. Here they are **one workflow**: a **MODE** switch for relight or create (in place of the pack's mode switch, source router and live path muting) and a **MODEL** switch for the engine. Both are lazy: what isn't picked doesn't run.
 
-Kept: *Scene Contract* (one worded for Krea 2, one for FLUX), *Marigold Normals*, *Marigold De-Light*, *De-Light Strength*, *StudioLight Rig*, *Consistent Composite*, *Pass 2 Prompt*, and for Krea 2 the *Krea2Edit* identity lock, with the author's settings (14/14 steps, CFG 1, euler/simple, REFINE 0.65, boost 1.15 for Krea; guidance 2.8 and 2.5, 30 steps for FLUX.1, whose REFINE is 0.4 here, not 0.5: at 0.5 the face changed).
+Kept: *Scene Contract* (one worded for Krea 2, one for FLUX), *Marigold Normals*, *Marigold De-Light*, *De-Light Strength*, *StudioLight Rig*, *Consistent Composite*, *Pass 2 Prompt*, and for Krea 2 the *Krea2Edit* identity lock, with the author's settings (14/14 steps, CFG 1, euler/simple, REFINE 0.65, boost 1.15 for Krea).
+
+Left out: *FLUX.1 Krea [dev]*, the pack's first model (older, and it changed the face).
 
 Replaced: *Depth Anything V2* (comfyui_controlnet_aux) by **Depth Pro 2** (its sky mask is left out: it drew a seam along the horizon); *BiRefNet-general* (comfyui-rmbg) by core *Remove Background* with **BiRefNet v2**; the int8/fp8 models by **bf16**; *protect_far_background* off (its coarse mask drew steps in open scenes). Added: **FLUX 3 Klein** (not in the pack: Klein sees the lit picture as a reference instead of an identity LoRA), the helper that describes your picture, the Cartographer subjects.
 
