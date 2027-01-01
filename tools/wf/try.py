@@ -98,7 +98,7 @@ def main():
         req = urllib.request.Request(f"{URL}/prompt", data=json.dumps({"prompt": prompt, "client_id": str(uuid.uuid4())}).encode(),
                                      headers={"Content-Type": "application/json"})
         try:
-            pid = json.load(urllib.request.urlopen(req, timeout=30))["prompt_id"]
+            pid = json.load(urllib.request.urlopen(req, timeout=300))["prompt_id"]
         except urllib.error.HTTPError as e:
             body = json.loads(e.read() or b"{}")
             print(f"  ✗ rejected: {body.get('error', {}).get('message')}")
@@ -111,7 +111,7 @@ def main():
         start = time.time()
         while True:
             time.sleep(1.5)
-            h = json.load(urllib.request.urlopen(f"{URL}/history/{pid}", timeout=30)).get(pid)
+            h = json.load(urllib.request.urlopen(f"{URL}/history/{pid}", timeout=300)).get(pid)
             if not h:
                 continue
             status = h["status"]

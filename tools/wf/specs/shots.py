@@ -1,33 +1,36 @@
 """9-shots, in the house layout: character and environment sheets combined into a new image (Qwen Image 2.1) or a video
-(MiniMax H3 reference-to-video, LTX-2.5 Ingredients IC-LoRA), each with the optional lens and film finish."""
-from blocks import (CAMERA_MOVES, defaults, FINISH_LICENSES_NOTE, FINISH_PANEL, G_FLOW, SHOTS, finish_rows, finish_steps, flow_note, helper_row, helper_text,
+(one workflow with a MODEL switch: MiniMax H3 reference-to-video or LTX-2.5 with the Ingredients IC-LoRA), each with the
+optional lens and film finish."""
+from blocks import (body_step, CAMERA_MOVES, combo, defaults, FINISH_LICENSES_NOTE, FINISH_PANEL, G_FLOW, SHOTS, finish_rows, finish_steps, flow_note, helper_row, helper_text,
                     house_workflow, library_text, picker_rows, prompt_step, qwen21_loaders, shot_hood, video_result_step)
 from wf import G_RESULT, WORKFLOWS, hf
 
-CHARACTER, PLACE = "shots_ada_sheet.jpg", "shots_waystation.jpg"
+CHARACTER, PLACE = "shots_hunter_sheet.jpg", "shots_forge.jpg"
 M1 = [{"name": "values.a", "type": "FLOAT,INT,BOOLEAN", "shape": 7, "label": "a"}]
 STITCH = [("direction", "down"), ("match_image_size", True), ("spacing_width", 16), ("spacing_color", "white")]
 
-IMAGE_PROMPT = "Ada stands at the stone counter, one hand resting on the brass bell, looking back over her shoulder towards the windows"
-VIDEO_PROMPT = ("Ada walks in out of the sandstorm, shaking the sand from her coat, crosses the hall to the stone counter and rings the brass bell, "
-                "glancing around warily")
-LTX_PROMPT = VIDEO_PROMPT
+IMAGE_PROMPT = ("The Dragon Hunter stands left of centre, seen from the knees up, holding a long red-hot sword level in front of her chest, one hand on the hilt and the other "
+                "under the blade. Her head is bowed and her eyes are lowered to the glowing blade, its orange light on her face. The dragon furnace burns behind her on the right, "
+                "sparks in the air")
+VIDEO_PROMPT = ("Seen from the front, the Dragon Hunter walks slowly towards the camera down the middle of the forge, her face towards us the whole time, a huge sword resting on "
+                "her shoulder and the dragon furnace burning behind her. She stops close to the camera and says quietly: \"Tonight, we wake it.\" The fire in the dragon's jaws flares up")
+VIDEO_MODELS = ["MiniMax H3 (closest to the character)", "LTX-2.5 (closest to the place)"]
 SHOT_PICKERS = [("SHOT", SHOTS, 1)]
 CAMERA_PICKERS = [("CAMERA", CAMERA_MOVES, 2)]
-PROMPT_NOTE = """**SHOT**: what happens, in a sentence. With the **PROMPT HELPER** on, an idea is enough (*Ada rings the bell and looks around*): the helper **looks at your references** and writes the full prompt, naming the clothes and the place the way the model needs. Use the character's name: the helper keeps it.
+PROMPT_NOTE = """**SHOT**: what happens, in a sentence. With the **PROMPT HELPER** on, an idea is enough (*the Hunter draws her sword and looks around*): the helper **looks at your references** and writes the full prompt, naming the clothes and the place the way the model needs. Use the character's name: the helper keeps it.
 
 With the helper **Off**, write it in full yourself (the form is in **HELPER INSTRUCTIONS**, bottom row)."""
 LIB = "PROMPT LIBRARY: one line per choice, KEY · Name:: words"
 
 
-def shot_rows(prompt, pickers, what, title, note):
+def shot_rows(prompt, pickers, what, title, note, helper="Local"):
     return [("The shot", PROMPT_NOTE, 520, [("SHOT_IDEA", "PrimitiveStringMultiline", 220, [("value", prompt)], what, None)]),
-            helper_row("Type an idea (*she rings the bell and looks around*) and it **looks at both references** and writes the full prompt: who she is (face, hair, every piece of clothing), where, the action, the light" + (", the camera and the sound." if pickers is CAMERA_PICKERS else "."))
+            helper_row("Type an idea (*the Hunter draws her sword and looks around*) and it **looks at both references** and writes the full prompt: who it is (face, hair, every piece of clothing), where, the action, the light" + (", the camera and the sound." if pickers is CAMERA_PICKERS else "."), default=helper)
             ] + picker_rows(title, note, pickers)
 
 
 def reference_rows(char_note, place_note, split=False):
-    return [("Your references", f"""Our sample film *The Cartographer*: Ada Reyne's character sheet and the Waystation hall, both from **5-sheets**.
+    return [("Your references", f"""The Dragon Hunter's character sheet and the Dragon Forge, both made in **5-sheets**.
 
 **CHARACTER**: {char_note}
 
@@ -78,7 +81,7 @@ def shot_image_step(g, x, y, num):
     g.link(gets["CHARACTER"], 0, refs, "image2")
     g.link(dec, 0, strip, "image1")
     g.link(refs, 0, strip, "image2")
-    note = flow_note(g, x, y, cx + 360 - x, """**Qwen Image 2.1** reads both pictures and the SHOT with its vision-language text model (Qwen3-VL) and also gets them as latents. *Image 1* (the place) sets the **camera and the size** of the new image; *image 2* (the character sheet) is only a reference for who she is. 25 steps at CFG 1. The strip on the right puts the references next to the shot, to compare likeness.""")
+    note = flow_note(g, x, y, cx + 360 - x, """**Qwen Image 2.1** reads both pictures and the SHOT with its vision-language text model (Qwen3-VL) and also gets them as latents. *Image 1* (the place) sets the **camera and the size** of the new image; *image 2* (the character sheet) is only a reference for who it is. 25 steps at CFG 1. The strip on the right puts the references next to the shot, to compare likeness.""")
     members = [note, *gets.values(), enc, ks, dec, refs, strip, g.set_("SHOT_IMAGE", dec, 0, (bx, y0 + 700)), g.set_("STRIP", strip, 0, (cx, y0 + 420))]
     g.group(f"{num} Make the shot (Qwen Image 2.1, two references)", members, G_FLOW)
     return members
@@ -99,10 +102,10 @@ def shot_image_result(g, x, y, num):
 
 def shot_image():
     rows = reference_rows(
-        "the whole character sheet from **5-sheets/character-sheet** works best: every angle and the close-up tell the model who she is. One clean picture also works. It's only a reference: pose and framing come from the shot.",
+        "the whole character sheet from **5-sheets/character-sheet** works best: every angle and the close-up tell the model who it is. One clean picture also works. It's only a reference: pose and framing come from the shot.",
         "**one view** of the location (not the whole sheet: a sheet would come out as a sheet). **The camera comes from this picture**: for a reverse shot or a top-down, use that panel of your environment sheet.") + shot_rows(
         IMAGE_PROMPT, SHOT_PICKERS, "what happens (an idea is enough with the helper)", "The framing",
-        "**SHOT** adds a framing to the prompt (medium, close-up, over the shoulder…). The camera position still comes from PLACE: SHOT decides how close and how she's framed.") + [
+        "**SHOT** adds a framing to the prompt (medium, close-up, over the shoulder…). The camera position still comes from PLACE: SHOT decides how close we are.") + [
         ("Size and take", """**WORK SIZE**: how big the references are read (1024 is the model's home; 1536 holds more detail, ~2× slower).
 
 **SEED**: another take.""", 300,
@@ -132,7 +135,7 @@ Then animate it in **4-video**, or make the shot as video directly in **9-shots/
 
 The **2-edit/edit** workflow with its reference route always on: the same Qwen Image 2.1 encoder takes several images, here the place first (so it sets the frame) and the character sheet second. Then the library's lens and film finish (as in **1-create**).
 
-**Why a sheet**: a single picture shows one side of her; the sheet shows front, side, back and a close-up, so the model keeps the face and outfit when she turns.
+**Why a sheet**: a single picture shows one side; the sheet shows front, side, back and close-ups, so the model keeps the face and outfit when the character turns.
 
 **Try this**: the environment sheet's REVERSE or TOP-DOWN panel as PLACE (same room, new camera); FINISH Anamorphic 35mm with DEFOCUS Oval.""",
         extra_panels=[(FINISH_PANEL, finish_rows(finish="Spherical 35mm", defocus=0, crop=0))],
@@ -164,7 +167,7 @@ def h3_loaders(g, x, y):
             g.set_("H3_CLIP", clip, 0, (x + 470, y + 310)), g.set_("H3_VVAE", vvae, 0, (x + 470, y + 470)), g.set_("H3_AVAE", avae, 0, (x + 470, y + 580))]
 
 
-def h3_step(g, x, y, num):
+def h3_step(g, x, y, num, frames_out="H3_FRAMES", audio_out="H3_AUDIO"):
     y0 = y + 270
     gets = {n: g.get(n, (x, y0 + i * 50)) for i, n in
             enumerate(("CHARACTER", "PLACE", "FINAL_PROMPT", "DURATION", "WIDTH", "HEIGHT", "FAST", "SEED", "H3_BASE", "H3_FAST", "H3_CLIP", "H3_VVAE", "H3_AVAE"))}
@@ -220,57 +223,9 @@ def h3_step(g, x, y, num):
     g.link(gets["H3_AVAE"], 0, adec, "vae")
     note = flow_note(g, x, y, c3 + 380 - x, """*Format Text* puts the fixed line *<Picture 1> is the character sheet… <Picture 2> is the location…* in front of the shot, so the tags are always right. **MiniMax H3 reference to video**: the pictures go into the text model *and*, through the VAE, into the video's latent, where they ride along every step. `ref_image_size: match` shrinks them to the video's size (faster); `max` keeps them big (better likeness, slower). **FAST** switches to the turbo LoRA and 4 steps. *res_multistep* on a *simple* schedule, no CFG; picture and sound are decoded from the same latent.""")
     members = [note, *gets.values(), frames, ref2v, tags, st_q, st_f, ssw, msw, sched, guide, noise, sel, samp, vdec, adec,
-               g.set_("FRAMES", vdec, 0, (c3, y0 + 380)), g.set_("AUDIO", adec, 0, (c3, y0 + 430))]
+               g.set_(frames_out, vdec, 0, (c3, y0 + 380)), g.set_(audio_out, adec, 0, (c3, y0 + 430))]
     g.group(f"{num} Make the shot (MiniMax H3)", members, G_FLOW)
     return members
-
-
-def shot_video():
-    rows = reference_rows(
-        "the character sheet. It's **<Picture 1>** in the prompt (references are read in order: character first).",
-        "a view of the location, or the whole environment sheet. It's **<Picture 2>** in the prompt. Unlike shot-image, the camera is free: describe it, or pick it in CAMERA.") + shot_rows(
-        VIDEO_PROMPT, CAMERA_PICKERS, "what happens (an idea is enough with the helper)", "The camera",
-        "**CAMERA** adds a camera move to the prompt, in film language (the words are in **PROMPT LIBRARY**, bottom row). **None** = only what you wrote.") + [
-        ("Length and quality", """**DURATION**: seconds (5 is the sweet spot).
-
-**SIZE**: 0.4 megapixels (864 × 480 at 16:9) is quick; 0.98 is the official 768p and about 3× slower.
-
-**FAST** (on): the 4-step turbo LoRA, about 1 minute. Off = 20 steps, ~3 min: richer light, same likeness.
-
-**SEED**: another take.""", 640,
-         [("DURATION", "PrimitiveFloat", 90, [("value", 5.0)], "seconds", None),
-          ("SIZE", "ResolutionSelector", 190, [("aspect_ratio", "16:9 (Widescreen)"), ("megapixels", 0.4), ("multiple", 32)], "shape and megapixels",
-           [("WIDTH", 0), ("HEIGHT", 1)]),
-          ("FAST", "PrimitiveBoolean", 70, [("value", True)], "on = 4-step turbo LoRA", None),
-          ("SEED", "PrimitiveInt", 100, [("value", 7), ("control_after_generate", "randomize")], "same number = same take", None)])]
-    return house_workflow(
-        rows, shot_hood(h3_loaders, helper=helper_text("shot_video_helper"), texts=[("PROMPT_LIBRARY", library_text(CAMERA_PICKERS), LIB)]),
-        [lambda g, x, y, n: prompt_step(g, x, y, pickers=["CAMERA"], title=f"{n} Write the prompt", canvas=False, prompt="SHOT_IDEA",
-                                        what_for="the shot", stack=("CHARACTER", "PLACE")),
-         h3_step, *finish_steps("FRAMES", True), video_result_step("shots/shot")],
-        """# Shot from sheets · straight to video (MiniMax H3)
-
-MiniMax H3 **reference-to-video**: the character sheet and a place picture go in as references, you describe the shot, and out comes a video **with sound** in which the character and the place match your references. No start frame needed: the model directs the shot.
-
-## Read it left to right
-1. **CONTROL PANEL**: CHARACTER, PLACE, the SHOT IDEA (a sentence), CAMERA, length and quality.
-2. **① Write the prompt** (the helper looks at both references and uses the <Picture> tags) → **② Make the shot** (about 1 minute for 5 s with FAST) → **③ Defocus** → **④ Film look** → **⑤ Result** (`output/shots/`).
-
-Compared with **shot-image → 4-video**: freer camera and action, less control over the exact first frame.""" + VIDEO_FINISH_START,
-        next_note="""## Next →
-
-- **Upscale**: **7-finish/upscale-video** (then the finish, so the grain stays fine).
-- **Matte her out**: **6-mattes**.
-- **A precise first frame instead**: **9-shots/shot-image** → **4-video**.""",
-        built="""## How this was built
-
-ComfyUI's template **MiniMax H3 Reference to Video**, in the house layout. Changed: the int8 32B text model instead of NVFP4 (that one needs an RTX 50), FAST on by default, two image references (character, place) with the tags explained in the prompt, and the library's lens and film finish.
-
-The node also takes **reference videos** (a motion or camera move to copy) and **reference audio** (a voice): add *ref_video_0* / *ref_audio_0* inputs and tag them **<Video 1>** / **<Audio 1>**.
-
-**Try this**: two cuts in one prompt; ref_image_size *max* for a closer likeness; SIZE 0.98 for 768p.""",
-        extra_panels=[(FINISH_PANEL, finish_rows(finish="Off", defocus=0, crop=0))],
-        license_=f"MiniMax H3 model license. {FINISH_LICENSES_NOTE}")
 
 
 # ============================================================================
@@ -326,7 +281,12 @@ def sheet_step(g, x, y, num):
     g.link(rows_[0], 0, side, "image1")
     g.link(rows_[1], 0, side, "image2")
     g.link(side, 0, split, "on_true")
-    g.link(gets["CHARACTER"], 0, split, "on_false")
+    two = g.node("ImageStitch", (bx + 820, y0 + 400), (360, 170), [("direction", "right")] + STITCH[1:], what="a single picture, twice")
+    four = g.node("ImageStitch", (bx + 820, y0 + 610), (360, 170), [("direction", "right")] + STITCH[1:], what="and twice again: a wide row")
+    for dst, src in ((two, gets["CHARACTER"]), (four, two)):
+        g.link(src, 0, dst, "image1")
+        g.link(src, 0, dst, "image2")
+    g.link(four, 0, split, "on_false")
     g.link(gets["SPLIT_SHEET"], 0, split, "switch", "BOOLEAN")
     g.link(gets["PLACE"], 0, stitch, "image1")
     g.link(split, 0, stitch, "image2")
@@ -335,10 +295,10 @@ def sheet_step(g, x, y, num):
     g.link(gets["DURATION"], 0, flen, "values.a", "FLOAT")
     g.link(pre, 0, rep, "image")
     g.link(flen, 1, rep, "amount", "INT")
-    note = flow_note(g, x, y, 1180, "The **reference sheet** is built for you: a 5-sheets character sheet is cut into its two rows, laid side by side (**SPLIT SHEET**), put under the place and fitted onto a white 16:9 page, lightly compressed like a video frame and repeated for every frame of the shot. A wide layout keeps the page's empty margins small: the video tends to copy big margins as bars.")
-    members = [note, *gets.values(), size, half, *rows_, side, split, stitch, pad, pre, flen, rep, g.set_("SHEET", pre, 0, (bx + 410, y0 + 870)),
+    note = flow_note(g, x, y, 1180, "The **reference sheet** is built for you: a 5-sheets character sheet is cut into its two rows, laid side by side (**SPLIT SHEET**; a single picture is repeated four times instead), put under the place and fitted onto a white 16:9 page, lightly compressed like a video frame and repeated for every frame of the shot. A wide layout keeps the page's empty margins small: the video tends to copy big margins as bars.")
+    members = [note, *gets.values(), size, half, *rows_, side, two, four, split, stitch, pad, pre, flen, rep, g.set_("SHEET", pre, 0, (bx + 410, y0 + 870)),
                g.set_("GUIDE", rep, 0, (bx + 820, y0 + 280)), g.set_("LENGTH", flen, 1, (bx + 820, y0 + 330))]
-    g.group(f"{num} The reference sheet", members, G_FLOW)
+    g.group(f"{num} The reference sheet (LTX-2.5)", members, G_FLOW)
     return members
 
 
@@ -401,60 +361,109 @@ def ltx_ingredients_step(g, x, y, num):
     g.link(gets["LTX_AVAE"], 0, adec, "audio_vae")
     note = flow_note(g, x, y, c3 + 380 - x, """**LTX-2.5 + the Ingredients IC-LoRA**: the repeated sheet is attached as in-context frames, and the LoRA has learnt to *draw from* it rather than copy it. Gemma 4 12B reads the SHOT; 8 distilled steps (CFG 1, *euler ancestral cfg++*) make picture and sound together; the guide frames are cropped off before decoding.""")
     members = [note, *gets.values(), pos, neg, cond, empty, fps, aud, guide, cat, cfg, noise, samp, sig, sca, sep, crop, vdec, adec,
-               g.set_("FRAMES", vdec, 0, (c3, y0 + 870)), g.set_("AUDIO", adec, 0, (c3, y0 + 920))]
+               g.set_("LTX_FRAMES", vdec, 0, (c3, y0 + 870)), g.set_("LTX_AUDIO", adec, 0, (c3, y0 + 920))]
     g.group(f"{num} Make the shot (LTX-2.5 Ingredients, 8 steps)", members, G_FLOW)
     return members
 
 
-def sheet_preview(g, x, y):
-    gs = g.get("SHEET", (x, y))
-    pv = g.node("PreviewImage", (x + 270, y), (700, 440), [], what="the reference sheet it used")
-    g.link(gs, 0, pv, "images")
-    return [gs, pv]
+# ============================================================================
+# Shot from sheets · video: both models in one workflow
+# ============================================================================
 
 
-def shot_video_ltx():
+def video_loaders(g, x, y):
+    return h3_loaders(g, x, y) + ltx_ingredients_loaders(g, x + 760, y)
+
+
+def which_model_body(g, x, y, gets):
+    is_h3 = g.node("ComfyMathExpression", (x, y), (380, 110), [("expression", "a == 0")], what="is it MiniMax H3?", sockets=M1)
+    words = g.node("ComfySwitchNode", (x, y + 160), (380, 100), [("switch", True)], what="what the helper is told, for that model")
+    g.link(gets["MODEL_INDEX"], 0, is_h3, "values.a")
+    g.link(gets["LTX_INSTRUCTIONS"], 0, words, "on_false")
+    g.link(gets["HELPER_INSTRUCTIONS"], 0, words, "on_true")
+    g.link(is_h3, 2, words, "switch", "BOOLEAN")
+    return [is_h3, words, g.set_("USE_H3", is_h3, 2, (x + 420, y)), g.set_("MODEL_INSTRUCTIONS", words, 0, (x + 420, y + 160))]
+
+
+def choose_video_body(g, x, y, gets):
+    out = []
+    for i, (name, what) in enumerate((("FRAMES", "the frames of the model you chose"), ("AUDIO", "and its sound"))):
+        sw = g.node("ComfySwitchNode", (x, y + i * 150), (380, 100), [("switch", True)], what=what)
+        g.link(gets[f"LTX_{name}"], 0, sw, "on_false")
+        g.link(gets[f"H3_{name}"], 0, sw, "on_true")
+        g.link(gets["USE_H3"], 0, sw, "switch", "BOOLEAN")
+        out += [sw, g.set_(name, sw, 0, (x + 420, y + i * 150))]
+    return out
+
+
+def shot_video():
     rows = reference_rows(
-        "a character sheet (turnaround + close-ups) from **5-sheets/character-sheet**. It goes **below** the place on the reference sheet, its two rows side by side.\n\n**SPLIT SHEET**: on for a 5-sheets character sheet (two rows); off for a single picture of the character.",
-        "a view of the location, or one panel of an environment sheet. It goes at the **top** of the reference sheet.", split=True) + shot_rows(
-        LTX_PROMPT, CAMERA_PICKERS, "what happens (an idea is enough with the helper)", "The camera",
-        "**CAMERA** adds a camera move to the prompt, in film language (the words are in **PROMPT LIBRARY**, bottom row). **None** = only what you wrote.") + [
-        ("Length", """**DURATION**: seconds (up to ~10 at this size).
+        "the character sheet from **5-sheets/character-sheet** (every angle and the close-ups). One clean picture also works: then turn **SPLIT SHEET** off.",
+        "**one view** of the location, or one panel of an environment sheet. The camera is free: describe it, or pick it in CAMERA.\n\n"
+        "**SPLIT SHEET** (only LTX-2.5): on for a two-row 5-sheets character sheet, off for a single picture.", split=True) + shot_rows(
+        VIDEO_PROMPT, CAMERA_PICKERS, "what happens (an idea is enough with the helper)", "The camera",
+        "**CAMERA** adds a camera move to the prompt, in film language (the words are in **PROMPT LIBRARY**, bottom row). **None** = only what you wrote.", helper="Qwen") + [
+        ("Model, length and quality", """**MODEL**: *MiniMax H3* keeps the face, armour and jewellery closest to the sheet. *LTX-2.5* keeps the place closest to your picture, but simplifies the clothes. Only the one you pick is loaded.
 
-**SEED**: another take of the same shot.""", 280,
-         [("DURATION", "PrimitiveFloat", 90, [("value", 5.0)], "seconds", None),
-          ("SEED", "PrimitiveInt", 100, [("value", 42), ("control_after_generate", "randomize")], "same number = same take", None)])]
+**DURATION**: seconds (5 is the sweet spot).
+
+**SIZE** (only MiniMax H3): 0.5 megapixels is quick; 0.98 is its official 768p and about 3× slower. LTX-2.5 is always 960 × 544.
+
+**FAST** (only MiniMax H3, on): the 4-step turbo LoRA. Off = 20 steps: richer light, same likeness, slower.
+
+**SEED**: another take.""", 800,
+         [("MODEL", "CustomCombo", 110, combo(VIDEO_MODELS), "which model makes the shot", [("MODEL_NAME", 0), ("MODEL_INDEX", 1)]),
+          ("DURATION", "PrimitiveFloat", 90, [("value", 5.0)], "seconds", None),
+          ("SIZE", "ResolutionSelector", 190, [("aspect_ratio", "16:9 (Widescreen)"), ("megapixels", 0.5), ("multiple", 32)], "shape and megapixels (MiniMax H3)",
+           [("WIDTH", 0), ("HEIGHT", 1)]),
+          ("FAST", "PrimitiveBoolean", 70, [("value", True)], "on = 4-step turbo LoRA (MiniMax H3)", None),
+          ("SEED", "PrimitiveInt", 100, [("value", 7), ("control_after_generate", "randomize")], "same number = same take", None)])]
     return house_workflow(
-        rows, shot_hood(ltx_ingredients_loaders, helper=helper_text("shot_ltx_helper"), texts=[("PROMPT_LIBRARY", library_text(CAMERA_PICKERS), LIB)]),
-        [sheet_step,
-         lambda g, x, y, n: prompt_step(g, x, y, pickers=["CAMERA"], title=f"{n} Write the prompt", canvas=False, prompt="SHOT_IDEA",
-                                        what_for="the shot", image="SHEET"),
-         ltx_ingredients_step, *finish_steps("FRAMES", True), video_result_step("shots/ltx", sheet_preview)],
-        """# Shot from sheets · video with LTX-2.5 Ingredients
+        rows, shot_hood(video_loaders, helper=helper_text("shot_video_helper"),
+                        texts=[("LTX_INSTRUCTIONS", helper_text("shot_ltx_helper"), "HELPER INSTRUCTIONS for LTX-2.5 (it reads one sheet, not two pictures)"),
+                               ("PROMPT_LIBRARY", library_text(CAMERA_PICKERS), LIB)]),
+        [body_step("Which model?", "MODEL becomes a yes / no answer, so only the model you chose is loaded and run. The prompt helper also gets the instructions that fit that model.",
+                   ("MODEL_INDEX", "HELPER_INSTRUCTIONS", "LTX_INSTRUCTIONS"), which_model_body, w=950),
+         sheet_step,
+         lambda g, x, y, n: prompt_step(g, x, y, pickers=["CAMERA"], title=f"{n} Write the prompt", canvas=False, prompt="SHOT_IDEA", what_for="the shot",
+                                        image="SHEET", stack=("CHARACTER", "PLACE"), stack_when="USE_H3", instructions="MODEL_INSTRUCTIONS"),
+         h3_step, ltx_ingredients_step,
+         body_step("Choose the result", "The frames and the sound of the MODEL you chose go on to the finish.",
+                   ("H3_FRAMES", "LTX_FRAMES", "H3_AUDIO", "LTX_AUDIO", "USE_H3"), choose_video_body, w=950),
+         *finish_steps("FRAMES", True), video_result_step("shots/shot")],
+        """# Shot from sheets · straight to video · pick your model
 
-The same idea as the MiniMax H3 version, through a different door: Lightricks' **Ingredients IC-LoRA** reads **one reference sheet** (characters, props, wardrobe, a location side by side) and keeps it in view on every frame while it makes the shot, with sound. The sheet is built for you from your two references.
+Your **character sheet** and a **picture of the place** go in, you describe the shot, and out comes a **video with sound** in which both match. No start frame needed: the model directs the shot. Words in quotes are spoken.
 
 ## Read it left to right
-1. **CONTROL PANEL**: CHARACTER, PLACE, the SHOT IDEA (a sentence), CAMERA, DURATION.
-2. **① The reference sheet** → **② Write the prompt** (the helper looks at the sheet and points by position: top, bottom) → **③ Make the shot** (about 3 min for 5 s at 960 × 544) → **④ Defocus** → **⑤ Film look** → **⑥ Result** (`output/shots/`). The sound comes out quiet: raise it in your editor.
+1. **CONTROL PANEL**: CHARACTER, PLACE, the SHOT IDEA, CAMERA, MODEL, length and quality.
+2. **① Which model? → ② The reference sheet (LTX) → ③ Write the prompt → ④ MiniMax H3 → ⑤ LTX-2.5 → ⑥ Choose → ⑦ Defocus → ⑧ Film look → ⑨ Result** (`output/shots/`).
 
-Compare it with **shot-video** (MiniMax H3): same sheets, same story, different model.""" + VIDEO_FINISH_START,
+## Which one?
+We gave both the same Hunter, the same forge and the same idea:
+- **MiniMax H3** (about 2 minutes): the war paint, the armour and the tooth necklace stay as on the sheet. The default.
+- **LTX-2.5** (about 2½ minutes): the forge stays closer to the picture, the armour gets simpler. Free for commercial use under $10M yearly revenue.
+
+Compared with **shot-image → 4-video**: freer camera and action, less control over the exact first frame.""" + VIDEO_FINISH_START,
         next_note="""## Next →
 
-- **The other model on the same sheets**: **9-shots/shot-video** (MiniMax H3).
-- **Upscale it**: **7-finish/upscale-video**. **HDR**: **7-finish/hdr-video-ltx**.""",
+- **Upscale**: **7-finish/upscale-video** (then the finish, so the grain stays fine).
+- **Cut the character out**: **6-mattes**.
+- **Another line or voice**: **8-face-body/lipsync**.
+- **A precise first frame instead**: **9-shots/shot-image** → **4-video**.""",
         built="""## How this was built
 
-From Lightricks' example **LTX-2.5 IC-LoRA Ingredients (single stage, distilled)** in the ComfyUI-LTXVideo pack, unpacked. Changed: the int8 transformer and text model (fit the 3090), the sheet **built in the graph** from the place and the character sheet (its two rows side by side, so the page stays wide: big empty margins come back as bars in the video), a fixed 16:9 page so the video is 16:9, the API-key prompt-enhancer route left out, and the library's lens and film finish.
+**MiniMax H3**: ComfyUI's template *MiniMax H3 Reference to Video*. Changed: the int8 32B text model instead of NVFP4 (that one needs an RTX 50), FAST on by default, and a fixed line in front of the prompt that says which picture is which.
 
-The LoRA is from LTX-2.3 and is used on LTX-2.5 as in Lightricks' own example, at strength **1.3**.
+**LTX-2.5**: Lightricks' example *IC-LoRA Ingredients (single stage, distilled)*. Changed: int8 models, and the one reference sheet it reads is **built in the graph** from your two pictures. The character's two rows go side by side so the page stays wide: big empty margins come back as white bars in the video. A single picture is repeated four times for the same reason. The LoRA is from LTX-2.3, used at strength **1.3**.
 
-**Try this**: the REVERSE panel of the environment sheet as PLACE; LoRA strength 1.0 vs 1.5.""",
+**Worth knowing**: say which way the character faces (*seen from the front*). With only *walks towards the camera*, both models sometimes began with a back view.
+
+**Try this**: the same SEED with the other MODEL; the REVERSE panel of the environment sheet as PLACE; two cuts in one idea (MiniMax H3); SIZE 0.98.""",
         extra_panels=[(FINISH_PANEL, finish_rows(finish="Off", defocus=0, crop=0))],
-        license_=f"LTX-2.x Community License (LTX-2.5, Ingredients IC-LoRA): free commercial use under $10M yearly revenue. {FINISH_LICENSES_NOTE}")
+        license_=f"MiniMax H3: MiniMax H3 model license. LTX-2.5 and Ingredients IC-LoRA: LTX-2.x Community License (free commercial use under $10M yearly revenue). {FINISH_LICENSES_NOTE}")
 
 
 def build():
     return [(WORKFLOWS / "9-shots/shot-image/Shot from sheets - image (Qwen Image 2.1).json", shot_image()),
-            (WORKFLOWS / "9-shots/shot-video/Shot from sheets - video (MiniMax H3).json", shot_video()),
-            (WORKFLOWS / "9-shots/shot-video-ltx/Shot from sheets - video (LTX-2.5 Ingredients).json", shot_video_ltx())]
+            (WORKFLOWS / "9-shots/shot-video/Shot from sheets - video (pick your model).json", shot_video())]

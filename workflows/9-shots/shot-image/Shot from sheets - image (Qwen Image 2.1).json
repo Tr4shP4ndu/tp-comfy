@@ -39,7 +39,7 @@
     "tp_key": "CHARACTER"
    },
    "widgets_values": [
-    "shots_ada_sheet.jpg",
+    "shots_hunter_sheet.jpg",
     "image"
    ],
    "title": "Load Image - Character",
@@ -81,7 +81,7 @@
     "tp_key": "PLACE"
    },
    "widgets_values": [
-    "shots_waystation.jpg",
+    "shots_forge.jpg",
     "image"
    ],
    "title": "Load Image - Place",
@@ -118,7 +118,7 @@
     "tp_key": "SHOT_IDEA"
    },
    "widgets_values": [
-    "Ada stands at the stone counter, one hand resting on the brass bell, looking back over her shoulder towards the windows"
+    "The Dragon Hunter stands left of centre, seen from the knees up, holding a long red-hot sword level in front of her chest, one hand on the hilt and the other under the blade. Her head is bowed and her eyes are lowered to the glowing blade, its orange light on her face. The dragon furnace burns behind her on the right, sparks in the air"
    ],
    "title": "Text (Multiline) - Shot Idea",
    "color": "#232",
@@ -4832,7 +4832,7 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "# Shot from sheets · a new image\n\nYour **character** (from **5-sheets/character-sheet**) and your **place** (a view from **5-sheets/environment-sheet**, or any picture) become **one new shot** that you describe. The sheets keep the character and the room the same from shot to shot: that's what makes a sequence look like one film.\n\n## Read it left to right\n1. **Load the models**: nothing to change.\n2. **Control**: everything you change. Your references, The shot, The framing, Size and take, Lens and Film Look.\n3. **Instructions and Libraries**: what the helper and the dropdowns say.\n4. **Write the prompt** → **Make the shot** → **Defocus** → **Film look**: the work, in the order it runs. What each step made is previewed in it.\n5. **Look at it**, then **Save Image**: off until you want to keep one (`output/shots/`).\n\nThen animate it in **4-video**, or make the shot as video directly in **9-shots/shot-video**.\n\n**License:** Qwen Research License (Qwen Image 2.1: research and non-commercial use). Depth Pro 2 (Apple sample-code and research licences), BiRefNet v2 (Meta DINOv3 licence), Realistic Bokeh and ER VFX Nodepack (MIT).\n\n---\n**Your own version:** this file is rebuilt by `make build`, so use **Workflow → Save As** (e.g. into `my/`) before changing it.\n\n## How this was built\n\nThe **2-edit/edit** workflow with its reference route always on: the same Qwen Image 2.1 encoder takes several images, here the place first (so it sets the frame) and the character sheet second. Then the library's lens and film finish (as in **1-create**).\n\n**Why a sheet**: a single picture shows one side of her; the sheet shows front, side, back and a close-up, so the model keeps the face and outfit when she turns.\n\n**Try this**: the environment sheet's REVERSE or TOP-DOWN panel as PLACE (same room, new camera); FINISH Anamorphic 35mm with DEFOCUS Oval."
+    "# Shot from sheets · a new image\n\nYour **character** (from **5-sheets/character-sheet**) and your **place** (a view from **5-sheets/environment-sheet**, or any picture) become **one new shot** that you describe. The sheets keep the character and the room the same from shot to shot: that's what makes a sequence look like one film.\n\n## Read it left to right\n1. **Load the models**: nothing to change.\n2. **Control**: everything you change. Your references, The shot, The framing, Size and take, Lens and Film Look.\n3. **Instructions and Libraries**: what the helper and the dropdowns say.\n4. **Write the prompt** → **Make the shot** → **Defocus** → **Film look**: the work, in the order it runs. What each step made is previewed in it.\n5. **Look at it**, then **Save Image**: off until you want to keep one (`output/shots/`).\n\nThen animate it in **4-video**, or make the shot as video directly in **9-shots/shot-video**.\n\n**License:** Qwen Research License (Qwen Image 2.1: research and non-commercial use). Depth Pro 2 (Apple sample-code and research licences), BiRefNet v2 (Meta DINOv3 licence), Realistic Bokeh and ER VFX Nodepack (MIT).\n\n---\n**Your own version:** this file is rebuilt by `make build`, so use **Workflow → Save As** (e.g. into `my/`) before changing it.\n\n## How this was built\n\nThe **2-edit/edit** workflow with its reference route always on: the same Qwen Image 2.1 encoder takes several images, here the place first (so it sets the frame) and the character sheet second. Then the library's lens and film finish (as in **1-create**).\n\n**Why a sheet**: a single picture shows one side; the sheet shows front, side, back and close-ups, so the model keeps the face and outfit when the character turns.\n\n**Try this**: the environment sheet's REVERSE or TOP-DOWN panel as PLACE (same room, new camera); FINISH Anamorphic 35mm with DEFOCUS Oval."
    ],
    "title": "START HERE",
    "color": "#222",
@@ -12449,7 +12449,7 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "### Your references\nOur sample film *The Cartographer*: Ada Reyne's character sheet and the Waystation hall, both from **5-sheets**.\n\n**CHARACTER**: the whole character sheet from **5-sheets/character-sheet** works best: every angle and the close-up tell the model who she is. One clean picture also works. It's only a reference: pose and framing come from the shot.\n\n**PLACE**: **one view** of the location (not the whole sheet: a sheet would come out as a sheet). **The camera comes from this picture**: for a reverse shot or a top-down, use that panel of your environment sheet."
+    "### Your references\nThe Dragon Hunter's character sheet and the Dragon Forge, both made in **5-sheets**.\n\n**CHARACTER**: the whole character sheet from **5-sheets/character-sheet** works best: every angle and the close-up tell the model who it is. One clean picture also works. It's only a reference: pose and framing come from the shot.\n\n**PLACE**: **one view** of the location (not the whole sheet: a sheet would come out as a sheet). **The camera comes from this picture**: for a reverse shot or a top-down, use that panel of your environment sheet."
    ],
    "title": "What these do",
    "color": "#222",
@@ -12473,7 +12473,7 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "### The shot\n**SHOT**: what happens, in a sentence. With the **PROMPT HELPER** on, an idea is enough (*Ada rings the bell and looks around*): the helper **looks at your references** and writes the full prompt, naming the clothes and the place the way the model needs. Use the character's name: the helper keeps it.\n\nWith the helper **Off**, write it in full yourself (the form is in **HELPER INSTRUCTIONS**, in **Instructions and Libraries**).\n\n### Let it write the prompt\n**PROMPT HELPER** turns a short idea into the precise prompt this model understands. Type an idea (*she rings the bell and looks around*) and it **looks at both references** and writes the full prompt: who she is (face, hair, every piece of clothing), where, the action, the light.\n\n- **Off**: your words go to the model as typed.\n- **Local** (free, private): a Qwen 3.5 9B language model on this GPU (FLUX 3's prompt upsampler), about 5 seconds.\n- **Qwen** (free, private): **Qwen 3.5 9B**, a general language model on this GPU, told by **HELPER INSTRUCTIONS** (in **Instructions and Libraries**). It follows the instructions closely and also reads any picture the helper sees. No sign-in.\n\nWhat it's told is **HELPER INSTRUCTIONS** (in **Instructions and Libraries**): edit it to change its style. Its result shows in **Write the prompt → Preview as Text**; to keep it exactly, paste it into the prompt and set the helper **Off**."
+    "### The shot\n**SHOT**: what happens, in a sentence. With the **PROMPT HELPER** on, an idea is enough (*the Hunter draws her sword and looks around*): the helper **looks at your references** and writes the full prompt, naming the clothes and the place the way the model needs. Use the character's name: the helper keeps it.\n\nWith the helper **Off**, write it in full yourself (the form is in **HELPER INSTRUCTIONS**, in **Instructions and Libraries**).\n\n### Let it write the prompt\n**PROMPT HELPER** turns a short idea into the precise prompt this model understands. Type an idea (*the Hunter draws her sword and looks around*) and it **looks at both references** and writes the full prompt: who it is (face, hair, every piece of clothing), where, the action, the light.\n\n- **Off**: your words go to the model as typed.\n- **Local** (free, private): a Qwen 3.5 9B language model on this GPU (FLUX 3's prompt upsampler), about 5 seconds.\n- **Qwen** (free, private): **Qwen 3.5 9B**, a general language model on this GPU, told by **HELPER INSTRUCTIONS** (in **Instructions and Libraries**). It follows the instructions closely and also reads any picture the helper sees. No sign-in.\n\nWhat it's told is **HELPER INSTRUCTIONS** (in **Instructions and Libraries**): edit it to change its style. Its result shows in **Write the prompt → Preview as Text**; to keep it exactly, paste it into the prompt and set the helper **Off**."
    ],
    "title": "What these do",
    "color": "#222",
@@ -12497,7 +12497,7 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "### The framing\n**SHOT** adds a framing to the prompt (medium, close-up, over the shoulder…). The camera position still comes from PLACE: SHOT decides how close and how she's framed."
+    "### The framing\n**SHOT** adds a framing to the prompt (medium, close-up, over the shoulder…). The camera position still comes from PLACE: SHOT decides how close we are."
    ],
    "title": "What these do",
    "color": "#222",
@@ -12665,7 +12665,7 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "**Qwen Image 2.1** reads both pictures and the SHOT with its vision-language text model (Qwen3-VL) and also gets them as latents. *Image 1* (the place) sets the **camera and the size** of the new image; *image 2* (the character sheet) is only a reference for who she is. 25 steps at CFG 1. The strip on the right puts the references next to the shot, to compare likeness.\n\nIn the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Text Encode Qwen Image 2.1**: Qwen Image 2.1's prompt encoder; it can also see reference pictures, so it handles editing too.\n- **Stitch Images** ×2: Puts two pictures side by side (or stacked): the contact sheets and comparisons.\n- **KSampler**: Draws: starts from noise and removes it in *steps*, steered by the prompt. The heart of every image model. *Change:* *steps*: more = finer detail, slower (distilled models are tuned for few). *cfg*: how strictly to follow the prompt (distilled models want 1). *seed*: another variation. *denoise* below 1 keeps part of an input image. *Here:* steps 25 · cfg 1 · sampler name euler · scheduler simple · denoise 1.\n- **VAE Decode**: Turns the finished latent back into pixels.\n- **Preview Image**: Shows the picture without saving it."
+    "**Qwen Image 2.1** reads both pictures and the SHOT with its vision-language text model (Qwen3-VL) and also gets them as latents. *Image 1* (the place) sets the **camera and the size** of the new image; *image 2* (the character sheet) is only a reference for who it is. 25 steps at CFG 1. The strip on the right puts the references next to the shot, to compare likeness.\n\nIn the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Text Encode Qwen Image 2.1**: Qwen Image 2.1's prompt encoder; it can also see reference pictures, so it handles editing too.\n- **Stitch Images** ×2: Puts two pictures side by side (or stacked): the contact sheets and comparisons.\n- **KSampler**: Draws: starts from noise and removes it in *steps*, steered by the prompt. The heart of every image model. *Change:* *steps*: more = finer detail, slower (distilled models are tuned for few). *cfg*: how strictly to follow the prompt (distilled models want 1). *seed*: another variation. *denoise* below 1 keeps part of an input image. *Here:* steps 25 · cfg 1 · sampler name euler · scheduler simple · denoise 1.\n- **VAE Decode**: Turns the finished latent back into pixels.\n- **Preview Image**: Shows the picture without saving it."
    ],
    "title": "What these do",
    "color": "#222",

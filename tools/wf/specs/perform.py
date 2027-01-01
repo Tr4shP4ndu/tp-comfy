@@ -8,8 +8,8 @@ H3, NRDX = "Comfy-Org/MiniMax-H3", "Alissonerdx/Minimax-H3-ComfyUI"
 FM = "minimax_h3_face_motion_v1.0_ref2va_fro98_384p.safetensors"
 GRID = "5 + 17 * ((max(5, a) - 5) // 17)"     # H3 makes 5, 22, 39 … 107, 124 frames
 M1 = [{"name": "values.a", "type": "FLOAT,INT,BOOLEAN", "shape": 7, "label": "a"}]
-PROMPT = ("he sits at a wooden map table in a dim sandstone station hall at night, a brass lantern glowing behind him, and speaks quietly "
-          "to someone across the table")
+PROMPT = ("she sits on a throne of dragon bones in a great stone hall at dawn, soft bright daylight from a tall window in front of her lights her whole face evenly, teal smoke and candles far behind her, "
+          "and speaks quietly to someone in front of her")
 # The LoRA's caption format; {a} is the shot
 CAPTION = """face_motion:
 subject_definitions:
@@ -135,13 +135,13 @@ def perform():
 - The character also **sits in the same spot of the frame**, and the shot takes the clip's shape.
 
 *frame_load_cap*: how much is used. **124** = about 5 seconds, **243** = 10. The rest of the clip is ignored.""", 700,
-             [("PERFORMANCE", "VHS_LoadVideo", 640, [("video", "lipsync_ada.mp4"), ("force_rate", 24), ("custom_width", 0), ("custom_height", 0), ("frame_load_cap", 124),
+             [("PERFORMANCE", "VHS_LoadVideo", 640, [("video", "face_hunter.mp4"), ("force_rate", 24), ("custom_width", 0), ("custom_height", 0), ("frame_load_cap", 124),
                                                      ("skip_first_frames", 0), ("select_every_nth", 1), ("format", "None")], "someone talking to the camera",
                [("PERFORMANCE", 0), ("VOICE", 2)])]),
             ("The character", """**CHARACTER**: one picture of who should perform it. A clear **face close-up** or a waist-up portrait works best. A real-looking human: cartoons and creatures follow badly.
 
 **KEEP PLACE**: off (default) = the picture's background is removed and **your prompt decides the place**. On = the picture goes in whole, so its place can come along.""", 620,
-             [("CHARACTER", "LoadImage", 420, [("image", "replace_warden.jpg"), ("upload", "image")], "who performs it", None),
+             [("CHARACTER", "LoadImage", 420, [("image", "perform_oracle.jpg"), ("upload", "image")], "who performs it", None),
               ("KEEP_PLACE", "PrimitiveBoolean", 70, [("value", False)], "on = keep the picture's background", None)]),
             ("The shot", """**PROMPT**: where they are and the light: *she sits by a rainy train window at dusk, talking to someone*. With the **PROMPT HELPER** on, an idea is enough.
 

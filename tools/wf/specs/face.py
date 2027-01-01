@@ -1,9 +1,9 @@
 """8-face-body: face tracking (MediaPipe), character replacement / motion transfer (SCAIL-2), wounds and bruises on video (Bernini-R), body and face capture (SAM 3D Body)."""
-from blocks import body_step, combo, helper_row, lookup, str_sockets, helper_text, house_workflow, models_hood, prompt_step, shot_hood
+from blocks import body_step, combo, helper_row, helper_text, house_workflow, models_hood, prompt_step, shot_hood
 from wf import G_RESULT, WORKFLOWS, hf
 
 CX = 430
-FACE_CLIP = "face_ada.mp4"
+FACE_CLIP = "face_hunter.mp4"
 M3 = [{"name": f"values.{c}", "type": "FLOAT,INT,BOOLEAN", "label": c, **({"shape": 7} if c == "a" else {})} for c in "abc"]
 M1 = M3[:1]
 
@@ -85,11 +85,12 @@ def face_result(g, x, y, num):
     return members
 
 
-VIDEO_ROW_NOTE = """**VIDEO**: a clip with a face, visible and not tiny (about 1/10 of the frame or more). Profile views and hands over the face lose the track for those frames. The example is Ada speaking in the Waystation hall, from our sample film *The Cartographer* (made with **9-shots** and **4-video**)."""
+VIDEO_ROW_NOTE = """**VIDEO**: a clip with a face, visible and not tiny (about 1/10 of the frame or more). Profile views and hands over the face lose the track for those frames."""
+VIDEO_EXAMPLE = " The example is the **Dragon Hunter** speaking in a hall of dragon bones (made with **1-create/cinematic** and **4-video**)."
 
 
 def face_track():
-    rows = [("Your video", VIDEO_ROW_NOTE, 480, [("VIDEO", "LoadVideo", 420, [("file", FACE_CLIP), ("upload", "image")], "a clip with a face", None)]),
+    rows = [("Your video", VIDEO_ROW_NOTE + VIDEO_EXAMPLE, 480, [("VIDEO", "LoadVideo", 420, [("file", FACE_CLIP), ("upload", "image")], "a clip with a face", None)]),
             ("Tracking", """**FACES**: how many faces to follow. 0 = all.
 
 The tracker uses the **full-range** face detector (*detector_variant* **full**): it finds faces at any distance. *short* is MediaPipe's selfie-range detector: on a medium or wide shot it can miss the face and fit the mesh on the wall beside it (we saw exactly that on our sample clip), so keep it for faces that fill the frame. Frames where the face is lost (blur, a hand) are filled in from the frames around them (*interpolate*).""", 360,
@@ -134,8 +135,8 @@ The face nodes are core ComfyUI (*Detect Face Landmarks*, *Visualize Face Landma
         license_="Apache 2.0 (MediaPipe).")
 
 
-REPLACE_PROMPT = ("the young warden stands in the stone hall at night, looks into the camera and speaks quietly, then glances to his left "
-                  "towards the counter")
+REPLACE_PROMPT = ("the knight in blackened armour and a long crimson cloak walks towards the camera through the snow at dusk, between giant dragon ribs, "
+                  "fires burning in the braziers and red banners hanging behind him")
 
 
 def replace_loaders(g, x, y):
@@ -275,15 +276,15 @@ def two_video_result(prefix_a, what_a, prefix_b, what_b, a="RESULT", b="COMPARE"
 
 
 def replace_character():
-    rows = [("Motion", """**MOTION VIDEO**: the performance. One person, whole body or waist up, clearly visible. The first **81 frames** are used (3.4 s at 24 fps). The example is Ada speaking in the Waystation hall.
+    rows = [("Motion", """**MOTION VIDEO**: the performance. One person, whole body or waist up, clearly visible. The first **81 frames** are used (3.4 s at 24 fps). The example is the **Dragon Hunter** walking through the dragon's ribs.
 
 **WHO (video)**: the word SAM uses to find them: *person*, *woman*, *the man in the coat*.""", 640,
-             [("MOTION_VIDEO", "LoadVideo", 420, [("file", FACE_CLIP), ("upload", "image")], "the performance", [("VIDEO", 0)]),
+             [("MOTION_VIDEO", "LoadVideo", 420, [("file", "replace_hunter.mp4"), ("upload", "image")], "the performance", [("VIDEO", 0)]),
               ("WHO_VIDEO", "PrimitiveStringMultiline", 80, [("value", "woman")], "who to replace", None)]),
-            ("Character", """**CHARACTER**: who you want to see. A full-body picture on a plain background is easiest: a frame of a **5-sheets** character sheet works well. The example is the Warden, the young keeper of the Waystation.
+            ("Character", """**CHARACTER**: who you want to see. A full-body picture on a plain background is easiest: a frame of a **5-sheets** character sheet works well. The example is the **Knight**.
 
 **WHO (picture)**: the word SAM uses to find them in this picture (usually *person*).""", 640,
-             [("CHARACTER", "LoadImage", 420, [("image", "replace_warden.jpg"), ("upload", "image")], "who you want to see", None),
+             [("CHARACTER", "LoadImage", 420, [("image", "replace_knight.jpg"), ("upload", "image")], "who you want to see", None),
               ("WHO_PICTURE", "PrimitiveStringMultiline", 80, [("value", "person")], "usually person", None)]),
             ("Mode and prompt", """**REPLACE**: on = swap the person in the video for your character (keeps the video's world). Off = animate the character's own picture with the video's motion.
 
@@ -339,14 +340,12 @@ Changed: the size follows the video's shape, REPLACE drives both the mask colour
 
 WAN_NEGATIVE = ("色调艳丽，过曝，静态，细节模糊不清，字幕，风格，作品，画作，画面，静止，整体发灰，最差质量，低质量，JPEG压缩残留，丑陋的，残缺的，多余的手指，画得不好的手部，"
                 "画得不好的脸部，畸形的，毁容的，形态畸形的肢体，手指融合，静止不动的画面，杂乱的背景，三条腿，背景人很多，倒着走")
-TASKS = [("Edit", "You are a helpful assistant specialized in video editing."),
-         ("Edit from the first frame", "You are a helpful assistant specialized in video editing on content propagation."),
-         ("Change the action", "You are a helpful assistant for editing. You may need to adjust the subject's action or position."),
-         ("Change the style", "You are a helpful assistant for editing. You might need to adjust the video's style, lighting, colors, textures, "
-                              "and the subject's pose or action.")]
-WOUND_PROMPT = ("she has a two-day-old bruise on her left cheekbone: slightly swollen skin with a muted blue-grey and yellowish tint, "
-                "and a small dark scab on the cheekbone, subtle and realistic, her skin texture still visible")
-TASK_LIBRARY = "\n".join(f"TASK · {n}:: {s}" for n, s in TASKS)
+# Bernini gets a wounded still to copy and this one line. Asked in words alone it painted neon smears on the face (seen on every
+# clip until 2027-01-01); the line in front is the system prompt it was trained with for editing.
+COPY_WOUNDS = ("You are a helpful assistant specialized in video editing. Make the person in the video have exactly the same wounds, blood, bruises, dirt and "
+               "make-up on the face as the person in the reference image. Keep everything else exactly the same.")
+WOUND_PROMPT = ("fresh battle wounds: one thin deep cut across his left cheekbone with dark red blood that has run down to his jaw, a small split in his "
+                "left eyebrow with a little dried blood, and smudges of soot and dirt on his forehead and nose")
 
 
 def sized_frames(mult, length=81, w0=768, h0=512):
@@ -396,24 +395,51 @@ def wounds_loaders(g, x, y):
                  models=hf("Kijai/WanVideo_comfy", "Wan2_1_VAE_bf16.safetensors", "vae"))
     g.link(hi, 0, lhi, "model")
     g.link(lo, 0, llo, "model")
-    m = [hi, lo, lhi, llo, clip, vae, g.set_("HIGH", hi, 0, (x + 470, y + 10)), g.set_("LOW", lo, 0, (x + 470, y + 150)),
+    ID = "ideogram-ai/Ideogram-4.6-dev-Comfy"
+    still = g.node("UNETLoader", (x, y + 840), (440, 90), [("unet_name", "ideogram_4.6_bf16.safetensors"), ("weight_dtype", "default")],
+                   what="loads Ideogram 4.6, wounds the still", models=hf(ID, "diffusion_models/ideogram_4.6_bf16.safetensors", "diffusion_models"))
+    sclip = g.node("CLIPLoader", (x, y + 980), (440, 110), [("clip_name", "qwen3vl_8b_bf16.safetensors"), ("type", "ideogram4"), ("device", "default")],
+                   what="loads Ideogram's text encoder", models=hf("Comfy-Org/Qwen3-VL", "text_encoders/qwen3vl_8b_bf16.safetensors", "text_encoders"))
+    svae = g.node("VAELoader", (x, y + 1140), (440, 60), [("vae_name", "flux2-vae.safetensors")], what="loads Ideogram's VAE",
+                  models=hf(ID, "vae/flux2-vae.safetensors", "vae"))
+    m = [hi, lo, lhi, llo, clip, vae, still, sclip, svae, g.set_("STILL_MODEL", still, 0, (x + 470, y + 850)), g.set_("STILL_CLIP", sclip, 0, (x + 470, y + 990)),
+         g.set_("STILL_VAE", svae, 0, (x + 470, y + 1150)), g.set_("HIGH", hi, 0, (x + 470, y + 10)), g.set_("LOW", lo, 0, (x + 470, y + 150)),
          g.set_("HIGH_FAST", lhi, 0, (x + 470, y + 290)), g.set_("LOW_FAST", llo, 0, (x + 470, y + 430)), g.set_("WAN_CLIP", clip, 0, (x + 470, y + 570)),
          g.set_("WAN_VAE", vae, 0, (x + 470, y + 730))]
     return m + mediapipe_loader(g, x, g.bottom(m) + 80)
 
 
-def wd_task_body(g, x, y, gets):
-    nodes, words = lookup(g, x, y, "TASK", gets["TASK"], gets["TASK_LIBRARY"], "its system prompt")
-    full = g.node("StringFormat", (x, y + 280), (710, 150), [("f_string", "{a} {b}")], what="system prompt + your edit", sockets=str_sockets(2))
-    g.link(words, 0, full, "values.a")
-    g.link(gets["FINAL_EDIT"], 0, full, "values.b")
-    return [*nodes, full, g.set_("FULL_PROMPT", full, 0, (x, y + 470))]
+def wd_still_body(g, x, y, gets):
+    """The first frame with the wounds on it, by Ideogram 4.6: what the whole clip then copies."""
+    big = g.node("ImageScaleToTotalPixels", (x, y), (380, 130), [("upscale_method", "lanczos"), ("megapixels", 1.0), ("resolution_steps", 16)],
+                 what="the first frame, large enough for fine cuts")
+    size = g.node("GetImageSize", (x, y + 170), (380, 100), [], what="its size")
+    enc = g.node("CLIPTextEncode", (x, y + 310), (380, 160), [("text", "")], what="reads the edit")
+    ref = g.node("ReferenceMultiLatent", (x, y + 510), (380, 220), [("resolution", "keep resolution")], what="shows it the first frame",
+                 sockets=[{"name": "positive", "type": "CONDITIONING"}, {"name": "negative", "type": "CONDITIONING", "shape": 7}, {"name": "vae", "type": "VAE", "shape": 7},
+                          {"name": "images.image0", "type": "IMAGE", "shape": 7, "label": "image0"}, {"name": "images.image1", "type": "IMAGE", "shape": 7, "label": "image1"}])
+    x2 = x + 420
+    sched = g.node("Ideogram4Scheduler", (x2, y), (360, 210), [("steps", 12), ("width", 1024), ("height", 1024), ("mu", 1.25), ("std", 2.25), ("alpha", 0.25)],
+                   what="12 steps for this size")
+    noise = g.node("RandomNoise", (x2, y + 250), (360, 90), [("noise_seed", 7), ("control_after_generate", "fixed")], what="starting noise (SEED)")
+    guider = g.node("BasicGuider", (x2, y + 380), (360, 70), [], what="follows the edit and the frame")
+    sampler = g.node("KSamplerSelect", (x2, y + 490), (360, 60), [("sampler_name", "euler")], what="euler")
+    sca = g.node("SamplerCustomAdvanced", (x2, y + 590), (360, 140), [], what="draws the wounds")
+    dec = g.node("VAEDecode", (x2, y + 770), (360, 60), [], what="the wounded still")
+    L = g.link
+    L(gets["FIRST_FRAME"], 0, big, "image"); L(big, 0, size, "image"); L(gets["STILL_CLIP"], 0, enc, "clip"); L(gets["FINAL_EDIT"], 0, enc, "text", "STRING")
+    L(enc, 0, ref, "positive"); L(gets["STILL_VAE"], 0, ref, "vae"); L(big, 0, ref, "images.image0")
+    L(size, 0, sched, "width", "INT"); L(size, 1, sched, "height", "INT"); L(gets["SEED"], 0, noise, "noise_seed", "INT")
+    L(gets["STILL_MODEL"], 0, guider, "model"); L(ref, 0, guider, "conditioning")
+    L(noise, 0, sca, "noise"); L(guider, 0, sca, "guider"); L(sampler, 0, sca, "sampler"); L(sched, 0, sca, "sigmas"); L(ref, 2, sca, "latent_image")
+    L(sca, 0, dec, "samples"); L(gets["STILL_VAE"], 0, dec, "vae")
+    return [big, size, enc, ref, sched, noise, guider, sampler, sca, dec, g.set_("WOUNDED_STILL", dec, 0, (x2, y + 870))]
 
 
 def wd_model_body(g, x, y, gets):
     shi = g.node("ComfySwitchNode", (x, y), (380, 100), [("switch", True)], what="FAST? high + LoRA : high")
     slo = g.node("ComfySwitchNode", (x, y + 140), (380, 100), [("switch", True)], what="FAST? low + LoRA : low")
-    pos = g.node("CLIPTextEncode", (x, y + 280), (380, 90), [("text", "")], what="the prompt")
+    pos = g.node("CLIPTextEncode", (x, y + 280), (380, 90), [("text", COPY_WOUNDS)], what="copy the still's wounds")
     neg = g.node("CLIPTextEncode", (x, y + 410), (380, 120), [("text", WAN_NEGATIVE)], what="negative (Wan's standard list)")
     x2 = x + 420
     size2 = g.node("GetImageSize", (x2, y), (360, 100), [], what="size and length")
@@ -421,7 +447,7 @@ def wd_model_body(g, x, y, gets):
     BS = [{"name": "positive", "type": "CONDITIONING"}, {"name": "negative", "type": "CONDITIONING"}, {"name": "vae", "type": "VAE"},
           {"name": "source_video", "type": "IMAGE", "shape": 7}, {"name": "reference_video", "type": "IMAGE", "shape": 7},
           {"name": "reference_images.reference_image_0", "type": "IMAGE", "shape": 7, "label": "reference_image_0"}]
-    cond = g.node("BerniniConditioning", (x2, y + 140), (360, 260), BC, what="your clip as in-context frames", sockets=BS)
+    cond = g.node("BerniniConditioning", (x2, y + 140), (360, 260), BC, what="your clip + the wounded still", sockets=BS)
     st = {}
     for i, (k, v, ty) in enumerate((("steps (quality)", 40, "PrimitiveInt"), ("steps (fast)", 6, "PrimitiveInt"), ("split at (quality)", 20, "PrimitiveInt"),
                                     ("split at (fast)", 3, "PrimitiveInt"), ("cfg (quality)", 5.0, "PrimitiveFloat"), ("cfg (fast)", 1.0, "PrimitiveFloat"))):
@@ -449,13 +475,13 @@ def wd_model_body(g, x, y, gets):
     g.link(gets["FAST"], 0, shi, "switch", "BOOLEAN")
     g.link(gets["FAST"], 0, slo, "switch", "BOOLEAN")
     g.link(gets["WAN_CLIP"], 0, pos, "clip")
-    g.link(gets["FULL_PROMPT"], 0, pos, "text", "STRING")
     g.link(gets["WAN_CLIP"], 0, neg, "clip")
     g.link(gets["FRAMES"], 0, size2, "image")
     g.link(pos, 0, cond, "positive")
     g.link(neg, 0, cond, "negative")
     g.link(gets["WAN_VAE"], 0, cond, "vae")
     g.link(gets["FRAMES"], 0, cond, "source_video")
+    g.link(gets["WOUNDED_STILL"], 0, cond, "reference_images.reference_image_0")
     g.link(size2, 0, cond, "width", "INT")
     g.link(size2, 1, cond, "height", "INT")
     g.link(size2, 2, cond, "length", "INT")
@@ -512,17 +538,15 @@ def wd_face_body(g, x, y, gets):
 
 
 def wounds():
-    rows = [("Your video", VIDEO_ROW_NOTE + " The first 81 frames (3.4 s) are used. Pick a clip where the face is **big in frame** (a close-up): on a medium shot the face is a few hundred pixels and the bruise barely reads.", 520,
-             [("VIDEO", "LoadVideo", 420, [("file", "wounds_ada.mp4"), ("upload", "image")], "a clip with a face", None)]),
-            ("The edit", """**EDIT**: what to add and where (on the person's own left or right). With the **PROMPT HELPER** on, an idea is enough: it looks at the first frame and writes the full instruction, including **what must stay the same** (Bernini follows instructions literally). With the helper Off, write that part yourself: *keep her face, hair, clothes, motion and the background exactly the same*.
+    rows = [("Your video", VIDEO_ROW_NOTE + " The first 81 frames (3.4 s) are used. Pick a clip where the face is **big in frame** (a close-up): on a medium shot the face is a few hundred pixels and the bruise barely reads. The example is the **Knight** after a battle, his face still clean.", 520,
+             [("VIDEO", "LoadVideo", 420, [("file", "wounds_knight.mp4"), ("upload", "image")], "a clip with a face", None)]),
+            ("The wound", """**EDIT**: what to add and where, on the person's own left or right. An idea is enough with the **PROMPT HELPER** on. With it Off, add what must stay: *keep his face, hair, clothes and the light exactly the same*.
 
-**TASK**: the kind of edit.
-- **Edit** (default): add, remove or change something, on every frame from the first.
-- **Edit from the first frame**: Bernini's *content propagation*: frame 1 stays as it is and the change spreads in from it, so a wound appears partway through. Use it when the first frame is already edited.
-- **Change the action** / **Change the style**: moves or restyles the subject (not for wounds).""", 760,
-             [("EDIT", "PrimitiveStringMultiline", 200, [("value", WOUND_PROMPT)], "what to add (an idea is enough with the helper)", None),
-              ("TASK", "CustomCombo", 110, combo([n for n, _ in TASKS], 0), "the kind of edit", [("TASK", 0)])]),
-            helper_row("Type the wound (*a black eye and a split lip*) and it **looks at the first frame** and writes the precise instruction: colour, size, which side, and everything that must stay the same."),
+It's drawn on **one still first**, then the whole clip copies that still. Look at the still in **③**: not the wound you want? Change EDIT or SEED.
+
+**Ideas**: *a black eye two days old and a split lip* · *three claw marks, half healed, down his right cheek* · *dried blood under her nose, a grazed chin*.""", 620,
+             [("EDIT", "PrimitiveStringMultiline", 200, [("value", WOUND_PROMPT)], "what to add (an idea is enough with the helper)", None)]),
+            helper_row("Type the wound (*a black eye and a split lip*) and it **looks at the first frame** and writes the precise edit: colour, size, which side, and everything that must stay the same. **Qwen** is the default here: *Local* likes strong colours, and bruises come out blue.", default="Qwen"),
             ("Limit and quality", """**ONLY CHANGE THE FACE**: on = the edit is kept only inside the tracked face (grown by FACE MARGIN, soft edge), so the background, hair and clothes stay the original pixels. Off = the whole frame is Bernini's output (for edits on clothes, hands, the scene).
 
 **HEIGHT**: 480 (fast) to 720; the width follows the video.
@@ -534,30 +558,29 @@ def wounds():
               ("FAST", "PrimitiveBoolean", 70, [("value", True)], "6 steps", None),
               ("SEED", "PrimitiveInt", 100, [("value", 7), ("control_after_generate", "randomize")], "another take", None)])]
     return house_workflow(
-        rows, shot_hood(wounds_loaders, helper=helper_text("wound_helper"), finish=False,
-                        texts=[("TASK_LIBRARY", TASK_LIBRARY, "TASK LIBRARY: TASK · Name:: the system prompt Bernini was trained with")]),
+        rows, shot_hood(wounds_loaders, helper=helper_text("wound_helper"), finish=False),
         [body_step("Frames", "The first **81 frames**, at HEIGHT with the video's shape (multiples of 16). The first frame goes to the helper.",
                    ("VIDEO", "HEIGHT"), sized_frames(16, w0=720, h0=480), w=650),
          lambda g, x, y, n: prompt_step(g, x, y, title=f"{n} Write the edit", image="FIRST_FRAME", canvas=False, prompt="EDIT", out="FINAL_EDIT",
                                         what_for="the edit"),
-         body_step("Add the task line", "The **TASK**'s system prompt (from **TASK LIBRARY**) goes in front of your edit: Bernini-R was trained with these lines.",
-                   ("TASK", "TASK_LIBRARY", "FINAL_EDIT"), wd_task_body, w=650),
-         body_step("Edit the clip (Bernini-R)", """**Wan 2.2** has two experts: **high noise** decides the layout in the first steps, **low noise** paints the detail (SplitSigmas cuts the schedule between them). Your clip enters as in-context frames through **Bernini Conditioning**. FAST switches the LoRAs, steps and CFG together.""",
-                   ("FRAMES", "FULL_PROMPT", "FAST", "SEED", "HIGH", "LOW", "HIGH_FAST", "LOW_FAST", "WAN_CLIP", "WAN_VAE"), wd_model_body),
+         body_step("Wound the first frame (Ideogram 4.6)", """One still decides what the wound looks like. **Check it here**: the whole clip copies this picture. To run only this far: click its preview and press the **▶** in the small bar above it.""",
+                   ("FIRST_FRAME", "FINAL_EDIT", "SEED", "STILL_MODEL", "STILL_CLIP", "STILL_VAE"), wd_still_body),
+         body_step("Edit the clip (Bernini-R)", """**Wan 2.2** has two experts: **high noise** decides the layout in the first steps, **low noise** paints the detail (SplitSigmas cuts the schedule between them). Your clip and the **wounded still** go in through **Bernini Conditioning**, and it copies the wounds onto every frame. FAST switches the LoRAs, steps and CFG together.""",
+                   ("FRAMES", "WOUNDED_STILL", "FAST", "SEED", "HIGH", "LOW", "HIGH_FAST", "LOW_FAST", "WAN_CLIP", "WAN_VAE"), wd_model_body),
          body_step("Keep it on the face", "**MediaPipe** tracks the face in the original frames (like **face-track**); with ONLY CHANGE THE FACE on, the edited frames are pasted back only inside that mask, so nothing else in the shot can drift.",
                    ("FRAMES", "EDITED", "ONLY_FACE", "MARGIN", "FPS", "DETECTOR"), wd_face_body, w=650),
          two_video_result("face/wounds", "the result (saved)", "face/wounds_compare", "before | after (saved)")],
-        """# Wounds, bruises, blood · a prompted edit on video
+        """# Wounds, bruises, blood · on a moving face
 
-Describe a change and **Bernini-R** makes it **through the whole clip**, following the face as it moves: bruises, cuts, blood, dirt, sweat, makeup, scars.
+Describe a wound. **Ideogram 4.6** draws it on the first frame, and **Bernini-R** copies it **through the whole clip**, following the face as it moves: bruises, cuts, blood, dirt, sweat, make-up, scars.
 
 **ONLY CHANGE THE FACE** (default on) pastes the edit back **inside a tracked face mask**, so the background, hair and clothes stay the original pixels.
 
 ## Read it left to right
-1. **CONTROL PANEL**: VIDEO, the EDIT (an idea is enough with the helper), TASK, limit and quality.
-2. **① Frames → ② Write the edit → ③ Add the task line → ④ Edit the clip → ⑤ Keep it on the face → ⑥ Result** (`output/face/`).
+1. **CONTROL PANEL**: VIDEO, the EDIT (an idea is enough with the helper), limit and quality.
+2. **① Frames → ② Write the edit → ③ Wound the first frame → ④ Edit the clip → ⑤ Keep it on the face → ⑥ Result** (`output/face/`).
 
-About 7½ minutes for 81 frames with FAST on (RTX 3090). For a **still**, use **2-edit/edit** with a painted mask: same idea, seconds instead of minutes.""",
+About 8½ minutes for 81 frames with FAST on (RTX 3090). For a **still**, use **2-edit/edit** with a painted mask: same idea, seconds instead of minutes.""",
         next_note="""## Next →
 
 - **Upscale it**: **7-finish/upscale-video**.
@@ -565,12 +588,14 @@ About 7½ minutes for 81 frames with FAST on (RTX 3090). For a **still**, use **
 - **Masks to comp the effect by hand**: **8-face-body/face-track** (skin mask).""",
         built="""## How this was built
 
-ComfyUI's template **Bernini-R Video Editing**, unpacked into the house layout: the two-expert Wan 2.2 sampler, the turbo switches and the task-line picker (by name, so you can add tasks to **TASK LIBRARY**). Reference images and reference video (outfit swaps) are left out to keep it about edits; open the template for those.
+ComfyUI's template **Bernini-R Video Editing**, unpacked into the house layout: the two-expert Wan 2.2 sampler, the turbo switches and one reference image: the wounded still.
 
-Added: the face-only paste-back with the **face-track** nodes, and the **prompt helper**, which sees the first frame and writes Bernini's literal instruction.
+Asked in words alone, Bernini painted bright smears on the face. With a still to copy, the wound looks the same on every frame (compared 2027-01-01; for the still, Ideogram 4.6 against FLUX 3 Klein and Qwen Image 2.1).
+
+Added: the face-only paste-back with the **face-track** nodes, and the **prompt helper**, which sees the first frame and writes the edit for the still.
 
 **Try this**: EDIT *light stubble and a black eye*; ONLY CHANGE THE FACE off and compare the background.""",
-        license_="Apache 2.0 (Bernini-R, Wan 2.2, MediaPipe).")
+        license_="Apache 2.0 (Bernini-R, Wan 2.2, MediaPipe). **Ideogram 4.6 is non-commercial.**")
 
 
 def body_loaders(g, x, y):
@@ -677,14 +702,14 @@ def bc_result(g, x, y, num):
 
 
 def body_capture():
-    rows = [("Your video", """**VIDEO**: one person moving is the easy case. Keep it short (5–10 s); hands and face must be visible for fingers and expressions. Full body is best; half body works. The example is Ada speaking in the Waystation hall, from our sample film *The Cartographer*.""", 520,
-             [("VIDEO", "LoadVideo", 420, [("file", FACE_CLIP), ("upload", "image")], "a clip with a person", None)]),
+    rows = [("Your video", """**VIDEO**: one person moving is the easy case. Keep it short (5–10 s); hands and face must be visible for fingers and expressions. Full body is best; half body works. The example is the **Knight** swinging a sword.""", 520,
+             [("VIDEO", "LoadVideo", 420, [("file", "capture_knight.mp4"), ("upload", "image")], "a clip with a person", None)]),
             ("Who and how", """**WHO**: a word for the person to capture (*woman*, *man in a suit*, *child*). SAM 3.1 follows them through the clip so other people don't get mixed in.
 
 **EXPRESSION**: how strongly the face shapes follow the face. **1** = as measured; **1.5** for readable acting on a stylised character; **0** = a neutral face.
 
 **SMOOTHING**: removes jitter from the body motion. **1** = default; **0** = raw; higher = calmer but softer.""", 520,
-             [("WHO", "PrimitiveString", 70, [("value", "woman")], "who to capture", None),
+             [("WHO", "PrimitiveString", 70, [("value", "man")], "who to capture", None),
               ("EXPRESSION", "PrimitiveFloat", 90, [("value", 1.0)], "0 neutral … 1.5 strong", None),
               ("SMOOTHING", "PrimitiveFloat", 90, [("value", 1.0)], "0 raw … 2 calm", None)])]
     return house_workflow(
@@ -724,8 +749,8 @@ ComfyUI's template **SAM 3D Body**, unpacked into the house layout. Changed: the
         license_="SAM License (SAM 3D Body, SAM 3.1), MIT (MoGe), Apache 2.0 (MediaPipe, RT-DETR).")
 
 
-LIPSYNC_PROMPT = ('A woman in her late forties with a grey-streaked dark braid, an ochre expedition coat and a dark green scarf stands in a vast sandstone hall at night, looking at the camera, '
-                  'speaking in English saying: "Nobody leaves this hall tonight until I find that map."')
+LIPSYNC_PROMPT = ('A woman with long silver braids, a white fur mantle and a necklace of dragon teeth stands in a great hall of dragon bones at night, fires burning far behind her, looking at the camera, '
+                  'speaking in English saying: "Wake the others. Tonight we hunt the dragon."')
 LTX_SIGMAS_1 = "1.0, 0.99375, 0.9875, 0.98125, 0.975, 0.909375, 0.725, 0.421875, 0.0"
 LTX_SIGMAS_2 = "0.909375, 0.725, 0.421875, 0.0"
 
@@ -1011,23 +1036,23 @@ def ls_result(g, x, y, num):
 
 
 def lipsync():
-    rows = [("Actor clip", """**ACTOR CLIP**: one person talking, face visible and near-frontal, mouth not covered; one steady shot, 3–8 s; clean dialogue (the clip's sound is the voice to clone, so no music bed). The example is Ada in the Waystation hall, from our sample film *The Cartographer*.
+    rows = [("Actor clip", """**ACTOR CLIP**: one person talking, face visible and near-frontal, mouth not covered; one steady shot, 3–8 s; clean dialogue (the clip's sound is the voice to clone, so no music bed). The example is the **Dragon Hunter** saying *"The dragon is not dead. It is only sleeping."*
 
 LTX needs 8n + 1 frames: it renders a few extra and they're cut off. The fps comes from the clip.""", 560,
-             [("ACTOR_CLIP", "LoadVideo", 420, [("file", "lipsync_ada.mp4"), ("upload", "image")], "one person talking", [("VIDEO", 0)])]),
+             [("ACTOR_CLIP", "LoadVideo", 420, [("file", FACE_CLIP), ("upload", "image")], "one person talking", [("VIDEO", 0)])]),
             ("New line", """**NEW LINE**: the scene as it is, then **speaking in <language> saying: "<exact words>"**.
 
 - Write the words **yourself**: it doesn't translate. Use the language's own script.
 - About **as long as the original line**: longer and words get skipped, shorter and the speech drags.
-- **Dub** example: *…speaking in French saying: "Personne ne quitte cette salle ce soir."*
+- **Dub** example: *…speaking in French saying: "Réveillez les autres. Ce soir, on chasse le dragon."*
 - In **recorded** mode, write the transcript of the recording here.
 
 With the **PROMPT HELPER** on, type just the words (and the language): it looks at the first frame, writes the scene, and keeps your words exactly.""", 760,
              [("NEW_LINE", "PrimitiveStringMultiline", 240, [("value", LIPSYNC_PROMPT)], "the scene + the words", [("LINE", 0)])]),
-            helper_row("Type just the words in quotes (*in French: \"Personne ne quitte cette salle ce soir.\"*) and it **looks at the first frame**, describes the actor and the place, and keeps your words letter for letter. Off by default: the example line is already written.", default="Off"),
+            helper_row("Type just the words in quotes (*in French: \"Réveillez les autres. Ce soir, on chasse le dragon.\"*) and it **looks at the first frame**, describes the actor and the place, and keeps your words letter for letter. Off by default: the example line is already written.", default="Off"),
             ("Recorded voice", """**USE RECORDED AUDIO**: off = the text is spoken in the cloned voice. On = **RECORDING** is the soundtrack exactly as recorded, and only the lips are redrawn to match it. Any audio file; used from 0 s for the length of the clip.
 
-Leave it on *no_audio.wav* in text mode (the node needs a file). *lipsync_ada_voice.wav* is a sample: Ada saying *"Nobody leaves the Waystation until the storm has passed."*""", 560,
+Leave it on *no_audio.wav* in text mode (the node needs a file). *lipsync_hunter_voice.wav* is a sample: the Hunter saying *"Light the fires, and do not sleep until the sun is up."*""", 560,
              [("USE_RECORDED_AUDIO", "PrimitiveBoolean", 70, [("value", False)], "off = text, on = your recording", [("USE_REC", 0)]),
               ("RECORDING", "LoadAudio", 160, [("audio", "no_audio.wav"), ("audioUI", None), ("upload", "")], "your recording", None)]),
             ("Face crop and quality", """**CROP TO FACE**: for wide shots: the model works on a box around the face (so the lips get the resolution) and the result is pasted back with a soft border. **FACE ZOOM**: the box as a multiple of the face (1.8 keeps the chin and some hair). **TRACKING SMOOTHING**: lower = a steadier box.

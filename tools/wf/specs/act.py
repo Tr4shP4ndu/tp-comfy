@@ -9,9 +9,9 @@ H3 = "Comfy-Org/MiniMax-H3"
 M1 = [{"name": "values.a", "type": "FLOAT,INT,BOOLEAN", "shape": 7, "label": "a"}]
 SIZES = [("Quick 672 x 608", 672, 608), ("Full 864 x 768", 864, 768), ("Wide 1024 x 576", 1024, 576)]
 IDEA = "she hears something behind her and looks over, her eyes go wide in surprise, then she laughs with relief and winks"
-WHO = ("the woman in <Picture 1>: about 50 years old, hazel eyes, weathered skin with fine lines, dark hair streaked with grey in one long braid over her "
-       "shoulder, a dark green wool scarf and an ochre canvas coat, in front of softly blurred dunes in low evening sun.")
-SOUNDS = "Light wind over dry grass. A small startled breath, then a warm laugh of relief."
+WHO = ("the woman in <Picture 1>: about 40 years old, pale grey eyes, fair weathered skin with a short black painted line under each eye, long silver-white "
+       "braids, a necklace of dragon teeth, carved dark leather armour and a white fur mantle, in front of a softly blurred snowfield with giant dragon ribs, in cold evening light.")
+SOUNDS = "Cold wind over snow. A small startled breath, then a warm laugh of relief."
 MOVES = """{"blinks": [0.35, 2.55], "moves": [
 {"at": 0, "hold": 0.4, "face": {}, "head": {}},
 {"at": 0.95, "hold": 0.4, "face": {"brows_down": 0.7, "squint": 0.4}, "head": {"turn": 28, "nod": -3, "look_side": 16}},
@@ -124,7 +124,7 @@ def act():
     rows = [("The person", """**CHARACTER**: one picture of who acts. A **frontal head-and-shoulders close-up** works best, calm face, the whole head in the picture. Their clothes, place and light stay.
 
 A real-looking human: cartoons and creatures follow badly.""", 520,
-             [("CHARACTER", "LoadImage", 420, [("image", "perform_ada.png"), ("upload", "image")], "who acts", None)]),
+             [("CHARACTER", "LoadImage", 420, [("image", "act_hunter.jpg"), ("upload", "image")], "who acts", None)]),
             ("The acting", """**ACTING**: what the face does, in order, in a sentence. *He looks down, his jaw tightens, then he slowly looks up, furious.* 3 to 5 beats fit in 5 seconds.
 
 It's **silent acting**: laughs, breaths and shouts work, spoken lines don't. For speech, use **perform** or **lipsync**.
