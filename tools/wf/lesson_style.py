@@ -646,7 +646,7 @@ def _open_steps(g, models, controls, texts, work, look, names):
         shown = {l[0]["id"] for l in g.wires() if l[2] in out and l[2]["type"] == "PreviewImage"}
         pics = []
         for src, slot, dst, _, t in g.wires():
-            goes = src["id"] in ids and dst["id"] not in ids and dst not in out
+            goes = src["id"] in ids and dst["id"] not in ids and dst not in out and src["type"] != "SeedVR2Preprocess"     # its frames are 5D: no preview can show them
             is_pic = t == "IMAGE" or names.get((src["id"], slot), "").startswith("IMG-")
             cheap = name in ("Defocus", "Film look")    # off, or quick: fine to run even where the result doesn't need them
             if goes and is_pic and home.get(dst["id"]) is not None and src["id"] not in shown:

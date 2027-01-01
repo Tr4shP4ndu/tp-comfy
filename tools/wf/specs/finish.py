@@ -1,11 +1,11 @@
 """7-finish: the lens and film finish on your own image or clip (house layout), upscale video (SeedVR2 7B), SDR to HDR
 to ACEScg EXR, and AI HDR video (LTX-2.5 SDR-to-HDR IC-LoRA)."""
 from blocks import (FINISH_LICENSES_NOTE, G_FLOW, GAP, body_step, control_panel, defocus_step, depth_loader, film_step, finish_library, finish_rows,
-                    flow_note, house_workflow, models_hood, result_step, seedvr2_loaders, upscale_step)
+                    flow_note, house_workflow, models_hood, result_step)
 from wf import G_HOOD, G_RESULT, SAVE_AS, WORKFLOWS, Graph, hf
 
 CX = 430
-CLIP = "finish_clip.mp4"
+KNIGHT, DRAGON = "finish_knight", "hdr_dragon"     # the samples: a .jpg and a .mp4 of each
 M1 = [{"name": "values.a", "type": "FLOAT,INT,BOOLEAN", "shape": 7, "label": "a"}]
 LTX_SIGMAS = "1.0, 0.99375, 0.9875, 0.98125, 0.975, 0.909375, 0.725, 0.421875, 0.0"
 
@@ -14,16 +14,18 @@ def save_video(g, pos, prefix, what, size=(900, 640)):
     return g.node("SaveVideo", pos, size, [("filename_prefix", prefix), ("format", "auto"), ("format.codec", "auto")], what=what)
 
 
-def source_rows(video_only=False, extra=()):
+def source_rows(video_only=False, extra=(), clip=DRAGON, about="a dragon breathing fire over a knight at night: fire so bright that it clipped to white"):
     """Your source: IMAGE / VIDEO / IS VIDEO, or just VIDEO (+ START / DURATION)."""
     if video_only:
-        return ("Your video", """**VIDEO**: the clip. A result from **4-video**, **9-shots** or **7-finish/lens-film-finish**, or your own footage. The example is the lantern alley clip from **4-video**, from our sample film *The Cartographer*: night, lanterns and a searchlight, a good test for detail and highlights.""", 560,
-                [("VIDEO", "LoadVideo", 420, [("file", CLIP), ("upload", "image")], "the clip", None), *extra])
+        return ("Your video", f"""**VIDEO**: the clip. A result from **4-video**, **9-shots** or **7-finish/lens-film-finish**, or your own footage.
+
+The example, made in **4-video**: {about}.""", 560,
+                [("VIDEO", "LoadVideo", 420, [("file", f"{clip}.mp4"), ("upload", "image")], "the clip", None), *extra])
     return ("Your source", """**IMAGE** (default) or, with **IS VIDEO** on, **VIDEO**: results from any stage (**1-create**, **2-edit**, **4-video**, **7-finish/upscale-video**) or your own.
 
-The examples are Ada in the lantern alley, from our sample film *The Cartographer*: night, lanterns and a searchlight, highlights worth keeping.""", 900,
-            [("IMAGE", "LoadImage", 400, [("image", "finish_image.jpg"), ("upload", "image")], "a still", None),
-             ("VIDEO", "LoadVideo", 300, [("file", CLIP), ("upload", "image")], "a clip (IS VIDEO on)", None),
+The examples: a dragon breathing fire over a knight, at night. Very bright light in a dark picture, highlights worth keeping.""", 900,
+            [("IMAGE", "LoadImage", 400, [("image", f"{DRAGON}.jpg"), ("upload", "image")], "a still", None),
+             ("VIDEO", "LoadVideo", 300, [("file", f"{DRAGON}.mp4"), ("upload", "image")], "a clip (IS VIDEO on)", None),
              ("IS_VIDEO", "PrimitiveBoolean", 70, [("value", False)], "off = IMAGE, on = VIDEO", None)])
 
 
@@ -107,7 +109,7 @@ def single_video_result(name, prefix, what):
 
 
 def upscale_video():
-    rows = [source_rows(video_only=True, extra=[
+    rows = [source_rows(video_only=True, clip=KNIGHT, about="a knight among hundreds of candles, small on purpose (928 × 512), so there is detail to find in the face, the armour and the flames", extra=[
                 ("START", "PrimitiveFloat", 90, [("value", 0.0)], "from (seconds)", None),
                 ("DURATION", "PrimitiveFloat", 90, [("value", 0.0)], "how long, 0 = to the end", None)]),
             ("Settings", """**UPSCALE BY**: 2 = twice the width and height (832 × 512 → 1664 × 1024). 1.5 to 4 all work; above 2, use SPLIT LONG VIDEOS.
@@ -145,63 +147,6 @@ ComfyUI's template **Video Upscale: SeedVR2 3B Int8**, unpacked into the house l
 **The A/B** (2 s at 2×, RTX 3090): SeedVR2 7B fp16 85 s, 3B int8 77 s, RelayVSR x2 (a newer one-step upscaler) 6 s. 7B kept the most natural skin and fabric; 3B over-sharpened faces a little; RelayVSR was close to a good resize. 7B is also the file the image workflows use, so one SeedVR2 on disk.
 
 **Try this**: UPSCALE BY 1.5 on a 1080p clip; SPLIT on vs off on a 5 s clip (speed and memory); the original and the result side by side in a player.""",
-        license_="Apache 2.0 (SeedVR2).")
-
-
-# ---------------------------------------------------------------------------- Restore an image (SeedVR2)
-
-def restore_result(g, x, y, num):
-    gets = [g.get("FINAL_IMAGE", (x, 0)), g.get("IMAGE", (x, 1140)), g.get("FINAL_IMAGE", (x, 1190))]
-    save = g.node("SaveImage", (x + 270, 0), (900, 1080), [("filename_prefix", "finish/restored")], what="saved to output/finish/")
-    cmp_ = g.node("ImageCompare", (x + 270, 1140), (900, 700), [], what="before / after (drag)")
-    g.link(gets[0], 0, save, "images")
-    g.link(gets[1], 0, cmp_, "image_a")
-    g.link(gets[2], 0, cmp_, "image_b")
-    g.group(f"{num} Result", gets + [save, cmp_], G_RESULT)
-    return gets + [save, cmp_]
-
-
-def restore_image():
-    rows = [("Your image", """**IMAGE**: any picture: a result from **1-create**, **2-edit**, **9-shots**, a frame of a clip, an old photo. The example is Ada in the lantern alley, from our sample film *The Cartographer*: its hair edges came out gritty, a typical AI artefact.""", 560,
-             [("IMAGE", "LoadImage", 460, [("image", "finish_image.jpg"), ("upload", "image")], "the picture to restore", [("IMAGE", 0)])]),
-            ("Settings", """**SIZE**: **1** = clean it up at the same size (the AI grit, halos and mush go, the picture stays); **2** = twice the width and height with new detail; 1.5 to 4 all work.
-
-**RESTORE**: off = the image passes through untouched (to compare, or to skip it in a chain).""", 420,
-             [("SIZE", "PrimitiveFloat", 90, [("value", 1.0)], "1 = same size, 2 = twice", [("UPSCALE_BY", 0)]),
-              ("RESTORE", "PrimitiveBoolean", 70, [("value", True)], "on = restore", [("UPSCALE", 0)])])]
-    intro = """**SeedVR2 7B** is a diffusion *restoration* model: it looks at your picture and redraws it in **one step**, keeping what's there (faces, composition, colours) and repairing what isn't right: gritty or over-sharpened edges, smeared skin, soft hair and fabric, small text. At SIZE 1 it only cleans; above 1 it also adds the detail a bigger picture needs.
-
-*Resize* → *Pre-Process* → *VAE Encode (Tiled)* → *Apply SeedVR2 Conditioning* → *KSampler* (1 step) → *VAE Decode (Tiled)* → *Post-Process* (**lab** colour matching keeps the original colours)."""
-    return house_workflow(
-        rows, models_hood(seedvr2_loaders),
-        [lambda g, x, y, num: upscale_step(g, x, y, title=f"{num} Restore detail (SeedVR2 7B)", intro=intro), restore_result],
-        """# Restore an image · SeedVR2
-
-Make a picture **cleaner, or bigger and sharper, without changing it**. SeedVR2 7B repairs the typical faults of AI images and adds real detail, but keeps the faces, the composition and the colours: it restores, it doesn't reimagine.
-
-## Read it left to right
-1. **CONTROL PANEL**: IMAGE, SIZE (1 = clean up only), RESTORE.
-2. **① Restore detail → ② Result** (`output/finish/`), with a before / after slider.
-
-About **7 seconds** per image once the model is loaded (RTX 3090; the first run loads 17 GB).
-
-## When to use what
-- **AI grit, halos, mushy skin, same size wanted**: SIZE 1.
-- **Bigger for delivery or print**: SIZE 2 (or 4 for print; above 2, do it in two passes of 2).
-- **Video**: **7-finish/upscale-video**, the same model on every frame, consistent in time.
-- Every image workflow in **1-create** has this built in (**UPSCALE**).""",
-        next_note="""## Next →
-
-- **The lens and film look**: **7-finish/lens-film-finish (image)**.
-- **HDR / ACES for grading**: **7-finish/hdr-aces**.
-- **A cut-out**: **6-mattes/elements**.""",
-        built="""## How this was built
-
-The SeedVR2 chain of ComfyUI's template **Image Upscale: SeedVR2**, on the **7B model at full precision** (fp16), the same block (`upscale_step`) as the UPSCALE switch in every 1-create workflow, here on its own so any image can go through it.
-
-**The test** (2026-12-21, RTX 3090): on our gritty alley still and the hall still, SeedVR2 at 1× removed the over-sharpened halos around the hair and kept the face exactly; at 2× it added hair, skin and fabric detail a lanczos resize can't, still the same face. 6–8 s each.
-
-**Try this**: SIZE 1 vs 2 on the same picture and compare the faces at 100 %; RESTORE off to see the original in the slider; an old phone photo at SIZE 2.""",
         license_="Apache 2.0 (SeedVR2).")
 
 
@@ -282,7 +227,7 @@ Three core nodes: **ImageSDRToHDR** → **ImageColorSpace** → **SaveImageAdvan
 
 **Why ACEScg**: it's the scene-linear space ACES pipelines share, so the EXR drops into a Nuke or Resolve ACES project with no guessing. For a plain linear Rec.709 EXR, set *destination* and the save node's colour space to **linear**.
 
-**Try this**: PEAK 1000 vs 400 on the alley's lanterns; open the EXR in Nuke and raise exposure: the highlights hold above 1.0.""",
+**Try this**: PEAK 1000 vs 400 on the dragon's fire; open the EXR in Nuke and raise exposure: the highlights hold above 1.0.""",
         license_="Core ComfyUI nodes (GPL-3.0); no model.")
 
 
@@ -465,7 +410,7 @@ From Lightricks' example **LTX-2.5 IC-LoRA SDR to HDR (distilled)** in the Comfy
 
 **hdr-aces vs this**: hdr-aces is maths (instant, exact, can't invent highlight detail); this is a model (re-renders, recovers clipped highlights). On a test clip, hdr-aces peaked at 3.2 with 14% of pixels above 1.0; this peaked at 27.6 with 7%: the range goes where the light really is.
 
-**Try this**: compare the headlights in both EXRs at -3 stops in Nuke.""",
+**Try this**: compare the fire in both EXRs at -3 stops in Nuke.""",
         license_="LTX-2.x Community License (LTX-2.5 and the SDR-to-HDR IC-LoRA): free commercial use under $10M yearly revenue.")
 
 
@@ -481,14 +426,14 @@ def lens_finish(video):
 **START / DURATION**: the part to finish, in seconds. DURATION **0** = to the end.
 
 Tip: test on 2 seconds first. Long or 4K clips: finish them in parts (the bokeh holds the whole part on the GPU).""", 700,
-                [("VIDEO", "LoadVideo", 420, [("file", CLIP), ("upload", "image")], "the clip to finish", None),
+                [("VIDEO", "LoadVideo", 420, [("file", f"{KNIGHT}.mp4"), ("upload", "image")], "the clip to finish", None),
                  ("START", "PrimitiveFloat", 90, [("value", 0.0)], "from (seconds)", None),
                  ("DURATION", "PrimitiveFloat", 90, [("value", 0.0)], "how long (seconds), 0 = to the end", None)])
     else:
         shot = ("Your shot", """**IMAGE**: the picture to finish: a still from **1-create**, a render, a photo.
 
 The finish works on any size; a 4K image takes a few seconds more.""", 480,
-                [("IMAGE", "LoadImage", 440, [("image", "finish_image.jpg"), ("upload", "image")], "the picture to finish", [("SOURCE", 0)])])
+                [("IMAGE", "LoadImage", 440, [("image", f"{KNIGHT}.jpg"), ("upload", "image")], "the picture to finish", [("SOURCE", 0)])])
     panel = control_panel(g, 0, 0, [shot], title="CONTROL PANEL · your shot")
     panel += control_panel(g, g.right(panel) + 120, 0, finish_rows(finish="Anamorphic 35mm", defocus=2, crop=0, focus=(0.5, 0.45)),
                            title="FINISH PANEL · the lens and film look")
@@ -579,6 +524,5 @@ def build():
     return [(WORKFLOWS / "7-finish/lens-film-finish/Lens and film finish (video).json", lens_finish(True)),
             (WORKFLOWS / "7-finish/lens-film-finish/Lens and film finish (image).json", lens_finish(False)),
             (WORKFLOWS / "7-finish/upscale-video/Upscale video (SeedVR2).json", upscale_video()),
-            (WORKFLOWS / "7-finish/restore-image/Restore an image (SeedVR2).json", restore_image()),
             (WORKFLOWS / "7-finish/hdr-aces/HDR and ACES EXR.json", hdr_aces()),
             (WORKFLOWS / "7-finish/hdr-video-ltx/HDR video (LTX-2.5 SDR to HDR).json", hdr_video_ltx())]

@@ -39,7 +39,7 @@
     "tp_key": "IMAGE"
    },
    "widgets_values": [
-    "finish_image.jpg",
+    "hdr_dragon.jpg",
     "image"
    ],
    "title": "Load Image",
@@ -76,7 +76,7 @@
     "tp_key": "VIDEO"
    },
    "widgets_values": [
-    "finish_clip.mp4",
+    "hdr_dragon.mp4",
     "image"
    ],
    "title": "Load Video",
@@ -564,7 +564,7 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "# HDR & ACES · from a normal image or video to grading-ready EXR\n\nGenerated images and videos are **SDR** (sRGB, 8-bit, white = 1.0). A colourist or compositor wants **scene-linear** light, with highlights above white, in a known colour space. This workflow:\n\n1. **Expands** SDR to HDR: lamps, headlights, reflections are pushed above white, up to **PEAK** nits.\n2. **Converts** to **linear ACEScg**, the working space of ACES pipelines (Nuke, Resolve, Flame, Houdini, Blender).\n3. **Saves** 32-bit float **EXR** (one per frame for video), plus an **HDR video** (HLG) to view on an HDR screen.\n\n## Read it left to right\n1. **Control**: everything you change. Your source, HDR.\n2. **Frames** → **SDR → HDR → ACEScg**: the work, in the order it runs. What each step made is previewed in it.\n3. **Look at it**: the result, saved in `output/hdr/`.\n\nIt's colour science, no AI: instant, but it can't recover detail that clipped to white (for that, **hdr-video-ltx**).\n\n**License:** Core ComfyUI nodes (GPL-3.0); no model.\n\n---\n**Your own version:** this file is rebuilt by `make build`, so use **Workflow → Save As** (e.g. into `my/`) before changing it.\n\n## How this was built\n\nThree core nodes: **ImageSDRToHDR** → **ImageColorSpace** → **SaveImageAdvanced** (EXR), plus **CreateVideo** with *color_space HDR* for the HLG preview.\n\n**Why ACEScg**: it's the scene-linear space ACES pipelines share, so the EXR drops into a Nuke or Resolve ACES project with no guessing. For a plain linear Rec.709 EXR, set *destination* and the save node's colour space to **linear**.\n\n**Try this**: PEAK 1000 vs 400 on the alley's lanterns; open the EXR in Nuke and raise exposure: the highlights hold above 1.0."
+    "# HDR & ACES · from a normal image or video to grading-ready EXR\n\nGenerated images and videos are **SDR** (sRGB, 8-bit, white = 1.0). A colourist or compositor wants **scene-linear** light, with highlights above white, in a known colour space. This workflow:\n\n1. **Expands** SDR to HDR: lamps, headlights, reflections are pushed above white, up to **PEAK** nits.\n2. **Converts** to **linear ACEScg**, the working space of ACES pipelines (Nuke, Resolve, Flame, Houdini, Blender).\n3. **Saves** 32-bit float **EXR** (one per frame for video), plus an **HDR video** (HLG) to view on an HDR screen.\n\n## Read it left to right\n1. **Control**: everything you change. Your source, HDR.\n2. **Frames** → **SDR → HDR → ACEScg**: the work, in the order it runs. What each step made is previewed in it.\n3. **Look at it**: the result, saved in `output/hdr/`.\n\nIt's colour science, no AI: instant, but it can't recover detail that clipped to white (for that, **hdr-video-ltx**).\n\n**License:** Core ComfyUI nodes (GPL-3.0); no model.\n\n---\n**Your own version:** this file is rebuilt by `make build`, so use **Workflow → Save As** (e.g. into `my/`) before changing it.\n\n## How this was built\n\nThree core nodes: **ImageSDRToHDR** → **ImageColorSpace** → **SaveImageAdvanced** (EXR), plus **CreateVideo** with *color_space HDR* for the HLG preview.\n\n**Why ACEScg**: it's the scene-linear space ACES pipelines share, so the EXR drops into a Nuke or Resolve ACES project with no guessing. For a plain linear Rec.709 EXR, set *destination* and the save node's colour space to **linear**.\n\n**Try this**: PEAK 1000 vs 400 on the dragon's fire; open the EXR in Nuke and raise exposure: the highlights hold above 1.0."
    ],
    "title": "START HERE",
    "color": "#222",
@@ -1571,7 +1571,7 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "### Your source\n**IMAGE** (default) or, with **IS VIDEO** on, **VIDEO**: results from any stage (**1-create**, **2-edit**, **4-video**, **7-finish/upscale-video**) or your own.\n\nThe examples are Ada in the lantern alley, from our sample film *The Cartographer*: night, lanterns and a searchlight, highlights worth keeping."
+    "### Your source\n**IMAGE** (default) or, with **IS VIDEO** on, **VIDEO**: results from any stage (**1-create**, **2-edit**, **4-video**, **7-finish/upscale-video**) or your own.\n\nThe examples: a dragon breathing fire over a knight, at night. Very bright light in a dark picture, highlights worth keeping."
    ],
    "title": "What these do",
    "color": "#222",

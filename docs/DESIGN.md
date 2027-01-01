@@ -72,7 +72,7 @@ Options are **switches** in the Control groups (UPSCALE on/off, PROMPT HELPER Of
 
 Samples are **cinematic and invented**, not tied to a real place or culture: vast, strange worlds with a small figure for scale, one strong light, atmosphere; intimate candlelit portraits. The pickers **SHOT**, **LENS** and **LOOK**, and the **FINISH** panel (lens, glow, flare, grain, defocus, cinema crop), are the same in every workflow that makes pictures.
 
-1-create to 6-mattes share one world: a knight in blackened armour, a scout of the frozen wastes, and the bones of dragons. The sample film from 7-finish to 9-shots is ***The Cartographer***: Ada Reyne, a map-maker crossing strange worlds; the Waystation, a sandstone hall at the foot of a colossal monolith; a lantern alley in a canyon city; the Warden who keeps the hall. Every frame was made with these workflows (see `docs/HOW-THEY-ARE-MADE.md`).
+1-create to 7-finish share one world: a knight in blackened armour, a scout of the frozen wastes, and the bones of dragons. The sample film of 8-face-body and 9-shots is ***The Cartographer***: Ada Reyne, a map-maker crossing strange worlds; the Waystation, a sandstone hall at the foot of a colossal monolith; a lantern alley in a canyon city; the Warden who keeps the hall. Every frame was made with these workflows (see `docs/HOW-THEY-ARE-MADE.md`).
 
 ## 9. What the builder checks
 
