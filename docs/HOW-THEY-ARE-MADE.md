@@ -109,7 +109,7 @@ The references of 9-shots (2027-01-01) are two results of 5-sheets: **`shots_hun
 
 `tutorial_station` (Lesson 3, 2026-12-31) is a frame of the research station from Lessons 1 and 2 (FLUX 3 Klein, seed 0, 20 steps, CFG 2).
 
-`tutorial_lora_set` (Lesson 10, 2026-12-27) is a contact sheet of 12 of the 28 pictures Ada's LoRA was trained on, made with Qwen Image 2.1 from one close-up of her. `splat_ada` (11-3d/image-to-splat, 2026-12-27) is one of the 28 LoRA pictures, cropped to a portrait: *Full body shot of her in her ochre trench coat, olive green scarf and leather satchel, crossing a desert*. `material_sandstone` (11-3d/material, 2026-12-27) is the workflow's own *Create the texture first*: MATERIAL *Waystation floor (sandstone)*, seed 42, helper Off (MiniMax H3 Image, 2048 × 2048, seamless).
+`tutorial_lora_set` (Lesson 10, 2026-12-27) is a contact sheet of 12 of the 28 pictures Ada's LoRA was trained on, made with Qwen Image 2.1 from one close-up of her. The 11-3d pictures (2027-01-01) come from our dragon world: `statue_dragon` and `statue_knight` (image-to-3d) are the dragon of `layers_dragon` and the Knight of `angles_knight` turned into painted resin statues in 2-edit/edit (Qwen Image 2.1, *Everything new*, seeds 21 and 7); `splat_hunter` (image-to-splat) is the Dragon Hunter of `sheet_hunter`, whole, in the snow, made the same way; `material_dragon_hide` (material) is the workflow's own *Create the texture first*: MATERIAL *Dragon hide (scales)*, seed 42, helper Off (MiniMax H3 Image, 2048 × 2048, seamless).
 
 The prompts:
 

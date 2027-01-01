@@ -253,7 +253,7 @@ def splat():
     rows = [("Your picture", """**PICTURE**: one person, creature or object, **whole and clearly lit**, nothing cut off by the frame. A portrait-shaped picture suits a standing person.
 
 The model invents what the picture doesn't show: the back, the top, the soles.""", 520,
-             [("PICTURE", "LoadImage", 460, [("image", "splat_ada.png"), ("upload", "image")], "one subject, whole", None)]),
+             [("PICTURE", "LoadImage", 460, [("image", "splat_hunter.png"), ("upload", "image")], "one subject, whole", None)]),
             ("The splat", """**MAX SPLATS**: how many coloured dots it may use. More = finer and a bigger file.
 
 **TRAIN STEPS**: 30000 is the author's setting. 15000 is a quicker look. Training is only part of the time: filming the four orbits happens either way.""", 300,
@@ -388,7 +388,7 @@ def polish():
     rows = [("The splat from file 1", """**SPLAT FOLDER**: copy it from **⑧ Result** of file 1 (*its folder*). It looks like `/…/output/h3splat/fullsphere_1227_140000`.""", 260,
              [("SPLAT_FOLDER", "PrimitiveString", 80, [("value", "paste the folder from file 1 here")], "the folder of your splat", None)]),
             ("Its clean picture", """**CLEAN PICTURE**: the grey-void picture file 1 saved as `output/h3splat/clean_void_…png`. Drag it onto the node. It must be from the **same run**.""", 520,
-             [("CLEAN_PICTURE", "LoadImage", 460, [("image", "splat_ada.png"), ("upload", "image")], "clean_void from the same run", None)]),
+             [("CLEAN_PICTURE", "LoadImage", 460, [("image", "splat_hunter.png"), ("upload", "image")], "clean_void from the same run", None)]),
             ("The splat", """**MAX SPLATS**: 650000 is the author's setting for the polished splat.""", 240,
              [("MAX_SPLATS", "PrimitiveInt", 100, [("value", 650000), ("control_after_generate", "fixed")], "the most dots it may use", None)])]
     steps = [body_step("Film the splat", """Your splat is filmed along its own four orbits, plus a **close-up of the head**, and stills are taken for the face and clothes.""",

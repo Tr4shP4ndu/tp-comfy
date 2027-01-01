@@ -12,14 +12,16 @@ M2 = [{"name": f"values.{c}", "type": "FLOAT,INT,BOOLEAN", "shape": 7, "label": 
 STR = [{"name": "values.a", "type": "*", "shape": 7, "label": "a"}]
 MATERIALS = [
     ("Your own words only", ""),
-    ("Waystation floor (sandstone)", "a worn sandstone floor of irregular interlocking slabs 20 to 40 cm wide, warm ochre and pale honey stone with faint sediment lines, "
-     "edges rounded by centuries of footsteps, fine desert sand packed into the narrow joints, small chips and hairline cracks, matte and dusty"),
-    ("Expedition coat (waxed canvas)", "heavy waxed cotton canvas in ochre, a tight plain weave of threads under 1 mm, soft creases where the wax has cracked paler, "
-     "a few darker oil stains, semi-matte with a slightly greasy sheen"),
-    ("Old planks (weathered wood)", "weathered timber planks 12 cm wide laid side by side, silver-grey wood with raised grain, long drying cracks, knots, rusty nail heads "
-     "and dark gaps between the boards, dry and rough"),
-    ("Dunes (rippled sand)", "wind-rippled desert sand with low parallel ripples 5 to 8 cm apart, fine golden grains with scattered darker grains and tiny pebbles, dry and matte"),
-    ("Wet cobbles", "small rounded basalt cobblestones 8 to 12 cm across in tight rows, dark blue-grey, wet and shiny on top, muddy sand and thin green moss in the joints"),
+    ("Dragon hide (scales)", "the hide of an ancient black dragon: overlapping keeled scales 4 to 8 cm long in staggered rows, all pointing down, charcoal black with deep "
+     "oxblood red in the gaps, each scale with a raised central ridge and worn paler edges, old scratches and a few chipped tips, semi-matte horn"),
+    ("Cooled lava (cracked basalt)", "a crust of cooled lava: irregular black basalt plates 10 to 30 cm wide, rough and pitted with tiny bubbles, split by deep winding cracks "
+     "with dull rust-orange stone inside, grey ash in the hollows, dry and matte"),
+    ("Drowned hall floor (wet slabs)", "the floor of a drowned throne hall: worn dark slate slabs 30 to 50 cm wide, chipped and cracked, a thin film of water making them shiny, green moss and "
+     "small bones and silt packed into the joints"),
+    ("Wall of bones", "an ossuary wall of old bones packed tightly together: ends of long bones, ribs and small fragments 3 to 10 cm across, ivory and pale brown, hairline "
+     "cracks, dark earth in the gaps, dry and matte"),
+    ("Gate timber (burnt planks)", "charred oak planks 12 cm wide laid side by side, black cracked charcoal skin in small blocks, brown raw wood where it has chipped away, iron-stained nail "
+     "holes, dark gaps between the boards, dry and rough"),
 ]
 PICKERS = [("MATERIAL", MATERIALS, 1)]
 FRAME = "Seamless tileable texture, flat top-down orthographic view of {a}. Even soft lighting, no vignette, no perspective, photorealistic, highly detailed."
@@ -243,11 +245,11 @@ def material():
 
 **TILES**: on if the picture already repeats without seams. **Off for a normal photo**, or its opposite edges bleed into each other.""", 760,
              [("MODE", "CustomCombo", 110, combo(MODES, 0), "your picture, or painted from words", [("MODE", 1)]),
-              ("PICTURE", "LoadImage", 420, [("image", "material_sandstone.png"), ("upload", "image")], "a flat surface from above", None),
+              ("PICTURE", "LoadImage", 420, [("image", "material_dragon_hide.png"), ("upload", "image")], "a flat surface from above", None),
               ("TILES", "PrimitiveBoolean", 70, [("value", True)], "off for a normal photo", None)]),
             *picker_rows("Create: the material", """Only for **Create the texture first**.
 
-**MATERIAL**: surfaces from our sample film *The Cartographer* (the words are in **PROMPT LIBRARY**, bottom row).""", PICKERS),
+**MATERIAL**: ready-made surfaces: dragon hide, cooled lava, a drowned hall's floor, a wall of bones, burnt planks (the words are in **PROMPT LIBRARY**, bottom row).""", PICKERS),
             ("Create: your words", """**PROMPT**: what to add, or the whole material with MATERIAL on *Your own words only*: *old copper roof tiles, green patina*. Say the **size of the parts** and the **wear**. Leave out light and shadow.""", 300,
              [("PROMPT", "PrimitiveStringMultiline", 180, [("value", "")], "optional: your own material, or details", None)]),
             helper_row("Type a surface (*old copper roof tiles*) and it writes the pattern, sizes, colours and wear a texture needs. Used by *Create* only.", default="Off"),
@@ -258,7 +260,7 @@ def material():
 **SIZE**: **4** = 2048 × 2048, **1** = 1024 × 1024.
 
 **SEED**: another texture (*Create* only: the maps themselves have no randomness).""", 560,
-             [("NAME", "PrimitiveString", 80, [("value", "waystation_floor")], "folder and file name", None),
+             [("NAME", "PrimitiveString", 80, [("value", "dragon_hide")], "folder and file name", None),
               ("NORMAL_FOR", "CustomCombo", 110, combo(NORMALS, 0), "your 3D program", [("NORMAL_STYLE", 1)]),
               ("SIZE", "PrimitiveFloat", 90, [("value", 4.0)], "megapixels", None),
               ("SEED", "PrimitiveInt", 100, [("value", 42), ("control_after_generate", "fixed")], "another texture (Create)", None)])]

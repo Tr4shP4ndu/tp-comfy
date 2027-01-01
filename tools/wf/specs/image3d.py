@@ -2,7 +2,7 @@
 3D model: GLB for games and 3D viewers, STL and a coloured OBJ for 3D printing.
 
 After bentay85's ComfyUI-3DPrintNodes workflow (pixal3d-direct3d-ultratex, MIT), same pipeline and settings: cut out →
-Crop Image to Mask (Native Size) → MoGe 2 (camera FOV and normals) → Pixal3D on TRELLIS.2 (coarse shape) → Direct3D-V3
+Crop Image to Mask (Native Size) → MoGe 3 (camera FOV and normals) → Pixal3D on TRELLIS.2 (coarse shape) → Direct3D-V3
 (fine geometry, 1024, optional 1536) → Remesh (solid) → Decimate → Clean Mesh (watertight) → UV unwrap → UltraTex on
 FLUX.2 Klein base 9B (6 views painted, baked to a 4K texture). Here in bf16 throughout (the original: int8), Direct3D-V3
 1.1 in place of 1.0, BiRefNet v2, and switches in place of bypassed nodes."""
@@ -20,12 +20,14 @@ LICENSE = ("Pixal3D, TRELLIS.2, Direct3D-V3, MoGe: MIT; DINOv3 (their image enco
 
 SUBJECTS = [
     ("Your own words only", ""),
-    ("Ada's lantern (prop)", "A brass storm lantern with a glass chimney, a wire cage and a curved carrying handle, worn brass with green patina in the creases."),
-    ("The waystation (diorama)", "A miniature desert waystation: a squat sandstone tower with an arched doorway, a wooden balcony, a brass bell under a small dome, "
-     "on a round base of sand and rocks with two dry palms."),
-    ("The Warden (figure)", "A figure of the Warden, a young keeper of a desert waystation, in a layered sand-coloured linen robe with a leather strap across the "
-     "chest and a brass key on a cord, standing upright."),
-    ("Perfume bottle (product)", "A faceted glass perfume bottle with amber liquid and a heavy brass cap."),
+    ("Dragon skull (prop)", "A huge horned dragon skull as a museum piece: long snout, rows of curved yellowed teeth, deep eye sockets, two thick black horns swept back, "
+     "cracked ivory bone with moss in the cracks, resting on a low black stone plinth."),
+    ("Dragon on a ruin (diorama)", "A hand-painted resin diorama: a black dragon crouching on a broken gothic stone tower, claws gripping the stones, one wing raised, the "
+     "glow of fire in its open mouth, on a round base of black rock with patches of snow."),
+    ("Dragon Hunter (figure)", "A hand-painted resin figure of a dragon hunter: white braided hair, black claw-shaped war paint around the eyes, a necklace of big teeth, a "
+     "dragon-skull shoulder guard, dark leather armour with silver plates and a white fur cloak, standing upright on a round base of black rock."),
+    ("Bone Oracle's mask (prop)", "A ceremonial mask carved from pale bone: an eyeless face, a crown of antlers and small ribs, engraved spirals filled with gold, standing upright on a short black "
+     "metal stand."),
 ]
 PICKERS = [("SUBJECT", SUBJECTS, 0)]
 
@@ -67,8 +69,8 @@ def loaders(g, x, y):
          hf(D3D, "diffusion_models/direct3d_v3_1.1_1536_bf16.safetensors", "diffusion_models"), "D3D_1536"),
         ("CLIPVisionLoader", [("clip_name", "dino_v3_vit_h_bf16.safetensors")], "loads DINOv3 H, Direct3D-V3's eyes",
          hf(D3D, "clip_vision/dino_v3_vit_h_bf16.safetensors", "clip_vision"), "D3D_VISION"),
-        ("LoadMoGeModel", [("model_name", "moge_2_vitl_normal_fp16.safetensors")], "loads MoGe 2 (camera FOV and surface normals)",
-         hf(MOGE, "geometry_estimation/moge_2_vitl_normal_fp16.safetensors", "geometry_estimation"), "MOGE"),
+        ("LoadMoGeModel", [("model_name", "moge_3_vitg_fp16.safetensors")], "loads MoGe 3 (camera FOV and surface normals)",
+         hf(MOGE, "geometry_estimation/moge_3_vitg_fp16.safetensors", "geometry_estimation"), "MOGE"),
         ("LoadBackgroundRemovalModel", [("bg_removal_name", "birefnet_v2_dis5k_bf16.safetensors")], "loads BiRefNet v2 (cuts the object out)",
          hf(BIREF, "background_removal/birefnet_v2_dis5k_bf16.safetensors", "background_removal"), "BG_MODEL"),
         ("VAELoader", [("vae_name", "ultratex_flux2_vae_fp32.safetensors")], "loads the UltraTex VAE (clean 2K views)",
@@ -168,7 +170,7 @@ picture_step = body_step("The picture", """**3D from my picture**: your **IMAGE*
 
 
 # ============================================================================
-# ④ Read it: MoGe 2 → the camera FOV and the normals
+# ④ Read it: MoGe 3 → the camera FOV and the normals
 # ============================================================================
 
 def read(g, x, y0, gets):
@@ -185,7 +187,7 @@ def read(g, x, y0, gets):
     return [inf, fov, nrm, prev, g.set_("FOV", fov, 0, (x, y0 + 570)), g.set_("NORMALS", nrm, 0, (x, y0 + 620))]
 
 
-read_step = body_step("Read it", """*MoGe 2* measures the picture: the **camera's field of view** (Pixal3D builds the shape for that camera, and the texture views orbit it) and the **surface normals** (Direct3D-V3 refines the shape with them).""",
+read_step = body_step("Read it", """*MoGe 3* measures the picture: the **camera's field of view** (Pixal3D builds the shape for that camera, and the texture views orbit it) and the **surface normals** (Direct3D-V3 refines the shape with them).""",
                       ["MOGE", "CROP"], read, h=180)
 
 
@@ -405,22 +407,22 @@ def image3d_workflow():
 - **3D from my picture**: **IMAGE** becomes a 3D model. One object or figure, whole, on a plain background, seen **at eye level** (a view from above makes the model lean), works best: a product shot, a figurine, a prop, a character in a clear pose. The background is cut away for you. Glass comes out opaque.
 - **Create the picture first**: FLUX 3 Klein draws it from **PROMPT** (on white, whole, at eye level), then it becomes 3D.
 
-The example is a fairy-tale house miniature. Try a still from **1-create** or a pose picture from **2-edit/edit**.""", 700,
+The example: the black dragon of 3-passes/layers, turned into a painted statue in **2-edit/edit** (Qwen Image 2.1, *Everything new*: *a collectible painted resin diorama of this dragon on a broken tower…*). `statue_knight.png` is a second one, the black Knight. Any character you have works the same way.""", 700,
          [("MODE", "CustomCombo", 110, combo(MODES, 0), "your picture, or draw one first", [("MODE", 1)]),
-          ("IMAGE", "LoadImage", 440, [("image", "fairy_house.png"), ("upload", "image")], "the picture to turn into 3D", [("IMAGE", 0)])]),
+          ("IMAGE", "LoadImage", 440, [("image", "statue_dragon.png"), ("upload", "image")], "the picture to turn into 3D", [("IMAGE", 0)])]),
         ("What to create (CREATE)", """**PROMPT**: the object to draw: what it is, its shape, materials and colours. The helper adds *whole, centred, on white, no shadows* for you.
 
-**SUBJECT**: ready-made objects from our sample film *The Cartographer*: Ada's lantern, the waystation as a diorama, the Warden as a figure, our perfume bottle. Their words are added to yours.""", 560,
+**SUBJECT**: ready-made ideas: a dragon skull, a dragon on a ruined tower, the Dragon Hunter as a figure, the Bone Oracle's mask. Their words are added to yours.""", 560,
          [("PROMPT", "PrimitiveStringMultiline", 200, [("value", "")], "the object to draw (CREATE)", None),
           ("SUBJECT", "CustomCombo", 110, combo([n for n, _ in SUBJECTS]), "adds its words to the prompt", None)]),
-        helper_row("Type *a brass lantern* and it writes the picture a 3D model needs: one object, whole, on white, at eye level. Only used in **Create the picture first**.", "Local"),
+        helper_row("Type *a dragon skull* and it writes the picture a 3D model needs: one object, whole, on white, at eye level. Only used in **Create the picture first**.", "Local"),
         ("The shape", """**DETAIL**: **1024** (about 2 minutes) or **1536** (a second refining pass: finer, slower).
 
 **FACES**: how many triangles the model keeps (700 000 = fine detail; 200 000 for games, smaller files).
 
 **FILL**: the biggest opening the remesh closes. **20** for whole objects and figures; about **5** for busts and things cut off at the bottom (at 20 their open base stays open, a paper-thin shell).
 
-**SMALL PARTS**: loose bits smaller than this are dropped (floaters). Set **0** if thin details (a lantern's chain, a flag) go missing.""", 760,
+**SMALL PARTS**: loose bits smaller than this are dropped (floaters). Set **0** if thin details (a chain, a flag) go missing.""", 760,
          [("DETAIL", "CustomCombo", 110, combo(DETAILS, 0), "1024 or 1536", [("DETAIL", 1)]),
           ("FACES", "PrimitiveInt", 70, [("value", 700000)], "triangles to keep", None),
           ("FILL", "PrimitiveFloat", 70, [("value", 20.0)], "20 whole objects, 5 busts", None),
@@ -470,7 +472,7 @@ Each step has a **3D preview**: drag to turn it. The GLB opens in Blender, Windo
 
 From bentay85's *ComfyUI-3DPrintNodes* workflow *pixal3d-direct3d-ultratex* (MIT), same pipeline and settings: Pixal3D (12 + 20 steps, CFG 7.5 with CFG Override and Rescale CFG), Direct3D-V3 at 1024 (15 steps, lcm), Remesh *solid* fill 20 → Decimate 700 000 → *Clean Mesh*, UltraTex (sparse attention, distillation LoRA 0.5 + albedo LoRA, 4 steps, 6 views at 1024, a 4K bake). Kept from the pack: *Clean Mesh*, *Crop Image to Mask (Native Size)*, *Pixal3D Camera Info*, *Save Mesh as STL / OBJ*.
 
-Changed: every model in **bf16** (the original: int8), **Direct3D-V3 1.1** (newer than its 1.0), **BiRefNet v2**; the bypassed 1536 stage is the **DETAIL** switch (the remesh grid follows it, as its note asked by hand); **TEXTURE** off skips UltraTex; the Preview nodes it used as pass-throughs are direct links. Added: the STL and the coloured OBJ for printing, **PRINT SIZE**, **COLOURS**, and **Create the picture first** with the prompt helper and the Cartographer subjects.
+Changed: every model in **bf16** (the original: int8), **Direct3D-V3 1.1** (newer than its 1.0), **BiRefNet v2**; the bypassed 1536 stage is the **DETAIL** switch (the remesh grid follows it, as its note asked by hand); **TEXTURE** off skips UltraTex; the Preview nodes it used as pass-throughs are direct links. Added: the STL and the coloured OBJ for printing, **PRINT SIZE**, **COLOURS**, and **Create the picture first** with the prompt helper and ready-made subjects.
 
 **Try this**: FILL 5 for a bust; SMALL PARTS 0 if a thin part disappears; FACES 200 000 for a game asset; DETAIL 1536 for a print.""",
         license_=LICENSE)
