@@ -34,7 +34,7 @@
     "tp_key": "VIDEO"
    },
    "widgets_values": [
-    "matte_waystation.mp4",
+    "matte_hunter.mp4",
     "image"
    ],
    "title": "Load Video",
@@ -148,7 +148,7 @@
     "tp_key": "PAINT_HERE"
    },
    "widgets_values": [
-    "matte_waystation_first_frame.png",
+    "matte_hunter_first_frame.png",
     "image"
    ],
    "title": "Load Image",
@@ -1685,7 +1685,7 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "# Draw and track · a matte through a whole shot\n\nPick something in a video, by **name** or by **painting it on the first frame**, and **SAM 3.1** follows it through every frame. **HAIR DETAIL** refines the edges with BiRefNet matting for soft, hair-accurate mattes.\n\nYou get the **matte** (video, 16-bit PNG and half-float EXR sequences), the subject **cut out** on transparency (RGBA sequence) and a **check** video (subject over red).\n\n## Read it left to right\n1. **Load the models**: nothing to change.\n2. **Control**: everything you change. Your video, What to track, Edges.\n3. **Frames** → **Track** → **Edges** → **Make the outputs**: the work, in the order it runs. What each step made is previewed in it.\n4. **Look at it**: the result, saved in `output/mattes/`.\n\n**License:** SAM License (SAM 3.1, commercial use allowed), MIT (BiRefNet).\n\n---\n**Your own version:** this file is rebuilt by `make build`, so use **Workflow → Save As** (e.g. into `my/`) before changing it.\n\n## How this was built\n\nThe tracking is ComfyUI's template **Video Segmentation: SAM3**, switched from per-frame detection (*SAM3 Detect*) to real tracking (**SAM3 Video Track**, the same object identity across frames) and given a painted-mask route.\n\nThe edge refinement is the idea from **bgreplace** (BiRefNet matting) made subject-aware: BiRefNet alone mattes *every* foreground thing; multiplied by SAM's mask it mattes only yours.\n\n**Try this**: TRACK *coat* or *brass bell*; *expand* 32 in the grow node for big hair; HAIR DETAIL off vs on in the check video."
+    "# Draw and track · a matte through a whole shot\n\nPick something in a video, by **name** or by **painting it on the first frame**, and **SAM 3.1** follows it through every frame. **HAIR DETAIL** refines the edges with BiRefNet matting for soft, hair-accurate mattes.\n\nYou get the **matte** (video, 16-bit PNG and half-float EXR sequences), the subject **cut out** on transparency (RGBA sequence) and a **check** video (subject over red).\n\n## Read it left to right\n1. **Load the models**: nothing to change.\n2. **Control**: everything you change. Your video, What to track, Edges.\n3. **Frames** → **Track** → **Edges** → **Make the outputs**: the work, in the order it runs. What each step made is previewed in it.\n4. **Look at it**: the result, saved in `output/mattes/`.\n\n**License:** SAM License (SAM 3.1, commercial use allowed), MIT (BiRefNet).\n\n---\n**Your own version:** this file is rebuilt by `make build`, so use **Workflow → Save As** (e.g. into `my/`) before changing it.\n\n## How this was built\n\nThe tracking is ComfyUI's template **Video Segmentation: SAM3**, switched from per-frame detection (*SAM3 Detect*) to real tracking (**SAM3 Video Track**, the same object identity across frames) and given a painted-mask route.\n\nThe edge refinement is the idea from **bgreplace** (BiRefNet matting) made subject-aware: BiRefNet alone mattes *every* foreground thing; multiplied by SAM's mask it mattes only yours.\n\n**Try this**: TRACK *fur* or *red banner*; *expand* 32 in the grow node for big hair; HAIR DETAIL off vs on in the check video."
    ],
    "title": "START HERE",
    "color": "#222",
@@ -4619,7 +4619,7 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "### Your video\n**VIDEO**: the shot. A result from **4-video** or **9-shots**, a phone video, a plate. Short clips (2–8 s, up to 1080p) keep it fast: every frame is held in memory. The example is Ada walking into the Waystation hall, from **9-shots**."
+    "### Your video\n**VIDEO**: the shot. A result from **4-video** or **9-shots**, a phone video, a plate. Short clips (2–8 s, up to 1080p) keep it fast: every frame is held in memory. The example is the Dragon Hunter walking through the snow, made in **4-video** with MiniMax H3: braids and white fur against snow, a hard case for a matte."
    ],
    "title": "What these do",
    "color": "#222",

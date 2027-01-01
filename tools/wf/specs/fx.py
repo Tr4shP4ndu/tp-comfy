@@ -42,11 +42,14 @@ ELEMENTS = [
      "the lightning strikes and flickers in a few quick flashes, branches appearing and vanishing. Sound of a thunder crack."),
     ("Muzzle flash", "a bright gunfire muzzle flash, a star-shaped burst of flame with a little smoke",
      "a single bright flash bursts and vanishes in a few frames, leaving a wisp of smoke. Sound of a gunshot."),
+    ("Jet of fire", "one powerful horizontal jet of fire like a dragon's breath, shooting from the right edge of the frame to the left, narrow at the right and billowing into a wide rolling fireball at the left, pure black and empty above and below it",
+     "the jet of fire roars out of the right edge and streams to the left without a pause, the flames roll and billow at its end. Sound of a deep roaring blast of fire."),
+    ("My words only", "", ""),
 ]
 ELEMENT_NAMES = [n for n, _, _ in ELEMENTS]
-ELEMENT_LIBRARY = "\n".join([f"ELEMENT · {n}:: {s[0].upper() + s[1:]}" for n, s, _ in ELEMENTS] + [f"MOTION · {n}:: {m}" for n, _, m in ELEMENTS])
+ELEMENT_LIBRARY = "\n".join([f"ELEMENT · {n}:: {s[:1].upper() + s[1:]}" for n, s, _ in ELEMENTS] + [f"MOTION · {n}:: {m}" for n, _, m in ELEMENTS])
 
-ELEMENT_NOTE = """**ELEMENT**: what to make. Fire, smoke plume, explosion, sparks, embers, dust burst, water splash, steam, magic energy, lightning, muzzle flash.
+ELEMENT_NOTE = """**ELEMENT**: what to make. Fire, smoke plume, explosion, sparks, embers, dust burst, water splash, steam, magic energy, lightning, muzzle flash, jet of fire (a dragon's breath). **My words only**: just DETAILS.
 
 **DETAILS**: anything to add or change, in your own words: *small campfire, blue flames, seen from below, very thin smoke*. Leave it empty for the standard element.
 
@@ -311,7 +314,7 @@ About **1 minute** for 4 s on the RTX 3090.""",
 # Comp an element onto your shot
 # ============================================================================
 
-BLENDS = ["Screen (fire, sparks, light)", "Over (smoke, dust)"]
+BLENDS = ["Screen (fire, sparks, light)", "Over (smoke, dust, thick fire)"]
 COMP_GLOW = {"threshold": 0.72, "size": 2.0, "gain": 0.7, "tint_hue": 30, "tint_sat": 0.35, "blend": 1, "mix": 0.6}
 
 
@@ -435,7 +438,7 @@ def comp_blend_step(g, x, y, num):
     note = flow_note(g, x, y, c3 + 380 - x, """How compositors put an element shot on black over a plate:
 
 - **Screen** (fire, sparks, explosions, light): black disappears, bright adds light; your shot shows through everywhere. *ER Combine* in screen mode.
-- **Over** (smoke, dust): the element **covers** your shot by its brightness key (*Alpha from brightness*, left): the shot is darkened under it, then the element is **added** on top: the premultiplied *over* of Nuke and After Effects.
+- **Over** (smoke, dust, thick fire): the element **covers** your shot by its brightness key (*Alpha from brightness*, left): the shot is darkened under it, then the element is **added** on top: the premultiplied *over* of Nuke and After Effects.
 - **GLOW**: *ER Glow* spills warm light from the brightest parts (the flames) onto everything around them.""")
     members = [note, *gets.values(), *knodes, size, op, amount, screen_p, add_p, screen, hole, over, is_over, pick, glow, gsw,
                g.set_("COMPED", gsw, 0, (c3, y0 + 770))]
@@ -469,36 +472,36 @@ def comp_element():
         ("Your shot", """**PLATE**: your shot, the background clip (a take from **4-video**, real footage).
 
 **START / DURATION**: the part to use, in seconds. DURATION **0** = to the end.""", 640,
-         [("PLATE", "LoadVideo", 420, [("file", "comp_plate.mp4"), ("upload", "image")], "your shot", None),
+         [("PLATE", "LoadVideo", 420, [("file", "comp_dragon_skull.mp4"), ("upload", "image")], "your shot", None),
           ("START", "PrimitiveFloat", 90, [("value", 0.0)], "from (seconds)", None),
           ("DURATION", "PrimitiveFloat", 90, [("value", 0.0)], "how long, 0 = to the end", None)]),
         ("The element", """**ELEMENT CLIP**: an element **on black**: from *Elements - moving on black*, or stock footage (ActionVFX, Production Crate, your own).
 
-**BLEND**: **Screen** for fire, sparks, explosions and light; **Over** for smoke and dust.
+**BLEND**: **Screen** for sparks, light and thin flames; **Over** for smoke, dust and thick fire. Fire gone pale or pink over snow or a bright sky → **Over** keeps it orange.
 
 **POS X / POS Y**: where it goes: X is its **centre** (0 left … 1 right), Y is its **base** (0 top … 1 bottom).
 
 **SCALE**: its size (1 = as made). **OPACITY**: how strong.
 
 **GLOW**: warm light spills from the flames onto your shot.""", 1000,
-         [("ELEMENT_CLIP", "LoadVideo", 420, [("file", "element_fire.mp4"), ("upload", "image")], "the element, on black", None),
-          ("BLEND", "CustomCombo", 110, combo(BLENDS), "Screen (light) or Over (smoke)", [("BLEND", 1)]),
-          ("POS_X", "PrimitiveFloat", 90, [("value", 0.27)], "centre, 0 left … 1 right", None),
-          ("POS_Y", "PrimitiveFloat", 90, [("value", 0.52)], "base, 0 top … 1 bottom", None),
-          ("SCALE", "PrimitiveFloat", 90, [("value", 0.42)], "size, 1 = as made", None),
+         [("ELEMENT_CLIP", "LoadVideo", 420, [("file", "element_dragon_breath.mp4"), ("upload", "image")], "the element, on black", None),
+          ("BLEND", "CustomCombo", 110, combo(BLENDS, 1), "Screen (light) or Over (covers)", [("BLEND", 1)]),
+          ("POS_X", "PrimitiveFloat", 90, [("value", 0.32)], "centre, 0 left … 1 right", None),
+          ("POS_Y", "PrimitiveFloat", 90, [("value", 0.88)], "base, 0 top … 1 bottom", None),
+          ("SCALE", "PrimitiveFloat", 90, [("value", 0.64)], "size, 1 = as made", None),
           ("OPACITY", "PrimitiveFloat", 90, [("value", 1.0)], "0 … 1", None),
           ("GLOW", "PrimitiveBoolean", 70, [("value", True)], "on = light spill", None)])]
     return house_workflow(
         rows, None, [comp_frames_step, comp_place_step, comp_blend_step, comp_result_step],
         """# Comp an element onto your shot
 
-Put a **fire, smoke, explosion or spark element** (shot on black) into **your clip**: placed, scaled, blended the way compositors do it (**Screen** for light, **Over** for smoke), with the fire's **glow** spilling onto the scene. No models: it runs in seconds.
+Put a **fire, smoke, explosion or spark element** (shot on black) into **your clip**: placed, scaled, blended the way compositors do it (**Screen** for light, **Over** for smoke and thick fire), with the fire's **glow** spilling onto the scene. No models: it runs in seconds.
 
 ## Read it left to right
 1. **CONTROL PANEL**: your shot (PLATE) and the element (ELEMENT CLIP, BLEND, POS X/Y, SCALE, OPACITY, GLOW).
 2. **① Frames** → **② Place it** → **③ Blend it in** → **④ Result** (`output/elements/`, with your shot's sound).
 
-The examples: a truck on a desert road and a fire from *Elements - moving on black*. Tip: find the position on one frame first (DURATION 1), then run the whole shot.""",
+The examples: a dead dragon's skull in the snow, and its breath: *Jet of fire* from *Elements - moving on black*. Tip: find the position on one frame first (DURATION 1), then run the whole shot.""",
         next_note="""## Next →
 
 - **The lens and film look over the comp** (so grain and lens sit on everything): **7-finish/lens-film-finish**.
@@ -508,7 +511,7 @@ The examples: a truck on a desert road and a fire from *Elements - moving on bla
 
 Core nodes and the *ER VFX Nodepack*: *Video Slice* / *Get Video Components* split the clips, *Image Composite Masked* places the element on black, *ER Combine* screens or adds it, a brightness key (core mask nodes) makes the hole for *Over*, *ER Glow* adds the light spill, *Create Video* puts your shot's sound back.
 
-**Try this**: BLEND Over with a smoke element; OPACITY 0.7; GLOW off vs on.""",
+**Try this**: BLEND Screen, to see the fire go pale over the snow; OPACITY 0.7; GLOW off vs on.""",
         license_="ER VFX Nodepack (MIT). The elements and your shot keep their own licences.")
 
 

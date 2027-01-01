@@ -2,7 +2,7 @@
 
 Every workflow in `workflows/` follows the same design, so once you can read one you can read them all. They are **generated** from Python specs (`tools/wf/specs/*.py`) by `tools/wf/build.py`, which also checks the rules below. You can still build one by hand in ComfyUI the same way, following the rules on this page.
 
-The look comes from tutorials 01 and 02, which are made by hand in ComfyUI (`make build` leaves them alone, and `6-mattes/bgreplace` too). `tools/wf/lesson_style.py` gives it to everything else.
+The look comes from tutorials 01 and 02, which are made by hand in ComfyUI (`make build` leaves them alone). `tools/wf/lesson_style.py` gives it to everything else.
 
 ## 1. One row, left to right, like a sentence
 
@@ -72,7 +72,7 @@ Options are **switches** in the Control groups (UPSCALE on/off, PROMPT HELPER Of
 
 Samples are **cinematic and invented**, not tied to a real place or culture: vast, strange worlds with a small figure for scale, one strong light, atmosphere; intimate candlelit portraits. The pickers **SHOT**, **LENS** and **LOOK**, and the **FINISH** panel (lens, glow, flare, grain, defocus, cinema crop), are the same in every workflow that makes pictures.
 
-1-create to 5-sheets share one world: a knight in blackened armour, a scout of the frozen wastes, and the bones of dragons. The sample film from 6-mattes to 9-shots is ***The Cartographer***: Ada Reyne, a map-maker crossing strange worlds; the Waystation, a sandstone hall at the foot of a colossal monolith; a lantern alley in a canyon city; the Warden who keeps the hall. Every frame was made with these workflows (see `docs/HOW-THEY-ARE-MADE.md`).
+1-create to 6-mattes share one world: a knight in blackened armour, a scout of the frozen wastes, and the bones of dragons. The sample film from 7-finish to 9-shots is ***The Cartographer***: Ada Reyne, a map-maker crossing strange worlds; the Waystation, a sandstone hall at the foot of a colossal monolith; a lantern alley in a canyon city; the Warden who keeps the hall. Every frame was made with these workflows (see `docs/HOW-THEY-ARE-MADE.md`).
 
 ## 9. What the builder checks
 

@@ -34,7 +34,7 @@
     "tp_key": "VIDEO"
    },
    "widgets_values": [
-    "greenscreen_ada.mp4",
+    "greenscreen_hunter.mp4",
     "image"
    ],
    "title": "Load Video",
@@ -112,7 +112,7 @@
     "tp_key": "BACKGROUND"
    },
    "widgets_values": [
-    "shots_waystation.jpg",
+    "sheet_dragon_harbour.jpg",
     "image"
    ],
    "title": "Load Image",
@@ -149,7 +149,7 @@
     "tp_key": "GUIDE"
    },
    "widgets_values": [
-    false
+    true
    ],
    "title": "Boolean - Guide",
    "color": "#233",
@@ -1558,7 +1558,7 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "# Green screen · CorridorKey 2.0\n\nA shot on a green or blue screen becomes a **matte**, a despilled **cut-out** and a **comp** over your background, with Corridor Digital's keying model.\n\n**Green screen (key + BiRefNet)**, the other file here, does the same with two small shaders and dials you can turn. On our test, a fast hair whip, CorridorKey was clearly better: softer strands, and blue light in the hair stayed blue. Start here; use the other one when you want to steer the key by hand.\n\n## Read it left to right\n1. **Load the models**: nothing to change.\n2. **Control**: everything you change. Your shot, The new background, The key.\n3. **Frames** → **Key** → **Despill and comp**: the work, in the order it runs. What each step made is previewed in it.\n4. **Look at it**: the result, saved in `output/corridorkey/`.\n\n**License:** Corridor Key Licence: free, also for paid work; don't sell the tool or offer it as a paid service; companies above $20M a year need plugin seats. MIT (BiRefNet matting).\n\n---\n**Your own version:** this file is rebuilt by `make build`, so use **Workflow → Save As** (e.g. into `my/`) before changing it.\n\n## How this was built\n\nThe nodes are **ComfyUI-CorridorKey2.0** by marawan206, an unofficial wrapper around Corridor's own code. We use its *Advanced* keyer because despill and comp are then separate nodes, quick to change.\n\n**Tested** on 8 s of 2K hair whip with an uneven screen and tracking marks: 3 minutes and 21 GB of VRAM on an RTX 3090. GUIDE made almost no difference there: the marks were gone without it.\n\n**EXR plates**: replace VIDEO with *CorridorKey 2.0 Load Image Sequence* and set the keyer's *input_colorspace* to linear."
+    "# Green screen · CorridorKey 2.0\n\nA shot on a green or blue screen becomes a **matte**, a despilled **cut-out** and a **comp** over your background, with Corridor Digital's keying model.\n\n**No green screen?** **6-mattes/bgreplace** puts a new background behind anyone.\n\n## Read it left to right\n1. **Load the models**: nothing to change.\n2. **Control**: everything you change. Your shot, The new background, The key.\n3. **Frames** → **Key** → **Despill and comp**: the work, in the order it runs. What each step made is previewed in it.\n4. **Look at it**: the result, saved in `output/corridorkey/`.\n\n**License:** Corridor Key Licence: free, also for paid work; don't sell the tool or offer it as a paid service; companies above $20M a year need plugin seats. MIT (BiRefNet matting).\n\n---\n**Your own version:** this file is rebuilt by `make build`, so use **Workflow → Save As** (e.g. into `my/`) before changing it.\n\n## How this was built\n\nThe nodes are **ComfyUI-CorridorKey2.0** by marawan206, an unofficial wrapper around Corridor's own code. We use its *Advanced* keyer because despill and comp are then separate nodes, quick to change.\n\n**Tested** on 8 s of 2K hair whip with an uneven screen and tracking marks: 3 minutes and 21 GB of VRAM on an RTX 3090. GUIDE made almost no difference there. On the Dragon Hunter (this example) it does: without it four orange marks stay in the matte.\n\n**EXR plates**: replace VIDEO with *CorridorKey 2.0 Load Image Sequence* and set the keyer's *input_colorspace* to linear."
    ],
    "title": "START HERE",
    "color": "#222",
@@ -4580,7 +4580,7 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "### The key\n**GUIDE** off: CorridorKey decides what the subject is. Turn it on if it keeps something it shouldn't (a stand, tracking marks) or drops part of the subject: BiRefNet then shows it roughly where the subject is.\n\n**DESPILL**: green or blue tint left on the edges → up. Clothes going grey → down. Changing it doesn't run the key again."
+    "### The key\n**GUIDE** on: BiRefNet shows CorridorKey roughly where the subject is, so **tracking marks** and stands go. Off: CorridorKey decides alone; try it if something you want to keep disappears.\n\n**DESPILL**: green or blue tint left on the edges → up. Clothes going grey → down. Changing it doesn't run the key again."
    ],
    "title": "What these do",
    "color": "#222",

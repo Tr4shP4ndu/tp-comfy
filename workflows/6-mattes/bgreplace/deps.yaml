@@ -1,4 +1,4 @@
-# BG Replace: matte a talking head (no green screen), then comp it over a new background still. ~41 GB.
+# Replace the background behind someone, without a green screen. ~41 GB; BiRefNet alone (the default) is 0.9 GB.
 # BiRefNet, the GLSL comp and the chunk loop are ComfyUI core nodes: `make update` if they are missing.
 
 # Hugging Face repos whose license must be accepted (with the account behind HF_TOKEN) before install
@@ -8,7 +8,6 @@ gated:
 
 nodes:
   - https://github.com/Lightricks/ComfyUI-LTXVideo
-  - https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite
 
 # <models folder>: [{url, name}]
 models:
@@ -16,9 +15,6 @@ models:
     # BiRefNet trained for matting: soft alpha on hair (MIT, 0.9 GB)
     - url: https://huggingface.co/ZhengPeng7/BiRefNet-matting/resolve/main/model.safetensors
       name: birefnet_matting.safetensors
-    # General BiRefNet cut-out (MIT, 0.4 GB)
-    - url: https://huggingface.co/Comfy-Org/BiRefNet-v2/resolve/main/background_removal/birefnet_v2_dis5k_bf16.safetensors
-      name: birefnet_v2_dis5k_bf16.safetensors
   diffusion_models:
     # LTX-2.5 distilled, int8 for ComfyUI (21.5 GB). The bf16 file is 42 GB.
     - url: https://huggingface.co/Lightricks/LTX-2.5/resolve/main/diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors
@@ -32,3 +28,7 @@ models:
   loras:
     - url: https://huggingface.co/Lightricks/LTX-2.5-22b-IC-LoRA-Alpha-Gen/resolve/main/ltx-2.5-22b-ic-lora-alpha-gen-0.9.safetensors
       name: ltx/ltx-2.5-22b-ic-lora-alpha-gen-0.9.safetensors
+
+inputs:
+  - assets/matte_hunter.mp4
+  - assets/sheet_dragon_harbour.jpg

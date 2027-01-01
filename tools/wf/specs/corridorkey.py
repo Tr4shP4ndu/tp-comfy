@@ -1,4 +1,4 @@
-"""6-mattes/green-screen, second file: CorridorKey 2.0 (Corridor Digital's green and blue screen model) through
+"""6-mattes/green-screen: CorridorKey 2.0 (Corridor Digital's green and blue screen model) through
 marawan206's ComfyUI-CorridorKey2.0, with BiRefNet as an optional guide."""
 from blocks import body_step, house_workflow, models_hood
 from specs.mattes import GREEN_BG, GREEN_CLIP, green_frames, green_result, matte_birefnet
@@ -76,10 +76,10 @@ def corridorkey():
               ("BLUE_SCREEN", "PrimitiveBoolean", 70, [("value", False)], "off = green, on = blue", None)]),
             ("The new background", """**BACKGROUND**: a still to put behind (scaled and cropped to fill). It is only for the comp video: the matte and the cut-out don't depend on it.""", 420,
              [("BACKGROUND", "LoadImage", 400, [("image", GREEN_BG), ("upload", "image")], "what goes behind", None)]),
-            ("The key", """**GUIDE** off: CorridorKey decides what the subject is. Turn it on if it keeps something it shouldn't (a stand, tracking marks) or drops part of the subject: BiRefNet then shows it roughly where the subject is.
+            ("The key", """**GUIDE** on: BiRefNet shows CorridorKey roughly where the subject is, so **tracking marks** and stands go. Off: CorridorKey decides alone; try it if something you want to keep disappears.
 
 **DESPILL**: green or blue tint left on the edges → up. Clothes going grey → down. Changing it doesn't run the key again.""", 400,
-             [("GUIDE", "PrimitiveBoolean", 70, [("value", False)], "off = CorridorKey alone, on = BiRefNet points at the subject", None),
+             [("GUIDE", "PrimitiveBoolean", 70, [("value", True)], "off = CorridorKey alone, on = BiRefNet points at the subject", None),
               ("DESPILL", "PrimitiveFloat", 90, [("value", 0.5)], "0 = off, 0.5 = Corridor's default, 1 = all", None)])]
     steps = [
         body_step("Frames", "The video becomes a batch of frames, and BACKGROUND is fitted to their size.", ("VIDEO", "BACKGROUND"), green_frames, w=630),
@@ -95,7 +95,7 @@ def corridorkey():
 
 A shot on a green or blue screen becomes a **matte**, a despilled **cut-out** and a **comp** over your background, with Corridor Digital's keying model.
 
-**Green screen (key + BiRefNet)**, the other file here, does the same with two small shaders and dials you can turn. On our test, a fast hair whip, CorridorKey was clearly better: softer strands, and blue light in the hair stayed blue. Start here; use the other one when you want to steer the key by hand.
+**No green screen?** **6-mattes/bgreplace** puts a new background behind anyone.
 
 ## Read it left to right
 1. **CONTROL PANEL**: VIDEO, BACKGROUND, GUIDE, DESPILL.
@@ -110,7 +110,7 @@ In Nuke: the cut-out PNGs are **unpremultiplied** (Read → Premult → Merge). 
 
 The nodes are **ComfyUI-CorridorKey2.0** by marawan206, an unofficial wrapper around Corridor's own code. We use its *Advanced* keyer because despill and comp are then separate nodes, quick to change.
 
-**Tested** on 8 s of 2K hair whip with an uneven screen and tracking marks: 3 minutes and 21 GB of VRAM on an RTX 3090. GUIDE made almost no difference there: the marks were gone without it.
+**Tested** on 8 s of 2K hair whip with an uneven screen and tracking marks: 3 minutes and 21 GB of VRAM on an RTX 3090. GUIDE made almost no difference there. On the Dragon Hunter (this example) it does: without it four orange marks stay in the matte.
 
 **EXR plates**: replace VIDEO with *CorridorKey 2.0 Load Image Sequence* and set the keyer's *input_colorspace* to linear.""",
         license_="Corridor Key Licence: free, also for paid work; don't sell the tool or offer it as a paid service; companies above $20M a year need plugin seats. MIT (BiRefNet matting).")

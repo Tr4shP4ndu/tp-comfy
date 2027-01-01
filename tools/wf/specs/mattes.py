@@ -1,9 +1,9 @@
-"""6-mattes: track anything through a video (SAM 3.1, by word or by painting the first frame) and refine the edges (BiRefNet matting);
-key a green or blue screen (two small shaders + BiRefNet for the body and the tracking marks)."""
+"""6-mattes: track anything through a video (SAM 3.1, by word or by painting the first frame) and refine the edges (BiRefNet matting).
+Also the parts specs/corridorkey.py and specs/bgreplace.py share."""
 from blocks import body_step, combo, house_workflow, models_hood
 from wf import G_RESULT, WORKFLOWS, hf
 
-CLIP_FILE, FIRST_FRAME = "matte_waystation.mp4", "matte_waystation_first_frame.png"
+CLIP_FILE, FIRST_FRAME = "matte_hunter.mp4", "matte_hunter_first_frame.png"
 
 
 def matte_birefnet(g, x, y, what="loads BiRefNet matting: finds the subject"):
@@ -129,7 +129,7 @@ def matte_result(g, x, y, num):
 
 
 def draw_and_track():
-    rows = [("Your video", """**VIDEO**: the shot. A result from **4-video** or **9-shots**, a phone video, a plate. Short clips (2–8 s, up to 1080p) keep it fast: every frame is held in memory. The example is Ada walking into the Waystation hall, from **9-shots**.""", 480,
+    rows = [("Your video", """**VIDEO**: the shot. A result from **4-video** or **9-shots**, a phone video, a plate. Short clips (2–8 s, up to 1080p) keep it fast: every frame is held in memory. The example is the Dragon Hunter walking through the snow, made in **4-video** with MiniMax H3: braids and white fur against snow, a hard case for a matte.""", 480,
              [("VIDEO", "LoadVideo", 420, [("file", CLIP_FILE), ("upload", "image")], "the shot", None)]),
             ("What to track", """**TRACK** (default): SAM 3.1 finds the best match for the word and follows it: *woman*, *the man in the coat*, *dog*, *red car*. It tracks **one** object; for several, raise **max_objects** in the two *Track* nodes in **②**.
 
@@ -181,124 +181,15 @@ The tracking is ComfyUI's template **Video Segmentation: SAM3**, switched from p
 
 The edge refinement is the idea from **bgreplace** (BiRefNet matting) made subject-aware: BiRefNet alone mattes *every* foreground thing; multiplied by SAM's mask it mattes only yours.
 
-**Try this**: TRACK *coat* or *brass bell*; *expand* 32 in the grow node for big hair; HAIR DETAIL off vs on in the check video.""",
+**Try this**: TRACK *fur* or *red banner*; *expand* 32 in the grow node for big hair; HAIR DETAIL off vs on in the check video.""",
         license_="SAM License (SAM 3.1, commercial use allowed), MIT (BiRefNet).")
 
 
 # ============================================================================
-# Green screen: key the hair, let BiRefNet hold the body and drop the tracking marks
+# Shared with the green screen (specs/corridorkey.py) and specs/bgreplace.py
 # ============================================================================
 
-GREEN_CLIP, GREEN_BG = "greenscreen_ada.mp4", "shots_waystation.jpg"
-SCREENS = ["Green", "Blue"]
-
-PLATE_GLSL = """#version 300 es
-precision highp float;
-// The screen without the subject: each pixel averages the screen around it, looking wider only where it has to.
-uniform sampler2D u_image0;   // the video
-uniform sampler2D u_image1;   // BiRefNet matte
-uniform int u_int0;           // 0 = green screen, 1 = blue
-in vec2 v_texCoord;
-layout(location = 0) out vec4 fragColor0;
-
-float screenness(vec3 c) { return u_int0 == 1 ? c.b - max(c.r, c.g) : c.g - max(c.r, c.b); }
-
-float isScreen(vec2 uv) {
-    if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return 0.0;
-    float m = texture(u_image1, uv).r;                       // keep clear of the subject and its hair
-    for (int i = 0; i < 4; i++) {
-        float t = float(i) * 1.5708;
-        m = max(m, texture(u_image1, uv + 0.015 * vec2(cos(t), sin(t))).r);
-    }
-    return m < 0.02 ? smoothstep(0.06, 0.12, screenness(texture(u_image0, uv).rgb)) : 0.0;
-}
-
-void main() {
-    vec3 found = vec3(0.0);
-    float have = 0.0;
-    float radius = 0.03;
-    for (int ring = 0; ring < 5; ring++) {
-        vec3 sum = vec3(0.0);
-        float w = 0.0;
-        for (int i = 0; i < 64; i++) {
-            float t = float(i) * 2.39996323;
-            vec2 o = v_texCoord + vec2(cos(t), sin(t)) * sqrt((float(i) + 0.5) / 64.0) * radius;
-            float k = isScreen(o);
-            sum += texture(u_image0, o).rgb * k;
-            w += k;
-        }
-        float take = (1.0 - have) * smoothstep(0.0, 12.0, w);
-        if (w > 0.0) found += sum / w * take;
-        have += take;
-        radius *= 2.1;
-    }
-    fragColor0 = vec4(have > 0.0 ? found / have : (u_int0 == 1 ? vec3(0.1, 0.2, 0.6) : vec3(0.2, 0.6, 0.2)), 1.0);
-}
-"""
-
-KEY_GLSL = """#version 300 es
-precision highp float;
-uniform sampler2D u_image0;   // the video
-uniform sampler2D u_image1;   // the clean screen
-uniform sampler2D u_image2;   // BiRefNet matte
-uniform sampler2D u_image3;   // the new background
-uniform vec2 u_resolution;
-uniform int u_int0;           // 0 = green screen, 1 = blue
-uniform float u_float0;       // KEY BLACK: below this is background
-uniform float u_float1;       // KEY WHITE: above this is solid
-uniform float u_float2;       // GROW: pixels around BiRefNet's matte where the key counts
-uniform float u_float3;       // DESPILL: 0 = off, 1 = no screen colour left
-in vec2 v_texCoord;
-layout(location = 0) out vec4 fragColor0;   // the matte
-layout(location = 1) out vec4 fragColor1;   // the subject, screen colour removed
-layout(location = 2) out vec4 fragColor2;   // over the new background
-layout(location = 3) out vec4 fragColor3;   // over red
-
-float screenness(vec3 c) { return u_int0 == 1 ? c.b - max(c.r, c.g) : c.g - max(c.r, c.b); }
-
-vec2 tap(int i, float n, float r) {
-    float t = float(i) * 2.39996323;
-    return vec2(cos(t), sin(t)) * sqrt((float(i) + 0.5) / n) * r / u_resolution;
-}
-
-vec3 despill(vec3 c) {
-    if (u_int0 == 1) { float lim = mix(max(c.r, c.g), 0.5 * (c.r + c.g), 0.5); c.b = mix(c.b, min(c.b, lim), u_float3); }
-    else             { float lim = mix(max(c.r, c.b), 0.5 * (c.r + c.b), 0.5); c.g = mix(c.g, min(c.g, lim), u_float3); }
-    return c;
-}
-
-void main() {
-    vec2 uv = v_texCoord;
-    vec3 plate = texture(u_image0, uv).rgb;
-    vec3 screen = texture(u_image1, uv).rgb;
-
-    // The key: how much of the screen's colour is left in this pixel
-    float a = 1.0 - max(screenness(plate), 0.0) / max(screenness(screen), 0.05);
-    // Where the screen falls into shadow there is little colour left to measure: compare how pure it is instead
-    float bright = max(plate.r, max(plate.g, plate.b));
-    float pure = screenness(plate) / max(bright, 0.01), pureScreen = screenness(screen) / max(max(screen.r, max(screen.g, screen.b)), 0.01);
-    float shade = 1.0 - smoothstep(0.1, 0.25, bright);
-    a = min(a, mix(1.0, 1.0 - clamp(pure / max(pureScreen, 0.05), 0.0, 1.0), shade));
-    a = clamp((a - u_float0) / max(u_float1 - u_float0, 1e-3), 0.0, 1.0);
-
-    // BiRefNet: solid well inside the subject, nothing far from it (tracking marks, stands, the edge of the screen)
-    float inside = 1.0, near = 0.0;
-    for (int i = 0; i < 64; i++) inside = min(inside, texture(u_image2, uv + tap(i, 64.0, 14.0)).r);
-    for (int i = 0; i < 192; i++) near = max(near, texture(u_image2, uv + tap(i, 192.0, u_float2)).r);
-    a = max(a * smoothstep(0.02, 0.15, near), smoothstep(0.9, 0.98, inside));
-
-    // Take the old screen out of the soft edges, then its spill
-    vec3 light = min(despill(max(plate - (1.0 - a) * screen, vec3(0.0))), vec3(a));   // never more light than the matte allows
-    // The thinnest hairs keep their brightness but not a leftover tint (pink on green screens, yellow on blue)
-    light = mix(vec3(dot(light, vec3(0.299, 0.587, 0.114))), light, smoothstep(0.0, 0.6, a));
-    vec3 subject = a > 0.004 ? clamp(light / a, 0.0, 1.0) : vec3(0.0);
-
-    fragColor0 = vec4(vec3(a), 1.0);
-    fragColor1 = vec4(subject, 1.0);
-    fragColor2 = vec4(clamp(light + (1.0 - a) * texture(u_image3, uv).rgb, 0.0, 1.0), 1.0);
-    fragColor3 = vec4(clamp(light + (1.0 - a) * vec3(0.75, 0.05, 0.05), 0.0, 1.0), 1.0);
-}
-"""
+GREEN_CLIP, GREEN_BG = "greenscreen_hunter.mp4", "sheet_dragon_harbour.jpg"
 
 
 def shader(g, pos, size, code, images, floats=(), ints=(), custom=None, what=""):
@@ -331,46 +222,6 @@ def green_frames(g, x, y, gets):
             g.set_("NEW_BG", rep, 0, (x, y + 760))]
 
 
-def green_guide(g, x, y, gets):
-    rb = g.node("RemoveBackground", (x, y), (400, 70), [], what="where the subject is, every frame")
-    img = g.node("MaskToImage", (x, y + 120), (400, 50), [], what="as a picture, for the shaders")
-    clean = shader(g, (x, y + 220), (400, 420), PLATE_GLSL, [(gets["FRAMES"], 0), (img, 0)], ints=[(gets["SCREEN_INDEX"], 0)], custom=(256, 144),
-                   what="the screen without the subject")
-    soft = g.node("ImageBlur", (x, y + 690), (400, 90), [("blur_radius", 6), ("sigma", 3.0)], what="smooth: only the lighting stays")
-    see = g.node("PreviewImage", (x + 440, y), (360, 420), [], what="the clean screen: no trace of the subject")
-    g.link(gets["MATTING_MODEL"], 0, rb, "bg_removal_model")
-    g.link(gets["FRAMES"], 0, rb, "image")
-    g.link(rb, 0, img, "mask")
-    g.link(clean, 0, soft, "image")
-    g.link(soft, 0, see, "images")
-    return [rb, img, clean, soft, see, g.set_("GUIDE", img, 0, (x + 440, y + 470)), g.set_("CLEAN_SCREEN", soft, 0, (x + 440, y + 520))]
-
-
-def green_key(g, x, y, gets):
-    key = shader(g, (x, y), (460, 560), KEY_GLSL, [(gets[k], 0) for k in ("FRAMES", "CLEAN_SCREEN", "GUIDE", "NEW_BG")],
-                 [(gets[k], 0) for k in ("KEY_BLACK", "KEY_WHITE", "GROW", "DESPILL")], [(gets["SCREEN_INDEX"], 0)], what="the key, the despill and the comp")
-    mask = g.node("ImageToMask", (x + 500, y), (340, 80), [("channel", "red")], what="matte → mask")
-    subj = g.node("SplitImageWithAlpha", (x + 500, y + 130), (340, 60), [], what="the subject's colour (RGB)")
-    cut = g.node("JoinImageWithAlpha", (x + 500, y + 240), (340, 70), [], what="cut-out (RGBA)")
-    inv = g.node("InvertMask", (x + 500, y + 620), (340, 60), [], what="flip it (Join Image with Alpha expects it flipped)")
-    vids = []
-    for i, (slot, name, what) in enumerate(((0, "MATTE_VIDEO", "matte video"), (2, "COMP_VIDEO", "comp video"), (3, "CHECK_VIDEO", "check video"))):
-        rgb = g.node("SplitImageWithAlpha", (x + 880, y + i * 260), (340, 60), [], what=f"{what}: RGB only")
-        v = g.node("CreateVideo", (x + 880, y + i * 260 + 100), (340, 100), [("fps", 24.0)], what=what)
-        g.link(key, slot, rgb, "image")
-        g.link(rgb, 0, v, "images")
-        g.link(gets["FPS"], 0, v, "fps", "FLOAT")
-        vids += [rgb, v, g.set_(name, v, 0, (x + 500, y + 460 + i * 50))]
-        if slot == 0:
-            vids.append(g.set_("MATTE_IMAGES", rgb, 0, (x + 500, y + 410)))
-    g.link(key, 0, mask, "image")
-    g.link(key, 1, subj, "image")
-    g.link(subj, 0, cut, "image")
-    g.link(mask, 0, inv, "mask")
-    g.link(inv, 0, cut, "alpha")
-    return [key, mask, subj, cut, inv, *vids, g.set_("CUTOUT", cut, 0, (x + 500, y + 360))]
-
-
 def green_result(g, x, y, num, out="green-screen"):
     gets = [g.get(n, (x, yy)) for n, yy in (("COMP_VIDEO", 0), ("CHECK_VIDEO", 560), ("MATTE_VIDEO", 0 + 610), ("MATTE_IMAGES", 1120), ("CUTOUT", 1170))]
     vid = lambda pos, name, what: g.node("SaveVideo", pos, (840, 520), [("filename_prefix", f"{out}/{name}"), ("format", "auto"), ("format.codec", "auto")], what=what)
@@ -387,63 +238,5 @@ def green_result(g, x, y, num, out="green-screen"):
     return members
 
 
-def green_loaders(g, x, y):
-    bir = matte_birefnet(g, x, y)
-    return [bir, g.set_("MATTING_MODEL", bir, 0, (x + 470, y + 10))]
-
-
-def green_screen():
-    rows = [("Your shot", """**VIDEO**: something filmed on a green or blue screen. Every frame is held in memory: 2–8 s at up to 2K at a time.
-
-**SCREEN**: the colour of the screen.""", 620,
-             [("VIDEO", "LoadVideo", 420, [("file", GREEN_CLIP), ("upload", "image")], "the green screen shot", None),
-              ("SCREEN", "CustomCombo", 110, combo(SCREENS), "the screen's colour", [("SCREEN_NAME", 0), ("SCREEN_INDEX", 1)])]),
-            ("The new background", """**BACKGROUND**: a still to put behind (scaled and cropped to fill). It is only for the comp video: the matte and the cut-out don't depend on it.""", 420,
-             [("BACKGROUND", "LoadImage", 400, [("image", GREEN_BG), ("upload", "image")], "what goes behind", None)]),
-            ("The key", """Look at the **check** video (over red) and change one at a time:
-
-- Haze or noise in the background → **KEY BLACK** up (0.12).
-- See-through patches in the hair → **KEY WHITE** down (0.85).
-- Long hair cut off → **GROW** up. Tracking marks showing close to the subject → **GROW** down.
-- Green or blue tint on the edges → **DESPILL** 1. Clothes of that colour going grey → lower it.""", 560,
-             [("KEY_BLACK", "PrimitiveFloat", 90, [("value", 0.08)], "below this = background", None),
-              ("KEY_WHITE", "PrimitiveFloat", 90, [("value", 0.92)], "above this = solid", None),
-              ("GROW", "PrimitiveFloat", 90, [("value", 60.0)], "pixels around the subject where the key counts", None),
-              ("DESPILL", "PrimitiveFloat", 90, [("value", 1.0)], "0 = off, 1 = no screen colour left", None)])]
-    steps = [
-        body_step("Frames", "The video becomes a batch of frames, and BACKGROUND is fitted to their size.", ("VIDEO", "BACKGROUND"), green_frames, w=630),
-        body_step("Find the subject and the clean screen", """**BiRefNet matting** finds the subject. The first shader then rebuilds the **empty screen** behind it, frame by frame, from the screen around it: that's how an unevenly lit screen still keys. It's small (256 × 144) on purpose: only the lighting matters.""",
-                  ("FRAMES", "MATTING_MODEL", "SCREEN_INDEX"), green_guide),
-        body_step("Key, despill, comp", """The second shader compares every pixel with the clean screen: **the more of its colour is left, the more transparent**. That measures hair and motion blur instead of guessing them. BiRefNet's matte then does what a key can't: it fills the body (**solid inside**) and removes everything far away (**tracking marks, stands**). Last, the screen's colour is taken out of the edges.""",
-                  ("FRAMES", "CLEAN_SCREEN", "GUIDE", "NEW_BG", "KEY_BLACK", "KEY_WHITE", "GROW", "DESPILL", "SCREEN_INDEX", "FPS"), green_key),
-        green_result,
-    ]
-    return house_workflow(
-        rows, models_hood(green_loaders), steps,
-        """# Green screen · key hair cleanly
-
-A shot on a green or blue screen becomes a **matte**, a despilled **cut-out** and a **comp** over your background. For hair, a real key still beats the AI matting models we tried: it *measures* each strand. BiRefNet helps where keys fail: holes in the body and tracking marks.
-
-**No green screen?** Use **6-mattes/draw-and-track** (one subject, by name) or **6-mattes/bgreplace** (LTX Alpha Gen: the finest hair, minutes per clip).
-
-## Read it left to right
-1. **CONTROL PANEL**: VIDEO, SCREEN, BACKGROUND, the key.
-2. **① Frames → ② Clean screen → ③ Key → ④ Result** (`output/green-screen/`).""",
-        next_note="""## Next →
-
-- **Lens and film look** on the comp: **7-finish/lens-film-finish**.
-- **Add smoke, fire, dust**: **6-mattes/elements**.
-- **Match the light** of the new background: **2-edit/studio-light** for stills.
-
-In Nuke: the cut-out PNGs are **unpremultiplied** (Read → Premult → Merge). The matte sequence is 16-bit: shuffle its red channel into alpha.""",
-        built="""## How this was built
-
-ComfyUI has no keyer, so this is two small **GLSL Shader** nodes (core). Open them to read the code: it's commented.
-
-We compared mattes on a fast hair whip with an uneven screen and tracking marks (81 frames, 2K). BiRefNet V2 and BEN3 cut the hair hard-edged, BiRefNet matting lost the thinnest strands, AlphaAnything cut out parts of the subject. The key kept the most hair.""",
-        license_="MIT (BiRefNet matting).")
-
-
 def build():
-    return [(WORKFLOWS / "6-mattes/draw-and-track/Draw and track (SAM 3.1 + BiRefNet).json", draw_and_track()),
-            (WORKFLOWS / "6-mattes/green-screen/Green screen (key + BiRefNet).json", green_screen())]
+    return [(WORKFLOWS / "6-mattes/draw-and-track/Draw and track (SAM 3.1 + BiRefNet).json", draw_and_track())]
