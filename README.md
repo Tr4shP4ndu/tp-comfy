@@ -171,6 +171,7 @@ Changing a generated workflow in ComfyUI: **Workflow → Save As** under a new n
 | `7-finish/hdr-aces` | **HDR and ACES EXR**: SDR → HLG HDR → linear ACEScg 32-bit EXR (image or every frame) + 10-bit HDR video | core nodes |
 | `7-finish/hdr-video-ltx` | **HDR video (LTX-2.5 SDR → HDR)**: re-renders a clip in HDR, recovering clipped highlights; ACEScg EXR + 10-bit HLG | ~25 GB |
 | `8-face-body/face-track` | **Face track (MediaPipe)**: 478-point face mesh on every frame; face, skin and eyes+lips mask sequences | 5 MB |
+| `8-face-body/face-capture` | **Face capture (Q-Spider GNM)**: a clip of a face becomes a moving 3D head (Google's GNM) with mask, normals, parts, UV and depth passes, and 68 face curves | ~3.5 GB, on the first run |
 | `8-face-body/replace` | **Replace or animate a character (SCAIL-2)**: put a character from a picture into a clip, or make the picture perform the clip's motion; the helper sees both | ~27 GB |
 | `8-face-body/wounds` | **Wounds and bruises on video (Bernini-R)**: Ideogram 4.6 draws the wound on the first frame, Bernini-R copies it through the clip, kept inside the tracked face; the helper writes the edit | ~106 GB (Ideogram shared with 2-edit) |
 | `8-face-body/body-capture` | **Body and face capture (SAM 3D Body)**: animated GLB body with 72 face shapes, BVH mocap, check renders; MoGe 3 for the lens | ~7 GB |

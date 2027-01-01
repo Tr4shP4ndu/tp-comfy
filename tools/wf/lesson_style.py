@@ -505,7 +505,7 @@ def _reword(text, steps):
 
 # what you look at, draw on or load, and what writes a file: these stay in Look at it, its wiring gets a step of its own
 KEEP_OUT = ("Save", "Preview", "VHS_VideoCombine", "VHS_LoadVideo", "MaskPreview", "ImageAndMaskPreview", "SAM3_TrackPreview", "H3PreviewGaussianSplat", "ImageCompare",
-            "LoadImage", "LoadVideo", "LoadAudio", "CreateBoundingBoxes", "StudioLightRig", "MFM_MeshPicker", "WN_", "DepthPro2Save", "GridLockSaveAssets")
+            "LoadImage", "LoadVideo", "LoadAudio", "CreateBoundingBoxes", "StudioLightRig", "MFM_MeshPicker", "WN_", "DepthPro2Save", "GridLockSaveAssets", "GNMVideoPreview", "GNMExportSummary")
 NAMED = {"Prepare the subject": "What the model sees", "Read the picture": "The colours without the old light"}     # what a step's picture is
 FAR = ("Wide establishing", "Top-down", "Aerial", "Building", "Interior", "Landscape", "Cityscape", "Matte painting", "Concept environment")   # a shallow focus makes these look like models on a table
 LAZY = {"ComfySwitchNode": ("on_true", "on_false")}
@@ -593,7 +593,7 @@ def off_when_far(g, nodes, shot):
 
 
 def is_loader(n):
-    return n["type"] == "QwenImage21Cache" or "Load" in n["type"] and n["type"] not in ("LoadImage", "LoadImageMask", "LoadVideo", "LoadAudio", "VHS_LoadVideo")
+    return n["type"] == "QwenImage21Cache" or "Load" in n["type"] and n["type"] not in ("LoadImage", "LoadImageMask", "LoadVideo", "LoadAudio", "VHS_LoadVideo", "GNMPlateLoader")
 
 
 def sort_out(nodes):

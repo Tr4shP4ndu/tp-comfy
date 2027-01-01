@@ -1,0 +1,19 @@
+# Face capture: a clip of a face → an animated 3D head (Google's GNM, through Q-Spider GNM), render passes for compositing and
+# 68 face curves. ~3.5 GB of Google's models download on the first run into models/gnm.
+# Licences: Q-Spider GNM, Google GNM (code and models): Apache 2.0.
+
+nodes:
+  - https://github.com/kijai/ComfyUI-KJNodes
+  - https://github.com/JK-007-VFX-KID/ComfyUI-Q-Spider-GNM
+
+# Google's own package isn't on PyPI: this is its GitHub, at the version we tested. About 90 packages with TensorFlow and JAX.
+pip:
+  - google-gnm[predict] @ git+https://github.com/google/GNM@aa3c1150a8b0ab75304cd8784a840accb5a47f0c
+  - jax[cuda13]
+  - toolz
+
+models: {}
+
+# The sample files, copied into data/input
+inputs:
+  - assets/capture_hunter.mp4

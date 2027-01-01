@@ -1,0 +1,2884 @@
+{
+ "id": "146e0007-0c51-5391-ba28-48af8ffa0497",
+ "revision": 0,
+ "last_node_id": 96,
+ "last_link_id": 38,
+ "nodes": [
+  {
+   "id": 2,
+   "type": "LoadVideo",
+   "pos": [
+    1010,
+    28
+   ],
+   "size": [
+    568,
+    420
+   ],
+   "flags": {},
+   "order": 2,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      1
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LoadVideo",
+    "cnr_id": "comfy-core",
+    "tp_key": "VIDEO"
+   },
+   "widgets_values": [
+    "capture_hunter.mp4",
+    "image"
+   ],
+   "title": "Load Video",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 5,
+   "type": "PrimitiveFloat",
+   "pos": [
+    1990,
+    28
+   ],
+   "size": [
+    568,
+    90
+   ],
+   "flags": {},
+   "order": 5,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
+      13
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveFloat",
+    "cnr_id": "comfy-core",
+    "tp_key": "EXPRESSION"
+   },
+   "widgets_values": [
+    1.0
+   ],
+   "title": "Float - Expression",
+   "color": "#233",
+   "bgcolor": "#355"
+  },
+  {
+   "id": 8,
+   "type": "PrimitiveString",
+   "pos": [
+    2970,
+    28
+   ],
+   "size": [
+    568,
+    80
+   ],
+   "flags": {},
+   "order": 8,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      26
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveString",
+    "cnr_id": "comfy-core",
+    "tp_key": "SHOT_NAME"
+   },
+   "widgets_values": [
+    "sh010_face"
+   ],
+   "title": "Text - Shot Name",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 10,
+   "type": "PrimitiveBoolean",
+   "pos": [
+    2970,
+    198
+   ],
+   "size": [
+    568,
+    70
+   ],
+   "flags": {},
+   "order": 10,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": [
+      22
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveBoolean",
+    "cnr_id": "comfy-core",
+    "tp_key": "EXR"
+   },
+   "widgets_values": [
+    false
+   ],
+   "title": "Boolean - Exr",
+   "color": "#233",
+   "bgcolor": "#355"
+  },
+  {
+   "id": 12,
+   "type": "GNMModelLoader",
+   "pos": [
+    30,
+    28
+   ],
+   "size": [
+    568,
+    250
+   ],
+   "flags": {},
+   "order": 12,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "gnm_bundle",
+     "type": "GNM_BUNDLE",
+     "links": [
+      7
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GNMModelLoader",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "vit_large",
+    "vit_large",
+    "iterative",
+    "HTTP",
+    true,
+    "gpu",
+    "",
+    "",
+    ""
+   ],
+   "title": "Q-Spider GNM · 1. Load Models",
+   "color": "#323",
+   "bgcolor": "#535"
+  },
+  {
+   "id": 15,
+   "type": "GetVideoComponents",
+   "pos": [
+    4250,
+    28
+   ],
+   "size": [
+    568,
+    140
+   ],
+   "flags": {},
+   "order": 15,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "link": 2
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": [
+      3
+     ]
+    },
+    {
+     "name": "audio",
+     "type": "AUDIO",
+     "links": [
+      16
+     ]
+    },
+    {
+     "name": "fps",
+     "type": "FLOAT",
+     "links": [
+      5
+     ]
+    },
+    {
+     "name": "bit_depth",
+     "type": "COMBO",
+     "links": null
+    },
+    {
+     "name": "color_space",
+     "type": "COMBO",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetVideoComponents",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Get Video Components",
+   "color": "#322",
+   "bgcolor": "#533"
+  },
+  {
+   "id": 16,
+   "type": "VRAM_Debug",
+   "pos": [
+    4250,
+    258
+   ],
+   "size": [
+    568,
+    262
+   ],
+   "flags": {},
+   "order": 16,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "any_input",
+     "type": "*",
+     "link": null,
+     "shape": 7
+    },
+    {
+     "name": "image_pass",
+     "type": "IMAGE",
+     "link": 3,
+     "shape": 7
+    },
+    {
+     "name": "model_pass",
+     "type": "MODEL",
+     "link": null,
+     "shape": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "any_output",
+     "type": "*",
+     "links": null
+    },
+    {
+     "name": "image_pass",
+     "type": "IMAGE",
+     "links": [
+      4
+     ]
+    },
+    {
+     "name": "model_pass",
+     "type": "MODEL",
+     "links": null
+    },
+    {
+     "name": "freemem_before",
+     "type": "INT",
+     "links": null
+    },
+    {
+     "name": "freemem_after",
+     "type": "INT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VRAM_Debug",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    true,
+    true,
+    true
+   ],
+   "title": "VRAM Debug",
+   "color": "#322",
+   "bgcolor": "#533"
+  },
+  {
+   "id": 17,
+   "type": "GNMPlateLoader",
+   "pos": [
+    4250,
+    610
+   ],
+   "size": [
+    568,
+    280
+   ],
+   "flags": {},
+   "order": 17,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 4,
+     "shape": 7
+    },
+    {
+     "name": "sequence_fps",
+     "type": "FLOAT",
+     "widget": {
+      "name": "sequence_fps"
+     },
+     "link": 6
+    }
+   ],
+   "outputs": [
+    {
+     "name": "gnm_plate",
+     "type": "GNM_PLATE",
+     "links": [
+      9
+     ]
+    },
+    {
+     "name": "preview_frame",
+     "type": "IMAGE",
+     "links": null
+    },
+    {
+     "name": "plate_info",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GNMPlateLoader",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "",
+    "image_wire",
+    "srgb_passthrough",
+    0.0,
+    24.0,
+    1001,
+    0,
+    1
+   ],
+   "title": "Q-Spider GNM · 2. Load Plate / EXR",
+   "color": "#323",
+   "bgcolor": "#535"
+  },
+  {
+   "id": 27,
+   "type": "GNMSolveSequence",
+   "pos": [
+    5530,
+    28
+   ],
+   "size": [
+    568,
+    240
+   ],
+   "flags": {},
+   "order": 27,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "gnm_bundle",
+     "type": "GNM_BUNDLE",
+     "link": 8
+    },
+    {
+     "name": "gnm_plate",
+     "type": "GNM_PLATE",
+     "link": 10
+    }
+   ],
+   "outputs": [
+    {
+     "name": "gnm_sequence",
+     "type": "GNM_SEQUENCE",
+     "links": [
+      11
+     ]
+    },
+    {
+     "name": "gnm_bundle",
+     "type": "GNM_BUNDLE",
+     "links": [
+      12
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GNMSolveSequence",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    false,
+    0.35,
+    1024,
+    24,
+    "official_jax_fitter",
+    "balanced",
+    true
+   ],
+   "title": "Q-Spider GNM · 3. Solve Sequence",
+   "color": "#322",
+   "bgcolor": "#533"
+  },
+  {
+   "id": 28,
+   "type": "GNMAdjustFit",
+   "pos": [
+    5530,
+    358
+   ],
+   "size": [
+    568,
+    700
+   ],
+   "flags": {},
+   "order": 28,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "gnm_sequence",
+     "type": "GNM_SEQUENCE",
+     "link": 11
+    },
+    {
+     "name": "gnm_bundle",
+     "type": "GNM_BUNDLE",
+     "link": 12
+    },
+    {
+     "name": "expression_strength",
+     "type": "FLOAT",
+     "widget": {
+      "name": "expression_strength"
+     },
+     "link": 14
+    }
+   ],
+   "outputs": [
+    {
+     "name": "gnm_evaluated",
+     "type": "GNM_EVALUATED",
+     "links": [
+      24
+     ]
+    },
+    {
+     "name": "preview_fit_frame",
+     "type": "IMAGE",
+     "links": null
+    },
+    {
+     "name": "preview_all_frames",
+     "type": "IMAGE",
+     "links": [
+      15
+     ]
+    },
+    {
+     "name": "contact_sheet",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GNMAdjustFit",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    true,
+    "auto_centroid_2d",
+    true,
+    1.0,
+    0.25,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    true,
+    "fit_plus_landmarks",
+    0,
+    1,
+    true,
+    "off",
+    ""
+   ],
+   "title": "Q-Spider GNM · 4. Adjust Fit & Expression",
+   "color": "#322",
+   "bgcolor": "#533"
+  },
+  {
+   "id": 29,
+   "type": "CreateVideo",
+   "pos": [
+    6748,
+    28
+   ],
+   "size": [
+    568,
+    214
+   ],
+   "flags": {},
+   "order": 29,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 15
+    },
+    {
+     "name": "audio",
+     "type": "AUDIO",
+     "link": 17,
+     "shape": 7
+    },
+    {
+     "name": "fps",
+     "type": "FLOAT",
+     "widget": {
+      "name": "fps"
+     },
+     "link": 18
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      29
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CreateVideo",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    24.0
+   ],
+   "title": "Create Video",
+   "color": "#322",
+   "bgcolor": "#533"
+  },
+  {
+   "id": 36,
+   "type": "PrimitiveString",
+   "pos": [
+    8028,
+    28
+   ],
+   "size": [
+    568,
+    80
+   ],
+   "flags": {},
+   "order": 36,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      19
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveString",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "exr"
+   ],
+   "title": "Text - EXR on",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 37,
+   "type": "PrimitiveString",
+   "pos": [
+    8028,
+    198
+   ],
+   "size": [
+    568,
+    80
+   ],
+   "flags": {},
+   "order": 37,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      21
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PrimitiveString",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "none_mp4_only"
+   ],
+   "title": "Text - EXR off",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 38,
+   "type": "LazySwitchKJ",
+   "pos": [
+    8028,
+    368
+   ],
+   "size": [
+    568,
+    100
+   ],
+   "flags": {},
+   "order": 38,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "on_false",
+     "type": "*",
+     "link": 21
+    },
+    {
+     "name": "on_true",
+     "type": "*",
+     "link": 20
+    },
+    {
+     "name": "switch",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "switch"
+     },
+     "link": 23
+    }
+   ],
+   "outputs": [
+    {
+     "name": "*",
+     "type": "*",
+     "links": [
+      28
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LazySwitchKJ",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    false
+   ],
+   "title": "Lazy Switch KJ",
+   "color": "#322",
+   "bgcolor": "#533"
+  },
+  {
+   "id": 39,
+   "type": "GNMExportShot",
+   "pos": [
+    8028,
+    558
+   ],
+   "size": [
+    568,
+    770
+   ],
+   "flags": {},
+   "order": 39,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "gnm_evaluated",
+     "type": "GNM_EVALUATED",
+     "link": 25
+    },
+    {
+     "name": "shot_name",
+     "type": "STRING",
+     "widget": {
+      "name": "shot_name"
+     },
+     "link": 27
+    },
+    {
+     "name": "pass_sequence_format",
+     "type": "COMBO",
+     "widget": {
+      "name": "pass_sequence_format"
+     },
+     "link": 28
+    }
+   ],
+   "outputs": [
+    {
+     "name": "input_mp4",
+     "type": "STRING",
+     "links": null
+    },
+    {
+     "name": "landmarks_mp4",
+     "type": "STRING",
+     "links": null
+    },
+    {
+     "name": "wireframe_mp4",
+     "type": "STRING",
+     "links": [
+      31
+     ]
+    },
+    {
+     "name": "solid_blue_mp4",
+     "type": "STRING",
+     "links": null
+    },
+    {
+     "name": "normals_mp4",
+     "type": "STRING",
+     "links": [
+      33
+     ]
+    },
+    {
+     "name": "mask_mp4",
+     "type": "STRING",
+     "links": null
+    },
+    {
+     "name": "part_id_mp4",
+     "type": "STRING",
+     "links": [
+      35
+     ]
+    },
+    {
+     "name": "shot_folder",
+     "type": "STRING",
+     "links": null
+    },
+    {
+     "name": "summary",
+     "type": "STRING",
+     "links": [
+      37
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GNMExportShot",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "",
+    "sh010_face",
+    "none_mp4_only",
+    "overlay",
+    4,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    false,
+    true,
+    true,
+    true,
+    "input_full_res",
+    true,
+    true,
+    "v001_001"
+   ],
+   "title": "Q-Spider GNM · 5. Export Shot Folders",
+   "color": "#322",
+   "bgcolor": "#533"
+  },
+  {
+   "id": 50,
+   "type": "SaveVideo",
+   "pos": [
+    9308,
+    28
+   ],
+   "size": [
+    1468,
+    958
+   ],
+   "flags": {},
+   "order": 50,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "link": 30
+    }
+   ],
+   "outputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveVideo",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "face-capture/check",
+    "auto",
+    "auto"
+   ],
+   "title": "Save Video",
+   "color": "#223",
+   "bgcolor": "#335"
+  },
+  {
+   "id": 51,
+   "type": "GNMVideoPreview",
+   "pos": [
+    11136,
+    28
+   ],
+   "size": [
+    568,
+    420
+   ],
+   "flags": {},
+   "order": 51,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "video_path",
+     "type": "STRING",
+     "link": 32
+    }
+   ],
+   "outputs": [],
+   "properties": {
+    "Node name for S&R": "GNMVideoPreview",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Q-Spider GNM · Video Preview - The mesh over the clip",
+   "color": "#322",
+   "bgcolor": "#533"
+  },
+  {
+   "id": 52,
+   "type": "GNMVideoPreview",
+   "pos": [
+    12064,
+    28
+   ],
+   "size": [
+    568,
+    420
+   ],
+   "flags": {},
+   "order": 52,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "video_path",
+     "type": "STRING",
+     "link": 34
+    }
+   ],
+   "outputs": [],
+   "properties": {
+    "Node name for S&R": "GNMVideoPreview",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Q-Spider GNM · Video Preview - Normals",
+   "color": "#322",
+   "bgcolor": "#533"
+  },
+  {
+   "id": 53,
+   "type": "GNMVideoPreview",
+   "pos": [
+    12992,
+    28
+   ],
+   "size": [
+    568,
+    420
+   ],
+   "flags": {},
+   "order": 53,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "video_path",
+     "type": "STRING",
+     "link": 36
+    }
+   ],
+   "outputs": [],
+   "properties": {
+    "Node name for S&R": "GNMVideoPreview",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Q-Spider GNM · Video Preview - The parts of the face",
+   "color": "#322",
+   "bgcolor": "#533"
+  },
+  {
+   "id": 54,
+   "type": "GNMExportSummary",
+   "pos": [
+    13920,
+    28
+   ],
+   "size": [
+    568,
+    300
+   ],
+   "flags": {},
+   "order": 54,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "summary",
+     "type": "STRING",
+     "link": 38
+    }
+   ],
+   "outputs": [
+    {
+     "name": "summary",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GNMExportSummary",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [],
+   "title": "Q-Spider GNM · Export Summary",
+   "color": "#322",
+   "bgcolor": "#533"
+  },
+  {
+   "id": 57,
+   "type": "MarkdownNote",
+   "pos": [
+    -698,
+    -60
+   ],
+   "size": [
+    665,
+    1470
+   ],
+   "flags": {},
+   "order": 57,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "# Face capture · a clip becomes a moving 3D head\n\nFits Google's **GNM** head to an actor's face, frame by frame: no markers, no depth camera. You get:\n\n- a **check video**: the head over your clip;\n- **passes** for compositing: mask (the head and shoulders, without the hair), normals, parts of the face, UV, depth;\n- **68 face curves** (jaw, lips, brows, lids) to drive a character;\n- the **moving 3D head** for Blender, Maya or Houdini.\n\n## Read it left to right\n1. **Load the models**: nothing to change.\n2. **Control**: everything you change. Your video, The performance, The files.\n3. **Frames** → **Capture the face** → **Passes, curves and the 3D head**: the work, in the order it runs. What each step made is previewed in it.\n4. **Look at it**: the result, saved in `output/face-capture/`.\n\n4 to 6 minutes for 5 s (RTX 3090). Run the same clip again and the fit is remembered, so it's quicker. The first run also downloads Google's models (~3.5 GB).\n\n**License:** Apache 2.0 (Q-Spider GNM, Google GNM).\n\n---\n**Your own version:** this file is rebuilt by `make build`, so use **Workflow → Save As** (e.g. into `my/`) before changing it.\n\n## How this was built\n\nThe nodes are **Q-Spider GNM**, around Google's GNM head and fitter."
+   ],
+   "title": "START HERE",
+   "color": "#222",
+   "bgcolor": "#000"
+  },
+  {
+   "id": 58,
+   "type": "SetNode",
+   "pos": [
+    1628,
+    56
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 58,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "link": 1
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "Video-Video"
+   },
+   "widgets_values": [
+    "Video-Video"
+   ],
+   "title": "Set_Video-Video",
+   "color": "#322",
+   "bgcolor": "#533"
+  },
+  {
+   "id": 59,
+   "type": "GetNode",
+   "pos": [
+    3950,
+    56
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 59,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      2
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "Video-Video"
+   ],
+   "title": "Get_Video-Video",
+   "color": "#322",
+   "bgcolor": "#533"
+  },
+  {
+   "id": 60,
+   "type": "SetNode",
+   "pos": [
+    4868,
+    56
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 60,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "link": 5
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "Fps"
+   },
+   "widgets_values": [
+    "Fps"
+   ],
+   "title": "Set_Fps",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 61,
+   "type": "GetNode",
+   "pos": [
+    3950,
+    638
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 61,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
+      6
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "Fps"
+   ],
+   "title": "Get_Fps",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 62,
+   "type": "SetNode",
+   "pos": [
+    648,
+    56
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 62,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "GNM_BUNDLE",
+     "type": "GNM_BUNDLE",
+     "link": 7
+    }
+   ],
+   "outputs": [
+    {
+     "name": "GNM_BUNDLE",
+     "type": "GNM_BUNDLE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "Gnm_Bundle-Head Model"
+   },
+   "widgets_values": [
+    "Gnm_Bundle-Head Model"
+   ],
+   "title": "Set_Gnm_Bundle-Head Model",
+   "color": "#322",
+   "bgcolor": "#533"
+  },
+  {
+   "id": 63,
+   "type": "GetNode",
+   "pos": [
+    5230,
+    56
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 63,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "GNM_BUNDLE",
+     "type": "GNM_BUNDLE",
+     "links": [
+      8
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "Gnm_Bundle-Head Model"
+   ],
+   "title": "Get_Gnm_Bundle-Head Model",
+   "color": "#322",
+   "bgcolor": "#533"
+  },
+  {
+   "id": 64,
+   "type": "SetNode",
+   "pos": [
+    4868,
+    638
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 64,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "GNM_PLATE",
+     "type": "GNM_PLATE",
+     "link": 9
+    }
+   ],
+   "outputs": [
+    {
+     "name": "GNM_PLATE",
+     "type": "GNM_PLATE",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "Gnm_Plate-Plate"
+   },
+   "widgets_values": [
+    "Gnm_Plate-Plate"
+   ],
+   "title": "Set_Gnm_Plate-Plate",
+   "color": "#322",
+   "bgcolor": "#533"
+  },
+  {
+   "id": 65,
+   "type": "GetNode",
+   "pos": [
+    5230,
+    102
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 65,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "GNM_PLATE",
+     "type": "GNM_PLATE",
+     "links": [
+      10
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "Gnm_Plate-Plate"
+   ],
+   "title": "Get_Gnm_Plate-Plate",
+   "color": "#322",
+   "bgcolor": "#533"
+  },
+  {
+   "id": 66,
+   "type": "SetNode",
+   "pos": [
+    2608,
+    56
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 66,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "link": 13
+    }
+   ],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "Expression"
+   },
+   "widgets_values": [
+    "Expression"
+   ],
+   "title": "Set_Expression",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 67,
+   "type": "GetNode",
+   "pos": [
+    5230,
+    386
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 67,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
+      14
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "Expression"
+   ],
+   "title": "Get_Expression",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 68,
+   "type": "SetNode",
+   "pos": [
+    4868,
+    102
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 68,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "AUDIO",
+     "type": "AUDIO",
+     "link": 16
+    }
+   ],
+   "outputs": [
+    {
+     "name": "AUDIO",
+     "type": "AUDIO",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "Audio-Audio"
+   },
+   "widgets_values": [
+    "Audio-Audio"
+   ],
+   "title": "Set_Audio-Audio",
+   "color": "#322",
+   "bgcolor": "#533"
+  },
+  {
+   "id": 69,
+   "type": "GetNode",
+   "pos": [
+    6448,
+    56
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 69,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "AUDIO",
+     "type": "AUDIO",
+     "links": [
+      17
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "Audio-Audio"
+   ],
+   "title": "Get_Audio-Audio",
+   "color": "#322",
+   "bgcolor": "#533"
+  },
+  {
+   "id": 70,
+   "type": "GetNode",
+   "pos": [
+    6448,
+    102
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 70,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FLOAT",
+     "type": "FLOAT",
+     "links": [
+      18
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "Fps"
+   ],
+   "title": "Get_Fps",
+   "color": "#1b4669",
+   "bgcolor": "#29699c"
+  },
+  {
+   "id": 71,
+   "type": "SetNode",
+   "pos": [
+    8646,
+    56
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 71,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "link": 19
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "TEXT-EXR on"
+   },
+   "widgets_values": [
+    "TEXT-EXR on"
+   ],
+   "title": "Set_TEXT-EXR on",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 72,
+   "type": "GetNode",
+   "pos": [
+    7728,
+    396
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 72,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      20
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "TEXT-EXR on"
+   ],
+   "title": "Get_TEXT-EXR on",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 73,
+   "type": "SetNode",
+   "pos": [
+    3588,
+    226
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 73,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "link": 22
+    }
+   ],
+   "outputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "Exr"
+   },
+   "widgets_values": [
+    "Exr"
+   ],
+   "title": "Set_Exr",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 74,
+   "type": "GetNode",
+   "pos": [
+    7728,
+    442
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 74,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "BOOLEAN",
+     "type": "BOOLEAN",
+     "links": [
+      23
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "Exr"
+   ],
+   "title": "Get_Exr",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 75,
+   "type": "SetNode",
+   "pos": [
+    6148,
+    386
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 75,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "GNM_EVALUATED",
+     "type": "GNM_EVALUATED",
+     "link": 24
+    }
+   ],
+   "outputs": [
+    {
+     "name": "GNM_EVALUATED",
+     "type": "GNM_EVALUATED",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "Gnm_Evaluated-Head"
+   },
+   "widgets_values": [
+    "Gnm_Evaluated-Head"
+   ],
+   "title": "Set_Gnm_Evaluated-Head",
+   "color": "#322",
+   "bgcolor": "#533"
+  },
+  {
+   "id": 76,
+   "type": "GetNode",
+   "pos": [
+    7728,
+    586
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 76,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "GNM_EVALUATED",
+     "type": "GNM_EVALUATED",
+     "links": [
+      25
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "Gnm_Evaluated-Head"
+   ],
+   "title": "Get_Gnm_Evaluated-Head",
+   "color": "#322",
+   "bgcolor": "#533"
+  },
+  {
+   "id": 77,
+   "type": "SetNode",
+   "pos": [
+    3588,
+    56
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 77,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "link": 26
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "TEXT-Shot Name"
+   },
+   "widgets_values": [
+    "TEXT-Shot Name"
+   ],
+   "title": "Set_TEXT-Shot Name",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 78,
+   "type": "GetNode",
+   "pos": [
+    7728,
+    632
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 78,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      27
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "TEXT-Shot Name"
+   ],
+   "title": "Get_TEXT-Shot Name",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 79,
+   "type": "SetNode",
+   "pos": [
+    7366,
+    56
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 79,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "link": 29
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "Video-Check Video"
+   },
+   "widgets_values": [
+    "Video-Check Video"
+   ],
+   "title": "Set_Video-Check Video",
+   "color": "#322",
+   "bgcolor": "#533"
+  },
+  {
+   "id": 80,
+   "type": "GetNode",
+   "pos": [
+    9008,
+    56
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 80,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      30
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "Video-Check Video"
+   ],
+   "title": "Get_Video-Check Video",
+   "color": "#322",
+   "bgcolor": "#533"
+  },
+  {
+   "id": 81,
+   "type": "SetNode",
+   "pos": [
+    8646,
+    586
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 81,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "link": 31
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "TEXT-Wire File"
+   },
+   "widgets_values": [
+    "TEXT-Wire File"
+   ],
+   "title": "Set_TEXT-Wire File",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 82,
+   "type": "GetNode",
+   "pos": [
+    10836,
+    56
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 82,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      32
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "TEXT-Wire File"
+   ],
+   "title": "Get_TEXT-Wire File",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 83,
+   "type": "SetNode",
+   "pos": [
+    8646,
+    632
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 83,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "link": 33
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "TEXT-Normals File"
+   },
+   "widgets_values": [
+    "TEXT-Normals File"
+   ],
+   "title": "Set_TEXT-Normals File",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 84,
+   "type": "GetNode",
+   "pos": [
+    11764,
+    56
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 84,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      34
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "TEXT-Normals File"
+   ],
+   "title": "Get_TEXT-Normals File",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 85,
+   "type": "SetNode",
+   "pos": [
+    8646,
+    678
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 85,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "link": 35
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "TEXT-Parts File"
+   },
+   "widgets_values": [
+    "TEXT-Parts File"
+   ],
+   "title": "Set_TEXT-Parts File",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 86,
+   "type": "GetNode",
+   "pos": [
+    12692,
+    56
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 86,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      36
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "TEXT-Parts File"
+   ],
+   "title": "Get_TEXT-Parts File",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 87,
+   "type": "SetNode",
+   "pos": [
+    8646,
+    724
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 87,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "link": 37
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "TEXT-Summary"
+   },
+   "widgets_values": [
+    "TEXT-Summary"
+   ],
+   "title": "Set_TEXT-Summary",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 88,
+   "type": "GetNode",
+   "pos": [
+    13620,
+    56
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 88,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      38
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "TEXT-Summary"
+   ],
+   "title": "Get_TEXT-Summary",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 89,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    -667
+   ],
+   "size": [
+    918,
+    560
+   ],
+   "flags": {},
+   "order": 89,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Q-Spider GNM · 1. Load Models**: Loads Google's face models: one finds the face, one guesses the 3D head. *Change:* *landmark_preset*: vit_large is the exact one, edge_xxs the quick one. *Here:* landmark preset vit_large · accelerator gpu."
+   ],
+   "title": "What these do",
+   "color": "#222",
+   "bgcolor": "#000"
+  },
+  {
+   "id": 90,
+   "type": "MarkdownNote",
+   "pos": [
+    980,
+    -667
+   ],
+   "size": [
+    918,
+    560
+   ],
+   "flags": {},
+   "order": 90,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "### Your video\n**VIDEO**: one face, sharp and large in the frame; 3–10 s. Big expressions are fine: an open mouth, a frown, a raised brow. The example is the **Dragon Hunter's** battle cry."
+   ],
+   "title": "What these do",
+   "color": "#222",
+   "bgcolor": "#000"
+  },
+  {
+   "id": 91,
+   "type": "MarkdownNote",
+   "pos": [
+    1960,
+    -667
+   ],
+   "size": [
+    918,
+    560
+   ],
+   "flags": {},
+   "order": 91,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "### The performance\n**EXPRESSION**: **1** = as the actor did it, **1.5** = stronger, **0** = a still face that only turns.\n\nThere is no smoothing to set: all frames are fitted together, so the head doesn't jitter."
+   ],
+   "title": "What these do",
+   "color": "#222",
+   "bgcolor": "#000"
+  },
+  {
+   "id": 92,
+   "type": "MarkdownNote",
+   "pos": [
+    2940,
+    -667
+   ],
+   "size": [
+    918,
+    560
+   ],
+   "flags": {},
+   "order": 92,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "### The files\n**SHOT NAME**: the folder in `output/gnm_studio/`. The same name again **overwrites** it.\n\n**EXR**: every pass also as an EXR sequence, for Nuke. The UV and depth passes are only exact as EXR. They are **large**: 9 GB for 5 s at 1280 × 736."
+   ],
+   "title": "What these do",
+   "color": "#222",
+   "bgcolor": "#000"
+  },
+  {
+   "id": 93,
+   "type": "MarkdownNote",
+   "pos": [
+    3920,
+    -667
+   ],
+   "size": [
+    1218,
+    560
+   ],
+   "flags": {},
+   "order": 93,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "The video becomes frames, numbered from **1001** like a VFX plate. Other models leave the graphics card first: Google's need the room.\n\nIn the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Get Video Components**: Splits a video into frames, sound and frame rate.\n- **VRAM Debug**: Frees GPU memory before a heavy step, so the next model has the whole 24 GB.\n- **Q-Spider GNM · 2. Load Plate / EXR**: Takes the frames in, with their rate and first frame number. It can also read an EXR sequence from a folder. *Change:* *input_mode*: image_wire = the frames on the wire, exr_sequence = the folder in *input_path*. *Here:* input path  · input mode image_wire · exr colorspace srgb_passthrough · start frame 1001."
+   ],
+   "title": "What these do",
+   "color": "#222",
+   "bgcolor": "#000"
+  },
+  {
+   "id": 94,
+   "type": "MarkdownNote",
+   "pos": [
+    5200,
+    -667
+   ],
+   "size": [
+    2436,
+    560
+   ],
+   "flags": {},
+   "order": 94,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "Google's landmark model finds the face, a second model guesses the head, and a fitter then matches **one 3D head** (GNM) to all frames together, so it doesn't jump. **Adjust Fit** shows it on your clip: play it in the node. Its *temporal_smooth* and *fit_mode* do nothing with this fitter.\n\nIn the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Q-Spider GNM · 3. Solve Sequence**: Fits one 3D head to all the frames together. *Change:* *jax_quality* only changes the short first stage of the fit. *Here:* jax quality balanced · output resolution 1024 · auto crop off.\n- **Q-Spider GNM · 4. Adjust Fit & Expression**: Strength of the capture, with a player that shows the head on your clip. *Change:* *expression_strength*: 1 as acted. *temporal_smooth* does nothing with Google's fitter. *preview_mode*: what it draws. *Here:* preview mode fit_plus_landmarks · jaw bias 0.\n- **Create Video**: Puts frames (and sound) together into a video at a frame rate. *Change:* *fps*."
+   ],
+   "title": "What these do",
+   "color": "#222",
+   "bgcolor": "#000"
+  },
+  {
+   "id": 95,
+   "type": "MarkdownNote",
+   "pos": [
+    7698,
+    -667
+   ],
+   "size": [
+    1218,
+    560
+   ],
+   "flags": {},
+   "order": 95,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "Draws the head as passes (mask, normals, parts, UV, depth) and writes **68 face curves** (OpenXR names, CSV and JSON) and the moving **3D head** (OBJ + PC2, with a script that loads it in Blender).\n\nIn the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Lazy Switch KJ**: Controls flow of execution based on a boolean switch.\n- **Q-Spider GNM · 5. Export Shot Folders**: Writes the passes, the face curves and the 3D head into the shot's folder. *Change:* *pass_sequence_format*: EXR for Nuke, or only videos. *export_obj_sequence*: the 3D head. *Here:* export obj sequence on · mask feather px 4.\n- *Wiring* (Text ×2): routes your choices to the nodes that use them. Nothing to change here; Lesson 02 shows how switches work."
+   ],
+   "title": "What these do",
+   "color": "#222",
+   "bgcolor": "#000"
+  },
+  {
+   "id": 96,
+   "type": "MarkdownNote",
+   "pos": [
+    8978,
+    -667
+   ],
+   "size": [
+    5540,
+    560
+   ],
+   "flags": {},
+   "order": 96,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "Your picture.\n\n**Saved by itself** in `output/face-capture/`, every Run.\n\nIn the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Save Video**: Saves the video to the output folder. *Change:* *format* / *codec*. *Here:* filename prefix face-capture/check.\n- **Q-Spider GNM · Video Preview** ×3: Plays one of the exported videos.\n- **Q-Spider GNM · Export Summary**: Lists what was written, and where."
+   ],
+   "title": "What these do",
+   "color": "#222",
+   "bgcolor": "#000"
+  }
+ ],
+ "links": [
+  [
+   1,
+   2,
+   0,
+   58,
+   0,
+   "VIDEO"
+  ],
+  [
+   2,
+   59,
+   0,
+   15,
+   0,
+   "VIDEO"
+  ],
+  [
+   3,
+   15,
+   0,
+   16,
+   1,
+   "IMAGE"
+  ],
+  [
+   4,
+   16,
+   1,
+   17,
+   0,
+   "IMAGE"
+  ],
+  [
+   5,
+   15,
+   2,
+   60,
+   0,
+   "FLOAT"
+  ],
+  [
+   6,
+   61,
+   0,
+   17,
+   1,
+   "FLOAT"
+  ],
+  [
+   7,
+   12,
+   0,
+   62,
+   0,
+   "GNM_BUNDLE"
+  ],
+  [
+   8,
+   63,
+   0,
+   27,
+   0,
+   "GNM_BUNDLE"
+  ],
+  [
+   9,
+   17,
+   0,
+   64,
+   0,
+   "GNM_PLATE"
+  ],
+  [
+   10,
+   65,
+   0,
+   27,
+   1,
+   "GNM_PLATE"
+  ],
+  [
+   11,
+   27,
+   0,
+   28,
+   0,
+   "GNM_SEQUENCE"
+  ],
+  [
+   12,
+   27,
+   1,
+   28,
+   1,
+   "GNM_BUNDLE"
+  ],
+  [
+   13,
+   5,
+   0,
+   66,
+   0,
+   "FLOAT"
+  ],
+  [
+   14,
+   67,
+   0,
+   28,
+   2,
+   "FLOAT"
+  ],
+  [
+   15,
+   28,
+   2,
+   29,
+   0,
+   "IMAGE"
+  ],
+  [
+   16,
+   15,
+   1,
+   68,
+   0,
+   "AUDIO"
+  ],
+  [
+   17,
+   69,
+   0,
+   29,
+   1,
+   "AUDIO"
+  ],
+  [
+   18,
+   70,
+   0,
+   29,
+   2,
+   "FLOAT"
+  ],
+  [
+   19,
+   36,
+   0,
+   71,
+   0,
+   "STRING"
+  ],
+  [
+   20,
+   72,
+   0,
+   38,
+   1,
+   "STRING"
+  ],
+  [
+   21,
+   37,
+   0,
+   38,
+   0,
+   "STRING"
+  ],
+  [
+   22,
+   10,
+   0,
+   73,
+   0,
+   "BOOLEAN"
+  ],
+  [
+   23,
+   74,
+   0,
+   38,
+   2,
+   "BOOLEAN"
+  ],
+  [
+   24,
+   28,
+   0,
+   75,
+   0,
+   "GNM_EVALUATED"
+  ],
+  [
+   25,
+   76,
+   0,
+   39,
+   0,
+   "GNM_EVALUATED"
+  ],
+  [
+   26,
+   8,
+   0,
+   77,
+   0,
+   "STRING"
+  ],
+  [
+   27,
+   78,
+   0,
+   39,
+   1,
+   "STRING"
+  ],
+  [
+   28,
+   38,
+   0,
+   39,
+   2,
+   "*"
+  ],
+  [
+   29,
+   29,
+   0,
+   79,
+   0,
+   "VIDEO"
+  ],
+  [
+   30,
+   80,
+   0,
+   50,
+   0,
+   "VIDEO"
+  ],
+  [
+   31,
+   39,
+   2,
+   81,
+   0,
+   "STRING"
+  ],
+  [
+   32,
+   82,
+   0,
+   51,
+   0,
+   "STRING"
+  ],
+  [
+   33,
+   39,
+   4,
+   83,
+   0,
+   "STRING"
+  ],
+  [
+   34,
+   84,
+   0,
+   52,
+   0,
+   "STRING"
+  ],
+  [
+   35,
+   39,
+   6,
+   85,
+   0,
+   "STRING"
+  ],
+  [
+   36,
+   86,
+   0,
+   53,
+   0,
+   "STRING"
+  ],
+  [
+   37,
+   39,
+   8,
+   87,
+   0,
+   "STRING"
+  ],
+  [
+   38,
+   88,
+   0,
+   54,
+   0,
+   "STRING"
+  ]
+ ],
+ "groups": [
+  {
+   "id": 1,
+   "title": "Load the models",
+   "bounding": [
+    0,
+    -90,
+    918,
+    1500
+   ],
+   "color": "#535",
+   "font_size": 24,
+   "flags": {}
+  },
+  {
+   "id": 2,
+   "title": "Control · Your video",
+   "bounding": [
+    980,
+    -90,
+    918,
+    1500
+   ],
+   "color": "#444",
+   "font_size": 24,
+   "flags": {}
+  },
+  {
+   "id": 3,
+   "title": "Control · The performance",
+   "bounding": [
+    1960,
+    -90,
+    918,
+    1500
+   ],
+   "color": "#444",
+   "font_size": 24,
+   "flags": {}
+  },
+  {
+   "id": 4,
+   "title": "Control · The files",
+   "bounding": [
+    2940,
+    -90,
+    918,
+    1500
+   ],
+   "color": "#444",
+   "font_size": 24,
+   "flags": {}
+  },
+  {
+   "id": 5,
+   "title": "Frames",
+   "bounding": [
+    3920,
+    -90,
+    1218,
+    1500
+   ],
+   "color": "#88A",
+   "font_size": 24,
+   "flags": {}
+  },
+  {
+   "id": 6,
+   "title": "Capture the face",
+   "bounding": [
+    5200,
+    -90,
+    2436,
+    1500
+   ],
+   "color": "#88A",
+   "font_size": 24,
+   "flags": {}
+  },
+  {
+   "id": 7,
+   "title": "Passes, curves and the 3D head",
+   "bounding": [
+    7698,
+    -90,
+    1218,
+    1500
+   ],
+   "color": "#88A",
+   "font_size": 24,
+   "flags": {}
+  },
+  {
+   "id": 8,
+   "title": "Look at it",
+   "bounding": [
+    8978,
+    -90,
+    5540,
+    1500
+   ],
+   "color": "#b58b2a",
+   "font_size": 24,
+   "flags": {}
+  }
+ ],
+ "config": {},
+ "extra": {
+  "ds": {
+   "scale": 0.55,
+   "offset": [
+    700,
+    120
+   ]
+  }
+ },
+ "version": 0.4
+}

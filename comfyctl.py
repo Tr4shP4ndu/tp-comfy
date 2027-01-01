@@ -20,6 +20,7 @@ Settings come from the environment (make loads .env): DATA_DIR, PORT, COMFY_URL,
 
 import argparse
 import configparser
+import ctypes.util
 import json
 import os
 import shlex
@@ -351,6 +352,14 @@ def cmd_run(args):
     os.environ.setdefault("OPENCV_IO_ENABLE_OPENEXR", "1")
     if Path("/opt/cuda/bin/nvcc").exists():  # Arch and Manjaro keep the CUDA compiler here (11-3d/image-to-splat builds its trainer with it)
         os.environ.setdefault("CUDA_HOME", "/opt/cuda")
+    if (DATA / "custom_nodes" / "ComfyUI-Q-Spider-GNM").exists():  # 8-face-body/face-capture
+        # ComfyUI's shader nodes load ANGLE, which hides the Vulkan driver from Google's face models: without the real one
+        # loaded first they run on one CPU core, 20 s a frame instead of 0.1
+        vulkan = ctypes.util.find_library("vulkan")
+        if vulkan and "vulkan" not in os.environ.get("LD_PRELOAD", ""):
+            os.environ["LD_PRELOAD"] = " ".join(filter(None, (vulkan, os.environ.get("LD_PRELOAD"))))
+        os.environ.setdefault("XLA_PYTHON_CLIENT_PREALLOCATE", "false")  # JAX otherwise takes 75% of the GPU's memory
+        os.environ.setdefault("GNM_CACHE_DIR", str(DATA / "models" / "gnm"))
     say(f"Starting ComfyUI: http://localhost:{PORT} here, http://{lan_ip()}:{PORT} from other computers")
     os.chdir(COMFY)
     os.execv(cmd[0], cmd)

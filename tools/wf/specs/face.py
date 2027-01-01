@@ -1,5 +1,5 @@
 """8-face-body: face tracking (MediaPipe), character replacement / motion transfer (SCAIL-2), wounds and bruises on video (Bernini-R), body and face capture (SAM 3D Body)."""
-from blocks import body_step, combo, helper_row, helper_text, house_workflow, models_hood, prompt_step, shot_hood
+from blocks import body_step, combo, defaults, helper_row, helper_text, house_workflow, models_hood, prompt_step, shot_hood
 from wf import G_RESULT, WORKFLOWS, hf
 
 CX = 430
@@ -1108,8 +1108,123 @@ New here: the **prompt helper** (sees the first frame, keeps your words exactly)
         license_="LTX-2.x Community License (LTX-2.5, Dub-It IC-LoRA): free commercial use under $10M yearly revenue. Apache 2.0 (MediaPipe).")
 
 
+# ============================================================================
+# FACE CAPTURE (Q-Spider GNM)
+# ============================================================================
+
+def fc_loaders(g, x, y):
+    m = g.node("GNMModelLoader", (x, y), (440, 250), defaults("GNMModelLoader", landmark_preset="vit_large"), what="loads Google's face models and the GNM head")
+    return [m, g.set_("HEAD_MODEL", m, 0, (x + 470, y + 10))]
+
+
+def fc_frames_body(g, x, y, gets):
+    comps = g.node("GetVideoComponents", (x, y), (380, 140), [], what="frames, sound, fps")
+    free = g.node("VRAM_Debug", (x, y + 180), (380, 200), [("empty_cache", True), ("gc_collect", True), ("unload_all_models", True)],
+                  what="frees the GPU for Google's models")
+    plate = g.node("GNMPlateLoader", (x + 420, y), (400, 280), defaults("GNMPlateLoader", input_mode="image_wire", exr_colorspace="srgb_passthrough"),
+                   what="the frames, numbered from 1001")
+    g.link(gets["VIDEO"], 0, comps, "video")
+    g.link(comps, 0, free, "image_pass")
+    g.link(free, 1, plate, "images")
+    g.link(comps, 2, plate, "sequence_fps", "FLOAT")
+    return [comps, free, plate, g.set_("AUDIO", comps, 1, (x, y + 420)), g.set_("FPS", comps, 2, (x + 200, y + 420)), g.set_("PLATE", plate, 0, (x + 420, y + 420))]
+
+
+def fc_capture_body(g, x, y, gets):
+    solve = g.node("GNMSolveSequence", (x, y), (400, 260), defaults("GNMSolveSequence", output_resolution=1024), what="fits the 3D head to every frame")
+    fit = g.node("GNMAdjustFit", (x + 440, y), (440, 700), defaults("GNMAdjustFit"), what="how strong, and a look at the fit")
+    check = g.node("CreateVideo", (x, y + 300), (400, 100), [("fps", 24.0)], what="check video")
+    g.link(gets["HEAD_MODEL"], 0, solve, "gnm_bundle")
+    g.link(gets["PLATE"], 0, solve, "gnm_plate")
+    g.link(solve, 0, fit, "gnm_sequence")
+    g.link(solve, 1, fit, "gnm_bundle")
+    g.link(gets["EXPRESSION"], 0, fit, "expression_strength", "FLOAT")
+    g.link(fit, 2, check, "images")
+    g.link(gets["AUDIO"], 0, check, "audio")
+    g.link(gets["FPS"], 0, check, "fps", "FLOAT")
+    return [solve, fit, check, g.set_("HEAD", fit, 0, (x, y + 440)), g.set_("CHECK_VIDEO", check, 0, (x + 200, y + 440))]
+
+
+def fc_files_body(g, x, y, gets):
+    exr = g.node("PrimitiveString", (x, y), (360, 70), [("value", "exr")], what="EXR on: every pass as EXR")
+    mp4 = g.node("PrimitiveString", (x, y + 110), (360, 70), [("value", "none_mp4_only")], what="EXR off: only the videos")
+    # KJNodes' switch: its output fits any setting. ComfyUI drops a wire from its own switch to a dropdown
+    kind = g.node("LazySwitchKJ", (x, y + 220), (360, 100), [("switch", False)], what="EXR? sequences : videos only")
+    out = g.node("GNMExportShot", (x + 400, y), (420, 560), defaults("GNMExportShot", pass_sequence_format="none_mp4_only", export_obj_sequence=True),
+                 what="writes the passes, the curves and the 3D head")
+    g.link(exr, 0, kind, "on_true")
+    g.link(mp4, 0, kind, "on_false")
+    g.link(gets["EXR"], 0, kind, "switch", "BOOLEAN")
+    g.link(gets["HEAD"], 0, out, "gnm_evaluated")
+    g.link(gets["SHOT_NAME"], 0, out, "shot_name", "STRING")
+    g.link(kind, 0, out, "pass_sequence_format", "COMBO")
+    return [exr, mp4, kind, out] + [g.set_(n, out, i, (x, y + 360 + k * 50)) for k, (n, i) in enumerate((("WIRE_FILE", 2), ("NORMALS_FILE", 4), ("PARTS_FILE", 6), ("SUMMARY", 8)))]
+
+
+def fc_result(g, x, y, num):
+    gets = [g.get(n, (x, i * 50)) for i, n in enumerate(("CHECK_VIDEO", "WIRE_FILE", "NORMALS_FILE", "PARTS_FILE", "SUMMARY"))]
+    sv = g.node("SaveVideo", (x + 270, 0), (840, 520), [("filename_prefix", "face-capture/check"), ("format", "auto"), ("format.codec", "auto")],
+                what="CHECK: the 3D head over the clip (saved)")
+    seen = [g.node("GNMVideoPreview", (x + 1150 + i % 2 * 660, i // 2 * 440), (620, 400), [], what=w)
+            for i, w in enumerate(("the mesh over the clip", "normals, for relighting", "the parts of the face, for mattes"))]
+    txt = g.node("GNMExportSummary", (x + 270, 560), (840, 300), [], what="where the files are")
+    g.link(gets[0], 0, sv, "video")
+    for a, n in zip(gets[1:4], seen):
+        g.link(a, 0, n, "video_path")
+    g.link(gets[4], 0, txt, "summary")
+    members = gets + [sv, *seen, txt]
+    g.group(f"{num} Result (output/gnm_studio/)", members, G_RESULT)
+    return members
+
+
+def face_capture():
+    rows = [("Your video", """**VIDEO**: one face, sharp and large in the frame; 3–10 s. Big expressions are fine: an open mouth, a frown, a raised brow. The example is the **Dragon Hunter's** battle cry.""", 480,
+             [("VIDEO", "LoadVideo", 420, [("file", "capture_hunter.mp4"), ("upload", "image")], "a clip with a face", None)]),
+            ("The performance", """**EXPRESSION**: **1** = as the actor did it, **1.5** = stronger, **0** = a still face that only turns.
+
+There is no smoothing to set: all frames are fitted together, so the head doesn't jitter.""", 360,
+             [("EXPRESSION", "PrimitiveFloat", 90, [("value", 1.0)], "0 still … 1.5 strong", None)]),
+            ("The files", """**SHOT NAME**: the folder in `output/gnm_studio/`. The same name again **overwrites** it.
+
+**EXR**: every pass also as an EXR sequence, for Nuke. The UV and depth passes are only exact as EXR. They are **large**: 9 GB for 5 s at 1280 × 736.""", 360,
+             [("SHOT_NAME", "PrimitiveString", 70, [("value", "sh010_face")], "the folder's name", None),
+              ("EXR", "PrimitiveBoolean", 90, [("value", False)], "EXR sequences too?", None)])]
+    return house_workflow(
+        rows, models_hood(fc_loaders),
+        [body_step("Frames", "The video becomes frames, numbered from **1001** like a VFX plate. Other models leave the graphics card first: Google's need the room.",
+                   ("VIDEO",), fc_frames_body),
+         body_step("Capture the face (GNM)", """Google's landmark model finds the face, a second model guesses the head, and a fitter then matches **one 3D head** (GNM) to all frames together, so it doesn't jump. **Adjust Fit** shows it on your clip: play it in the node. Its *temporal_smooth* and *fit_mode* do nothing with this fitter.""",
+                   ("PLATE", "HEAD_MODEL", "EXPRESSION", "AUDIO", "FPS"), fc_capture_body),
+         body_step("Passes, curves and the 3D head", """Draws the head as passes (mask, normals, parts, UV, depth) and writes **68 face curves** (OpenXR names, CSV and JSON) and the moving **3D head** (OBJ + PC2, with a script that loads it in Blender).""",
+                   ("HEAD", "SHOT_NAME", "EXR"), fc_files_body),
+         fc_result],
+        """# Face capture · a clip becomes a moving 3D head
+
+Fits Google's **GNM** head to an actor's face, frame by frame: no markers, no depth camera. You get:
+
+- a **check video**: the head over your clip;
+- **passes** for compositing: mask (the head and shoulders, without the hair), normals, parts of the face, UV, depth;
+- **68 face curves** (jaw, lips, brows, lids) to drive a character;
+- the **moving 3D head** for Blender, Maya or Houdini.
+
+## Read it left to right
+1. **CONTROL PANEL**: VIDEO, the performance, the files.
+2. **① Frames → ② Capture → ③ Passes, curves and the 3D head → ④ Result** (`output/gnm_studio/`).
+
+4 to 6 minutes for 5 s (RTX 3090). Run the same clip again and the fit is remembered, so it's quicker. The first run also downloads Google's models (~3.5 GB).""",
+        next_note="""## Next →
+
+- **Only masks, in seconds**: **8-face-body/face-track**.
+- **The whole body**: **8-face-body/body-capture**.""",
+        built="""## How this was built
+
+The nodes are **Q-Spider GNM**, around Google's GNM head and fitter.""",
+        license_="Apache 2.0 (Q-Spider GNM, Google GNM).")
+
+
 def build():
     return [(WORKFLOWS / "8-face-body/face-track/Face track (MediaPipe).json", face_track()),
+            (WORKFLOWS / "8-face-body/face-capture/Face capture (Q-Spider GNM).json", face_capture()),
             (WORKFLOWS / "8-face-body/replace/Replace or animate a character (SCAIL-2).json", replace_character()),
             (WORKFLOWS / "8-face-body/wounds/Wounds and bruises on video (Bernini-R).json", wounds()),
             (WORKFLOWS / "8-face-body/body-capture/Body and face capture (SAM 3D Body).json", body_capture()),
