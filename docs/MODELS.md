@@ -1,6 +1,6 @@
 # Which image model for which picture
 
-`1-create/models/` has one workflow per image model, all with **the same controls** (SAMPLE or My prompt, PROMPT HELPER, SHOT / LENS / LOOK, size, seed, UPSCALE, FINISH), so the only thing that changes is the model. Run the same prompt through two of them and compare.
+`1-create/cinematic` has all seven image models in one workflow: the **MODEL** dropdown switches between them and everything else stays the same (prompt, SHOT / LENS / LIGHT / LOOK, size, seed, UPSCALE, FINISH). Set SEED to *fixed*, change only MODEL, and compare.
 
 ## At a glance
 
@@ -32,4 +32,4 @@ Every model workflow shares the same **SHOT**, **LENS** and **LOOK** pickers and
 
 ## The samples
 
-Each workflow has nine ready-made cinematic prompts (SAMPLE), written in that model's own prompt style: three people, three animals, three places, invented rather than tied to a real city. To add your own, see the **SAMPLES** note in the bottom row.
+Each workflow has nine ready-made cinematic prompts (SAMPLE), written in that model's own prompt style: three people, three animals, three places, invented rather than tied to a real city. To add your own, edit the **PROMPT LIBRARY** (in **Instructions and Libraries**).

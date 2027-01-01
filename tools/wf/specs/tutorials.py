@@ -626,7 +626,7 @@ Then the depth is the wrong way round. *Depth Pro 2* paints **near = bright**; *
 The ER nodes take their settings as **JSON** text: `{"vignette": 0.35, "halation": 0.2}`. Change a number, Run: only that node and the ones after it re-run.
 
 ## In the library
-**1-create** workflows have this as a **FINISH PANEL** with presets (Anamorphic 35mm, Spherical, Vintage, 16mm, Product, Anime glow); **7-finish/lens-film-finish** puts it on **your own image or clip**.
+**1-create** workflows have this as **Control · Lens and Film Look**, with presets (Anamorphic 35mm, Spherical, Vintage, 16mm, Product, Anime glow); **7-finish/lens-film-finish** puts it on **your own image or clip**.
 
 **First time?** `make install W=0-tutorials` adds the two node packs (Realistic Bokeh, ER VFX Nodepack, both MIT). Depth Pro 2 downloads its weights on the first run.""", h=1500)
     prompt = prompt_node(g, (0, 0), "A lone figure in a hooded parka stands on the deck of an abandoned icebreaker at blue hour, close to the camera. Far behind, "
@@ -752,7 +752,7 @@ Laying fire over the whole picture never looks real. Four things make it belong:
 **Scale has to match.** Shrink a huge blaze into a drum and it looks like a toy: small, busy flames. Ask for a *campfire filmed close up*: a few large tongues.
 
 ## In the library
-**6-mattes/elements**: more elements, moving ones, and the comp for clips. **2-edit/add-fx**: the fire drawn straight into the picture.""", h=1800)
+**6-mattes/elements**: more elements, moving ones, and the comp for clips. **2-edit/edit**: the fire drawn straight into the picture.""", h=1800)
     plate_p = prompt_node(g, (0, 0), "A rusty open-topped oil drum stands alone in the snow in front of an abandoned snow tractor, on a vast frozen plain long after sunset, "
                                      "almost night. The drum is close to the camera and slightly left of centre, nothing is burning. Dark jagged mountains behind under a "
                                      "heavy black-blue sky, low fog drifting across the snow. Deep cold teal shadows, very dim moonlight, soft volumetric haze. Eye-level "

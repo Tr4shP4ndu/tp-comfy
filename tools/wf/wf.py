@@ -36,6 +36,7 @@ class Graph:
         self.nodes, self.links, self.groups, self.api = [], [], [], {}
         self.next_id = 1
         self.named = {}  # Set name -> (source node, slot, type)
+        self.set_names = {}  # (node id, slot) -> Set name, once flatten() has made plain wires of them
 
     def node(self, type_, pos, size, widgets=(), title=None, style=None, models=None, sockets=None, collapsed=False, mode=0,
              what=None, key=None):
@@ -136,10 +137,8 @@ class Graph:
         if str(dst["id"]) not in self.api:  # muted or frontend-only target
             return
         if src["type"] == "GetNode":
-            real, rslot, _ = self.named[src["widgets_values"][0]]
-            self.api[str(dst["id"])]["inputs"][name] = [str(real["id"]), rslot]
-        else:
-            self.api[str(dst["id"])]["inputs"][name] = [str(src["id"]), slot]
+            src, slot, _ = self.named[src["widgets_values"][0]]
+        self.api[str(dst["id"])]["inputs"][name] = [str(src["id"]), slot]
 
     def set_(self, name, src, slot, pos):
         """A named Set node (collapsed) fed by src output `slot`."""
@@ -163,6 +162,61 @@ class Graph:
         n["properties"] = dict(KJ, **{"Node name for S&R": "GetNode"})
         n["outputs"] = [{"name": t, "type": t, "links": []}]
         return n
+
+    # --- changing what is already wired
+
+    def _rebuild(self, links):
+        """Replaces every link: [(source node, slot, target node, input name, type)]."""
+        for n in self.nodes:
+            for i in n["inputs"]:
+                i["link"] = None
+            for o in n["outputs"]:
+                o["links"] = []
+        self.links.clear()
+        for src, slot, dst, name, t in links:
+            self._ui_link(src, slot, dst, next(i for i, s in enumerate(dst["inputs"]) if s["name"] == name), t)
+
+    def wires(self):
+        """The links as [(source node, slot, target node, input name, type)]."""
+        by_id = {n["id"]: n for n in self.nodes}
+        assert all(l[1] in by_id and l[3] in by_id for l in self.links), [l for l in self.links if l[1] not in by_id or l[3] not in by_id]
+        return [(by_id[o], s, by_id[d], by_id[d]["inputs"][i]["name"], t) for _, o, s, d, i, t in self.links]
+
+    def flatten(self):
+        """Set and Get nodes become plain wires (a Get may name something whose Set is already gone). Returns {(node id, slot): Set name}."""
+        names = {(src["id"], slot): name for name, (src, slot, _) in self.named.items()}
+        links = []
+        for src, slot, dst, name, t in self.wires():
+            if dst["type"] == "SetNode":
+                continue
+            if src["type"] == "GetNode":
+                src, slot, _ = self.named[src["widgets_values"][0]]
+            links.append((src, slot, dst, name, t))
+        self.nodes[:] = [n for n in self.nodes if n["type"] not in ("SetNode", "GetNode")]
+        self._rebuild(links)
+        self.set_names.update(names)
+        return self.set_names
+
+    def rewire(self, src, slot, dst, name):
+        """dst's input `name` now comes from src instead."""
+        self._rebuild([l for l in self.wires() if not (l[2] is dst and l[3] == name)] + [(src, slot, dst, name, src["outputs"][slot]["type"])])
+        self.api[str(dst["id"])]["inputs"][name] = [str(src["id"]), slot]
+
+    def prune(self, nodes, outputs):
+        """Of `nodes`, removes those that none of `outputs` needs (a loader only the old helper used). Returns what's left."""
+        need, todo = set(), [n["id"] for n in outputs]
+        wires = self.wires()
+        while todo:
+            i = todo.pop()
+            if i not in need:
+                need.add(i)
+                todo += [l[0]["id"] for l in wires if l[2]["id"] == i]
+        gone = {n["id"] for n in nodes if n["id"] not in need and n["type"] != "MarkdownNote"}
+        self.nodes[:] = [n for n in self.nodes if n["id"] not in gone]
+        self._rebuild([l for l in wires if l[0]["id"] not in gone and l[2]["id"] not in gone])
+        for i in gone:
+            self.api.pop(str(i), None)
+        return [n for n in nodes if n["id"] not in gone]
 
     def group(self, title, members, color, pad=30):
         def bottom(n):
@@ -247,7 +301,7 @@ def validate(w: dict, strict: bool = True) -> list[str]:
             problems.append(f"wire crosses groups: {nodes[o].get('title', nodes[o]['type'])} -> {nodes[t].get('title', nodes[t]['type'])}")
     for n in w["nodes"]:
         for i in n["inputs"]:
-            if i.get("link") is None and i.get("shape") != 7 and not i["name"].startswith("values."):
+            if i.get("link") is None and i.get("shape") != 7 and "widget" not in i and not i["name"].startswith("values."):
                 problems.append(f"{n['type']} #{n['id']}: input {i['name']} not connected")
     set_names = [n["widgets_values"][0] for n in w["nodes"] if n["type"] == "SetNode"]
     sets = set(set_names)

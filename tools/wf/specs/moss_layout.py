@@ -1,6 +1,7 @@
 """1-create/moss-layout: draw where everything goes (boxes on a canvas), MOSS-Image SFT paints it there."""
 from blocks import body_step, house_workflow, models_hood
 from specs.models import T2I_NAMES, moss_loaders, simple_body
+from lesson_style import house
 from wf import G_RESULT, USER, WORKFLOWS
 
 SUMMARY = ("Cinematic movie poster for an adventure film: a weathered woman explorer in an ochre trench coat stands on a dune with a brass compass in her hand, "
@@ -96,4 +97,4 @@ ComfyUI's template **MOSS-Image: Text to Image with bounding boxes**, unpacked. 
 
 
 def build():
-    return [(WORKFLOWS / "1-create/moss-layout/Layout (MOSS-Image bf16).json", layout())]
+    return [(WORKFLOWS / "1-create/moss-layout/Layout (MOSS-Image bf16).json", house(layout(), "moss-layout/layout"))]

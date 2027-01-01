@@ -1,7 +1,7 @@
 {
  "id": "c686c21f-ee26-5d65-bce4-1a731a157157",
  "revision": 0,
- "last_node_id": 73,
+ "last_node_id": 77,
  "last_link_id": 46,
  "nodes": [
   {
@@ -22,7 +22,7 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "# Lesson 7 · Lens and film finish\n\n**Goal:** see why a generated image looks *digital* and a film frame doesn't, and add what a real camera adds, one step at a time, previewing each:\n\n1. **Depth**: how far away everything is (*Depth Pro 2*, Apple).\n2. **Defocus**: blur by distance, like a real lens at an **F STOP**, with **oval anamorphic bokeh** (*Realistic Bokeh*). The character stays sharp to the edge, the deck near them stays almost sharp, and the blur grows with distance.\n3. **Lens**: barrel distortion, colour fringes, vignette, **halation** (the red glow film gets around bright lights) (*ER Lens Effects*).\n4. **Glow**: light blooming out of the highlights, stretched sideways like anamorphic glass (*ER Glow*).\n5. **Grain** and the **2.39 : 1 crop** (*ER Regrain*, *Image Crop*).\n\n## If the edge of the character looks smeared\nThen the depth is the wrong way round. *Depth Pro 2* paints **near = bright**; *Realistic Bokeh* expects **near = dark**, so **depth_invert** must be **on**. Off, it believes the harbour is in front of the character and blurs it *over* the jacket. Every depth tool picks its own direction: check this first.\n\n## F STOP\n**1.4** very soft, **2.0** a cinema close-up, **2.8** you can still read the place, **5.6** almost all sharp. Too much blur is what makes it look fake: start at 2.8.\n\n## Settings as text\nThe ER nodes take their settings as **JSON** text: `{\"vignette\": 0.35, \"halation\": 0.2}`. Change a number, Run: only that node and the ones after it re-run.\n\n## In the library\n**1-create** workflows have this as a **FINISH PANEL** with presets (Anamorphic 35mm, Spherical, Vintage, 16mm, Product, Anime glow); **7-finish/lens-film-finish** puts it on **your own image or clip**.\n\n**First time?** `make install W=0-tutorials` adds the two node packs (Realistic Bokeh, ER VFX Nodepack, both MIT). Depth Pro 2 downloads its weights on the first run."
+    "# Lesson 7 · Lens and film finish\n\n**Goal:** see why a generated image looks *digital* and a film frame doesn't, and add what a real camera adds, one step at a time, previewing each:\n\n1. **Depth**: how far away everything is (*Depth Pro 2*, Apple).\n2. **Defocus**: blur by distance, like a real lens at an **F STOP**, with **oval anamorphic bokeh** (*Realistic Bokeh*). The character stays sharp to the edge, the deck near them stays almost sharp, and the blur grows with distance.\n3. **Lens**: barrel distortion, colour fringes, vignette, **halation** (the red glow film gets around bright lights) (*ER Lens Effects*).\n4. **Glow**: light blooming out of the highlights, stretched sideways like anamorphic glass (*ER Glow*).\n5. **Grain** and the **2.39 : 1 crop** (*ER Regrain*, *Image Crop*).\n\n## If the edge of the character looks smeared\nThen the depth is the wrong way round. *Depth Pro 2* paints **near = bright**; *Realistic Bokeh* expects **near = dark**, so **depth_invert** must be **on**. Off, it believes the harbour is in front of the character and blurs it *over* the jacket. Every depth tool picks its own direction: check this first.\n\n## F STOP\n**1.4** very soft, **2.0** a cinema close-up, **2.8** you can still read the place, **5.6** almost all sharp. Too much blur is what makes it look fake: start at 2.8.\n\n## Settings as text\nThe ER nodes take their settings as **JSON** text: `{\"vignette\": 0.35, \"halation\": 0.2}`. Change a number, Run: only that node and the ones after it re-run.\n\n## In the library\n**1-create** workflows have this as **Control · Lens and Film Look**, with presets (Anamorphic 35mm, Spherical, Vintage, 16mm, Product, Anime glow); **7-finish/lens-film-finish** puts it on **your own image or clip**.\n\n**First time?** `make install W=0-tutorials` adds the two node packs (Realistic Bokeh, ER VFX Nodepack, both MIT). Depth Pro 2 downloads its weights on the first run."
    ],
    "title": "START HERE",
    "color": "#222",
@@ -291,7 +291,7 @@
      "name": "model",
      "type": "DEPTHPRO2_MODEL",
      "links": [
-      16
+      17
      ]
     }
    ],
@@ -527,8 +527,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      15,
-      18
+      15
      ]
     }
    ],
@@ -559,7 +558,7 @@
     {
      "name": "images",
      "type": "IMAGE",
-     "link": 15
+     "link": 16
     }
    ],
    "outputs": [
@@ -596,7 +595,7 @@
     {
      "name": "model",
      "type": "DEPTHPRO2_MODEL",
-     "link": 17
+     "link": 18
     },
     {
      "name": "image",
@@ -609,8 +608,7 @@
      "name": "depth_image",
      "type": "IMAGE",
      "links": [
-      24,
-      26
+      24
      ]
     },
     {
@@ -705,7 +703,7 @@
     {
      "name": "images",
      "type": "IMAGE",
-     "link": 24
+     "link": 25
     }
    ],
    "outputs": [
@@ -742,7 +740,7 @@
     {
      "name": "image",
      "type": "IMAGE",
-     "link": 25
+     "link": 26
     },
     {
      "name": "depth_map",
@@ -769,8 +767,7 @@
      "name": "image",
      "type": "IMAGE",
      "links": [
-      32,
-      33
+      32
      ]
     },
     {
@@ -848,7 +845,7 @@
     {
      "name": "images",
      "type": "IMAGE",
-     "link": 32
+     "link": 33
     }
    ],
    "outputs": [
@@ -934,8 +931,7 @@
      "name": "images",
      "type": "IMAGE",
      "links": [
-      36,
-      37
+      36
      ]
     },
     {
@@ -978,7 +974,7 @@
     {
      "name": "images",
      "type": "IMAGE",
-     "link": 36
+     "link": 37
     }
    ],
    "outputs": [
@@ -1808,8 +1804,8 @@
    "id": 41,
    "type": "SetNode",
    "pos": [
-    1566,
-    56
+    4126,
+    1185
    ],
    "size": [
     210,
@@ -1822,88 +1818,9 @@
    "mode": 0,
    "inputs": [
     {
-     "name": "DEPTHPRO2_MODEL",
-     "type": "DEPTHPRO2_MODEL",
-     "link": 16
-    }
-   ],
-   "outputs": [
-    {
-     "name": "DEPTHPRO2_MODEL",
-     "type": "DEPTHPRO2_MODEL",
-     "links": null
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "SetNode",
-    "aux_id": "kijai/ComfyUI-KJNodes",
-    "previousName": "MODEL-DepthPro2"
-   },
-   "widgets_values": [
-    "MODEL-DepthPro2"
-   ],
-   "title": "Set_MODEL-DepthPro2",
-   "color": "#322",
-   "bgcolor": "#533"
-  },
-  {
-   "id": 42,
-   "type": "GetNode",
-   "pos": [
-    4488,
-    56
-   ],
-   "size": [
-    210,
-    34
-   ],
-   "flags": {
-    "collapsed": true
-   },
-   "order": 42,
-   "mode": 0,
-   "inputs": [],
-   "outputs": [
-    {
-     "name": "DEPTHPRO2_MODEL",
-     "type": "DEPTHPRO2_MODEL",
-     "links": [
-      17
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "GetNode",
-    "aux_id": "kijai/ComfyUI-KJNodes"
-   },
-   "widgets_values": [
-    "MODEL-DepthPro2"
-   ],
-   "title": "Get_MODEL-DepthPro2",
-   "color": "#322",
-   "bgcolor": "#533"
-  },
-  {
-   "id": 43,
-   "type": "SetNode",
-   "pos": [
-    4126,
-    1185
-   ],
-   "size": [
-    210,
-    34
-   ],
-   "flags": {
-    "collapsed": true
-   },
-   "order": 43,
-   "mode": 0,
-   "inputs": [
-    {
      "name": "IMAGE",
      "type": "IMAGE",
-     "link": 18
+     "link": 15
     }
    ],
    "outputs": [
@@ -1926,7 +1843,123 @@
    "bgcolor": "#3f5159"
   },
   {
+   "id": 42,
+   "type": "GetNode",
+   "pos": [
+    3208,
+    1458
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 42,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      16
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "IMG-Out"
+   ],
+   "title": "Get_IMG-Out",
+   "color": "#2a363b",
+   "bgcolor": "#3f5159"
+  },
+  {
+   "id": 43,
+   "type": "SetNode",
+   "pos": [
+    1566,
+    56
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 43,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "DEPTHPRO2_MODEL",
+     "type": "DEPTHPRO2_MODEL",
+     "link": 17
+    }
+   ],
+   "outputs": [
+    {
+     "name": "DEPTHPRO2_MODEL",
+     "type": "DEPTHPRO2_MODEL",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes",
+    "previousName": "MODEL-DepthPro2"
+   },
+   "widgets_values": [
+    "MODEL-DepthPro2"
+   ],
+   "title": "Set_MODEL-DepthPro2",
+   "color": "#322",
+   "bgcolor": "#533"
+  },
+  {
    "id": 44,
+   "type": "GetNode",
+   "pos": [
+    4488,
+    56
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 44,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "DEPTHPRO2_MODEL",
+     "type": "DEPTHPRO2_MODEL",
+     "links": [
+      18
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "MODEL-DepthPro2"
+   ],
+   "title": "Get_MODEL-DepthPro2",
+   "color": "#322",
+   "bgcolor": "#533"
+  },
+  {
+   "id": 45,
    "type": "GetNode",
    "pos": [
     4488,
@@ -1939,7 +1972,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 44,
+   "order": 45,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -1963,7 +1996,7 @@
    "bgcolor": "#3f5159"
   },
   {
-   "id": 45,
+   "id": 46,
    "type": "SetNode",
    "pos": [
     1566,
@@ -1976,7 +2009,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 45,
+   "order": 46,
    "mode": 0,
    "inputs": [
     {
@@ -2005,7 +2038,7 @@
    "bgcolor": "#533"
   },
   {
-   "id": 46,
+   "id": 47,
    "type": "GetNode",
    "pos": [
     4488,
@@ -2018,7 +2051,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 46,
+   "order": 47,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -2042,48 +2075,11 @@
    "bgcolor": "#533"
   },
   {
-   "id": 47,
+   "id": 48,
    "type": "GetNode",
    "pos": [
     4488,
     562
-   ],
-   "size": [
-    210,
-    34
-   ],
-   "flags": {
-    "collapsed": true
-   },
-   "order": 47,
-   "mode": 0,
-   "inputs": [],
-   "outputs": [
-    {
-     "name": "IMAGE",
-     "type": "IMAGE",
-     "links": [
-      23
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "GetNode",
-    "aux_id": "kijai/ComfyUI-KJNodes"
-   },
-   "widgets_values": [
-    "IMG-Out"
-   ],
-   "title": "Get_IMG-Out",
-   "color": "#2a363b",
-   "bgcolor": "#3f5159"
-  },
-  {
-   "id": 48,
-   "type": "GetNode",
-   "pos": [
-    5768,
-    56
    ],
    "size": [
     210,
@@ -2100,7 +2096,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      25
+      23
      ]
     }
    ],
@@ -2135,7 +2131,7 @@
     {
      "name": "IMAGE",
      "type": "IMAGE",
-     "link": 26
+     "link": 24
     }
    ],
    "outputs": [
@@ -2161,6 +2157,80 @@
    "id": 50,
    "type": "GetNode",
    "pos": [
+    4488,
+    868
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 50,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      25
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "IMG-Depth"
+   ],
+   "title": "Get_IMG-Depth",
+   "color": "#2a363b",
+   "bgcolor": "#3f5159"
+  },
+  {
+   "id": 51,
+   "type": "GetNode",
+   "pos": [
+    5768,
+    56
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 51,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      26
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "IMG-Out"
+   ],
+   "title": "Get_IMG-Out",
+   "color": "#2a363b",
+   "bgcolor": "#3f5159"
+  },
+  {
+   "id": 52,
+   "type": "GetNode",
+   "pos": [
     5768,
     102
    ],
@@ -2171,7 +2241,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 50,
+   "order": 52,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -2195,7 +2265,7 @@
    "bgcolor": "#3f5159"
   },
   {
-   "id": 51,
+   "id": 53,
    "type": "SetNode",
    "pos": [
     5406,
@@ -2208,7 +2278,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 51,
+   "order": 53,
    "mode": 0,
    "inputs": [
     {
@@ -2237,7 +2307,7 @@
    "bgcolor": "#355"
   },
   {
-   "id": 52,
+   "id": 54,
    "type": "GetNode",
    "pos": [
     5768,
@@ -2250,7 +2320,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 52,
+   "order": 54,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -2274,7 +2344,7 @@
    "bgcolor": "#355"
   },
   {
-   "id": 53,
+   "id": 55,
    "type": "SetNode",
    "pos": [
     2846,
@@ -2287,7 +2357,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 53,
+   "order": 55,
    "mode": 0,
    "inputs": [
     {
@@ -2316,7 +2386,7 @@
    "bgcolor": "#29699c"
   },
   {
-   "id": 54,
+   "id": 56,
    "type": "GetNode",
    "pos": [
     5768,
@@ -2329,7 +2399,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 54,
+   "order": 56,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -2353,7 +2423,7 @@
    "bgcolor": "#29699c"
   },
   {
-   "id": 55,
+   "id": 57,
    "type": "SetNode",
    "pos": [
     6686,
@@ -2366,13 +2436,13 @@
    "flags": {
     "collapsed": true
    },
-   "order": 55,
+   "order": 57,
    "mode": 0,
    "inputs": [
     {
      "name": "IMAGE",
      "type": "IMAGE",
-     "link": 33
+     "link": 32
     }
    ],
    "outputs": [
@@ -2395,7 +2465,44 @@
    "bgcolor": "#3f5159"
   },
   {
-   "id": 56,
+   "id": 58,
+   "type": "GetNode",
+   "pos": [
+    5768,
+    1458
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 58,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      33
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "IMG-Defocused"
+   ],
+   "title": "Get_IMG-Defocused",
+   "color": "#2a363b",
+   "bgcolor": "#3f5159"
+  },
+  {
+   "id": 59,
    "type": "GetNode",
    "pos": [
     7048,
@@ -2408,7 +2515,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 56,
+   "order": 59,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -2432,7 +2539,7 @@
    "bgcolor": "#3f5159"
   },
   {
-   "id": 57,
+   "id": 60,
    "type": "SetNode",
    "pos": [
     7966,
@@ -2445,13 +2552,13 @@
    "flags": {
     "collapsed": true
    },
-   "order": 57,
+   "order": 60,
    "mode": 0,
    "inputs": [
     {
      "name": "IMAGE",
      "type": "IMAGE",
-     "link": 37
+     "link": 36
     }
    ],
    "outputs": [
@@ -2474,7 +2581,44 @@
    "bgcolor": "#3f5159"
   },
   {
-   "id": 58,
+   "id": 61,
+   "type": "GetNode",
+   "pos": [
+    7048,
+    1176
+   ],
+   "size": [
+    210,
+    34
+   ],
+   "flags": {
+    "collapsed": true
+   },
+   "order": 61,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      37
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetNode",
+    "aux_id": "kijai/ComfyUI-KJNodes"
+   },
+   "widgets_values": [
+    "IMG-Glow"
+   ],
+   "title": "Get_IMG-Glow",
+   "color": "#2a363b",
+   "bgcolor": "#3f5159"
+  },
+  {
+   "id": 62,
    "type": "GetNode",
    "pos": [
     8328,
@@ -2487,7 +2631,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 58,
+   "order": 62,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -2511,7 +2655,7 @@
    "bgcolor": "#3f5159"
   },
   {
-   "id": 59,
+   "id": 63,
    "type": "SetNode",
    "pos": [
     9246,
@@ -2524,7 +2668,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 59,
+   "order": 63,
    "mode": 0,
    "inputs": [
     {
@@ -2553,7 +2697,7 @@
    "bgcolor": "#3f5159"
   },
   {
-   "id": 60,
+   "id": 64,
    "type": "GetNode",
    "pos": [
     9608,
@@ -2566,7 +2710,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 60,
+   "order": 64,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -2590,7 +2734,7 @@
    "bgcolor": "#3f5159"
   },
   {
-   "id": 61,
+   "id": 65,
    "type": "GetNode",
    "pos": [
     9608,
@@ -2603,7 +2747,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 61,
+   "order": 65,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -2627,7 +2771,7 @@
    "bgcolor": "#3f5159"
   },
   {
-   "id": 62,
+   "id": 66,
    "type": "GetNode",
    "pos": [
     9608,
@@ -2640,7 +2784,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 62,
+   "order": 66,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -2664,7 +2808,7 @@
    "bgcolor": "#3f5159"
   },
   {
-   "id": 63,
+   "id": 67,
    "type": "SetNode",
    "pos": [
     10858,
@@ -2677,7 +2821,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 63,
+   "order": 67,
    "mode": 0,
    "inputs": [
     {
@@ -2706,7 +2850,7 @@
    "bgcolor": "#3f5159"
   },
   {
-   "id": 64,
+   "id": 68,
    "type": "GetNode",
    "pos": [
     11220,
@@ -2719,7 +2863,7 @@
    "flags": {
     "collapsed": true
    },
-   "order": 64,
+   "order": 68,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -2743,7 +2887,7 @@
    "bgcolor": "#3f5159"
   },
   {
-   "id": 65,
+   "id": 69,
    "type": "MarkdownNote",
    "pos": [
     0,
@@ -2754,7 +2898,7 @@
     360
    ],
    "flags": {},
-   "order": 65,
+   "order": 69,
    "mode": 0,
    "inputs": [],
    "outputs": [],
@@ -2767,106 +2911,10 @@
    "bgcolor": "#000"
   },
   {
-   "id": 66,
-   "type": "MarkdownNote",
-   "pos": [
-    1898,
-    -467
-   ],
-   "size": [
-    1218,
-    360
-   ],
-   "flags": {},
-   "order": 66,
-   "mode": 0,
-   "inputs": [],
-   "outputs": [],
-   "properties": {},
-   "widgets_values": [
-    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **CLIP Text Encode (Prompt)**: Turns a prompt into conditioning: the numbers that steer the drawing. *Change:* The text, when it isn't fed from the control panel.\n- *Wiring* (Int, Float): routes your choices to the nodes that use them. Nothing to change here; Lesson 02 shows how switches work."
-   ],
-   "title": "What these do",
-   "color": "#222",
-   "bgcolor": "#000"
-  },
-  {
-   "id": 67,
-   "type": "MarkdownNote",
-   "pos": [
-    3178,
-    -467
-   ],
-   "size": [
-    1218,
-    360
-   ],
-   "flags": {},
-   "order": 67,
-   "mode": 0,
-   "inputs": [],
-   "outputs": [],
-   "properties": {},
-   "widgets_values": [
-    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Conditioning Zero Out**: An empty, neutral prompt. Distilled models run at CFG 1 and don't need a real negative.\n- **Empty Flux 2 Latent**: The blank canvas for FLUX-family models (FLUX 3, Krea 2, MOSS, Ideogram), at the chosen size. *Change:* Size: more pixels = more detail and time; the models are trained around 1–4 megapixels. *Here:* width 1536 · height 768.\n- **KSampler**: Draws: starts from noise and removes it in *steps*, steered by the prompt. The heart of every image model. *Change:* *steps*: more = finer detail, slower (distilled models are tuned for few). *cfg*: how strictly to follow the prompt (distilled models want 1). *seed*: another variation. *denoise* below 1 keeps part of an input image. *Here:* steps 20 · cfg 2 · sampler name er_sde · scheduler simple · denoise 1.\n- **VAE Decode**: Turns the finished latent back into pixels.\n- **Preview Image**: Shows the picture without saving it."
-   ],
-   "title": "What these do",
-   "color": "#222",
-   "bgcolor": "#000"
-  },
-  {
-   "id": 68,
-   "type": "MarkdownNote",
-   "pos": [
-    4458,
-    -467
-   ],
-   "size": [
-    1218,
-    360
-   ],
-   "flags": {},
-   "order": 68,
-   "mode": 0,
-   "inputs": [],
-   "outputs": [],
-   "properties": {},
-   "widgets_values": [
-    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **DepthPro2 Estimate Depth**: Measures depth (metres per pixel) and the camera's focal length.\n- **Remove Background**: Makes a matte of the main subject (white) against the rest (black). *Change:* *resolution*: higher = finer edges, slower.\n- **Preview Image**: Shows the picture without saving it.\n- **VRAM Debug**: Frees GPU memory before a heavy step, so the next model has the whole 24 GB."
-   ],
-   "title": "What these do",
-   "color": "#222",
-   "bgcolor": "#000"
-  },
-  {
-   "id": 69,
-   "type": "MarkdownNote",
-   "pos": [
-    5738,
-    -467
-   ],
-   "size": [
-    1218,
-    360
-   ],
-   "flags": {},
-   "order": 69,
-   "mode": 0,
-   "inputs": [],
-   "outputs": [],
-   "properties": {},
-   "widgets_values": [
-    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Realistic Bokeh / Depth of Field (advanced)**: Lens blur driven by depth: things in front of and behind the focus plane blur like a real lens, with round or oval (anamorphic) bokeh. *Change:* *f_stop*: lower = shallower focus, bigger bokeh. The focus point comes from the control panel.\n- **Preview Image**: Shows the picture without saving it."
-   ],
-   "title": "What these do",
-   "color": "#222",
-   "bgcolor": "#000"
-  },
-  {
    "id": 70,
    "type": "MarkdownNote",
    "pos": [
-    7018,
+    1898,
     -467
    ],
    "size": [
@@ -2880,7 +2928,7 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **ER Lens Effects**: Lens character: distortion, chromatic aberration, vignette, sharpening. *Change:* Values come from the FINISH preset; edit the preset library to change them.\n- **ER Glow**: Glow and halation: bright parts bleed light, warm in film. *Change:* From the FINISH preset.\n- **Preview Image**: Shows the picture without saving it."
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **CLIP Text Encode (Prompt)**: Turns a prompt into conditioning: the numbers that steer the drawing. *Change:* The text, when it isn't fed from the control panel.\n- *Wiring* (Int, Float): routes your choices to the nodes that use them. Nothing to change here; Lesson 02 shows how switches work."
    ],
    "title": "What these do",
    "color": "#222",
@@ -2890,7 +2938,7 @@
    "id": 71,
    "type": "MarkdownNote",
    "pos": [
-    8298,
+    3178,
     -467
    ],
    "size": [
@@ -2904,7 +2952,7 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **ER Regrain**: Film grain that follows the picture's brightness, like real stock. *Change:* From the FINISH preset.\n- **Resize Image v2**: Resizes with crop or pad options, to a multiple of 8/16/32 the models need."
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Conditioning Zero Out**: An empty, neutral prompt. Distilled models run at CFG 1 and don't need a real negative.\n- **Empty Flux 2 Latent**: The blank canvas for FLUX-family models (FLUX 3, Krea 2, MOSS, Ideogram), at the chosen size. *Change:* Size: more pixels = more detail and time; the models are trained around 1–4 megapixels. *Here:* width 1536 · height 768.\n- **KSampler**: Draws: starts from noise and removes it in *steps*, steered by the prompt. The heart of every image model. *Change:* *steps*: more = finer detail, slower (distilled models are tuned for few). *cfg*: how strictly to follow the prompt (distilled models want 1). *seed*: another variation. *denoise* below 1 keeps part of an input image. *Here:* steps 20 · cfg 2 · sampler name er_sde · scheduler simple · denoise 1.\n- **VAE Decode**: Turns the finished latent back into pixels.\n- **Preview Image**: Shows the picture without saving it."
    ],
    "title": "What these do",
    "color": "#222",
@@ -2912,6 +2960,102 @@
   },
   {
    "id": 72,
+   "type": "MarkdownNote",
+   "pos": [
+    4458,
+    -467
+   ],
+   "size": [
+    1218,
+    360
+   ],
+   "flags": {},
+   "order": 72,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **DepthPro2 Estimate Depth**: Measures depth (metres per pixel) and the camera's focal length.\n- **Remove Background**: Makes a matte of the main subject (white) against the rest (black). *Change:* *resolution*: higher = finer edges, slower.\n- **Preview Image**: Shows the picture without saving it.\n- **VRAM Debug**: Frees GPU memory before a heavy step, so the next model has the whole 24 GB."
+   ],
+   "title": "What these do",
+   "color": "#222",
+   "bgcolor": "#000"
+  },
+  {
+   "id": 73,
+   "type": "MarkdownNote",
+   "pos": [
+    5738,
+    -467
+   ],
+   "size": [
+    1218,
+    360
+   ],
+   "flags": {},
+   "order": 73,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **Realistic Bokeh / Depth of Field (advanced)**: Lens blur driven by depth: things in front of and behind the focus plane blur like a real lens, with round or oval (anamorphic) bokeh. *Change:* *f_stop*: lower = shallower focus, bigger bokeh. The focus point comes from the control panel.\n- **Preview Image**: Shows the picture without saving it."
+   ],
+   "title": "What these do",
+   "color": "#222",
+   "bgcolor": "#000"
+  },
+  {
+   "id": 74,
+   "type": "MarkdownNote",
+   "pos": [
+    7018,
+    -467
+   ],
+   "size": [
+    1218,
+    360
+   ],
+   "flags": {},
+   "order": 74,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **ER Lens Effects**: Lens character: distortion, chromatic aberration, vignette, sharpening. *Change:* Values come from the FINISH preset; edit the preset library to change them.\n- **ER Glow**: Glow and halation: bright parts bleed light, warm in film. *Change:* From the FINISH preset.\n- **Preview Image**: Shows the picture without saving it."
+   ],
+   "title": "What these do",
+   "color": "#222",
+   "bgcolor": "#000"
+  },
+  {
+   "id": 75,
+   "type": "MarkdownNote",
+   "pos": [
+    8298,
+    -467
+   ],
+   "size": [
+    1218,
+    360
+   ],
+   "flags": {},
+   "order": 75,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "In the order they run. *Change* says what's worth touching and what it does; *here* is this workflow's value.\n\n- **ER Regrain**: Film grain that follows the picture's brightness, like real stock. *Change:* From the FINISH preset.\n- **Resize Image v2**: Resizes with crop or pad options, to a multiple of 8/16/32 the models need."
+   ],
+   "title": "What these do",
+   "color": "#222",
+   "bgcolor": "#000"
+  },
+  {
+   "id": 76,
    "type": "MarkdownNote",
    "pos": [
     9578,
@@ -2922,7 +3066,7 @@
     360
    ],
    "flags": {},
-   "order": 72,
+   "order": 76,
    "mode": 0,
    "inputs": [],
    "outputs": [],
@@ -2935,7 +3079,7 @@
    "bgcolor": "#000"
   },
   {
-   "id": 73,
+   "id": 77,
    "type": "MarkdownNote",
    "pos": [
     11190,
@@ -2946,7 +3090,7 @@
     360
    ],
    "flags": {},
-   "order": 73,
+   "order": 77,
    "mode": 0,
    "inputs": [],
    "outputs": [],
@@ -3076,37 +3220,37 @@
    15,
    13,
    0,
-   14,
+   41,
    0,
    "IMAGE"
   ],
   [
    16,
+   42,
+   0,
+   14,
+   0,
+   "IMAGE"
+  ],
+  [
+   17,
    8,
    0,
-   41,
+   43,
    0,
    "DEPTHPRO2_MODEL"
   ],
   [
-   17,
-   42,
+   18,
+   44,
    0,
    15,
    0,
    "DEPTHPRO2_MODEL"
   ],
   [
-   18,
-   13,
-   0,
-   43,
-   0,
-   "IMAGE"
-  ],
-  [
    19,
-   44,
+   45,
    0,
    28,
    1,
@@ -3124,13 +3268,13 @@
    21,
    9,
    0,
-   45,
+   46,
    0,
    "BACKGROUND_REMOVAL"
   ],
   [
    22,
-   46,
+   47,
    0,
    16,
    0,
@@ -3138,7 +3282,7 @@
   ],
   [
    23,
-   47,
+   48,
    0,
    16,
    1,
@@ -3148,29 +3292,29 @@
    24,
    15,
    0,
-   17,
+   49,
    0,
    "IMAGE"
   ],
   [
    25,
-   48,
+   50,
+   0,
+   17,
+   0,
+   "IMAGE"
+  ],
+  [
+   26,
+   51,
    0,
    18,
    0,
    "IMAGE"
   ],
   [
-   26,
-   15,
-   0,
-   49,
-   0,
-   "IMAGE"
-  ],
-  [
    27,
-   50,
+   52,
    0,
    18,
    1,
@@ -3180,13 +3324,13 @@
    28,
    16,
    0,
-   51,
+   53,
    0,
    "MASK"
   ],
   [
    29,
-   52,
+   54,
    0,
    18,
    2,
@@ -3196,13 +3340,13 @@
    30,
    4,
    0,
-   53,
+   55,
    0,
    "FLOAT"
   ],
   [
    31,
-   54,
+   56,
    0,
    18,
    3,
@@ -3212,21 +3356,21 @@
    32,
    18,
    0,
-   19,
+   57,
    0,
    "IMAGE"
   ],
   [
    33,
-   18,
+   58,
    0,
-   55,
+   19,
    0,
    "IMAGE"
   ],
   [
    34,
-   56,
+   59,
    0,
    20,
    0,
@@ -3244,21 +3388,21 @@
    36,
    21,
    0,
-   22,
+   60,
    0,
    "IMAGE"
   ],
   [
    37,
-   21,
+   61,
    0,
-   57,
+   22,
    0,
    "IMAGE"
   ],
   [
    38,
-   58,
+   62,
    0,
    23,
    0,
@@ -3276,13 +3420,13 @@
    40,
    24,
    0,
-   59,
+   63,
    0,
    "IMAGE"
   ],
   [
    41,
-   60,
+   64,
    0,
    25,
    0,
@@ -3290,7 +3434,7 @@
   ],
   [
    42,
-   61,
+   65,
    0,
    26,
    0,
@@ -3306,7 +3450,7 @@
   ],
   [
    44,
-   62,
+   66,
    0,
    27,
    1,
@@ -3316,13 +3460,13 @@
    45,
    25,
    0,
-   63,
+   67,
    0,
    "IMAGE"
   ],
   [
    46,
-   64,
+   68,
    0,
    29,
    0,

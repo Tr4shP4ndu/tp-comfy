@@ -623,10 +623,13 @@ BOKEH = dict(focus_mode="mask", depth_invert=True, near_distance_m=0.5, far_dist
              max_blur_px=64, quality_layers=24, anamorphic_ratio=1.6, catseye=True, highlight_bloom=True, bloom_threshold=0.6)
 
 
-def finish_library():
+def finish_library(grain=None):
+    """grain: a lighter amount for every finish that has more (the look stays the same)."""
     lines = []
     for name, parts in FINISHES:
         if parts:
+            if grain:
+                parts = {**parts, "grain": {**parts["grain"], "amount": min(grain, parts["grain"]["amount"])}}
             lines += [f"{name} · lens:: {json.dumps(parts['lens'])}", f"{name} · glow:: {json.dumps(parts['glow'])}",
                       f"{name} · flare:: {json.dumps(parts['flare'])[1:-1]}", f"{name} · grain:: {json.dumps(parts['grain'])}"]
     return "\n".join(lines)
@@ -967,7 +970,7 @@ def image_workflow(spec):
     file, prefix, prompt, helper (default mode), megapixels, multiple, aspect, loaders(g, x, y), generate(g, x, y, title),
     pickers: [(KEY, [(name, words)], default index)] with picker_note, extra_rows (panel rows), finish (dict for
     finish_rows, or None), extra_loaders(g, x, y), extra_steps: [(fn(g, x, y, title) → members, Set it ends in)],
-    png (save as PNG), start_note, prompt_note, size_note, built_note, next_note, license, helper_system."""
+    png (save as PNG), start_note, prompt_note, size_note, built_note, next_note, license, helper_system, helper_note, grain (caps the finish's grain)."""
     g = Graph()
     pickers = spec.get("pickers") or []
     keys = [k for k, _, _ in pickers]
@@ -1076,7 +1079,7 @@ def hood_row(g, spec, hy, pickers, finish):
         texts += [library, g.set_("PROMPT_LIBRARY", library, 0, (tx + 790, ty + 10))]
         ty += 620
     if finish:
-        flib = g.node("PrimitiveStringMultiline", (tx, ty), (760, 560), [("value", finish_library())],
+        flib = g.node("PrimitiveStringMultiline", (tx, ty), (760, 560), [("value", finish_library(spec.get("grain")))],
                       what="FINISH LIBRARY: four lines per finish (lens, glow, flare, grain)")
         texts += [flib, g.set_("FINISH_LIBRARY", flib, 0, (tx + 790, ty + 10))]
     g.group("Texts the helper, the pickers and the finish use (edit to change them)", texts, G_HOOD)

@@ -23,6 +23,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import wf  # noqa: E402
 import guide  # noqa: E402
+import lesson_style  # noqa: E402
 
 CACHE = HERE / ".cache"
 URL = (os.environ.get("COMFY_URL") or f"http://127.0.0.1:{os.environ.get('PORT') or 7860}").rstrip("/")
@@ -90,6 +91,7 @@ def main():
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         for path, g in module.build():
+            g = lesson_style.new_look(g, path)
             ui = g.workflow()
             guide.add_node_guides(ui, g.api, wf.OBJECT_INFO)
             ui["id"] = str(uuid.uuid5(uuid.NAMESPACE_URL, f"tp-comfy/{path.relative_to(wf.WORKFLOWS).as_posix()}"))  # stable: no diff noise

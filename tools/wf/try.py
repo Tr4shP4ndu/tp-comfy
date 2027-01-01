@@ -123,12 +123,14 @@ def main():
             if status.get("completed"):
                 break
         print(f"  ✓ finished in {time.time() - start:.1f} s")
+        saved = any(i.get("type") == "output" for o in h["outputs"].values() for i in o.get("images", []) + o.get("gifs", []))
         for out in h["outputs"].values():
             for item in out.get("images", []) + out.get("gifs", []):
-                if item.get("type") != "output":
+                # Save Image is off in 1-create and the tutorials: with nothing saved, take the previews
+                if item.get("type") != "output" and (saved or item.get("type") != "temp"):
                     continue
-                q = urllib.parse.urlencode({"filename": item["filename"], "subfolder": item.get("subfolder", ""), "type": "output"})
-                dst = out_dir / item.get("subfolder", "") / item["filename"]
+                q = urllib.parse.urlencode({"filename": item["filename"], "subfolder": item.get("subfolder", ""), "type": item["type"]})
+                dst = out_dir / (item.get("subfolder", "") if item["type"] == "output" else path.name.removesuffix(".api.json")) / item["filename"]
                 dst.parent.mkdir(parents=True, exist_ok=True)
                 dst.write_bytes(urllib.request.urlopen(f"{URL}/view?{q}", timeout=300).read())
                 print(f"  ✓ {dst}")

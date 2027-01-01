@@ -2,83 +2,19 @@
 
 - Film still (FLUX 3 Klein): SHOT, LENS and LOOK pickers, anamorphic defocus, flares, grain, 2.39 crop.
 - Architecture & environment (FLUX 3 Klein): SUBJECT, LIGHT and LOOK pickers, verticals kept straight.
-- Product (FLUX 3 Klein): your own product photo as a reference, SETUP and LIGHT pickers, transparent CUTOUT (Qwen Image 2.1).
 - Anime & illustration (Anima Base v1): STYLE and SHOT pickers, QUALITY Fast (turbo LoRA) or Best.
 - Design (Ming-Image 0.2): posters, layouts and exact text.
 """
 from functools import partial
 
-from blocks import (FLUX3_STEPS, G_FLOW, MATH1, anima_loaders, combo, flow_note, flux3_generate_step, flux3_loaders, image_workflow,
-                    qwen21_loaders, FILM_LOOKS, LENSES, SHOTS)
+from blocks import (FLUX3_STEPS, G_FLOW, MATH1, anima_loaders, combo, flow_note, flux3_generate_step, flux3_loaders, image_workflow, qwen21_loaders,
+                    SHOTS)
+from lesson_style import house
 from wf import WORKFLOWS, hf
 
 FLUX3_LICENSE = "FLUX.3 [klein] license (Black Forest Labs; check the model card before commercial use)"
 FINISH_LICENSES = ("Depth Pro 2 (Apple sample-code and research licences), Realistic Bokeh and ER VFX Nodepack (MIT), "
                    "Apache 2.0 (SeedVR2)")
-
-FILM_STILL = {
-    "file": WORKFLOWS / "1-create/film-still/Film still (FLUX 3 Klein).json",
-    "prefix": "film-still/still",
-    "megapixels": 1.0,
-    "multiple": 16,
-    "aspect": "21:9 (Ultrawide)",
-    "helper": "Local",
-    "loaders": flux3_loaders,
-    "generate": flux3_generate_step,
-    "pickers": [("SHOT", SHOTS, 1), ("LENS", LENSES, 0), ("LOOK", FILM_LOOKS, 0)],
-    "finish": dict(finish="Anamorphic 35mm", defocus=2, crop=1, focus=(0.5, 0.4), flare_at=(0.2, 0.4)),
-    "prompt": "a lone cartographer in an ochre coat reads a map by lantern light in a narrow stepped alley of a canyon city, rain, night",
-    "license": f"{FLUX3_LICENSE}; {FINISH_LICENSES}.",
-    "start_note": f"""# Film still · FLUX 3 Klein
-
-A frame from a film that was never shot: for pitch decks, mood boards, storyboards, look development and posters. **FLUX 3 Klein** draws it; then a real **lens and film finish** is added on top: depth-based **anamorphic defocus**, halation, glow, streak flares, grain and a **2.39:1 crop**.
-
-## Read it left to right
-1. **CONTROL PANEL** (blue): what to make, and how it's shot: **SHOT**, **LENS** and **LOOK** add film language to your prompt.
-2. **FINISH PANEL** (blue): the lens and film look (FINISH, DEFOCUS, FLARES, CINEMA CROP).
-3. **① Prompt** → **② Make the image** ({FLUX3_STEPS} steps) → **③ Upscale** (UPSCALE on).
-4. **④ Defocus** and **⑤ Film look**: the finish, on the finished pixels.
-5. **⑥ Result**: saved to `output/film-still/`; drag the compare to see the finish.
-
-## A good routine
-1. Write the moment in **PROMPT**, pick SHOT / LENS / LOOK, press **Run** (Ctrl+Enter).
-2. Like the frame? Set **SEED** to **fixed**. Now change FINISH, DEFOCUS, FOCUS or FLARES: only the finish runs again (a second or two).
-3. Final: switch **UPSCALE** on.""",
-    "prompt_note": """Write the **moment**: who, doing what, where. With the **PROMPT HELPER** on, a line is enough; it writes the full shot.
-
-Leave the camera to the pickers: **SHOT** (framing), **LENS**, **LOOK** (film stock and grade).
-
-- Text in the frame: put it in quotes, a sign that reads **"LAST CROSSING"**.
-- FLUX 3 has no negative prompt: describe what you want instead.""",
-    "picker_note": """Each picker adds a sentence of film language to your PROMPT:
-
-- **SHOT**: the framing, from wide establishing to extreme close-up, angles, aerial, insert.
-- **LENS**: anamorphic 40mm (the cinema look), spherical 35, portrait 85, wide 18, telephoto 200, vintage.
-- **LOOK**: film stock and grade: 500T night, 250D day, teal and orange, bleach bypass, neon noir…
-
-**None** leaves it out. Your own: add `LOOK · Name:: words` to **PROMPT LIBRARY** (bottom row) and type the Name into LOOK's empty option.""",
-    "size_note": """**21:9 (Ultrawide)** by default: the nearest to a 2.39:1 cinema frame (CINEMA CROP trims the rest). **16:9** for TV and streaming, **9:16** for vertical.
-
-**megapixels**: **1.0** is fast and sharp; for print, use **UPSCALE**.""",
-    "built_note": f"""## How this was built
-
-- **① ② ③**: as in ComfyUI's template **FLUX.3 [klein] distilled: Text to Image** (prompt upsampler, {FLUX3_STEPS} steps, er_sde, CFG 1) and its **SeedVR2** template, unpacked. Added: the pickers, Claude, the canvas shape.
-- **④ Defocus**: *Depth Pro 2* (Apple) depth → *Realistic Bokeh* (marcsole96): physical lens blur, anamorphic oval and cat's-eye bokeh.
-- **⑤ Film look**: the *ER VFX Nodepack* (esperandoelrender): Lens Effects, Glow, Lens Flare, Regrain; then KJNodes *Resize Image v2* in crop mode (centred) for CINEMA CROP.
-
-**Try this** (SEED fixed): FINISH Anamorphic 35mm → Vintage lens → 16mm documentary; DEFOCUS round vs oval; F STOP 1.4 vs 5.6.""",
-    "next_note": """## Next →
-
-- **Change something in it**: **2-edit/edit**. Add fire or smoke into the shot: **2-edit/add-fx**.
-- **Make it move**: **4-video/image-to-video**, then **7-finish/lens-film-finish** for the same look on the clip.
-- **Elements to comp**: **6-mattes/elements**.
-
-Results: `output/film-still/`.""",
-}
-
-# ============================================================================
-# Architecture & environment
-# ============================================================================
 
 ARCH_SUBJECTS = [
     ("Exterior", "Architectural exterior photograph: two-point perspective with the vertical lines kept perfectly straight (tilt-shift lens), the whole building in frame, a few people for scale."),
@@ -111,192 +47,6 @@ ARCH_LOOKS = [
     ("Miniature tilt-shift", "Tilt-shift miniature effect: a narrow band of focus, the scene looking like a scale model."),
     ("None", ""),
 ]
-
-ARCHITECTURE = {
-    "file": WORKFLOWS / "1-create/architecture/Architecture and environment (FLUX 3 Klein).json",
-    "prefix": "architecture/image",
-    "megapixels": 1.0,
-    "multiple": 16,
-    "aspect": "3:2 (Photo)",
-    "helper": "Local",
-    "loaders": flux3_loaders,
-    "generate": flux3_generate_step,
-    "pickers": [("SUBJECT", ARCH_SUBJECTS, 0), ("LIGHT", ARCH_LIGHT, 1), ("LOOK", ARCH_LOOKS, 0)],
-    "finish": dict(finish="Clean digital", defocus=0, crop=0),
-    "prompt": "a concrete and glass house cantilevered over a waterfall in a pine forest",
-    "license": f"{FLUX3_LICENSE}; {FINISH_LICENSES}.",
-    "start_note": f"""# Architecture & environment · FLUX 3 Klein
-
-Buildings, interiors, landscapes, cities, matte paintings and concept environments: for pitches, competitions, location scouting, set design and establishing shots. **FLUX 3 Klein** keeps verticals straight and materials true; the finish adds a clean lens character.
-
-## Read it left to right
-1. **CONTROL PANEL**: what to make, plus **SUBJECT** (exterior, interior, landscape, matte painting…), **LIGHT** (time and weather) and **LOOK**.
-2. **FINISH PANEL**: the lens and film look (Clean digital by default).
-3. **① Prompt** → **② Make the image** ({FLUX3_STEPS} steps) → **③ Upscale** → **④ Defocus** (off by default) → **⑤ Film look** → **⑥ Result** (`output/architecture/`).
-
-## A good routine
-Same building, different light: set **SEED** to **fixed** and change only **LIGHT**: golden hour, blue hour, fog, snow. For the final, **UPSCALE** 2×.""",
-    "prompt_note": """Describe the **place**: the building or landscape, its materials, its setting. With the **PROMPT HELPER** on, a line is enough.
-
-The pickers add the photographer's choices: **SUBJECT** (type of shot), **LIGHT**, **LOOK**.
-
-- Name materials: *board-formed concrete, oak slats, travertine, weathering steel*.
-- Places can be real or invented: *a tea shop in a city carved into a canyon wall*.""",
-    "picker_note": """Each picker adds a sentence to your PROMPT:
-
-- **SUBJECT**: exterior (straight verticals), interior, landscape, cityscape, matte painting, aerial establishing, concept environment.
-- **LIGHT**: golden hour, blue hour, overcast, midday sun, night, fog, rain, snow, storm.
-- **LOOK**: archviz, editorial magazine, film still, black and white, painterly concept, miniature tilt-shift.
-
-Your own: add `LIGHT · Name:: words` (or SUBJECT, LOOK) to **PROMPT LIBRARY** (bottom row).""",
-    "size_note": """**3:2 (Photo)** by default. **16:9** for establishing shots, **21:9** for matte paintings, **2:3** or **3:4** for tall buildings and interiors.
-
-**megapixels**: **1.0** for exploring; **UPSCALE** for presentation boards.""",
-    "built_note": f"""## How this was built
-
-Same engine as **Film still**: ComfyUI's **FLUX.3 [klein] distilled** template with its prompt upsampler, SeedVR2, then the shared lens and film finish (Depth Pro 2 + Realistic Bokeh + ER VFX).
-
-**Try this** (SEED fixed): LIGHT Blue hour → Fog → Snow; LOOK Archviz → Black and white; DEFOCUS Round with FOCUS on a detail.""",
-    "next_note": """## Next →
-
-- **Change materials or add people**: **2-edit/edit**.
-- **The same place from other angles**: **5-sheets/environment-sheet**.
-- **Make it move** (a slow push-in): **4-video/image-to-video**.
-
-Results: `output/architecture/`.""",
-}
-
-# ============================================================================
-# Product
-# ============================================================================
-
-SETUPS = [
-    ("White packshot", "E-commerce packshot on a seamless pure white background: the product centred and upright, soft even light, a subtle contact shadow."),
-    ("Hero on plinth", "Hero product shot on a stone plinth against a simple coloured backdrop, the product the clear centre of attention."),
-    ("Lifestyle", "Lifestyle product photograph in a real, tasteful setting, the product in use or ready to be used, natural props."),
-    ("Splash", "Dynamic product shot: liquid splashes and droplets frozen in mid-air around the product, high-speed flash."),
-    ("Floating", "The product floating in mid-air with a few matching elements suspended around it, clean backdrop, soft shadow below."),
-    ("Macro detail", "Macro close-up of the product's material and finish: texture, edges and logo in razor-sharp detail."),
-    ("Flat lay", "Top-down flat lay: the product arranged with complementary objects on a textured surface, graphic composition."),
-    ("None", ""),
-]
-PRODUCT_LIGHT = [
-    ("Softbox studio", "Large softboxes: soft wraparound light, smooth gradients on glossy surfaces, clean highlights."),
-    ("Dramatic hard light", "Hard directional light: crisp shadows, bold contrast, graphic shapes."),
-    ("Dark rim light", "Dark moody studio: rim lights tracing the product's edges against near black."),
-    ("Window light", "Soft natural window light from one side, gentle shadows, airy."),
-    ("Golden sunlight", "Warm late sunlight with long shadows and leafy dappled light."),
-    ("Neon gels", "Coloured gel lighting, magenta and cyan, glossy reflections, nightlife mood."),
-    ("None", ""),
-]
-
-PRODUCT_ROWS = [("Your product", """**MY PRODUCT** is a photo of your product: a clean shot on a plain background works best. FLUX 3 looks at it and puts **that exact product** (shape, colours, label) into the new shot.
-
-**USE MY PRODUCT** off: the product is drawn from the prompt alone.
-
-In the PROMPT, call it *the product*, *this bottle*, *the sneaker from the reference*.
-
-**CUTOUT** on: the result is saved **with a transparent background** (Qwen Image 2.1 cuts it out), ready for a layout. Off: the finished shot.""", 600,
-                 [("MY_PRODUCT", "LoadImage", 440, [("image", "product_bottle.png"), ("upload", "image")], "a photo of your product", [("MY_PRODUCT", 0)]),
-                  ("USE_MY_PRODUCT", "PrimitiveBoolean", 70, [("value", True)], "on = put your product in the shot", None),
-                  ("CUTOUT", "PrimitiveBoolean", 70, [("value", False)], "on = save it on a transparent background", None)])]
-
-
-def cutout_step(g, x, y, title_num="⑥"):
-    """FINAL_IMAGE → CUTOUT (transparent, Qwen Image 2.1 Turbo, the template's 'Remove the background' prompt);
-    RESULT = the cutout with CUTOUT on, else FINISHED. Lazy: off, Qwen doesn't run."""
-    y0 = y + 270
-    gets = {n: g.get(n, (x, y0 + i * 50)) for i, n in enumerate(("FINAL_IMAGE", "FINISHED", "CUTOUT", "QWEN_MODEL", "QWEN_CLIP", "QWEN_VAE"))}
-    bx, cx, dx = x + 270, x + 690, x + 1110
-    enc = g.node("TextEncodeQwenImage21", (bx, y0), (380, 220),
-                 [("prompt", "Remove the background, and output a PNG image"), ("negative_prompt", ""), ("resolution", 0)],
-                 what="asks for the product alone, transparent",
-                 sockets=[{"name": "clip", "type": "CLIP"}, {"name": "images.image_1", "type": "IMAGE", "shape": 7, "label": "image_1"},
-                          {"name": "images.image_2", "type": "IMAGE", "shape": 7, "label": "image_2"}, {"name": "vae", "type": "VAE", "shape": 7}])
-    ks = g.node("KSampler", (cx, y0), (380, 300),
-                [("seed", 1), ("control_after_generate", "fixed"), ("steps", 8), ("cfg", 1.0), ("sampler_name", "euler"),
-                 ("scheduler", "simple"), ("denoise", 1.0)], what="redraws it without the background (8 steps)")
-    dec = g.node("VAEDecode", (cx, y0 + 340), (380, 60), [], what="latent → pixels with alpha")
-    sw = g.node("ComfySwitchNode", (dx, y0), (340, 100), [("switch", False)], what="CUTOUT on = transparent, off = the finished shot")
-    g.link(gets["QWEN_CLIP"], 0, enc, "clip")
-    g.link(gets["FINAL_IMAGE"], 0, enc, "images.image_1")
-    g.link(gets["QWEN_VAE"], 0, enc, "vae")
-    g.link(gets["QWEN_MODEL"], 0, ks, "model")
-    g.link(enc, 0, ks, "positive")
-    g.link(enc, 1, ks, "negative")
-    g.link(enc, 2, ks, "latent_image")
-    g.link(ks, 0, dec, "samples")
-    g.link(gets["QWEN_VAE"], 0, dec, "vae")
-    g.link(dec, 0, sw, "on_true")
-    g.link(gets["FINISHED"], 0, sw, "on_false")
-    g.link(gets["CUTOUT"], 0, sw, "switch", "BOOLEAN")
-    note = flow_note(g, x, y, dx + 340 - x, """Only runs with **CUTOUT** on. **Qwen Image 2.1** makes images with real transparency (an alpha channel): given the shot (before the film look, so no grain on the edges) and the instruction *Remove the background*, it redraws the product alone on transparent, as in ComfyUI's template **Remove Background: Qwen Image 2.1** (here its 8-step Turbo).""")
-    members = [note, *gets.values(), enc, ks, dec, sw, g.set_("RESULT", sw, 0, (dx, y0 + 140))]
-    g.group(f"{title_num} Cutout (CUTOUT on)", members, G_FLOW)
-    return members
-
-
-PRODUCT = {
-    "file": WORKFLOWS / "1-create/product/Product (FLUX 3 Klein).json",
-    "prefix": "product/shot",
-    "megapixels": 1.0,
-    "multiple": 16,
-    "aspect": "3:2 (Photo)",
-    "helper": "Local",
-    "loaders": flux3_loaders,
-    "generate": partial(flux3_generate_step, reference=True),
-    "generate_title": "Make the shot",
-    "pickers": [("SETUP", SETUPS, 3), ("LIGHT", PRODUCT_LIGHT, 2)],
-    "extra_rows": PRODUCT_ROWS,
-    "extra_loaders": qwen21_loaders,
-    "extra_steps": [(cutout_step, "RESULT")],
-    "png": True,
-    "finish": dict(finish="Product studio", defocus=0, crop=0),
-    "prompt": "this perfume bottle standing on wet black volcanic rock, water splashing around it, luxury fragrance advert",
-    "license": f"{FLUX3_LICENSE}; Qwen Research License (Qwen Image 2.1, CUTOUT only: research and non-commercial use); {FINISH_LICENSES}.",
-    "start_note": f"""# Product · FLUX 3 Klein
-
-Product photography without a studio: packshots, hero shots, lifestyle, splashes, flat lays, for e-commerce, ads and pitch decks. Give it **a photo of your product** and FLUX 3 puts that exact product (shape, colours, label) into any scene. **CUTOUT** saves it on a transparent background.
-
-## Read it left to right
-1. **CONTROL PANEL**: the prompt, **SETUP** and **LIGHT**, and **Your product** (MY PRODUCT, USE MY PRODUCT, CUTOUT).
-2. **FINISH PANEL**: Product studio by default (crisp, no grain).
-3. **① Prompt** → **② Make the shot** ({FLUX3_STEPS} steps, with your product) → **③ Upscale** → **④ Defocus** → **⑤ Film look** → **⑥ Cutout** (CUTOUT on) → **⑦ Result** (PNG, `output/product/`).
-
-The example product is a bottle made with FLUX 3: load your own photo in **MY PRODUCT**.
-
-## A good routine
-1. Load your product, write the scene, pick SETUP and LIGHT, **Run**.
-2. Several scenes for one product: change the PROMPT and SETUP, keep the rest.
-3. For a layout: **CUTOUT** on.""",
-    "prompt_note": """Write the **scene** around your product. Call it *this bottle*, *the product*, *the sneaker*: FLUX 3 knows which object you mean from MY PRODUCT.
-
-- Name the surface and props: *wet black rock*, *travertine plinth*, *linen and dried flowers*.
-- Text on the product comes from your photo; new text in quotes: a sign that reads **"NEW"**.""",
-    "picker_note": """Each picker adds a sentence to your PROMPT:
-
-- **SETUP**: white packshot, hero on plinth, lifestyle, splash, floating, macro detail, flat lay.
-- **LIGHT**: softbox studio, dramatic hard light, dark rim light, window light, golden sunlight, neon gels.
-
-Your own: add `SETUP · Name:: words` to **PROMPT LIBRARY** (bottom row).""",
-    "size_note": """**3:2 (Photo)** by default; **1:1** for marketplaces and social, **3:4** for portrait ads, **16:9** for banners.
-
-**megapixels**: **1.0**; **UPSCALE** for print.""",
-    "built_note": f"""## How this was built
-
-- **② Make the shot**: ComfyUI's **FLUX.3 [klein] image edit** idea (*Reference Multi Latent* shows the model a picture) on the fast distilled model ({FLUX3_STEPS} steps), so the product keeps its identity in a new scene.
-- **⑥ Cutout**: ComfyUI's **Remove Background: Qwen Image 2.1** template, on the 8-step Turbo model. Qwen Image 2.1's VAE has an alpha channel, so the PNG is truly transparent.
-- Saved with *Save Image (Advanced)* as PNG to keep the transparency.
-
-**Try this**: SETUP White packshot + CUTOUT on; SETUP Splash + LIGHT Dark rim light; USE MY PRODUCT off to design a new product from the prompt.""",
-    "next_note": """## Next →
-
-- **Fix a detail** (a label, a reflection): **2-edit/edit**.
-- **Other angles of the product**: **2-edit/angles**.
-- **A turntable or a slow reveal**: **4-video/image-to-video**.
-
-Results: `output/product/` (PNG).""",
-}
 
 # ============================================================================
 # Anime & illustration (Anima Base v1)
@@ -527,7 +277,7 @@ MING = {
 
 For **design work**: posters, flyers, social posts, UI screens, infographics, packaging, title cards, anything with **text and layout**. **Ming-Image 0.2 Design** (Ant Group, MIT license, fine for client work) is the best open model at exact text. About **20 seconds** per 2 MP design on the RTX 3090.
 
-For photos use **film-still**, **architecture** or **product**; for illustration, **anime**.
+For photos use **cinematic** or **product**; for illustration, **anime**.
 
 ## Read it left to right
 1. **CONTROL PANEL** (blue): the only nodes you change (green).
@@ -561,7 +311,7 @@ Started from ComfyUI's template **Ming Image 0.1 Design: Text to Image**, upgrad
     "next_note": """## Next →
 
 - **Fix or replace a detail** in the design: **2-edit/edit** (paint only that area).
-- **Photos for inside the design**: **1-create/product** or **1-create/film-still**.
+- **Photos for inside the design**: **1-create/product** or **1-create/cinematic**.
 - **Bigger for print**: switch UPSCALE on here.
 
 Results are saved to `output/ming-image/`.""",
@@ -569,4 +319,4 @@ Results are saved to `output/ming-image/`.""",
 
 
 def build():
-    return [(spec["file"], image_workflow(spec)) for spec in (FILM_STILL, ARCHITECTURE, PRODUCT, ANIME, MING)]
+    return [(spec["file"], house(image_workflow(spec), spec["prefix"])) for spec in (ANIME, MING)]

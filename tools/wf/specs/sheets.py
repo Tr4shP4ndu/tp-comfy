@@ -113,43 +113,46 @@ def sheet_workflow(spec):
             (spec["variants_title"], spec["variants_note"], 620,
              [(f"{spec['variant_key']}_{i + 1}", "PrimitiveStringMultiline", 110, [("value", d)], what, [(f"VARIANT_{i + 1}", 0)])
               for i, (d, what) in enumerate(spec["variants"])]
-             + [("SEED", "PrimitiveInt", 100, [("value", 7), ("control_after_generate", "randomize")], "one seed for the whole sheet", None)])]
+             + [("SEED", "PrimitiveInt", 100, [("value", spec["seed"]), ("control_after_generate", "randomize")], "one seed for the whole sheet", None)])]
     return house_workflow(rows, models_hood(angles_loaders), [angles_prepare_step, panels_step(spec), layout_step(spec), sheet_result(spec["prefix"])],
                           spec["start_note"], next_note=spec["next_note"], built=spec["built_note"],
                           license_="Apache 2.0 (Qwen Image Edit 2511, its Lightning and Multiple-Angles LoRAs).")
 
 
+# seen from behind, the model otherwise makes up the head: a bald character got a hair bun
+BACK = "The same person from behind: exactly the same hair as from the front, or the same bald head, the same headwear and costume"
+
 CHARACTER = {
-    "asset": "sheet_ada.jpg", "name": "ADA REYNE", "prefix": "sheets/character", "subject_key": "CHARACTER",
+    "asset": "sheet_oracle.jpg", "name": "THE BONE ORACLE", "seed": 42, "prefix": "sheets/character", "subject_key": "CHARACTER",
     "subject_what": "one picture of the character, full body",
     "start_note": """# Character sheet · Qwen Edit 2511 + Multiple Angles
 
 One picture of a character in, a **model sheet** out: front, right, back and left views, a close-up and three expressions, labelled, with the name on top. The reference that keeps a character the same across stills, shots and video: costume continuity, casting decks, previs.
 
-The example is **Ada Reyne**, the cartographer of our sample film *The Cartographer*, made in **1-create/models** (FLUX 3 Klein); her sheet feeds **9-shots**.
+The example is the **Bone Oracle**, seer of a world of knights and dragon bones, made in **1-create/cinematic** with FLUX 3 Klein. A second one is in the folder: pick `sheet_hunter.jpg` for the **Dragon Hunter**.
 
 ## Read it left to right
 1. **CONTROL PANEL**: the CHARACTER picture and NAME, three EXPRESSIONS, SEED.
 2. **① Prepare the subject** → **② Draw the panels** (8 panels × 4 steps, about 80 s) → **③ Lay out the sheet** → **④ Result** (`output/sheets/`).
 
 A panel came out wrong? Run again with another SEED, or fix that view in **2-edit/angles**.""",
-    "subject_note": """**CHARACTER**: full body, standing, facing roughly forward, evenly lit; a plain background works best. Make one in **1-create/film-still** (*full-body studio photograph of …, plain light grey backdrop*), **1-create/anime**, or use a photo.
+    "subject_note": """**CHARACTER**: full body, standing, facing roughly forward, the face well lit; a plain background works best, light or dark. Make one in **1-create/cinematic** (*full body from head to boots, facing the camera, dark smooth backdrop with nothing else in it*), **1-create/anime**, or use a photo.
 
 **NAME**: the title across the top of the sheet.""",
     "variants_title": "Expressions",
     "variant_key": "EXPRESSION",
-    "variants_note": """**Three expressions** for the close-up panels, a few words each: *suspicious, eyes narrowed*, *a faint tired half-smile*, *shocked, eyes wide*, *grieving, eyes wet*, *laughing*, *thinking, looking away*.
+    "variants_note": """**Three expressions** for the close-up panels, a few words each: *suspicious, eyes narrowed*, *a faint tired half-smile*, *shocked, eyes wide*, *grieving, eyes wet*, *laughing*, *thinking, looking away*. Magic works too: *amber smoke drifting from her eyes*.
 
 **SEED**: one seed for the whole sheet; change it for a new take of every panel.""",
-    "variants": [("She looks suspicious, eyes narrowed", "close-up expression 1"), ("She gives a faint, tired half-smile", "close-up expression 2"),
-                 ("She looks shocked, eyes wide", "close-up expression 3")],
-    "panels": [{"label": "FRONT", "h": 0}, {"label": "RIGHT", "h": 90}, {"label": "BACK", "h": 180}, {"label": "LEFT", "h": 270},
+    "variants": [("She looks furious, teeth bared, brows drawn together", "close-up expression 1"), ("She gives a cold, knowing smile", "close-up expression 2"),
+                 ("She is in a trance, eyes rolled up and mouth open, glowing amber smoke drifting from her eyes", "close-up expression 3")],
+    "panels": [{"label": "FRONT", "h": 0}, {"label": "RIGHT", "h": 90}, {"label": "BACK", "h": 180, "text": BACK}, {"label": "LEFT", "h": 270},
                {"label": "CLOSE-UP", "h": 0, "zoom": 9.0, "text": "Head and shoulders, neutral expression"},
                {"label": "EXPRESSION 1", "h": 0, "zoom": 9.0, "variant": 0}, {"label": "EXPRESSION 2", "h": 0, "zoom": 9.0, "variant": 1},
                {"label": "EXPRESSION 3", "h": 0, "zoom": 9.0, "variant": 2}],
     "built_note": """## How this was built
 
-The machinery of **2-edit/angles**, generalised: a list of panels, each a camera (*Camera Angle*: horizontal, vertical, zoom) plus an optional instruction. Close-ups are **zoom 9**; expressions are a close-up plus *She …*. **Add Label** and **Stitch Images** do the layout, so the whole sheet comes out of one run.
+The machinery of **2-edit/angles**, generalised: a list of panels, each a camera (*Camera Angle*: horizontal, vertical, zoom) plus an optional instruction. Close-ups are **zoom 9**; expressions are a close-up plus *She …*. The BACK panel is told to keep the same hair (or bald head) and costume: with the camera alone the model makes them up. **Add Label** and **Stitch Images** do the layout, so the whole sheet comes out of one run.
 
 **Try this**: change an expression; an anime character from **1-create/anime** as the subject; zoom 7 for half-body expression panels.""",
     "next_note": """## Next →
@@ -160,30 +163,30 @@ The machinery of **2-edit/angles**, generalised: a list of panels, each a camera
 }
 
 ENVIRONMENT = {
-    "asset": "sheet_waystation.jpg", "name": "THE WAYSTATION · HALL", "prefix": "sheets/environment", "subject_key": "ENVIRONMENT",
+    "asset": "sheet_dragon_forge.jpg", "name": "THE DRAGON FORGE", "seed": 7, "prefix": "sheets/environment", "subject_key": "ENVIRONMENT",
     "subject_what": "one wide picture of the place",
     "start_note": """# Environment sheet · Qwen Edit 2511 + Multiple Angles
 
 One picture of a place in, a **location sheet** out: the original view, the reverse angle, both sides, a top-down view and three moods, labelled. For location scouting, set design, shot planning and keeping a location consistent.
 
-The example is the **Waystation**, the great sandstone hall at the foot of the monolith in our sample film *The Cartographer*, made in **1-create/models** (FLUX 3 Klein).
+The example is the **Dragon Forge**, built inside the ribcage of a dead dragon, made in **1-create/cinematic** with FLUX 3 Klein. A second one is in the folder: pick `sheet_dragon_harbour.jpg` for **Dragon's Rest**, a harbour town in a dragon's skeleton.
 
 ## Read it left to right
 1. **CONTROL PANEL**: the ENVIRONMENT picture and NAME, three MOODS, SEED.
 2. **① Prepare the subject** → **② Draw the panels** (about 70 s) → **③ Lay out the sheet** → **④ Result** (`output/sheets/`).
 
-Unseen parts of the place (behind the camera) are invented in the same style: check the reverse angle against your idea of the space.""",
-    "subject_note": """**ENVIRONMENT**: a wide establishing view, interior or exterior, without people if possible. Make one in **1-create/architecture** (*SUBJECT Interior*, *…, empty of people*), or use a photo or concept art.
+Unseen parts of the place (behind the camera) are invented in the same style: check the reverse angle against your idea of the space. Interiors turn best; one big object seen from outside may only come back mirrored.""",
+    "subject_note": """**ENVIRONMENT**: a wide establishing view, interior or exterior, without people if possible. Make one in **1-create/cinematic** (*SHOT Interior*, *…, empty of people*), or use a photo or concept art.
 
 **NAME**: the title across the top of the sheet.""",
     "variants_title": "Moods",
     "variant_key": "MOOD",
-    "variants_note": """**Three moods** for the bottom row, written as edits: *Late at night, only the lamps lit*, *Early morning daylight*, *A power cut, lit by candles*, *Half buried in sand*, *Abandoned for centuries*, *Thick fog outside the windows*.
+    "variants_note": """**Three moods** for the last row of the sheet, written as edits: *Under attack at night, the houses burning*, *Golden sunrise after a blizzard*, *A violent storm, lightning*, *Half buried in sand*, *Abandoned for centuries*, *Lit only by candles*.
 
 **SEED**: one for the whole sheet.""",
-    "variants": [("Late at night: only the brass lamps on the counter are lit, the sandstorm glows blue in the tall windows", "mood 1, written as an edit"),
-                 ("Early morning: the storm has passed, soft pale daylight through the tall windows, long shadows on the stone floor", "mood 2"),
-                 ("The lamps have gone out: the hall lit only by candles on the counter and flashes of lightning in the storm outside", "mood 3")],
+    "variants": [("The fires have gone out: the channels hold cold black slag, everything covered in frost and snow, pale blue moonlight", "mood 1, written as an edit"),
+                 ("Early morning: warm golden sunbeams fall between the ribs through dust, the furnace barely glowing", "mood 2"),
+                 ("Abandoned for centuries: green moss, ferns and hanging vines over the ribs and the anvils, clear water in the channels", "mood 3")],
     "panels": [{"label": "ESTABLISHING", "h": 0, "zoom": 3.0, "text": "Keep the same view"}, {"label": "REVERSE", "h": 180, "zoom": 3.0},
                {"label": "LEFT", "h": 270, "zoom": 3.0}, {"label": "RIGHT", "h": 90, "zoom": 3.0},
                {"label": "TOP-DOWN", "h": 0, "v": 60, "zoom": 2.0}, {"label": "MOOD 1", "h": 0, "zoom": 3.0, "variant": 0},

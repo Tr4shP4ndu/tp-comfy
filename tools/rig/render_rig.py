@@ -14,7 +14,7 @@ Reads .glb / .gltf / .fbx with a Quaternius (DEF-…) or Mixamo (mixamorig:…) 
 Writes:
   out/punch.mp4       the pose video: an OpenPose-style skeleton on black, 24 fps, a length MiniMax H3 accepts (17k + 5 frames,
                       at least 39: a short move plays slower, which the sprite frames can speed up again)
-  out/punch_pose.png  the first pose as a grey figure on magenta: put your character in this pose in 2-edit/edit-ideogram
+  out/punch_pose.png  the first pose as a grey figure on magenta: put your character in this pose in 2-edit/edit
                       (IMAGE = this, REFERENCE 1 = your character, PRESET "Character from REFERENCE 1 in this pose")
 
 The camera is orthographic, level and side-on, and the first pose is framed exactly as the sprite workflow frames your
@@ -23,7 +23,7 @@ when ROOM and VIDEO SIZE match the workflow's.
 
 --still writes only OUT_pose.png and OUT_skeleton.png: one moment of the move (--at, 0 = its start, 1 = its end) as a clay
 mannequin on grey and as an OpenPose skeleton, 1024 px, seen from --facing front, three-quarter, right or left. The
-skeleton is the pose picture for 2-edit/edit-ideogram (PRESET "Person into this scene, in this pose": IMAGE = the scene,
+skeleton is the pose picture for 2-edit/edit (REFERENCES "1 and 2: this person (1), in this pose (2)": IMAGE = the scene,
 REFERENCE 1 = who, REFERENCE 2 = OUT_skeleton.png); with the mannequin, the person took on its padded shoulders.
 """
 import argparse
@@ -91,7 +91,7 @@ def main():
     ap.add_argument("--size", type=int, default=640, help="VIDEO SIZE in the sprite workflow (default 640)")
     ap.add_argument("--facing", choices=("right", "left", "front", "three-quarter"), default=None,
                     help="where the camera stands (default: right for a video, three-quarter for --still)")
-    ap.add_argument("--still", action="store_true", help="only a pose picture of one moment (for 2-edit/edit-ideogram)")
+    ap.add_argument("--still", action="store_true", help="only a pose picture of one moment (for 2-edit/edit)")
     ap.add_argument("--at", type=float, default=0.0, help="--still: the moment, 0 = the start of the move, 1 = its end")
     a = ap.parse_args()
     if a.facing is None:

@@ -1,7 +1,7 @@
 """2-edit, in the house layout: change an existing image (Qwen Image 2.1) and see it from new angles (Qwen Image Edit 2511 +
 Multiple-Angles LoRA: tested against Qwen Image 2.1 on 2026-12-18, only 2511 + the LoRA turns the camera to an exact angle)."""
-from blocks import (G_FLOW, combo, flow_note, helper_row, helper_text, house_workflow, library_text, models_hood, prompt_step,
-                    qwen21_loaders, shot_hood)
+from blocks import (G_FLOW, flow_note, house_workflow, models_hood)
+from lesson_style import house
 from wf import G_RESULT, WORKFLOWS, hf
 
 # ============================================================================
@@ -24,160 +24,6 @@ CHANGES = [
     ("Concept art painting", "Turn it into a painterly concept-art illustration for a film, loose confident brush strokes, keeping the composition and the light."),
     ("Anime background", "Turn it into hand-painted anime background art, clean shapes and soft gradients, keeping the composition."),
 ]
-PICKERS = [("CHANGE", CHANGES, 0)]
-
-
-def edit_instruction_step(g, x, y, num):
-    return prompt_step(g, x, y, pickers=["CHANGE"], title=f"{num} Write the instruction", image="IMAGE", canvas=False, prompt="INSTRUCTION",
-                       out="FINAL_INSTRUCTION", what_for="the edit",
-                       stack=("IMAGE", "REFERENCE"), stack_when="USE_REFERENCE")
-
-
-def edit_model_step(g, x, y, num):
-    y0 = y + 270
-    gets = {n: g.get(n, (x, y0 + i * 50)) for i, n in
-            enumerate(("IMAGE", "REFERENCE", "FINAL_INSTRUCTION", "WORK_SIZE", "USE_REFERENCE", "SEED", "QWEN_MODEL", "QWEN_CLIP", "QWEN_VAE"))}
-    bx, cx, dx = x + 270, x + 710, x + 1110
-    socks = [{"name": "clip", "type": "CLIP"}, {"name": "images.image_1", "type": "IMAGE", "shape": 7, "label": "image_1"},
-             {"name": "images.image_2", "type": "IMAGE", "shape": 7, "label": "image_2"}, {"name": "vae", "type": "VAE", "shape": 7}]
-    enc1 = g.node("TextEncodeQwenImage21", (bx, y0), (400, 220), [("prompt", ""), ("negative_prompt", ""), ("resolution", 1024)],
-                  what="your image + the instruction", sockets=socks[:2] + socks[3:])
-    enc2 = g.node("TextEncodeQwenImage21", (bx, y0 + 260), (400, 220), [("prompt", ""), ("negative_prompt", ""), ("resolution", 1024)],
-                  what="your image + the reference + the instruction", sockets=socks)
-    for enc in (enc1, enc2):
-        g.link(gets["QWEN_CLIP"], 0, enc, "clip")
-        g.link(gets["IMAGE"], 0, enc, "images.image_1")
-        g.link(gets["QWEN_VAE"], 0, enc, "vae")
-        g.link(gets["FINAL_INSTRUCTION"], 0, enc, "prompt", "STRING")
-        g.link(gets["WORK_SIZE"], 0, enc, "resolution", "INT")
-    g.link(gets["REFERENCE"], 0, enc2, "images.image_2")
-    sw = [g.node("ComfySwitchNode", (cx, y0 + i * 140), (360, 100), [("switch", False)], what=f"USE REFERENCE IMAGE on = with it ({part})")
-          for i, part in enumerate(("positive", "negative", "latent"))]
-    for i, s in enumerate(sw):
-        g.link(enc1, i, s, "on_false")
-        g.link(enc2, i, s, "on_true")
-        g.link(gets["USE_REFERENCE"], 0, s, "switch", "BOOLEAN")
-    ks = g.node("KSampler", (dx, y0), (380, 300), [("seed", 7), ("control_after_generate", "fixed"), ("steps", 25), ("cfg", 1.0),
-                                                     ("sampler_name", "euler"), ("scheduler", "simple"), ("denoise", 1.0)], what="redraws it with the change (25 steps)")
-    dec = g.node("VAEDecode", (dx, y0 + 340), (380, 60), [], what="latent → pixels")
-    g.link(gets["QWEN_MODEL"], 0, ks, "model")
-    for i, part in enumerate(("positive", "negative", "latent_image")):
-        g.link(sw[i], 0, ks, part)
-    g.link(gets["SEED"], 0, ks, "seed", "INT")
-    g.link(ks, 0, dec, "samples")
-    g.link(gets["QWEN_VAE"], 0, dec, "vae")
-    note = flow_note(g, x, y, dx + 380 - x, """**Qwen Image 2.1** reads your image *and* the instruction together (its text model, Qwen3-VL, can see pictures), then redraws the image with the change in 25 steps. Two encoders: one with your image only, one also with the **REFERENCE IMAGE**; the three switches pick one (USE REFERENCE IMAGE) and the other never runs. **WORK SIZE** is the long side the model works at.""")
-    members = [note, *gets.values(), enc1, enc2, *sw, ks, dec, g.set_("EDITED", dec, 0, (dx, y0 + 440))]
-    g.group(f"{num} Make the change (Qwen Image 2.1)", members, G_FLOW)
-    return members
-
-
-def edit_keep_step(g, x, y, num):
-    y0 = y + 270
-    gets = {n: g.get(n, (x, y0 + i * 50)) for i, n in enumerate(("EDITED", "IMAGE", "MASK", "ONLY_MASKED"))}
-    bx, cx = x + 270, x + 670
-    fit = g.node("ResizeImageMaskNode", (bx, y0), (370, 150), [("resize_type", "match size"), ("resize_type.crop", "disabled"), ("scale_method", "lanczos")],
-                 what="the edit back to your image's size", sockets=[{"name": "input", "type": "*"}, {"name": "resize_type.match", "type": "IMAGE,MASK"}])
-    grow = g.node("GrowMaskWithBlur", (bx, y0 + 190), (370, 300),
-                  [("expand", 8), ("incremental_expandrate", 0.0), ("tapered_corners", True), ("flip_input", False), ("blur_radius", 8.0),
-                   ("lerp_alpha", 1.0), ("decay_factor", 1.0), ("fill_holes", False)], what="grows and softens your painting")
-    comp = g.node("ImageCompositeMasked", (cx, y0), (370, 170), [("x", 0), ("y", 0), ("resize_source", False)], what="the edit only inside the painting")
-    pick = g.node("ComfySwitchNode", (cx, y0 + 210), (370, 100), [("switch", False)], what="ONLY CHANGE PAINTED AREA on = pasted")
-    g.link(gets["EDITED"], 0, fit, "input")
-    g.link(gets["IMAGE"], 0, fit, "resize_type.match")
-    g.link(gets["MASK"], 0, grow, "mask")
-    g.link(gets["IMAGE"], 0, comp, "destination")
-    g.link(fit, 0, comp, "source")
-    g.link(grow, 0, comp, "mask")
-    g.link(gets["EDITED"], 0, pick, "on_false")
-    g.link(comp, 0, pick, "on_true")
-    g.link(gets["ONLY_MASKED"], 0, pick, "switch", "BOOLEAN")
-    note = flow_note(g, x, y, cx + 370 - x, """Only with **ONLY CHANGE PAINTED AREA** on: the edit is resized to your image and pasted through your painted mask, grown and softened (Lesson 4's technique), so nothing outside it moves. Off: the full edit.""")
-    members = [note, *gets.values(), fit, grow, comp, pick, g.set_("FINAL_IMAGE", pick, 0, (cx, y0 + 350))]
-    g.group(f"{num} Keep the rest (ONLY CHANGE PAINTED AREA on)", members, G_FLOW)
-    return members
-
-
-def before_after_result(prefix, what):
-    def step(g, x, y, num):
-        gets = [g.get("FINAL_IMAGE", (x, 0)), g.get("IMAGE", (x, 1140)), g.get("FINAL_IMAGE", (x, 1190))]
-        save = g.node("SaveImage", (x + 270, 0), (900, 1080), [("filename_prefix", prefix)], what=what)
-        cmp_ = g.node("ImageCompare", (x + 270, 1140), (900, 700), [], what="before / after (drag)")
-        g.link(gets[0], 0, save, "images")
-        g.link(gets[1], 0, cmp_, "image_a")
-        g.link(gets[2], 0, cmp_, "image_b")
-        g.group(f"{num} Result", gets + [save, cmp_], G_RESULT)
-        return gets + [save, cmp_]
-    return step
-
-
-def edit_workflow():
-    rows = [
-        ("Your image", """**IMAGE**: the picture to change: a still from **1-create**, a frame from your film, a render, a photo.
-
-**To change one area**: right-click the image → **Open in MaskEditor**, paint over it, **Save**, and switch **ONLY CHANGE PAINTED AREA** on. The example already has the modern SUV painted.""", 560,
-         [("IMAGE", "LoadImage", 460, [("image", "edit_street.png"), ("upload", "image")], "the picture to change (paint here, optional)",
-           [("IMAGE", 0), ("MASK", 1)])]),
-        ("The change", """**INSTRUCTION**: what to change, like a note to a retoucher: **what** and **where**. With the **PROMPT HELPER** on, a short note is enough (*swap the SUV for a camel cart*): the helper looks at your image and writes the precise instruction.
-
-**CHANGE**: a ready-made edit added to it (night, blue hour, golden hour, rain, fog, winter, period fix, remove people, clean plate, noir, concept art), or *Your own instruction only*.
-
-Small steps beat one long instruction: edit, load the result, edit again.""", 640,
-         [("INSTRUCTION", "PrimitiveStringMultiline", 200,
-           [("value", "replace the modern silver SUV on the right with a wooden cart loaded with rolled rugs and water jars, a camel harnessed to it")], "your own words", None),
-          ("CHANGE", "CustomCombo", 110, combo([n for n, _ in CHANGES]), "a ready-made edit", None)]),
-        helper_row("Type a short note (*make it night*, *remove the car*) and it **looks at your image** and writes the exact instruction the edit model follows: what, where, how it is lit, and what must stay the same."),
-        ("Options", """**USE REFERENCE IMAGE**: on = the model also sees **REFERENCE IMAGE**; call it *the second image* (*replace the SUV with the vehicle from the second image*). For a product, a prop, an outfit, a face or a style. On, the model tends to bring the reference in even if you don't mention it: keep it off unless you need it.
-
-**ONLY CHANGE PAINTED AREA**: on = the edit is pasted back only where you painted: the rest stays pixel-identical.
-
-**SEED**: randomize = a new variation each run.
-
-**WORK SIZE**: the long side the model works at. **1024** is quick (~20 s); **0** keeps your image's size (sharper on big images, much slower).""", 900,
-         [("USE_REFERENCE_IMAGE", "PrimitiveBoolean", 70, [("value", False)], "on = also see the reference", [("USE_REFERENCE", 0)]),
-          ("REFERENCE_IMAGE", "LoadImage", 380, [("image", "edit_reference_rover.jpg"), ("upload", "image")], "a second picture", [("REFERENCE", 0)]),
-          ("ONLY_CHANGE_PAINTED_AREA", "PrimitiveBoolean", 70, [("value", False)], "on = keep the rest pixel-identical", [("ONLY_MASKED", 0)]),
-          ("SEED", "PrimitiveInt", 100, [("value", 7), ("control_after_generate", "randomize")], "same number = same result", None),
-          ("WORK_SIZE", "PrimitiveInt", 100, [("value", 1024), ("control_after_generate", "fixed")], "long side in pixels, 0 = your image's", None)])]
-    return house_workflow(
-        rows,
-        shot_hood(lambda g, x, y: qwen21_loaders(g, x, y, why="the edit model", full=True), helper=helper_text("edit_helper"), finish=False,
-                  texts=[("PROMPT_LIBRARY", library_text(PICKERS), "PROMPT LIBRARY: one line per ready-made edit, CHANGE · Name:: the words")]),
-        [edit_instruction_step, edit_model_step, edit_keep_step, before_after_result("edit/edit", "saved to output/edit/")],
-        """# Edit · Qwen Image 2.1
-
-Change an existing image with a sentence: **replace**, **add**, **remove**, **restyle**, **relight**, change the season or the time of day, fix a period detail, make a clean plate, bring in a product or prop from another picture. Everything you don't mention stays as it was.
-
-The example is a **continuity fix** from our sample film *The Cartographer*: a desert market street with one modern SUV that doesn't belong in that world, painted in the mask; the edit swaps it for a cart. The **REFERENCE IMAGE** is the film's sand rover, for *replace the SUV with the vehicle from the second image*.
-
-**Qwen Image 2.1** won our side-by-side test for keeping the rest of the picture intact. About **20 seconds** per edit.
-
-**If the result comes back unchanged and over-sharpened**, that seed missed the edit: change **SEED** and run again. We saw it on a dark night shot (seed 7 missed, seed 11 made the change); spelling the change out as a pose or an object helps too.
-
-## Read it left to right
-1. **CONTROL PANEL**: your IMAGE, the INSTRUCTION (a short note is enough), a ready-made CHANGE, the PROMPT HELPER, options.
-2. **① Write the instruction** (the helper looks at your image) → **② Make the change** → **③ Keep the rest** (only with a painted area) → **④ Result** (`output/edit/`), with before/after.
-
-## Edit again
-Load the result (*Load Image (from Outputs)* → `edit/`) and give the next instruction.""",
-        next_note="""## Next →
-
-- **Two reference pictures, a person or a face from a reference, text, pixel-exact keep**: **2-edit/edit-ideogram** (Ideogram 4.6, slower).
-- **Same subject from other angles**: **2-edit/angles**.
-- **New studio light on the same picture** (key, fill, rim in 3D): **2-edit/studio-light**.
-- **Fire, smoke, rain, lit by the scene**: **2-edit/add-fx**.
-- **The lens and film look**: **7-finish/lens-film-finish (image)**.
-- **VFX passes** of the edited image: **3-passes/passes**.""",
-        built="""## How this was built
-
-ComfyUI's template **Qwen Image 2.1: Image Edit**, unpacked: the 2.1 model with its speed-up cache, Qwen3-VL 8B as the text model (it reads your image too), *Text Encode Qwen Image 2.1* making the conditioning **and** the starting latent from your image(s), 25 steps at CFG 1.
-
-The template's prompt enhancer is replaced by the library's helper (Local or Qwen) with edit-specific instructions that look at your image. Added: CHANGE presets, the reference toggle (two encoders + switches) and the paint-to-limit paste-back.
-
-**Try this**: USE REFERENCE IMAGE on with *replace the SUV with the vehicle from the second image*; CHANGE *Night* with an empty INSTRUCTION; KSampler steps 25 → 12 (faster, a bit rougher); WORK SIZE 0 on a big photo.""",
-        license_="Qwen Research License (Qwen Image 2.1): research and non-commercial use.")
-
-
 # ============================================================================
 # Angles (Qwen Edit 2511 + Multiple-Angles LoRA)
 # ============================================================================
@@ -308,16 +154,16 @@ def angles_result_step(g, x, y, num):
 
 def angles_workflow():
     rows = [
-        ("Your subject", """**SUBJECT**: one clear subject (a person, product, building, room), well lit, ideally on a plain background. Full body for characters.
+        ("Your subject", """**SUBJECT**: one clear subject (a person, product, building, room), well lit, ideally on a plain or dark, empty background. Full body for characters.
 
 A result from **1-create** (Load Image (from Outputs)) or any photo.""", 480,
-         [("SUBJECT", "LoadImage", 420, [("image", "angles_ada.jpg"), ("upload", "image")], "the subject", [("IMAGE", 0)])]),
+         [("SUBJECT", "LoadImage", 420, [("image", "angles_knight.jpg"), ("upload", "image")], "the subject", [("IMAGE", 0)])]),
         ("The camera", """**CAMERA ANGLE**: drag the camera in the 3D preview, or type:
 - **horizontal**: 0 front, 90 right side, 180 back, 270 left side
 - **vertical**: negative = from below, positive = from above
 - **zoom**: 0 wide … 10 close-up
 
-**EXTRA INSTRUCTION** (optional): anything else, *keep the satchel visible*, *she holds the compass in one hand*.
+**EXTRA INSTRUCTION** (optional): anything else, *keep the sword in his hands*, *the cloak blows in the wind*.
 
 **TURNAROUND SHEET**: on = front, right, back and left side by side (about 26 s), for **5-sheets**.
 
@@ -351,10 +197,9 @@ ComfyUI's template **Generate Multiple Angles with 3D Camera Node** (Qwen Edit 2
 
 Added: the turnaround (four fixed *Camera Angle* nodes stitched into a sheet) behind a lazy switch.
 
-**Try this**: vertical 45 (from above); zoom 9 (close-up); horizontal 135 (back three-quarter); EXTRA *she looks over her shoulder*.""",
+**Try this**: vertical 45 (from above); zoom 9 (close-up); horizontal 135 (back three-quarter); EXTRA *he looks over his shoulder*.""",
         license_="Apache 2.0 (Qwen Image Edit 2511, its Lightning and Multiple-Angles LoRAs).")
 
 
 def build():
-    return [(WORKFLOWS / "2-edit/edit/Edit (Qwen Image 2.1).json", edit_workflow()),
-            (WORKFLOWS / "2-edit/angles/Angles (Qwen Edit 2511).json", angles_workflow())]
+    return [(WORKFLOWS / "2-edit/angles/Angles (Qwen Edit 2511).json", house(angles_workflow(), "angles/view"))]

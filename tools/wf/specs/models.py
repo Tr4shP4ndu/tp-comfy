@@ -1,5 +1,5 @@
-"""1-create/models: one text-to-image workflow per model family, each on its newest open model at the highest
-quality the RTX 3090 (24 GB) can run, all in the house layout (blocks.image_workflow):
+"""The parts of the seven image models of 1-create/cinematic: loaders and drawing loop, each on its newest open model at the highest
+quality the RTX 3090 (24 GB) can run. They were one workflow each (1-create/models) until 2026-12-31; nothing here is built by itself any more:
 
 - FLUX 3 Image Klein (bf16, the distilled checkpoint BFL serves on its API), 15 steps
 - Qwen Image 2.1 (bf16, the full model), 40 steps at 2048 px, Qwen's own prompt enhancer
@@ -15,8 +15,8 @@ the shared lens and film finish.
 """
 from functools import partial
 
-from blocks import (FILM_LOOKS, FLUX3_SAMPLER, FLUX3_STEPS, G_FLOW, LENSES, MATH1, SHOTS, UPSAMPLER_SYSTEM, flow_note, helper_loader, helper_text, image_workflow,
-                    ltx_loaders, textgen)
+from blocks import (FILM_LOOKS, FLUX3_SAMPLER, FLUX3_STEPS, G_FLOW, LENSES, MATH1, SHOTS, UPSAMPLER_SYSTEM, flow_note, helper_loader, helper_text, ltx_loaders,
+                    textgen)
 from wf import USER, WORKFLOWS, hf
 
 ROOT = WORKFLOWS / "1-create/models"
@@ -78,6 +78,7 @@ def gen_step(names, note, body):
         members.insert(0, flow_note(g, x, y, g.right(members) - x, note))
         g.group(title, members, G_FLOW)
         return members
+    step.names, step.body, step.note = names, body, note     # specs/cinematic.py puts the same body in a block
     return step
 
 
@@ -277,7 +278,9 @@ def qwen_body(g, x, y0, gets):
     g.link(gets["SEED"], 0, ks, "seed", "INT")
     g.link(ks, 0, dec, "samples")
     g.link(gets["VAE"], 0, dec, "vae")
-    return [enc, latent, ks, dec], dec
+    rgb = g.node("SplitImageWithAlpha", (x + 420, y0 + 450), (380, 60), [], what="drops the transparency layer (the depth model refuses it)")
+    g.link(dec, 0, rgb, "image")
+    return [enc, latent, ks, dec, rgb], rgb
 
 
 QWEN_SAMPLES = [
@@ -900,4 +903,4 @@ Results: `output/models/ltx-2.5-still/`.""",
 
 
 def build():
-    return [(spec["file"], image_workflow(spec)) for spec in (FLUX, QWEN, MOSS, MINIMAX, KREA, IDEOGRAM, LTX)]
+    return []       # these live in 1-create/cinematic now (specs/cinematic.py), one block each

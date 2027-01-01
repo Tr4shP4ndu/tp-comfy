@@ -570,7 +570,7 @@ Describe **movement, not actions**: *pushes the arm straight forward*, not *punc
         ("Follow a 3D animation", """**FOLLOW ANIMATION** on: the character moves **exactly like a 3D animation** (a mocap punch, a walk cycle) instead of guessing from the words. Best for attacks, which don't animate well from a picture alone.
 
 1. Render the move: `uv run tools/rig/render_rig.py character.glb Punch_Cross out/punch` (free CC0 moves: Quaternius *Universal Animation Library*; Mixamo files work too). It writes **out/punch.mp4** (the skeleton) and **out/punch_pose.png** (the first pose).
-2. Put your character in that pose: **2-edit/edit-ideogram**, IMAGE = `punch_pose.png`, REFERENCE 1 = your character, PRESET *Character from REFERENCE 1 in this pose*.
+2. Put your character in that pose: **2-edit/edit**, IMAGE = `punch_pose.png`, REFERENCE 1 = your character, REFERENCES *1: this character, in my picture's pose*.
 3. Load that picture as **CHARACTER** and the video as **ANIMATION**; keep ROOM and VIDEO SIZE as the script's (1.4, 640). ENDING Loop for loops (walk), Once for the rest. MOVE still describes the move.
 
 **FOLLOW STRENGTH**: 0.8 follows closely; lower lets the model add its own motion. The samples: the dwarf in a guard and a cross punch.""", 900,

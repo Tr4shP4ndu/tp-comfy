@@ -405,7 +405,7 @@ def image3d_workflow():
 - **3D from my picture**: **IMAGE** becomes a 3D model. One object or figure, whole, on a plain background, seen **at eye level** (a view from above makes the model lean), works best: a product shot, a figurine, a prop, a character in a clear pose. The background is cut away for you. Glass comes out opaque.
 - **Create the picture first**: FLUX 3 Klein draws it from **PROMPT** (on white, whole, at eye level), then it becomes 3D.
 
-The example is a fairy-tale house miniature. Try a still from **1-create** or a pose picture from **2-edit/edit-ideogram**.""", 700,
+The example is a fairy-tale house miniature. Try a still from **1-create** or a pose picture from **2-edit/edit**.""", 700,
          [("MODE", "CustomCombo", 110, combo(MODES, 0), "your picture, or draw one first", [("MODE", 1)]),
           ("IMAGE", "LoadImage", 440, [("image", "fairy_house.png"), ("upload", "image")], "the picture to turn into 3D", [("IMAGE", 0)])]),
         ("What to create (CREATE)", """**PROMPT**: the object to draw: what it is, its shape, materials and colours. The helper adds *whole, centred, on white, no shadows* for you.
@@ -463,7 +463,7 @@ Three models in a row: **Pixal3D** builds the coarse shape for the picture's own
 Each step has a **3D preview**: drag to turn it. The GLB opens in Blender, Windows 3D Viewer, or online viewers; the STL in any slicer (Bambu Studio, Orca, PrusaSlicer, Cura).""",
         next_note="""## Next →
 
-- **A better picture first**: **1-create** (a figurine or product on white), or **2-edit/edit-ideogram** to put a character in a pose.
+- **A better picture first**: **1-create** (a figurine or product on white), or **2-edit/edit** to put a character in a pose.
 - **Animate a character** as sprites: **10-game/sprite-animation**.
 - **New light on the picture**: **2-edit/studio-light**.""",
         built="""## How this was built

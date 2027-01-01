@@ -16,7 +16,7 @@ def save_exr(g, pos, name, size=(440, 330), mode=0):
                    ("format.input_color_space", "linear")], title=f"{name}.exr (32-bit float, for Nuke)", mode=mode)
 
 
-PASSES_SOURCE = "passes_alley.jpg"
+PASSES_SOURCE = "passes_scout.jpg"
 
 
 def passes_loaders(g, x, y):
@@ -191,11 +191,11 @@ def contact_step(g, x, y, num):
 
 
 def build_passes():
-    rows = [("Your image", """**SOURCE IMAGE**: any photo, render or frame. The example is Ada in the lantern alley, from our sample film *The Cartographer* (it has a person, depth and strong outlines, so every pass has something to show).
+    rows = [("Your image", """**SOURCE IMAGE**: any photo, render or frame. The example is a scout of the frozen wastes in front of a dragon's skull, made with **1-create/cinematic** (a whole person, real depth and strong outlines, so every pass has something to show).
 
 Passes work at any size; the models resize inside and give each pass back at the image's size (pose: long side 1024).""", 520,
              [("SOURCE_IMAGE", "LoadImage", 420, [("image", PASSES_SOURCE), ("upload", "image")], "the picture to take apart", [("IMAGE", 0)])]),
-            ("What to segment", """**SEGMENT**: one word or a short phrase: *person*, *coat*, *lantern*, *the leather satchel*. SAM 3.1 finds every match and cuts it out.
+            ("What to segment", """**SEGMENT**: one word or a short phrase: *person*, *spear*, *torch*, *the dragon skull*. SAM 3.1 finds every match and cuts it out.
 
 **THRESHOLD**: lower finds more (and more false hits), higher is stricter.""", 330,
              [("SEGMENT", "PrimitiveStringMultiline", 110, [("value", "person")], "what SAM cuts out", None),
@@ -253,7 +253,7 @@ Each step is one of ComfyUI's **Image Tools** templates, unpacked into the house
 - **SAM 3.1** (*Image Segmentation: SAM3*): your word, encoded with SAM's own CLIP → SAM3 Detect.
 - **Marigold v2** (*Surface Normal / Albedo Estimation*): Qwen Edit 2509 + LoRA, DisableNoise + ManualSigmas = one step. The MARIGOLD switch is lazy, so off, none of it loads.
 
-**Try this**: SEGMENT *coat* or *lantern*; MARIGOLD on and compare its normals with MoGe's; Canny thresholds 0.1 / 0.3 for finer lines.""",
+**Try this**: SEGMENT *spear* or *the dragon skull*; MARIGOLD on and compare its normals with MoGe's; Canny thresholds 0.1 / 0.3 for finer lines.""",
         license_="Depth Pro 2 (Apple sample-code and research licences), MIT (MoGe 3, SDPose), SAM License (SAM 3.1), Apache 2.0 (Marigold v2).")
 
 
@@ -263,7 +263,7 @@ GUIDES = [
     ("Pose", "Generate a photograph of the people in exactly the poses of the stick-figure skeletons in the first image, at the same positions and sizes in the frame. The new scene:"),
 ]
 GUIDE_LIBRARY = "\n".join(f"GUIDE · {n}:: {t}" for n, t in GUIDES)
-HALL = "shots_waystation.jpg"
+HALL = "guided_throne.jpg"
 
 
 def pose_loaders(g, x, y):
@@ -402,7 +402,7 @@ def passes_result(g, x, y, num):
 
 
 def use_the_passes():
-    rows = [("Your image", """**SOURCE IMAGE**: the picture whose structure is kept: a still, a frame of your film, a set photo, a render. The example is the Waystation hall from our sample film *The Cartographer*.""", 520,
+    rows = [("Your image", """**SOURCE IMAGE**: the picture whose structure is kept: a still, a frame of your film, a set photo, a render. The example is a throne hall built from a dragon's bones, made with **1-create/cinematic**.""", 520,
              [("SOURCE_IMAGE", "LoadImage", 420, [("image", HALL), ("upload", "image")], "the picture to redraw", [("IMAGE", 0)])]),
             ("The new image", """**PROMPT**: what the new image should be. With the **PROMPT HELPER** on, an idea is enough (*abandoned and half flooded*): the helper looks at your image and writes the full description, keeping every element in its place.
 
@@ -412,11 +412,11 @@ def use_the_passes():
 - **Pose**: only the people's poses and places; everything else is new.
 
 **SEED**: another take.""", 900,
-             [("PROMPT", "PrimitiveStringMultiline", 200, [("value", "the same hall abandoned for centuries and half buried in sand, roots over the counter and the staircase, shafts of hazy morning light")],
+             [("PROMPT", "PrimitiveStringMultiline", 200, [("value", "the same throne hall a thousand years later, roofless and drowned, clear turquoise water over the floor, moss and white blossom on the bones and columns, golden morning light falling through the ribs")],
                "the new image (an idea is enough with the helper)", None),
               ("GUIDE", "CustomCombo", 110, combo([n for n, _ in GUIDES]), "what to keep: depth, lines or pose", [("GUIDE", 0), ("GUIDE_INDEX", 1)]),
               ("SEED", "PrimitiveInt", 100, [("value", 7), ("control_after_generate", "randomize")], "same number = same take", None)]),
-            helper_row("Type an idea (*the same hall as a space station*) and it **looks at your image** and writes the new scene with every element in the same place."),
+            helper_row("Type an idea (*the same hall as the bridge of an alien starship*) and it **looks at your image** and writes the new scene with every element in the same place."),
             ("Depth fog", """**FOG AMOUNT**: 0 = none, 1 = the far distance fully fogged.
 
 **FOG COLOUR**: pale blue-grey reads as haze, warm orange as dust, dark blue as night mist.
@@ -458,7 +458,7 @@ It replaces our older Z-Image-Turbo + Fun Union ControlNet version. We tested th
 
 The guides are the passes from **3-passes/passes** (Depth Pro 2, Canny, SDPose); the fog uses only core compositing nodes.
 
-**Try this**: GUIDE *Lines* + *the same hall as a futuristic space station*; GUIDE *Pose* on a frame with a person; FOG COLOUR warm orange.""",
+**Try this**: *the same hall as the bridge of a colossal alien starship, black metal ribs, glowing amber consoles instead of the braziers, a nebula behind the tall windows*; the same with GUIDE *Lines*; GUIDE *Pose* on a frame with a person; FOG COLOUR warm orange.""",
         license_="Qwen Research License (Qwen Image 2.1: research and non-commercial use); Depth Pro 2 (Apple sample-code and research licences); MIT (SDPose).")
 
 
@@ -560,9 +560,9 @@ def dp_result_step(g, x, y, num):
 def depth_pro():
     rows = [("Your source", """**IMAGE** (default) or, with **IS VIDEO** on, **VIDEO**: a still, a render, a frame or a whole clip (from **4-video**, **6-mattes** or your own footage). The depth keeps the source's size.
 
-The examples are from our sample film *The Cartographer*: the Waystation hall (a deep interior, good for metres) and the lantern alley clip from **4-video**.""", 900,
-             [("IMAGE", "LoadImage", 400, [("image", "depthpro_waystation.jpg"), ("upload", "image")], "a still", [("IMAGE", 0)]),
-              ("VIDEO", "LoadVideo", 300, [("file", "depthpro_alley.mp4"), ("upload", "image")], "a clip (IS VIDEO on)", [("VIDEO", 0)]),
+The examples: a knight at a broken bridge (from an arm's length to mountains, good for metres), and a rider coming through a forest of dragon bones, from **1-create/cinematic** and animated with **4-video** (MiniMax H3).""", 900,
+             [("IMAGE", "LoadImage", 400, [("image", "depthpro_bridge.jpg"), ("upload", "image")], "a still", [("IMAGE", 0)]),
+              ("VIDEO", "LoadVideo", 300, [("file", "depthpro_rider.mp4"), ("upload", "image")], "a clip (IS VIDEO on)", [("VIDEO", 0)]),
               ("IS_VIDEO", "PrimitiveBoolean", 70, [("value", False)], "off = IMAGE, on = VIDEO", None)]),
             ("Lens and model", """**FOCAL LENGTH**: the lens as a **35 mm equivalent** (a 50 mm on full frame is 50; phones store it in EXIF as *FocalLengthIn35mmFilm*). **0** = let the model estimate it. Metres scale with it, so a known lens gives true distances.
 
@@ -687,19 +687,19 @@ def layers_result(g, x, y, num):
 
 
 def layers():
-    rows = [("Your image", """**IMAGE**: the picture to take apart. A clear foreground and background work best: a person in a room, a product on a table, a poster. The example is Ada at the Waystation counter, from **9-shots**.""", 520,
-             [("IMAGE", "LoadImage", 420, [("image", "layers_waystation.jpg"), ("upload", "image")], "the picture to split", None)]),
-            ("Layers", """**LAYERS**: how many. **4** is a good start; more = finer pieces (and slower).
+    rows = [("Your image", """**IMAGE**: the picture to take apart. A clear foreground and background work best: a person in a room, a product on a table, a poster. The example, a knight facing a dragon in front of a far citadel, is made with **1-create/cinematic**.""", 520,
+             [("IMAGE", "LoadImage", 420, [("image", "layers_dragon.jpg"), ("upload", "image")], "the picture to split", None)]),
+            ("Layers", """**LAYERS**: how many, the background included. **3** suits the example (land and sky, dragon, knight). More = finer pieces (and slower); ask for too many and some come back empty.
 
 **DESCRIPTION**: one sentence about the *whole* picture, including what's partly hidden. It helps the model paint what's behind each element; it does **not** choose what goes on which layer. With the **PROMPT HELPER** on it's written for you: the helper **looks at your image**, and anything you type here is added as a hint.
 
 **SIZE**: 640 (the model's sweet spot) or 1024 (more detail, ~2.5× slower).
 
-**SEED**: another split of the same image.""", 760,
-             [("LAYERS", "PrimitiveInt", 90, [("value", 4)], "how many layers", None),
+**SEED**: another split of the same image. A piece of somebody left behind in the background? Change the SEED.""", 760,
+             [("LAYERS", "PrimitiveInt", 90, [("value", 3)], "how many layers", None),
               ("DESCRIPTION", "PrimitiveStringMultiline", 140, [("value", "")], "the whole picture (optional with the helper)", None),
               ("SIZE", "PrimitiveInt", 90, [("value", 640)], "640 or 1024", None),
-              ("SEED", "PrimitiveInt", 100, [("value", 7), ("control_after_generate", "fixed")], "another split", None)]),
+              ("SEED", "PrimitiveInt", 100, [("value", 11), ("control_after_generate", "fixed")], "another split", None)]),
             helper_row("Leave DESCRIPTION empty and it **looks at your image** and lists every element, back to front, including what's partly hidden.")]
     return house_workflow(
         rows, shot_hood(layers_loaders, helper=helper_text("layers_helper"), finish=False),

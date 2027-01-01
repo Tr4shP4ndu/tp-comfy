@@ -4,7 +4,6 @@
 - 6-mattes/elements · Elements - moving on black (FLUX 3 + LTX-2.5): a stock-style element clip on black, with sound, plus
   a PNG sequence keyed by brightness.
 - 6-mattes/elements · Comp an element onto your shot: screen (fire, sparks) or over (smoke), placed and scaled, with glow.
-- 2-edit/add-fx · Add an effect by edit (Qwen Image 2.1 Turbo): fire, smoke, rain… added into a picture, lit by the scene.
 """
 import json
 from functools import partial
@@ -165,7 +164,7 @@ About **10 seconds** for four on the RTX 3090.""",
 
 - **Moving elements** (a clip): *Elements - moving on black* in this folder.
 - **Put one into a shot**: *Comp an element onto your shot* (for clips), or any image editor (for stills).
-- **Fire or smoke drawn into a picture, lit by it**: **2-edit/add-fx**.""",
+- **Fire or smoke drawn into a picture, lit by it**: **2-edit/edit**.""",
         built="""## How this was built
 
 ComfyUI's template **Qwen Image 2.1 Turbo: Text to Image** (8 steps, CFG 1), unpacked, with its note's recipe for transparent images: the prompt wrapped in *This is an RGBA format image with transparency … The image has an alpha channel and a transparent background*, saved as PNG with *Save Image (Advanced)*.
@@ -504,7 +503,7 @@ The examples: a truck on a desert road and a fire from *Elements - moving on bla
 
 - **The lens and film look over the comp** (so grain and lens sit on everything): **7-finish/lens-film-finish**.
 - **More elements**: *Elements - moving on black*.
-- **Fire drawn into a still, lit by the scene**: **2-edit/add-fx**.""",
+- **Fire drawn into a still, lit by the scene**: **2-edit/edit**.""",
         built="""## How this was built
 
 Core nodes and the *ER VFX Nodepack*: *Video Slice* / *Get Video Components* split the clips, *Image Composite Masked* places the element on black, *ER Combine* screens or adds it, a brightness key (core mask nodes) makes the hole for *Over*, *ER Glow* adds the light spill, *Create Video* puts your shot's sound back.
@@ -514,7 +513,7 @@ Core nodes and the *ER VFX Nodepack*: *Video Slice* / *Get Video Components* spl
 
 
 # ============================================================================
-# 2-edit · Add an effect by edit (Qwen Image 2.1 Turbo)
+# The effects of 2-edit/edit (specs/edit_any.py)
 # ============================================================================
 
 EFFECTS = [
@@ -530,146 +529,7 @@ EFFECTS = [
     ("Magic", "Add swirling glowing blue magical energy with sparkling particles"),
     ("Lightning", "Add a bright branching lightning bolt in the sky, lighting the scene"),
 ]
-EFFECT_LIBRARY = "\n".join(f"EFFECT · {n}:: {t}" for n, t in EFFECTS)
-FX_WRAP = ("{a} {b}. Light the scene with it realistically: its glow, coloured light, reflections and shadows on everything nearby. "
-           "Keep everything else exactly the same: the framing, the camera, the objects and the colours.")
-
-
-def fx_instruction_step(g, x, y, num):
-    y0 = y + 270
-    gets = {n: g.get(n, (x, y0 + i * 50)) for i, n in enumerate(("EFFECT", "WHERE", "EFFECT_LIBRARY"))}
-    nodes, words = lookup(g, x + 270, y0, "EFFECT", gets["EFFECT"], gets["EFFECT_LIBRARY"], "the effect's instruction")
-    fmt = g.node("StringFormat", (x + 270, y0 + 280), (710, 170), [("f_string", FX_WRAP)], what="the full instruction", sockets=str_sockets(2))
-    shown = g.node("PreviewAny", (x + 1010, y0), (380, 380), [], what="the instruction the model gets")
-    g.link(words, 0, fmt, "values.a")
-    g.link(gets["WHERE"], 0, fmt, "values.b")
-    g.link(fmt, 0, shown, "source")
-    note = flow_note(g, x, y, 1390, """The **EFFECT**'s instruction (from **EFFECT LIBRARY**) + **WHERE**, then two requests that make it look shot, not pasted: **light the scene with it** (glow, reflections, shadows) and **keep everything else exactly the same**.""")
-    members = [note, *gets.values(), *nodes, fmt, shown, g.set_("INSTRUCTION", fmt, 0, (x + 1010, y0 + 420))]
-    g.group(f"{num} Write the instruction", members, G_FLOW)
-    return members
-
-
-def fx_edit_step(g, x, y, num):
-    y0 = y + 270
-    gets = {n: g.get(n, (x, y0 + i * 50)) for i, n in enumerate(("IMAGE", "INSTRUCTION", "QWEN_MODEL", "QWEN_CLIP", "QWEN_VAE", "SEED"))}
-    bx, cx = x + 270, x + 690
-    enc = g.node("TextEncodeQwenImage21", (bx, y0), (380, 220), [("prompt", ""), ("negative_prompt", ""), ("resolution", 1024)],
-                 what="your picture + the instruction",
-                 sockets=[{"name": "clip", "type": "CLIP"}, {"name": "images.image_1", "type": "IMAGE", "shape": 7, "label": "image_1"},
-                          {"name": "images.image_2", "type": "IMAGE", "shape": 7, "label": "image_2"}, {"name": "vae", "type": "VAE", "shape": 7}])
-    ks = g.node("KSampler", (cx, y0), (380, 300), [("seed", 42), ("control_after_generate", "fixed"), ("steps", 8), ("cfg", 1.0),
-                                                     ("sampler_name", "euler"), ("scheduler", "simple"), ("denoise", 1.0)], what="redraws it with the effect (8 steps)")
-    dec = g.node("VAEDecode", (cx, y0 + 340), (380, 60), [], what="latent → pixels")
-    rgb = g.node("ImageCompositeMasked", (cx, y0 + 440), (380, 170), [("x", 0), ("y", 0), ("resize_source", False)], what="drops the alpha (on black)")
-    blackbg = g.node("EmptyImage", (bx, y0 + 260), (380, 170), [("width", 1024), ("height", 1024), ("batch_size", 1), ("color", 0)], what="a black canvas")
-    esize = g.node("GetImageSize", (bx, y0 + 470), (380, 100), [], what="its size")
-    g.link(gets["QWEN_CLIP"], 0, enc, "clip")
-    g.link(gets["IMAGE"], 0, enc, "images.image_1")
-    g.link(gets["QWEN_VAE"], 0, enc, "vae")
-    g.link(gets["INSTRUCTION"], 0, enc, "prompt", "STRING")
-    g.link(gets["QWEN_MODEL"], 0, ks, "model")
-    g.link(enc, 0, ks, "positive")
-    g.link(enc, 1, ks, "negative")
-    g.link(enc, 2, ks, "latent_image")
-    g.link(gets["SEED"], 0, ks, "seed", "INT")
-    g.link(ks, 0, dec, "samples")
-    g.link(gets["QWEN_VAE"], 0, dec, "vae")
-    g.link(dec, 0, esize, "image")
-    g.link(esize, 0, blackbg, "width", "INT")
-    g.link(esize, 1, blackbg, "height", "INT")
-    g.link(blackbg, 0, rgb, "destination")
-    g.link(dec, 0, rgb, "source")
-    note = flow_note(g, x, y, 1070, """**Qwen Image 2.1 Turbo** edits from an instruction: it sees your picture (*image_1*), reads what to add, and redraws it in 8 steps, keeping the rest. Its output can have an alpha channel, so *Image Composite Masked* flattens it onto black (an edit is never meant to be transparent).""")
-    members = [note, *gets.values(), enc, blackbg, esize, ks, dec, rgb, g.set_("EDITED", rgb, 0, (cx, y0 + 650))]
-    g.group(f"{num} Add the effect (Qwen Image 2.1)", members, G_FLOW)
-    return members
-
-
-def fx_keep_step(g, x, y, num):
-    y0 = y + 270
-    gets = {n: g.get(n, (x, y0 + i * 50)) for i, n in enumerate(("EDITED", "IMAGE", "PAINTED", "ONLY_PAINTED"))}
-    bx = x + 270
-    grow = g.node("GrowMaskWithBlur", (bx, y0), (380, 290),
-                  defaults("GrowMaskWithBlur", expand=24, blur_radius=24.0), what="grows and softens your painting")
-    inv = g.node("InvertMask", (bx, y0 + 330), (380, 60), [], what="everything you didn't paint")
-    keep = g.node("ImageCompositeMasked", (bx, y0 + 430), (380, 170), [("x", 0), ("y", 0), ("resize_source", True)],
-                  what="your original back outside the painting")
-    sw = g.node("ComfySwitchNode", (bx, y0 + 640), (380, 100), [("switch", False)], what="ONLY PAINTED AREA on = keep the rest")
-    g.link(gets["PAINTED"], 0, grow, "mask")
-    g.link(grow, 0, inv, "mask")
-    g.link(gets["EDITED"], 0, keep, "destination")
-    g.link(gets["IMAGE"], 0, keep, "source")
-    g.link(inv, 0, keep, "mask")
-    g.link(keep, 0, sw, "on_true")
-    g.link(gets["EDITED"], 0, sw, "on_false")
-    g.link(gets["ONLY_PAINTED"], 0, sw, "switch", "BOOLEAN")
-    note = flow_note(g, x, y, 650, """Only with **ONLY PAINTED AREA** on: your original picture is pasted back everywhere you **didn't** paint (softened edge), so not one pixel changes there. Off: the whole edit, with the light falling on everything.""")
-    members = [note, *gets.values(), grow, inv, keep, sw, g.set_("RESULT", sw, 0, (bx, y0 + 780))]
-    g.group(f"{num} Keep the rest (ONLY PAINTED AREA on)", members, G_FLOW)
-    return members
-
-
-def fx_result_step(g, x, y, num):
-    gets = [g.get("RESULT", (x, 0)), g.get("IMAGE", (x, 950)), g.get("RESULT", (x, 1000))]
-    save = g.node("SaveImage", (x + 270, 0), (900, 900), [("filename_prefix", "edit/fx")], what="saved to output/edit/")
-    cmp_ = g.node("ImageCompare", (x + 270, 950), (900, 650), [], what="before / after (drag)")
-    g.link(gets[0], 0, save, "images")
-    g.link(gets[1], 0, cmp_, "image_a")
-    g.link(gets[2], 0, cmp_, "image_b")
-    g.group(f"{num} Result", gets + [save, cmp_], G_RESULT)
-    return gets + [save, cmp_]
-
-
-def add_fx():
-    rows = [
-        ("Your picture", """**IMAGE**: the picture to add the effect to: a still from **1-create**, a frame, a photo.
-
-To limit where it may change: right-click the image → **Open in MaskEditor**, paint the area, **Save**, and switch **ONLY PAINTED AREA** on.""", 560,
-         [("IMAGE", "LoadImage", 460, [("image", "fx_truck.png"), ("upload", "image")], "your picture (paint here, optional)",
-           [("IMAGE", 0), ("PAINTED", 1)])]),
-        ("The effect", """**EFFECT**: fire, smoke, explosion, sparks, dust, fog, rain, snow, steam, magic, lightning.
-
-**WHERE**: where and how, in your own words: *coming out of the truck's engine*, *behind the house*, *all over the street*.
-
-**ONLY PAINTED AREA**: on = everything you didn't paint stays exactly as it was.
-
-**SEED**: randomize for another version.
-
-Your own effect: add `EFFECT · Name:: Add …` to **EFFECT LIBRARY** (bottom row).""", 720,
-         [("EFFECT", "CustomCombo", 110, combo([n for n, _ in EFFECTS]), "what to add", None),
-          ("WHERE", "PrimitiveStringMultiline", 160, [("value", "coming out of the truck's engine, the hood and cab catching fire")],
-           "where and how", None),
-          ("ONLY_PAINTED_AREA", "PrimitiveBoolean", 70, [("value", False)], "on = keep everything else", [("ONLY_PAINTED", 0)]),
-          ("SEED", "PrimitiveInt", 100, [("value", 42), ("control_after_generate", "randomize")], "same number = same result", None)])]
-    return house_workflow(
-        rows, lambda g, y: library_hood(g, 0, y, lambda g_, x_, y_: qwen21_loaders(g_, x_, y_, why="the edit"),
-                                        title="EFFECT LIBRARY: one line per effect, EFFECT · Name:: the instruction", text=EFFECT_LIBRARY, key="EFFECT_LIBRARY"),
-        [fx_instruction_step, fx_edit_step, fx_keep_step, fx_result_step],
-        """# Add an effect · Qwen Image 2.1
-
-**Fire, smoke, explosions, sparks, dust, fog, rain, snow, steam, magic or lightning, added into your picture and lit by it**: the flames light the walls, the rain makes the street shine. For concept frames, storyboards, posters, and clean plates for VFX briefs.
-
-## Read it left to right
-1. **CONTROL PANEL**: your picture, the EFFECT, WHERE.
-2. **① Write the instruction** → **② Add the effect** (Qwen Image 2.1 Turbo, 8 steps) → **③ Keep the rest** (optional) → **④ Result** (`output/edit/`).
-
-About **10 seconds** on the RTX 3090.""",
-        next_note="""## Next →
-
-- **The lens and film look**: **7-finish/lens-film-finish (image)**.
-- **Make it move**: **4-video/image-to-video** (describe the fire moving).
-- **Elements to comp yourself**: **6-mattes/elements**.""",
-        built="""## How this was built
-
-ComfyUI's template **Qwen Image 2.1 Turbo: Image edit** (one model for making and editing images, 8 steps), unpacked, with an instruction built from a library, a black flatten for its alpha channel, and an optional paste-back outside a painted area (KJNodes *Grow Mask With Blur*).
-
-**Try this**: EFFECT Rain, WHERE *at night*; EFFECT Snow; paint only the truck and switch ONLY PAINTED AREA on.""",
-        license_=QWEN_LICENSE + ".")
-
-
 def build():
     return [(DIR / "Elements - stills with alpha (Qwen Image 2.1).json", elements_stills()),
             (DIR / "Elements - moving on black (FLUX 3 + LTX-2.5).json", elements_moving()),
-            (DIR / "Comp an element onto your shot.json", comp_element()),
-            (WORKFLOWS / "2-edit/add-fx/Add an effect (Qwen Image 2.1).json", add_fx())]
+            (DIR / "Comp an element onto your shot.json", comp_element())]

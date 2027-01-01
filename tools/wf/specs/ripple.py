@@ -3,7 +3,7 @@ editor) and MiniMax H3 carries the edit through every frame, keeping the motion,
 
 After WepeNerd's H3 Ripple workflow (ComfyUI-WepeNerd, MIT): Ripple Clip → Ripple Apply → H3 FL2VA with the Pika H3 Flex and
 H3 Ripple LoRAs (6 steps, LCM, simple, CFG 1) → Ripple Output. Added: the anchor frame edited in the workflow by Ideogram 4.6 +
-Snapback (2-edit/edit-ideogram), the prompt helper and presets.
+Snapback (2-edit/edit), the prompt helper and presets.
 
 Tested on the 3090 on 2026-12-23 with ActionVFX practice footage (a hair whip on green, 8.45-16.45 s, 192 frames, 0.5 MP):
 one anchor (frame 8) turned into a blue-hour sea cliff carried cleanly through the whole shot (~70 s for the edit, ~290 s for
@@ -234,7 +234,7 @@ The example: ActionVFX's free green-screen practice plate, a hair whip from 8.45
            "the video, its window, marker 1 and the crop", [("RIPPLE", 1), ("ANCHOR", 4)])]),
         ("The edit", """**EDIT WITH**:
 - **Ideogram 4.6**: the frame at marker 1 is changed by your **INSTRUCTION** (and PRESET) right here; look at its before/after in ③.
-- **My own edit**: download the frame from its card on SHOT, change it in any editor (Photoshop, Krita, 2-edit/edit-ideogram), and drop it back on the card.
+- **My own edit**: download the frame from its card on SHOT, change it in any editor (Photoshop, Krita, 2-edit/edit), and drop it back on the card.
 
 **INSTRUCTION**: what to change in that frame, and what to keep. **One marker is best**: a second marker needs an edit showing exactly the same change (the same place, the same colour), or the shot drifts between the two.""", 760,
          [("EDIT_WITH", "CustomCombo", 110, combo(EDIT_WITH, 0), "Ideogram here, or your own edit on the card", [("EDIT_WITH", 1)]),
@@ -267,7 +267,7 @@ Ideogram's edit is cached: change the INSTRUCTION or SEED until ③ looks right,
 
 - **Upscale and finish the shot**: **7-finish** (lens, film grain).
 - **Key it instead** (when you need the plate itself): **6-mattes**.
-- **Edit a still the same way**: **2-edit/edit-ideogram**.""",
+- **Edit a still the same way**: **2-edit/edit**.""",
         built="""## How this was built
 
 From WepeNerd's *H3 Ripple* workflow (ComfyUI-WepeNerd, MIT), same settings: *Ripple Clip* → *Ripple Apply* (its propagation prompt unchanged) → H3 FL2VA + Pika H3 Flex + H3 Ripple LoRA → *Model Attention Backend* → 6 steps, LCM, simple, CFG 1 → *Ripple Output*.

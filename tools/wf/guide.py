@@ -178,7 +178,8 @@ def write_nodes_md(path, object_info, workflows_dir):
         if "assets" in f.parts:
             continue
         try:
-            nodes = json.loads(f.read_text()).get("nodes", [])
+            w = json.loads(f.read_text())
+            nodes = w.get("nodes", []) + [n for b in (w.get("definitions") or {}).get("subgraphs", []) for n in b["nodes"]]
         except (ValueError, AttributeError):
             continue
         for n in nodes:

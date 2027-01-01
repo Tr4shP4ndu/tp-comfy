@@ -12,6 +12,7 @@ Tested on the 3090 on 2026-12-23 with the pack's demo portrait and Rembrandt Cla
 greyed the sky; FLUX 3 Klein kept the face and the colours (78 s); FLUX.1 Krea dev changed the face even at REFINE 0.4."""
 from blocks import (G_FLOW, HELPER_MODES, MATH1, combo, defaults, depth_loader, flow_note, helper_text, house_workflow, library_text,
                     math_sockets, models_hood, prompt_step, qwen_loader, FLUX3_CLIP, FLUX3_REPO, FLUX3_SAMPLER, FLUX3_STEPS, FLUX3_UNET, FLUX3_VAE)
+from lesson_style import house
 from wf import G_RESULT, WORKFLOWS, hf
 
 KR = "Comfy-Org/Krea-2"
@@ -522,7 +523,7 @@ def relight_workflow():
 - **Relight my picture**: your **IMAGE** gets new studio light. A portrait works best; products and scenes work too.
 - **Create from the prompt**: the model first draws your **PROMPT** with flat, shadowless light, then the rig lights it.
 
-The example is the pack's own demo portrait (a dusk meadow). Try **finish_image.jpg** (Ada in the lantern alley) or **angles_ada.jpg** from our sample film *The Cartographer*.""", 640,
+The example is the pack's own demo portrait (a dusk meadow). Try **edit_bone_beast.jpg** (a knight before a dragon's skeleton) or **angles_knight.jpg**, from 2-edit.""", 640,
          [("MODE", "CustomCombo", 110, combo(MODES, 0), "relight your picture or create one", [("MODE", 1)]),
           ("IMAGE", "LoadImage", 400, [("image", "studiolight_demo_portrait.jpg"), ("upload", "image")], "the picture to relight (RELIGHT)", [("IMAGE", 0)])]),
         ("The model", """**MODEL**: who draws (CREATE) and re-renders the lit picture. Same pipeline, same lights; only the last step changes. Only the one you pick is loaded.
@@ -602,7 +603,8 @@ The example is the pack's demo portrait with **{LIGHT}**, re-rendered by FLUX 3 
 Run once, then change the **LIGHTS** preset (or set it to **Custom** and move the key's *azimuth*) and run again: ④ is not redone, so each new light takes seconds before the re-render. Changing **MODEL** redoes only ⑥ (and ③ when creating).""",
         next_note="""## Next →
 
-- **Change what is in the picture**: **2-edit/edit** or **2-edit/edit-ideogram**.
+- **Copy the light of another picture**: **2-edit/edit**, REFERENCES *1: copy its light and colours*.
+- **Change what is in the picture**: **2-edit/edit**.
 - **The same subject from other angles**: **2-edit/angles**.
 - **The lens and film look**: **7-finish/lens-film-finish (image)**.
 - **Move it**: **4-video** (image to video).""",
@@ -619,4 +621,4 @@ Replaced: *Depth Anything V2* (comfyui_controlnet_aux) by **Depth Pro 2** (its s
 
 
 def build():
-    return [(WORKFLOWS / "2-edit/studio-light" / FILE, relight_workflow())]
+    return [(WORKFLOWS / "2-edit/studio-light" / FILE, house(relight_workflow(), "studio-light/relit"))]

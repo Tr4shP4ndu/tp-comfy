@@ -1,12 +1,11 @@
-"""2-edit/edit-ideogram, in the house layout: change an existing image with Ideogram 4.6 Dev (bf16), with up to two reference
+"""2-edit/edit, in the house layout: change an existing image with Ideogram 4.6 Dev (bf16), with up to two reference
 pictures, Snapback (only the pixels that changed are kept) and SAM 3.1 to limit the change to an area named in a word.
 
 One pipeline in place of the nine copies of the community "Ideogram 4.6 all in one" workflow, core nodes only. Tested on the
 3090 on 2026-12-22 against 2-edit/edit (Qwen Image 2.1): outside the edited coat Ideogram + Snapback moved the picture by
 1.5/255 on average (0.1% of the pixels by more than 10), Qwen by 8.6/255 (26%)."""
-from blocks import G_FLOW, MATH1, combo, flow_note, helper_text, house_workflow, library_text, math_sockets, models_hood, prompt_step, qwen_loader
-from specs.models import ideogram_loaders
-from wf import G_RESULT, WORKFLOWS, hf
+from blocks import G_FLOW, MATH1, flow_note, math_sockets, prompt_step
+from wf import G_RESULT
 
 PRESETS = [
     ("Your own instruction only", ""),
@@ -34,16 +33,6 @@ def switch(g, pos, what, on_true, on_false, when, slot_t=0, slot_f=0, when_slot=
     g.link(on_false, slot_f, s, "on_false")
     g.link(when, when_slot, s, "switch", "BOOLEAN")
     return s
-
-
-def edit_ideogram_loaders(g, x, y):
-    m = ideogram_loaders(g, x, y)
-    m += qwen_loader(g, x, g.bottom(m) + 80)
-    sy = g.bottom(m) + 80
-    sam = g.node("CheckpointLoaderSimple", (x, sy), (440, 110), [("ckpt_name", "sam3.1_multiplex_fp16.safetensors")],
-                 what="loads SAM 3.1, finds the AREA (KEEP: Only the AREA)",
-                 models=hf("Comfy-Org/sam3.1", "checkpoints/sam3.1_multiplex_fp16.safetensors", "checkpoints"))
-    return m + [sam, g.set_("SAM_MODEL", sam, 0, (x + 470, sy + 10)), g.set_("SAM_CLIP", sam, 1, (x + 470, sy + 60))]
 
 
 def prepare_step(g, x, y, num):
@@ -221,98 +210,5 @@ def result_step(g, x, y, num):
     return gets + [save, cmp_]
 
 
-def edit_ideogram_workflow():
-    rows = [
-        ("Your image", """**IMAGE**: the picture to change, *image 1*: a still from **1-create**, a frame from your film, a render, a photo.
-
-**To limit the change by hand**: right-click the image → **Open in MaskEditor**, paint over the area, **Save**, and set **KEEP** to *Only the painted area*.""", 520,
-         [("IMAGE", "LoadImage", 440, [("image", "finish_image.jpg"), ("upload", "image")], "image 1, the picture to change (paint here, optional)",
-           [("IMAGE", 0), ("MASK", 1)])]),
-        ("The change", """**INSTRUCTION**: what to change, in plain words: **what**, **where**, and **from which picture** (*image 1* is your image, *image 2* is REFERENCE 1, *image 3* REFERENCE 2). With the helper on, a short note is enough.
-
-**PRESET**: a ready-made instruction added to yours: replace a person, a face or an outfit from a reference, put a character in this pose, **put a person into this scene in a pose** (image 1 the scene, image 2 who, image 3 the pose), a product in the hand, change the text, remove something, night, rain, a film poster.
-
-To change **text** in the picture, write the new words in double quotes.""", 640,
-         [("INSTRUCTION", "PrimitiveStringMultiline", 200,
-           [("value", "Change her mustard coat to a deep crimson wool coat. Keep her face, grey hair, the green scarf, the map, the lantern and the whole alley unchanged.")],
-           "your own words", None),
-          ("PRESET", "CustomCombo", 110, combo([n for n, _ in PRESETS]), "a ready-made instruction", None)]),
-        ("Let it write the caption", """**PROMPT HELPER** turns your note into the long JSON caption Ideogram 4.6 was trained on, after **looking at your image and the references**.
-
-- **Off**: your words go to the model as typed (spell everything out).
-- **Local** (free, private, the default): **Ideogram's own Magic Prompt**, its text encoder with a LoRA, on this GPU.
-- **Qwen** (free, private): **Qwen 3.5 9B** on this GPU writes the same JSON, told by **HELPER INSTRUCTIONS** (bottom row).
-
-Its result shows in **② → Preview as Text**; to keep it exactly, paste it into INSTRUCTION and set the helper **Off**.""", 560,
-         [("PROMPT_HELPER", "CustomCombo", 110, combo(["Off", "Local", "Qwen"], 1), "Off, Local (Magic Prompt) or Qwen", [("PROMPT_HELPER", 1)])]),
-        ("Other pictures", """**REFERENCES**: how many other pictures the model sees: *None*, *REFERENCE 1* (= *image 2*) or *REFERENCE 1 and 2* (*image 3*). Only the ones you pick are used.
-
-A reference brings in **a person** (to replace someone, or just their face), **a character** to put in this pose, **an outfit**, **a product** to hold, a prop, **a pose**. The examples: the Warden from *The Cartographer* and our perfume bottle.
-
-**A pose picture**: a coloured stick figure (OpenPose skeleton) from a 3D move: `pose_sit.png`, `pose_kneel.png`, `pose_present.png`, or your own with `tools/rig/render_rig.py … --still`. A photo of anyone in the pose works too. The skeleton works best: it has no body, so none is copied (with a grey mannequin the person got its padded shoulders). For a seated or leaning pose, say **where** in INSTRUCTION (*He sits on the edge of the counter on the left*), or they stand.""", 1100,
-         [("REFERENCES", "CustomCombo", 110, combo(REFS), "how many references", [("REFERENCES", 1)]),
-          ("REFERENCE_1", "LoadImage", 380, [("image", "replace_warden.jpg"), ("upload", "image")], "image 2", [("REF_1", 0)]),
-          ("REFERENCE_2", "LoadImage", 380, [("image", "product_bottle.png"), ("upload", "image")], "image 3", [("REF_2", 0)])]),
-        ("What may change", """**KEEP**:
-- **Snapback (automatic)**: your original pixels come back wherever the edit changed nothing. Best for most edits.
-- **Only the AREA**: SAM 3.1 finds the **AREA** word (*coat*, *the car*, *sign*) and the edit is kept only there.
-- **Only the painted area**: the same with your painting on **IMAGE**.
-- **Everything**: the raw edit, for changes of the whole picture (night, rain, a style), which Snapback would partly undo.
-
-**GROW**: how many pixels the area grows past its outline, so an edit that is bigger than the old thing (a fur collar, a hat, longer hair) isn't trimmed flat. 0 = the exact outline.
-
-If nothing changes with *Only the AREA*, SAM didn't find the word: try a simpler one.""", 760,
-         [("KEEP", "CustomCombo", 110, combo(KEEPS), "what may change", [("KEEP", 1)]),
-          ("AREA", "PrimitiveString", 70, [("value", "coat")], "one word SAM finds (KEEP: Only the AREA)", None),
-          ("GROW", "PrimitiveInt", 70, [("value", 24)], "pixels the area grows past its outline", None)]),
-        ("Options", """**NEW CANVAS**: on = a new frame of the **CANVAS** shape (a poster, a vertical version) that still uses your image and the references; Snapback is off.
-
-**OUTPUT SIZE**: megapixels of the result (2 = about 1920 × 1080 for a wide image). Larger is slower.
-
-**SEED**: randomize = a new variation each run; it also changes the helper's caption.""", 620,
-         [("NEW_CANVAS", "PrimitiveBoolean", 70, [("value", False)], "on = a new frame", None),
-          ("CANVAS", "ResolutionSelector", 170, [("aspect_ratio", "9:16 (Portrait Widescreen)"), ("megapixels", 2.0), ("multiple", 32)], "the new frame's shape",
-           [("CANVAS_W", 0), ("CANVAS_H", 1)]),
-          ("OUTPUT_SIZE", "PrimitiveFloat", 70, [("value", 2.0)], "megapixels", [("OUTPUT_MP", 0)]),
-          ("SEED", "PrimitiveInt", 100, [("value", 42), ("control_after_generate", "randomize")], "same number = same result", None)])]
-    return house_workflow(
-        rows,
-        models_hood(edit_ideogram_loaders, texts=[
-            ("HELPER_INSTRUCTIONS", helper_text("ideogram_edit_helper"), "HELPER INSTRUCTIONS: what the Qwen helper is told (the JSON edit caption)"),
-            ("PROMPT_LIBRARY", library_text(PICKERS), "PROMPT LIBRARY: one line per preset, PRESET · Name:: the words")]),
-        [prepare_step, instruction_step, model_step, keep_step, result_step],
-        """# Edit · Ideogram 4.6
-
-Change an existing image with a sentence, and bring in **other pictures**: replace a person with someone from a reference, swap just the face or the outfit, put a character into this pose, put a product in someone's hand, change the **text** on a sign, remove something, make a poster.
-
-**Why this one, next to 2-edit/edit (Qwen Image 2.1):** we measured both on the same coat edit. Outside the coat, Ideogram with **Snapback** moved the picture by **1.5 out of 255** on average (0.1% of the pixels by more than 10); Qwen by **8.6** (26% of the pixels). Ideogram also takes **two reference pictures** and writes text well. It is slower: about **55 seconds** per edit on a 3090, against Qwen's 20.
-
-The example, from our sample film *The Cartographer*: Ada in the lantern alley, her coat turned crimson. Try **PRESET** *Replace the person* with **REFERENCES** *REFERENCE 1* to put the Warden in her place, or *Product in hand* with **angles_ada.jpg** as IMAGE and REFERENCE 1 the bottle.
-
-## Read it left to right
-1. **CONTROL PANEL**: IMAGE, INSTRUCTION and PRESET, the helper, the references, what may change, options.
-2. **① Prepare the pictures** → **② Write the instruction** (the helper looks at all the pictures) → **③ Make the change** → **④ Keep the rest** (Snapback, SAM's area or your painting) → **⑤ Result** (`output/edit-ideogram/`), with before/after.
-
-## Edit again
-Load the result (*Load Image (from Outputs)* → `edit-ideogram/`) and give the next instruction: Snapback stops the picture drifting over repeated edits.""",
-        next_note="""## Next →
-
-- **Faster, no references needed**: **2-edit/edit** (Qwen Image 2.1).
-- **Same subject from other angles**: **2-edit/angles**.
-- **New studio light on the same picture** (key, fill, rim in 3D): **2-edit/studio-light**.
-- **Replace a person in a video**: **8-face-body/replace**.
-- **The lens and film look**: **7-finish/lens-film-finish (image)**.""",
-        built="""## How this was built
-
-From Ideogram's ComfyUI edit example, and a community *Ideogram 4.6 all in one* workflow (nine copies of one pipeline, with image paths typed in and seven extra node packs). Here it is **one pipeline, core nodes only**: *Ideogram 4.6 Magic Prompt* (its text encoder + LoRA, looking at the pictures) → *CLIP Text Encode* without the LoRA → *Reference Multi Latent* (your image and the references) → *Ideogram 4 Scheduler*, 12 steps, euler → *Ideogram 4.6 Snapback*.
-
-Replaced: their loaders from typed-in paths by *Load Image*, their SAM 3 pack by core *SAM 3 Detect*, their group bypassers by the REFERENCES / KEEP / NEW CANVAS switches (lazy: what isn't picked doesn't run), their comparer by core *Image Compare*. Added: the Qwen helper, presets, painted masks.
-
-Also added: **GROW** (their note warns not to grow SAM's mask, because their SAM pack grew it at its low resolution, into a block; core *SAM 3 Detect* returns a full-size mask, which *Grow Mask* grows smoothly), and pose skeletons from `tools/rig/render_rig.py --still` for their chapter 7 (background + person + pose): any moment of any 3D move, from the front, three-quarter or side, in place of hunting for a photo of someone in the pose.
-
-**Try this**: IMAGE *scene_waystation.jpg*, REFERENCES *REFERENCE 1 and 2*, REFERENCE 2 *pose_sit.png*, PRESET *Person into this scene, in this pose*, INSTRUCTION *He sits on the edge of the counter on the left*; KEEP *Only the AREA* with AREA *coat*; REFERENCES *REFERENCE 1* + PRESET *Replace the person*; NEW CANVAS on + PRESET *Film poster* with *"THE CARTOGRAPHER"* in the instruction; Snapback's *change_threshold* 15 → 8 (keeps more of the edit).""",
-        license_="Ideogram 4.6 Non-Commercial License (non-commercial use only); SAM License (SAM 3.1); Apache 2.0 (Qwen 3.5).")
-
-
 def build():
-    return [(WORKFLOWS / "2-edit/edit-ideogram/Edit (Ideogram 4.6 bf16).json", edit_ideogram_workflow())]
+    return []       # the parts of 2-edit/edit (specs/edit_any.py)
