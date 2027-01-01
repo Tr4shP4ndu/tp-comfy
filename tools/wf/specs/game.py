@@ -14,8 +14,8 @@ MAGENTA = "#FF00FF"
 I2V = [{"name": "clip", "type": "CLIP"}, {"name": "vae", "type": "VAE"}, {"name": "first_frame", "type": "IMAGE", "shape": 7},
        {"name": "last_frame", "type": "IMAGE", "shape": 7}]
 
-CHARACTER_IDEA = ("a stocky dwarf lantern-keeper with a braided copper beard, a hooded blue tunic with a rope belt, "
-                  "a small brass lantern hanging from his belt, fingerless leather gloves and oversized boots")
+CHARACTER_IDEA = ("a towering knight in heavy black plate armour with a closed horned helmet, a torn royal blue cape and a blue sash, "
+                  "holding a huge jagged black greatsword in both hands with its tip on the ground")
 CHARACTER_STYLE = ("Full-body 2D video game character design: {a}. Three-quarter side view facing right, standing in a relaxed ready pose, "
                    "the whole body from head to feet in frame with empty space around it. Clean cel-shaded modern 2D game art: "
                    "thick dark outlines, large flat areas of colour, two-tone hard shading, no gradients, no texture. "
@@ -31,7 +31,10 @@ MOVES = [
                       "the body rises a little on each step, the cloth sways. The character does not travel across the frame."),
     ("Run in place", "A running cycle in place, as on a treadmill: long fast strides, knees lifting high, arms pumping opposite to the legs, "
                      "the body leaning slightly forward and bobbing once per step, hair and cloth trailing behind. The character does not travel across the frame."),
-    ("Attack (strike)", "A big, clear punch with the whole body: first the character leans back and pulls the front fist back past the ear, "
+    ("Sword strike", "A slow, heavy two-handed sword exercise with the weapon the character is already holding: both hands close on the grip and lift the blade back "
+                     "over the shoulder, the hands beside the ear, the weight sinking onto the back foot. Then the character steps forward into a deep lunge and "
+                     "lowers the heavy blade in front until it points straight ahead, both arms stretched, and stays in that pose. Hair and cloth follow the body."),
+    ("Attack (punch)", "A big, clear punch with the whole body: first the character leans back and pulls the front fist back past the ear, "
                         "then lunges forward onto the front foot and throws the fist straight out to full stretch, the arm completely straight, "
                         "holds that pose for a moment, then pulls back into the starting pose."),
     ("Hit reaction", "The character flinches on their own: the head and upper body jerk backwards, one foot steps back, the knees buckle slightly "
@@ -41,7 +44,8 @@ MOVES = [
     ("Cast a spell", "Casting a spell: both hands draw back to the chest, then push forward with the fingers spread and hold there, "
                      "the cloth billowing slightly, then the arms return to the starting pose."),
 ]
-MOVE_PICKERS = [("MOVE", MOVES, 0)]
+MOVE = [n for n, _ in MOVES].index("Sword strike")
+MOVE_PICKERS = [("MOVE", MOVES, MOVE)]
 
 RULES = ("Full-body 2D cartoon animation of one character, side view, fixed orthographic camera that never moves, pans, zooms or cuts. "
          "The character stays centred at the same size on the same spot. Keep the exact design of the first frame: face, outfit, colours, "
@@ -305,6 +309,13 @@ def frames_step(g, x, y, num):
                  what="magenta key: everything not magenta")
     is_ai = g.node("ComfyMathExpression", (c2, y0 + 390), (380, 110), [("expression", "a == 0")], what="is CUTOUT the AI one?", sockets=MATH1)
     msw = g.node("ComfySwitchNode", (c2, y0 + 540), (380, 100), [("switch", True)], what="CUTOUT picks the mask")
+    # the pink the backing leaves in hair and fur: min(red, blue) − green, taken out of red and blue
+    ch = {k: g.node("ImageToMask", (c2, y0 + 680 + n * 120), (380, 90), [("channel", k)], what=f"the {k} channel") for n, k in enumerate(("red", "green", "blue"))}
+    sub = lambda n, what: g.node("MaskComposite", (c2, y0 + 1050 + n * 210), (380, 170), [("x", 0), ("y", 0), ("operation", "subtract")], what=what)
+    d_rb, low, pink = sub(0, "red − blue"), sub(1, "red − that = the lower of red and blue"), sub(2, "− green = only the pink")
+    r_ok, b_ok = sub(3, "red without the pink"), sub(4, "blue without the pink")
+    back = {k: g.node("MaskToImage", (c2, y0 + 2110 + n * 90), (380, 60), [], what=f"{k}, as a picture") for n, k in enumerate(("red", "green", "blue"))}
+    clean = g.node("MergeImageChannels", (c2, y0 + 2390), (380, 110), [], what="the frames with no pink in the edges")
     shrink = g.node("GrowMask", (c3, y0), (380, 100), [("expand", -1), ("tapered_corners", True)], what="1 px in: no magenta edge")
     mimg = g.node("MaskToImage", (c3, y0 + 140), (380, 60), [], what="the mask as a picture")
     prem = g.node("ImageBlend", (c3, y0 + 240), (380, 130), [("blend_factor", 1.0), ("blend_mode", "multiply")], what="frames × alpha (premultiply)")
@@ -353,7 +364,15 @@ def frames_step(g, x, y, num):
     g.link(is_ai, 2, msw, "switch", "BOOLEAN")
     g.link(msw, 0, shrink, "mask")
     g.link(shrink, 0, mimg, "mask")
-    g.link(bsw, 0, prem, "image1")
+    for n in ch.values():
+        g.link(bsw, 0, n, "image")
+    for top, bot, node in ((ch["red"], ch["blue"], d_rb), (ch["red"], d_rb, low), (low, ch["green"], pink), (ch["red"], pink, r_ok), (ch["blue"], pink, b_ok)):
+        g.link(top, 0, node, "destination")
+        g.link(bot, 0, node, "source")
+    for k, src in (("red", r_ok), ("green", ch["green"]), ("blue", b_ok)):
+        g.link(src, 0, back[k], "mask")
+        g.link(back[k], 0, clean, k)
+    g.link(clean, 0, prem, "image1")
     g.link(mimg, 0, prem, "image2")
     g.link(prem, 0, prev, "images")
     g.link(nth, 0, small, "image")
@@ -375,10 +394,10 @@ def frames_step(g, x, y, num):
     g.link(strip, 0, check, "images")
     note = flow_note(g, x, y, c5 + 380 - x, """*Select Every Nth Image* keeps every **EVERY NTH** frame: 3 of a 24 fps clip = **8 fps**, the classic sprite rate (73 frames → 25). The model does the move in a stretch of the clip and **holds still** before or after it (we measured 0 to 10 still frames at each end): a pause where a loop wraps, a sluggish attack. **TRIM START** and **TRIM END** cut them; with **Loop** the very last frame goes too (it's the first again). **Key pose and back**: the frames in between are added again backwards (*Reverse Image Batch*), so the move returns to the first pose.
 
-**CUTOUT**: *Remove Background* (BiRefNet) on every frame gives soft, clean edges, with no pink fringe; the *magenta key* (*Color To Mask*) is the instant, hard-edged option. *Grow Mask* −1 pulls the edge in a pixel. The frames are then **premultiplied** (colour × alpha, *Image Blend* multiply): the magenta behind the edges becomes black, so shrinking can't bleed pink into the outline.
+**CUTOUT**: *Remove Background* (BiRefNet) on every frame gives soft, clean edges, with no pink fringe; the *magenta key* (*Color To Mask*) is the instant, hard-edged option. *Grow Mask* −1 pulls the edge in a pixel. Flying hair and fur let the backing shine through: whatever is **pink** (red and blue both above green) is taken out of every frame, so no part of the character may be pink or purple. The frames are then **premultiplied** (colour × alpha, *Image Blend* multiply): the magenta behind the edges becomes black, so shrinking can't bleed pink into the outline.
 
 **Motion check** (right): each frame compared with the one before (*Image Blend* difference, small, then *Threshold Mask*), 12 tiles a row. White marks = moving, **plain grey = standing still** (black cells after the last tile are just empty). Plain grey tiles at the start = **TRIM START**; at the end = **TRIM END**.""", h=300)
-    members = [note, *gets.values(), nth, keep, trim, is_back, mid_n, mid, rev, both, bsw, ai, key, is_ai, msw, shrink, mimg, prem, prev,
+    members = [note, *gets.values(), nth, keep, trim, is_back, mid_n, mid, rev, both, bsw, ai, key, is_ai, msw, *ch.values(), *back.values(), d_rb, low, pink, r_ok, b_ok, clean, shrink, mimg, prem, prev,
                small, n_1, cur, before, dif, dr, dg, dsum, dcut, dimg, grey, tile, strip, check,
                g.set_("SPRITE_RGB", prem, 0, (c3, y0 + 870)), g.set_("SPRITE_ALPHA", shrink, 0, (c3, y0 + 920))]
     g.group(f"{num} Frames to sprites (every Nth frame, trimmed, cut out)", members, G_FLOW)
@@ -553,19 +572,19 @@ def sprite_animation():
 
 On: **FLUX 3 Klein** draws one from **CHARACTER IDEA** (~25 s), in the game style of **CHARACTER STYLE** (bottom row). **CHARACTER SEED** is fixed so re-runs keep the same character; change it for another.
 
-The sample is our own: a dwarf lantern-keeper made with MAKE CHARACTER on.""", 1080,
+The sample: the Dragon Hunter of 5-sheets, redrawn as a game character in **2-edit/edit** (Qwen Image 2.1, *Everything new*). MAKE CHARACTER on draws a black knight.""", 1080,
          [("MAKE_CHARACTER", "PrimitiveBoolean", 70, [("value", False)], "on = draw one from the idea", None),
-          ("CHARACTER", "LoadImage", 420, [("image", "sprite_character.png"), ("upload", "image")], "your character (full body)", None),
+          ("CHARACTER", "LoadImage", 420, [("image", "sprite_hunter.png"), ("upload", "image")], "your character (full body)", None),
           ("CHARACTER_IDEA", "PrimitiveStringMultiline", 180, [("value", CHARACTER_IDEA)], "who to draw (MAKE CHARACTER on)", None),
           ("CHARACTER_SEED", "PrimitiveInt", 100, [("value", 7), ("control_after_generate", "fixed")], "another number = another character", None)]),
         ("The move", """**MOVE**: a ready-made movement, written as body mechanics (the words are in **PROMPT LIBRARY**, bottom row).
 
 **MOVE IDEA**: extra words added after it (*tired*, *slower*, *with the left arm*). Empty is fine. A weapon or prop must already be **in the character picture**: one that isn't pops into existence mid-move.
 
-Describe **movement, not actions**: *pushes the arm straight forward*, not *punches* or *slashes*. Actions, and even words like *arc* or *fast swing*, make the model draw swooshes, flashes and sparks (we got white swoosh trails from *swings in a fast arc*). Don't list the effects you don't want either: naming them can bring them in.
+Describe **movement, not actions**: *lowers the heavy blade until it points ahead*, not *slashes*. Actions, and even words like *arc* or *fast swing*, make the model draw swooshes, dust and sparks. **Sword strike** still draws them on some seeds: the sample's SEED 21 is clean, so if you see one, try another. Don't list the effects you don't want either: naming them can bring them in.
 
-**What works from the picture alone** (our tests): Idle, Ready stance, Walk, Run (Loop), Victory and Cast a spell (Once). **Hit reaction** is mild. **Attack** barely moves: give it a **KEY POSE** (next rows). Never write *as if pushed* or *hit by*: the model draws whoever pushes (we got a giant fist flying in).""", 820,
-         [("MOVE", "CustomCombo", 110, combo([n for n, _ in MOVES], 0), "adds its words to the prompt", None),
+**What works from the picture alone** (our tests): Idle, Ready stance, Walk, Run (Loop), Victory and Cast a spell (Once). **Hit reaction** is mild. **Sword strike** and **Attack (punch)** barely move: give them a **KEY POSE** (next rows) or FOLLOW ANIMATION. Never write *as if pushed* or *hit by*: the model draws whoever pushes (we got a giant fist flying in).""", 820,
+         [("MOVE", "CustomCombo", 110, combo([n for n, _ in MOVES], MOVE), "adds its words to the prompt", None),
           ("MOVE_IDEA", "PrimitiveStringMultiline", 160, [("value", "")], "extra words for the move (optional)", None)]),
         ("Follow a 3D animation", """**FOLLOW ANIMATION** on: the character moves **exactly like a 3D animation** (a mocap punch, a walk cycle) instead of guessing from the words. Best for attacks, which don't animate well from a picture alone.
 
@@ -573,7 +592,7 @@ Describe **movement, not actions**: *pushes the arm straight forward*, not *punc
 2. Put your character in that pose: **2-edit/edit**, IMAGE = `punch_pose.png`, REFERENCE 1 = your character, REFERENCES *1: this character, in my picture's pose*.
 3. Load that picture as **CHARACTER** and the video as **ANIMATION**; keep ROOM and VIDEO SIZE as the script's (1.4, 640). ENDING Loop for loops (walk), Once for the rest. MOVE still describes the move.
 
-**FOLLOW STRENGTH**: 0.8 follows closely; lower lets the model add its own motion. The samples: the dwarf in a guard and a cross punch.""", 900,
+**FOLLOW STRENGTH**: 0.8 follows closely; lower lets the model add its own motion. **Try it**: CHARACTER `sprite_hunter_guard.png` (the Hunter put in the guard pose that way), MOVE Attack (punch), ENDING Once, ROOM 1.4.""", 900,
          [("FOLLOW_ANIMATION", "PrimitiveBoolean", 70, [("value", False)], "on = follow the pose video", None),
           ("ANIMATION", "LoadVideo", 420, [("file", "sprite_follow_punch.mp4"), ("upload", "image")], "the pose video (render_rig.py)", None),
           ("FOLLOW_STRENGTH", "PrimitiveFloat", 90, [("value", 0.8)], "how closely it follows", None)]),
@@ -581,18 +600,18 @@ Describe **movement, not actions**: *pushes the arm straight forward*, not *punc
         ("How it ends, and how long", """**ENDING**:
 - **Loop**: the character picture is also the **last** frame, so it loops (idle, walk, run, ready stance).
 - **Once**: plays once and ends where it likes (a hit, a death).
-- **To the KEY POSE**: ends in your **KEY POSE** picture: the way to do a big action (the strike at full stretch). Make the pose in **2-edit/edit** from `sprites/first_frame` (*the same character throwing a punch, arm fully out, same style, magenta background*).
+- **To the KEY POSE**: ends in your **KEY POSE** picture: the way to do a big action (the strike at full stretch). Make the pose in **2-edit/edit** from `sprites/first_frame` (*the same character in a deep lunge, the sword pointing straight ahead, same style, magenta background*).
 - **To the KEY POSE and back**: the same, then played backwards to the first pose, so an attack starts and ends at idle.
 
 **TRIM START / TRIM END**: the model does the move in part of the clip and **stands still** before or after it: a pause where a loop wraps, a slow attack. These cut those frames. It changes from take to take (we measured 0 to 10 at each end): **④ → MOTION CHECK** shows it as plain grey tiles. Count them at the start and at the end, type the numbers, run again (only the cheap steps re-run).
 
 **DURATION**: seconds. 3 s at 8 fps = 24 sprite frames (minus the trim). Short moves (a hit) work at 2 s.""", 1100,
-         [("ENDING", "CustomCombo", 110, combo(ENDINGS, 0), "loop, once, or to a key pose", [("ENDING", 0), ("ENDING_INDEX", 1)]),
-          ("KEY_POSE", "LoadImage", 380, [("image", "sprite_key_pose.png"), ("upload", "image")], "the last frame (key-pose endings)", None),
+         [("ENDING", "CustomCombo", 110, combo(ENDINGS, 3), "loop, once, or to a key pose", [("ENDING", 0), ("ENDING_INDEX", 1)]),
+          ("KEY_POSE", "LoadImage", 380, [("image", "sprite_hunter_strike.png"), ("upload", "image")], "the last frame (key-pose endings)", None),
           ("TRIM_START", "PrimitiveInt", 100, [("value", 0), ("control_after_generate", "fixed")], "still frames cut from the start", None),
-          ("TRIM_END", "PrimitiveInt", 100, [("value", 2), ("control_after_generate", "fixed")], "still frames cut from the end", None),
-          ("DURATION", "PrimitiveFloat", 90, [("value", 3.0)], "seconds", None)]),
-        ("Frame and sprites", """**VIDEO SIZE**: the square the model animates (640 = 0.4 MP, a multiple of 32). **ROOM**: space around the character (1.4; 1.7 for big swings, so nothing leaves the frame).
+          ("TRIM_END", "PrimitiveInt", 100, [("value", 3), ("control_after_generate", "fixed")], "still frames cut from the end", None),
+          ("DURATION", "PrimitiveFloat", 90, [("value", 2.0)], "seconds", None)]),
+        ("Frame and sprites", """**VIDEO SIZE**: the square the model animates. Keep **640**: at 896 the magenta changed colour from frame to frame. **ROOM**: space around the character: 1.4 for idle, walk and run, **2.1** for the sample's sword over the head, so nothing leaves the frame. A KEY POSE must be framed with the same ROOM.
 
 **EVERY NTH**: keep every Nth frame. 3 = 8 fps, 2 = 12 fps (smoother, more frames).
 
@@ -600,7 +619,7 @@ Describe **movement, not actions**: *pushes the arm straight forward*, not *punc
 
 **PIXEL ART** on: hard edges, a 1-pixel outline and **COLOURS** colours, one palette for every frame (*GridLock*), plus game files in `output/sprites/base_pixel/`: indexed PNGs, a **.gpl palette** and an **Aseprite sheet** (zip with JSON). Use SPRITE SIZE **32** or **64**, ROOM **1.2** (so the character fills the tile) and EVERY NTH **6** (4 fps: pixel animations have few frames). **32 works; 16 is only a coloured blob**, a start for clean-up by hand (Aseprite).""", 900,
          [("VIDEO_SIZE", "PrimitiveInt", 100, [("value", 640), ("control_after_generate", "fixed")], "the square the model animates", None),
-          ("ROOM", "PrimitiveFloat", 90, [("value", 1.4)], "space around the character", None),
+          ("ROOM", "PrimitiveFloat", 90, [("value", 2.1)], "space around the character", None),
           ("EVERY_NTH", "PrimitiveInt", 100, [("value", 3), ("control_after_generate", "fixed")], "3 = 8 fps", None),
           ("SPRITE_SIZE", "PrimitiveInt", 100, [("value", 256), ("control_after_generate", "fixed")], "pixels per frame", None),
           ("COLUMNS", "PrimitiveInt", 100, [("value", 6), ("control_after_generate", "fixed")], "frames per row", None),
@@ -613,9 +632,9 @@ Describe **movement, not actions**: *pushes the arm straight forward*, not *punc
           ("TEAM_COLOUR", "EmptyImage", 150, [("width", 64), ("height", 64), ("batch_size", 1), ("color", TEAM_RED)], "the second team's colour", None)]),
         ("Quality and take", """**FAST** (on): the 8-step turbo LoRA, about 2 minutes. Off: 20 steps, ~5 minutes, a little richer.
 
-**SEED**: another take of the same move. Takes differ a lot: run two or three and keep the best.""", 300,
+**SEED**: another take of the same move. Takes differ a lot: change the number, run two or three and keep the best.""", 300,
          [("FAST", "PrimitiveBoolean", 70, [("value", True)], "on = 8-step turbo LoRA", None),
-          ("SEED", "PrimitiveInt", 100, [("value", 7), ("control_after_generate", "randomize")], "same number = same take", None)]),
+          ("SEED", "PrimitiveInt", 100, [("value", 21), ("control_after_generate", "fixed")], "same number = same take", None)]),
     ]
     texts = [("HELPER_INSTRUCTIONS", helper_text("sprite_helper"), "HELPER INSTRUCTIONS: what the prompt helper is told (Local and Qwen)"),
              ("PROMPT_LIBRARY", library_text(MOVE_PICKERS), "PROMPT LIBRARY: one line per move, MOVE · Name:: words"),
@@ -629,7 +648,7 @@ Describe **movement, not actions**: *pushes the arm straight forward*, not *punc
          animate_step, frames_step, team_step, result_step],
         """# Sprite animation · a character to a game sprite sheet
 
-One character picture becomes an **animated sprite**: a transparent sprite sheet, every frame as a PNG and a looping preview, in two team colours. Idle, walk, run, attack, hit, victory, a spell: pick a MOVE.
+One character picture becomes an **animated sprite**: a transparent sprite sheet, every frame as a PNG and a looping preview, in two team colours. Idle, walk, run, a sword strike, a punch, a hit, victory, a spell: pick a MOVE. The sample: the Dragon Hunter's sword strike, there and back.
 
 ## Read it left to right
 1. **CONTROL PANEL**: your CHARACTER (or MAKE CHARACTER from an idea), the MOVE, the ENDING (loop, once, or to a KEY POSE) and DURATION, sprite size and frame rate, the cut-out and TEAM COLOUR.
@@ -637,27 +656,20 @@ One character picture becomes an **animated sprite**: a transparent sprite sheet
 
 ## Why magenta, why first = last frame
 Video models handle transparency badly, so the character is animated on a colour that appears nowhere on it (a green screen, in magenta) and cut out afterwards. Giving the model the same picture as the first **and** last frame makes the clip end where it began: a seamless loop.""",
-        next_note="""## Next →
-
-- **Pauses, or jumps?** **④ → MOTION CHECK**: plain grey tiles at either end are still frames; set TRIM START / TRIM END to their count. Another SEED often moves better.
-- **A whole set**: keep the character (load `sprites/first_frame` as CHARACTER) and run each MOVE: Loop for idle, walk and run; a KEY POSE for each attack (make it in **2-edit/edit** from `sprites/first_frame`).
-- **A bigger hit or a jump**: the same trick: a key pose of the peak, then **To the KEY POSE and back**.
-- **Effects** (sparks, a spell's glow): make them separately on black in **6-mattes/elements** and layer them in the game, so they never touch the character.
-- **Bigger frames**: SPRITE SIZE 512, or run the sheet through **7-finish/restore-image**.""",
         built="""## How this was built
 
 The recipe is Andrew McAlister's (*2D Game Animation with Free, Locally Hosted AI (ComfyUI)*, anj.me, December 2026): magenta backing, the same picture as first and last frame, MiniMax H3, every 3rd frame, a blue base colour for teams. His workflow has 50 nodes and three node packs; rebuilt here with:
 
 - **One node for the backing**: *Crop Image to Mask* replaces nine (scale, resize, mask, invert, canvas, composite…), and BiRefNet in front of it means any picture works, not only a transparent PNG.
 - **BiRefNet cut-out** per frame instead of a magenta key plus a pink clean-up branch (the key stays as an option).
-- **Premultiplied frames** before shrinking, so no pink rim.
+- **Premultiplied frames** before shrinking, so no pink rim, and **pink taken out of the edges** (flying hair and fur let the backing shine through).
 - **Team colour from core nodes** (blue − red selection, blue-channel shading × colour) instead of the LayerStyle pack.
 - **Key-pose endings** (our addition): MiniMax barely animates big actions from one picture, so a pose drawn in Edit becomes the last frame; *Reverse Image Batch* plays it back to idle.
 - **A motion check and two trims**: the model moves in part of the clip and stands still the rest; the check shows where, the trims cut it.
 - **PIXEL ART with GridLock** (rt030627-rgb/gridlock-, MIT): its palette keeps skin and highlights brighter than *Quantize*, one palette for all frames; our 1-pixel outline goes on after, then GridLock re-indexes the frames pixel for pixel (snap, pitch 1) and exports indexed PNGs, the .gpl palette and an Aseprite sheet.
 - **The int8 text model** instead of NVFP4 (that one needs an RTX 50), a looping WebP preview, the frames as files, and the house prompt helper.
 
-**Try this**: MAKE CHARACTER with your own idea; MOVE Run in place with EVERY NTH 2; MOVE Attack, ENDING To the KEY POSE and back, DURATION 2 (the sample pose is the dwarf's punch); CUTOUT Magenta key for crisp pixel edges.""",
+**Try this**: MAKE CHARACTER with your own idea; MOVE Run in place with EVERY NTH 2; MOVE Idle, ENDING Loop, ROOM 1.4, DURATION 3; PIXEL ART with SPRITE SIZE 64 and EVERY NTH 4; CUTOUT Magenta key for crisp pixel edges.""",
         license_="MiniMax H3 model license (revenue cap: read it before selling a game with these sprites). FLUX 3 [klein] licence for drawn characters. BiRefNet v2: Meta DINOv3 licence. GridLock nodes: MIT.")
 
 
