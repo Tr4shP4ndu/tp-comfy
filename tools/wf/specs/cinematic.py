@@ -12,21 +12,23 @@ from specs.create import ARCH_LIGHT, ARCH_LOOKS
 from wf import SAVE_AS, WORKFLOWS, Graph
 
 FILE = WORKFLOWS / "1-create/cinematic/Cinematic image (pick your model).json"
-MP, MULTIPLE, FOLDER = 2.0, 64, "cinematic"
+MP, MULTIPLE, FOLDER = 1.0, 64, "cinematic"      # the draft; the final is twice as wide and high
+QUALITY = ["Draft (quick)", "Final (full detail)"]
 
 # name in MODEL, its spec, what the note says: how long at 2 MP on the RTX 3090, good at, licence
 MODELS = [
-    ("FLUX 3 Klein", M.FLUX, "50 s", "People, places, believable light. **Start here**", "FLUX licence: check it for paid work"),
-    ("Krea 2 Turbo", M.KREA, "50 s", "The most stylish: art direction, film stocks", "Free under a revenue cap"),
-    ("MOSS-Image", M.MOSS, "3 min", "Exact text, careful compositions", "Apache 2.0: free for any work"),
-    ("MiniMax H3 (large)", M.MINIMAX, "50 s", "The most fine detail: draws at **twice** the width and height", "Free under 1M USD a year"),
-    ("Qwen Image 2.1", M.QWEN, "1.5 min", "Follows long prompts, exact text", "**Non-commercial**"),
-    ("Ideogram 4.6", M.IDEOGRAM, "1 min", "Posters, titles, typography", "**Non-commercial**"),
-    ("LTX-2.5 (a video frame)", M.LTX, "4 min", "A frame of real motion: natural blur and light", "Free under a revenue cap"),
+    ("Krea 2 Turbo", M.KREA, "45 s / 80 s", "Places, light and mood. **Start here**", "Free under a revenue cap"),
+    ("MiniMax H3 (large)", M.MINIMAX, "40 s / 65 s", "Faces, skin, metal. Draws at **twice** the width and height of the others", "Free under 1M USD a year"),
+    ("Ideogram 4.6", M.IDEOGRAM, "40 s / 55 s", "Clean natural photos, titles, typography", "**Non-commercial**"),
+    ("FLUX 3 Klein", M.FLUX, "30 s / 45 s", "People, believable light", "FLUX licence: check it for paid work"),
+    ("Qwen Image 2.1", M.QWEN, "65 s / 2 min", "Follows long prompts, exact text", "**Non-commercial**"),
+    ("MOSS-Image", M.MOSS, "1.5 min / 4 min", "Exact text, careful compositions", "Apache 2.0: free for any work"),
+    ("LTX-2.5 (a video frame)", M.LTX, "4 min", "A frame of real motion: natural blur and light. One quality only", "Free under a revenue cap"),
 ]
+REDRAW = {id(M.KREA): 8, id(M.FLUX): 8, id(M.QWEN): 20, id(M.MOSS): 25, id(M.MINIMAX): 6}      # steps of the final
 MINIMAX = next(i for i, m in enumerate(MODELS) if m[1] is M.MINIMAX)
 
-SHOT = SHOTS[:-1] + [
+SHOT = [("Wide establishing", "Wide establishing shot: the subject small in a large place, sharp from near to far.")] + SHOTS[1:-1] + [
     ("Building", "Architectural exterior photograph: two-point perspective, the vertical lines perfectly straight, the whole building in frame."),
     ("Interior", "Architectural interior photograph: wide angle from a corner at chest height, verticals straight, materials crisp and true."),
     ("Landscape", "Landscape photograph: a strong foreground leading into a vast scene, layered depth with atmospheric haze."),
@@ -35,9 +37,10 @@ SHOT = SHOTS[:-1] + [
     ("Concept environment", "Environment concept art for a film or game: strong silhouettes, one clear focal point, readable light direction."),
     SHOTS[-1]]
 LIGHT = ARCH_LIGHT
-LOOK = FILM_LOOKS[:-1] + [l for l in ARCH_LOOKS if l[0] in ("Archviz", "Editorial magazine", "Painterly concept", "Miniature tilt-shift")] + [
+NATURAL = ("Natural photo", "A real photograph on a full-frame camera: soft natural light, muted true colours, gentle contrast, haze in the distance, worn real materials with fine texture, sharp detail.")
+LOOK = [NATURAL] + FILM_LOOKS[:-1] + [l for l in ARCH_LOOKS if l[0] in ("Archviz", "Editorial magazine", "Painterly concept", "Miniature tilt-shift")] + [
     ("Black and white building", next(w for n, w in ARCH_LOOKS if n == "Black and white"))] + [FILM_LOOKS[-1]]
-PICKERS = [("SHOT", SHOT, 1), ("LENS", LENSES, 0), ("LIGHT", LIGHT, len(LIGHT) - 1), ("LOOK", LOOK, 0)]
+PICKERS = [("SHOT", SHOT, 0), ("LENS", LENSES, len(LENSES) - 1), ("LIGHT", LIGHT, len(LIGHT) - 1), ("LOOK", LOOK, 0)]
 START = """# Cinematic image · pick your model
 
 One workflow, **seven models**. Write an idea, pick **MODEL**, press **Run**. Only the model you picked is loaded.
@@ -53,6 +56,9 @@ One workflow, **seven models**. Write an idea, pick **MODEL**, press **Run**. On
 |---|---|---|
 | Something is missing or added | the text in **Write the prompt** | PROMPT, or PROMPT HELPER off |
 | The text is right, the picture isn't | **As the model made it** | SEED, or another MODEL |
+| Small things look melted or soft | **As the model made it** | QUALITY on *Final* |
+| It looks like a painting or a game | the text in **Write the prompt** | LOOK *Natural photo*, FINISH *Off* |
+| The final moved away from the draft | **As the model made it** | FINAL CHANGE lower |
 | Skin or texture looks odd | **After the upscale** | UPSCALE off |
 | The wrong thing is sharp | **What is in focus** (white) | FOCUS ON A POINT, then FOCUS X and Y |
 | The blur is in the wrong place | **Depth** (bright = near) | DEFOCUS off |
@@ -62,6 +68,8 @@ One workflow, **seven models**. Write an idea, pick **MODEL**, press **Run**. On
 Set SEED to **fixed**, change only MODEL and Run again.
 
 ## Ideas to try
+- *a tired medieval company in a muddy field, a weathered man in a dented helmet in front* · MODEL MiniMax H3 · SHOT Medium
+- *a colossal shipyard at sunrise, workers in orange jackets tiny below a rusty white sphere* · SHOT Wide establishing
 - *a lone cartographer in an ochre coat reads a map by lantern light in a narrow stepped alley of a canyon city, rain, night*
 - *a ferry leaves a frozen harbour at dawn, a sign reads "LAST CROSSING"* · SHOT Wide establishing
 - *a concrete library on a cliff above the sea* · SHOT Building · LIGHT Blue hour · LOOK Archviz
@@ -69,12 +77,19 @@ Set SEED to **fixed**, change only MODEL and Run again.
 
 MODEL_NOTE = "### Which model\n| MODEL | Good at | Time | Licence |\n|---|---|---|---|\n" + "\n".join(f"| **{n}** | {good} | {time} | {lic} |" for n, _, time, good, lic in MODELS) + """
 
-Times are for a first run at 2 MP on the RTX 3090, loading and defocus included.
+Times: a draft / then its final, on the RTX 3090, loading included.
 
 All seven must be on disk, even the ones you don't use: ComfyUI checks every file name before it starts.
 
-### Size, seed, upscale
-**2 MP** suits all of them (MiniMax then makes 8 MP). **SEED**: *randomize* = a new picture each Run, *fixed* = the same one again. **UPSCALE** adds real detail at 2× (SeedVR2); it stays off for MiniMax, which is that large already."""
+### Draft first, then the final
+1. **QUALITY** on *Draft*: quick, 1 megapixel. Change **SEED** or the prompt until you like one.
+2. Keep that SEED, set **QUALITY** to *Final* and press Run: the **same picture**, redrawn twice as wide and high (4 megapixels, 16 for MiniMax) with real detail. The draft is remembered, so only the redraw runs.
+
+**FINAL CHANGE**: how much the final may redraw. 0.4 keeps the picture; from 0.6 it starts to move and add things.
+
+Leave **megapixels** on 1. Much bigger drafts repeat things: two thrones, two heads.
+
+**UPSCALE** makes the result twice as big again (SeedVR2). It can't repair a soft draft: use *Final* first. Off for MiniMax, which is large already."""
 
 PROMPT_NOTE = """### What to make
 Write the moment: **who, doing what, where**. One line is enough. Text that should be in the picture goes in quotes.
@@ -88,11 +103,13 @@ SHOT_NOTE = """### Four choices, each adds its words to the prompt
 - **SHOT**: how close, from where. Places too: *Building*, *Interior*, *Landscape*, *Cityscape*, *Matte painting*, *Concept environment*.
 - **LENS**: how much you see and how the background falls away.
 - **LIGHT**: the time of day or the weather. *None* = what your prompt says.
-- **LOOK**: the film stock or the grade.
+- **LOOK**: the film stock or the grade. *Natural photo* is the most real; the others push colour and mood.
 
 **None** leaves one out. Don't let two fight: *Kodak 500T night* with *Midday sun* gives neither. The words are in the *prompt library* in **Instructions and Libraries**; add your own line there and type its name into the empty option."""
 
-FILM_NOTE = """### After the picture is made, so changing these is quick (fix the SEED)
+FILM_NOTE = """### After the picture is made, so changing these is quick
+**All off to begin with**: they soften the picture. Judge the picture first, then add what it needs.
+
 - **FINISH**: the lens and film character: distortion, glow, halation, grain. *Off* = untouched.
 - **CINEMA CROP**: trims to a cinema shape.
 - **DEFOCUS**: blurs by real distance, round or oval (anamorphic) highlights. It **switches itself off** for wide, aerial, top-down, building, interior, landscape and city shots: they'd look like miniatures.
@@ -112,6 +129,61 @@ def value(g, type_, key, v, what):
     return n
 
 
+def final_pass(g, spec, nodes, draft):
+    """QUALITY Final: the draft, twice as wide and high, redrawn by the same model at FINAL CHANGE. Returns the switch (lazy: a draft stops before it)."""
+    ks = next(n for n in nodes if n["type"] in ("KSampler", "SamplerCustomAdvanced"))
+    vae = next(n for n in nodes if n["type"] == "VAEDecode")
+    wires = {(l[2]["id"], l[3]): (l[0], l[1]) for l in g.wires()}
+    size = [g.node("ComfyMathExpression", (0, 0), (360, 110), [("expression", "a * 2")], what=f"the final {k.lower()}", sockets=MATH1) for k in ("WIDTH", "HEIGHT")]
+    for k, n in zip(("WIDTH", "HEIGHT"), size):
+        g.link(g.named[k][0], g.named[k][1], n, "values.a")
+    big = g.node("ImageScale", (0, 0), (360, 150), [("upscale_method", "lanczos"), ("width", 2048), ("height", 2048), ("crop", "disabled")], what="the draft, twice as wide and high")
+    g.link(draft, 0, big, "image")
+    for n, k in zip(size, ("width", "height")):
+        g.link(n, 1, big, k, "INT")
+    if spec is M.MINIMAX:
+        enc = g.node("VAEEncodeTiled", (0, 0), (360, 150), [("tile_size", 1024), ("overlap", 128), ("temporal_size", 64), ("temporal_overlap", 8)], what="pixels → latent")
+    else:
+        enc = g.node("VAEEncode", (0, 0), (360, 60), [], what="pixels → latent")
+    g.link(big, 0, enc, "pixels")
+    g.link(*wires[vae["id"], "vae"], enc, "vae")
+    change = g.named["FINAL_CHANGE"]
+    if ks["type"] == "KSampler":
+        old = ks["widgets_values"]
+        again = g.node("KSampler", (0, 0), (380, 300), [("seed", 42), ("control_after_generate", "fixed"), ("steps", REDRAW[id(spec)]), ("cfg", old[3]),
+                                                        ("sampler_name", old[4]), ("scheduler", old[5]), ("denoise", 0.5)], what="FINAL: redraws the draft with real detail")
+        for k in ("model", "positive", "negative"):
+            g.link(*wires[ks["id"], k], again, k)
+        g.link(*wires[ks["id"], "seed"], again, "seed", "INT")
+        g.link(change[0], change[1], again, "denoise", "FLOAT")
+    else:
+        sched = g.node("Ideogram4Scheduler", (0, 0), (380, 210), [("steps", 12), ("width", 2048), ("height", 2048), ("mu", 1.25), ("std", 2.25), ("alpha", 0.25)], what="the schedule for the final size")
+        for n, k in zip(size, ("width", "height")):
+            g.link(n, 1, sched, k, "INT")
+        part = g.node("SplitSigmasDenoise", (0, 0), (360, 90), [("denoise", 0.5)], what="only the last part: FINAL CHANGE")
+        g.link(sched, 0, part, "sigmas")
+        g.link(change[0], change[1], part, "denoise", "FLOAT")
+        again = g.node("SamplerCustomAdvanced", (0, 0), (380, 140), [], what="FINAL: redraws the draft with real detail")
+        for k in ("noise", "guider", "sampler"):
+            g.link(*wires[ks["id"], k], again, k)
+        g.link(part, 1, again, "sigmas")
+    g.link(enc, 0, again, "latent_image")
+    dec = g.node("VAEDecode", (0, 0), (380, 60), [], what="latent → pixels, the final")
+    g.link(again, 0, dec, "samples")
+    g.link(*wires[vae["id"], "vae"], dec, "vae")
+    img = dec
+    if spec is M.QWEN:
+        img = g.node("SplitImageWithAlpha", (0, 0), (380, 60), [], what="drops the transparency layer")
+        g.link(dec, 0, img, "image")
+    final = g.node("ComfyMathExpression", (0, 0), (360, 110), [("expression", "a == 1")], what="is QUALITY on Final?", sockets=MATH1)
+    g.link(*g.named["QUALITY"][:2], final, "values.a")
+    sw = g.node("ComfySwitchNode", (0, 0), (360, 100), [("switch", False)], what="QUALITY: the draft, or the final")
+    g.link(draft, 0, sw, "on_false")
+    g.link(img, 0, sw, "on_true")
+    g.link(final, 2, sw, "switch", "BOOLEAN")
+    return sw
+
+
 def model_group(g, name, spec):
     """One model as a group: its loaders and its drawing loop. Reads the prompt, the size and the seed; gives the picture."""
     first = len(g.nodes)
@@ -122,11 +194,17 @@ def model_group(g, name, spec):
             big = g.node("ComfyMathExpression", (0, 0), (360, 110), [("expression", "a * 2")], what=f"twice the {k.lower()}", sockets=MATH1)
             g.link(g.named[k][0], g.named[k][1], big, "values.a")
             g.named[k] = (big, 1, "INT")
-    if spec is M.LTX:
+    if spec is M.LTX:           # it has no draft: always about 2 MP
+        for k in keep:
+            big = g.node("ComfyMathExpression", (0, 0), (360, 110), [("expression", "round(a * 1.42 / 64) * 64")], what=f"its own {k.lower()}, about 2 MP", sockets=MATH1)
+            g.link(g.named[k][0], g.named[k][1], big, "values.a")
+            g.named[k] = (big, 1, "INT")
         value(g, "PrimitiveInt", "FRAME", M.LTX_FRAMES // 2, "FRAME: which frame of the shot to keep")
     step = spec["generate"]
     gets = {n: g.get(n, (0, 0)) for n in step.names}
     _, out = step.body(g, 0, 0, gets)
+    if spec is not M.LTX:
+        out = final_pass(g, spec, g.nodes[first:], out)
     g.flatten()
     g.named.update(keep)
     nodes = g.prune(g.nodes[first:], [out])
@@ -145,17 +223,18 @@ def step_nodes(g, first):
 
 def cinematic():
     g = Graph(spread=1.0)
-    finish = {k: r for row in finish_rows(finish="Anamorphic 35mm", defocus=2, crop=1) for r in row[3] for k in [r[0]]}
+    finish = {k: r for row in finish_rows() for r in row[3] for k in [r[0]]}
     model = combo([m[0] for m in MODELS])
     groups = {
         "Model and Size": [
             ("MODEL", "CustomCombo", 110, model, "which model draws it", [("MODEL_NAME", 0), ("MODEL_INDEX", 1)]),
-            ("IMAGE_SIZE", "ResolutionSelector", 170, [("aspect_ratio", "21:9 (Ultrawide)"), ("megapixels", MP), ("multiple", MULTIPLE)], "shape and megapixels",
+            ("QUALITY", "CustomCombo", 110, combo(QUALITY, 1), "a quick draft, or the same picture in full detail", [("QUALITY", 1)]),
+            ("IMAGE_SIZE", "ResolutionSelector", 170, [("aspect_ratio", "16:9 (Widescreen)"), ("megapixels", MP), ("multiple", MULTIPLE)], "shape, and the size of the DRAFT",
              [("WIDTH", 0), ("HEIGHT", 1)]),
-            ("SEED", "PrimitiveInt", 100, [("value", 42), ("control_after_generate", "randomize")], "same number = same image", None),
+            ("SEED", "PrimitiveInt", 100, [("value", 11), ("control_after_generate", "fixed")], "a new number = a new picture", None),
             ("UPSCALE", "PrimitiveBoolean", 70, [("value", False)], "on = SeedVR2 upscale", None)],
         "Prompt": [
-            ("PROMPT", "PrimitiveStringMultiline", 320, [("value", "a lone cartographer in an ochre coat reads a map by lantern light in a narrow stepped alley of a canyon city, rain, night")],
+            ("PROMPT", "PrimitiveStringMultiline", 320, [("value", "a knight in dark plate armour stands knee-deep in clear turquoise water in a flooded gothic throne hall, seen from behind, a huge horned dragon skull hangs on chains above the steps to an empty stone throne, torn red banners, tall windows")],
              "who, doing what, where", None),
             ("PROMPT_HELPER", "PrimitiveBoolean", 70, [("value", True)], "on = Qwen writes the full prompt", None)],
         "Shot": [(k, "CustomCombo", 110, combo([n for n, _ in opts], d), "adds its words to the prompt", [(k, 0), (f"{k}_INDEX", 1)]) for k, opts, d in PICKERS],
@@ -188,6 +267,8 @@ def cinematic():
     final["title"] = "If/Else Switch - PROMPT HELPER on = Qwen's, off = your words"
     nodes = g.prune(nodes, [shown])
     loaders, texts, write = sort_out([n for n in nodes if n is not shown])
+
+    change = value(g, "PrimitiveFloat", "FINAL_CHANGE", 0.4, "FINAL CHANGE: 0.3 close to the draft … 0.7 freer")
 
     # --- Make the picture: a group per model, the switches run only the picked one
     made = [model_group(g, name, spec) for name, spec, *_ in MODELS]
@@ -252,7 +333,7 @@ def cinematic():
     more, library, film = sort_out([n for n in nodes if n not in (lx, ly)])
     loaders += more
     texts += library
-    controls["Model and Size"].append(big)
+    controls["Model and Size"] += [change, big]
     controls["Lens and Film Look"] += [on_point, fx, fy, lx, ly]
     g.nodes[:] = [n for n in g.nodes if n["type"] != "MarkdownNote"]
 

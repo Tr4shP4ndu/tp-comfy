@@ -323,7 +323,7 @@ def guide_step(g, x, y, num):
 def guided_step(g, x, y, num):
     y0 = y + 270
     gets = {n: g.get(n, (x, y0 + i * 50)) for i, n in
-            enumerate(("GUIDE", "GUIDE_LIBRARY", "FINAL_PROMPT", "GUIDE_IMAGE", "SEED", "QWEN_MODEL", "QWEN_CLIP", "QWEN_VAE"))}
+            enumerate(("GUIDE", "GUIDE_LIBRARY", "FINAL_PROMPT", "GUIDE_IMAGE", "SIZE", "SEED", "QWEN_MODEL", "QWEN_CLIP", "QWEN_VAE"))}
     bx = x + 270
     nodes, words = lookup(g, bx, y0, "GUIDE", gets["GUIDE"], gets["GUIDE_LIBRARY"], "the guide's instruction")
     fmt = g.node("StringFormat", (bx, y0 + 280), (710, 150), [("f_string", "{a} {b}")], what="the guide's instruction + your scene", sockets=str_sockets(2))
@@ -339,6 +339,7 @@ def guided_step(g, x, y, num):
     g.link(gets["FINAL_PROMPT"], 0, fmt, "values.b")
     g.link(gets["QWEN_CLIP"], 0, enc, "clip")
     g.link(gets["GUIDE_IMAGE"], 0, enc, "images.image_1")
+    g.link(gets["SIZE"], 0, enc, "resolution", "INT")
     g.link(gets["QWEN_VAE"], 0, enc, "vae")
     g.link(fmt, 0, enc, "prompt", "STRING")
     g.link(gets["QWEN_MODEL"], 0, ks, "model")
@@ -411,10 +412,13 @@ def use_the_passes():
 - **Lines**: every outline: the closest to the original drawing (restyle, era change, sketch → render).
 - **Pose**: only the people's poses and places; everything else is new.
 
+**SIZE**: 1024 for a quick draft, 1536 for more real detail, 2048 for the most (about three times slower).
+
 **SEED**: another take.""", 900,
              [("PROMPT", "PrimitiveStringMultiline", 200, [("value", "the same throne hall a thousand years later, roofless and drowned, clear turquoise water over the floor, moss and white blossom on the bones and columns, golden morning light falling through the ribs")],
                "the new image (an idea is enough with the helper)", None),
               ("GUIDE", "CustomCombo", 110, combo([n for n, _ in GUIDES]), "what to keep: depth, lines or pose", [("GUIDE", 0), ("GUIDE_INDEX", 1)]),
+              ("SIZE", "PrimitiveInt", 100, [("value", 1536), ("control_after_generate", "fixed")], "1536 = 2.4 megapixels", None),
               ("SEED", "PrimitiveInt", 100, [("value", 7), ("control_after_generate", "randomize")], "same number = same take", None)]),
             helper_row("Type an idea (*the same hall as the bridge of an alien starship*) and it **looks at your image** and writes the new scene with every element in the same place."),
             ("Depth fog", """**FOG AMOUNT**: 0 = none, 1 = the far distance fully fogged.

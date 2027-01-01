@@ -16,6 +16,23 @@
 
 Measured on 2026-12-21, one image at the default size with the model already loaded (the first run of the day also loads it: up to a minute more). UPSCALE on (SeedVR2 7B, 2×) adds well under a minute at 2 MP (a 1-MP image takes 6–8 s) and a few minutes at 4 MP → 16 MP. For any image made elsewhere, **7-finish/restore-image** does the same on its own.
 
+## Draft, then final (2027-01-01)
+
+The biggest gain in quality is the **size the model draws at**, not an upscaler: an upscaler sharpens the mistakes too. So the workflow draws a **Draft** at 1 megapixel, and **Final** redraws that same picture twice as wide and high with the same model (FINAL CHANGE 0.4).
+
+| | Draft | Final |
+|---|---|---|
+| **Krea 2**: places, light, mood | ~45 s | ~80 s, 4 MP |
+| **MiniMax H3**: faces, skin, metal | ~40 s, 4 MP | ~65 s, 16 MP |
+| **Ideogram 4.6** | ~40 s | ~55 s, 4 MP |
+| **FLUX 3 Klein** | ~30 s | ~45 s, 4 MP |
+| **Qwen Image 2.1** | ~65 s | ~2 min, 4 MP |
+| **MOSS-Image** | ~1.5 min | ~4 min, 4 MP |
+
+- Drawing far above 4 MP in one go repeats things: Krea made two thrones at 8 MP. MiniMax is fine up to 24.
+- From FINAL CHANGE 0.5 Krea adds people who weren't there.
+- Describe a **photograph**: the camera, the lens, one clear natural light, real materials, muted colours. LOOK *Natural photo* and the prompt helper do that. Film effects stay off until the picture itself is good.
+
 ## How to choose
 
 - **Exploring an idea**: FLUX 3 Klein. Fast, reliable, very good faces and light. Settle the prompt here, then try it on the others.
