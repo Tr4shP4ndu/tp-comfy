@@ -30,6 +30,8 @@ The biggest gain in quality is the **size the model draws at**, not an upscaler:
 | **MOSS-Image** | ~1.5 min | ~4 min, 4 MP |
 
 - Drawing far above 4 MP in one go repeats things: Krea made two thrones at 8 MP. MiniMax is fine up to 24.
+- A redraw adds too much fine contrast and looks over-sharpened (+37 % on the knight, whatever the prompt, strength or sampler). **FINAL DETAIL** 0.5 mixes half the draft back in, which brings it back to the draft's level and keeps the repaired shapes.
+- References pass their look on: a game-like place picture gives a game-like shot. Start from a photographic one.
 - From FINAL CHANGE 0.5 Krea adds people who weren't there.
 - Describe a **photograph**: the camera, the lens, one clear natural light, real materials, muted colours. LOOK *Natural photo* and the prompt helper do that. Film effects stay off until the picture itself is good.
 

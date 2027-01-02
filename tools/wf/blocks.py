@@ -667,6 +667,79 @@ FLARE_NOTE = """**FLARES** on: a lens flare in the FINISH's style (a long blue s
 Flares look best on night shots and backlight, with the light inside the frame."""
 
 
+QUALITY = ["Draft (quick)", "Final (full detail)"]
+QUALITY_NOTE = """**QUALITY**: start on *Draft* until you like the picture. Then keep the **SEED**, pick *Final* and Run again: the **same picture**, redrawn by MiniMax H3 at 16 megapixels with real detail. The draft is remembered, so only the redraw runs.
+
+**FINAL CHANGE**: how far it may go. 0.45 keeps the picture; lower for a face that must not move, from 0.6 it adds things.
+
+**FINAL DETAIL**: how crisp. 0.5 mixes half the draft back in and looks like a photo; 1 is hard and over-sharp, 0.3 is soft."""
+
+
+def quality_rows(default=1, change=0.45):
+    return [("QUALITY", "CustomCombo", 110, combo(QUALITY, default), "a quick draft, or the same picture in full detail", [("QUALITY", 1)]),
+            ("FINAL_CHANGE", "PrimitiveFloat", 90, [("value", change)], "how far the final may go", None),
+            ("FINAL_DETAIL", "PrimitiveFloat", 90, [("value", 0.5)], "0.3 soft, 0.5 natural, 1 hard", None)]
+
+
+MINIMAX_IMAGE = "Comfy-Org/MiniMax-H3-Image"
+
+
+def final_loaders(g, x, y):
+    """MiniMax H3 Image, which makes the Final of every picture. Set FINAL_MODEL, FINAL_CLIP, FINAL_VAE."""
+    unet = g.node("UNETLoader", (x, y), (440, 90), [("unet_name", "minimax_h3_image_pruned_int8_convrot.safetensors"), ("weight_dtype", "default")],
+                  what="loads MiniMax H3 Image (QUALITY Final only)", models=hf(MINIMAX_IMAGE, "diffusion_models/minimax_h3_image_pruned_int8_convrot.safetensors", "diffusion_models"))
+    clip = g.node("CLIPLoader", (x, y + 140), (440, 110), [("clip_name", "qwen3vl_32b_minimax_h3_int8_convrot.safetensors"), ("type", "minimax"), ("device", "default")],
+                  what="loads its text encoder (Qwen3-VL 32B)", models=hf(MINIMAX_IMAGE, "text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors", "text_encoders"))
+    vae = g.node("VAELoader", (x, y + 300), (440, 60), [("vae_name", "minimax_h3_image_vae_fp16.safetensors")], what="loads its VAE",
+                 models=hf(MINIMAX_IMAGE, "vae/minimax_h3_image_vae_fp16.safetensors", "vae"))
+    return [unet, clip, vae, g.set_("FINAL_MODEL", unet, 0, (x + 470, y + 10)), g.set_("FINAL_CLIP", clip, 0, (x + 470, y + 150)), g.set_("FINAL_VAE", vae, 0, (x + 470, y + 310))]
+
+
+def redraw_nodes(g, x, y, image, prompt, change, detail, seed=None, megapixels=16.0):
+    """MiniMax H3 Image redraws `image` at `megapixels`, keeping the picture, and is mixed with the plain enlargement
+    (detail: 1 = all redraw, which looks over-sharpened). prompt: (node, slot) or a text. Returns (nodes, picture)."""
+    m, c, v = (g.get(k, (x, y + k_i * 50)) for k_i, k in enumerate(("FINAL_MODEL", "FINAL_CLIP", "FINAL_VAE")))
+    x2, x3 = x + 260, x + 660
+    big = g.node("ImageScaleToTotalPixels", (x2, y), (360, 130), [("upscale_method", "lanczos"), ("megapixels", megapixels), ("resolution_steps", 32)], what=f"enlarges it to {megapixels:g} megapixels")
+    size = g.node("GetImageSize", (x2, y + 170), (360, 100), [], what="the final size")
+    enc = g.node("VAEEncodeTiled", (x2, y + 310), (360, 150), [("tile_size", 1024), ("overlap", 128), ("temporal_size", 64), ("temporal_overlap", 8)], what="pixels → latent, in tiles")
+    cond = g.node("MiniMaxH3ImageConditioning", (x2, y + 500), (360, 200), [("prompt", prompt if isinstance(prompt, str) else ""), ("width", 4096), ("height", 4096)],
+                  what="reads the prompt", sockets=[{"name": "clip", "type": "CLIP"}, {"name": "vae", "type": "VAE", "shape": 7}])
+    zero = g.node("ConditioningZeroOut", (x3, y), (360, 60), [], what="empty negative (CFG 1 ignores it)")
+    ks = g.node("KSampler", (x3, y + 100), (360, 300), [("seed", 7), ("control_after_generate", "fixed"), ("steps", 6), ("cfg", 1.0), ("sampler_name", "euler"),
+                                                       ("scheduler", "simple"), ("denoise", 0.45)], what="MiniMax redraws it with real detail")
+    dec = g.node("VAEDecode", (x3, y + 440), (360, 60), [], what="latent → pixels")
+    mix = g.node("ImageBlend", (x3, y + 540), (360, 120), [("blend_factor", 0.5), ("blend_mode", "normal")], what="mixes it with the draft, so it isn't over-sharp")
+    for a, n, b, k, *t in ((big, 0, mix, "image1"), (dec, 0, mix, "image2"), (detail[0], detail[1], mix, "blend_factor", "FLOAT"), (image[0], image[1], big, "image"), (big, 0, size, "image"), (big, 0, enc, "pixels"), (v, 0, enc, "vae"), (c, 0, cond, "clip"), (v, 0, cond, "vae"),
+                           (size, 0, cond, "width", "INT"), (size, 1, cond, "height", "INT"), (cond, 0, zero, "conditioning"), (m, 0, ks, "model"), (cond, 0, ks, "positive"),
+                           (zero, 0, ks, "negative"), (enc, 0, ks, "latent_image"), (change[0], change[1], ks, "denoise", "FLOAT"), (ks, 0, dec, "samples"), (v, 0, dec, "vae")):
+        g.link(a, n, b, k, *t)
+    if not isinstance(prompt, str):
+        g.link(*prompt, cond, "prompt", "STRING")
+    if seed:
+        g.link(*seed, ks, "seed", "INT")
+    return [m, c, v, big, size, enc, cond, zero, ks, dec, mix], mix
+
+
+def final_step(src, out, prompt="FINAL_PROMPT"):
+    """A step: the draft in Set `src` → Set `out`, redrawn by MiniMax when QUALITY is on Final (lazy: a Draft skips it)."""
+    def step(g, x, y, num):
+        y0 = y + 270
+        gets = [g.get(k, (x, y0 + i * 50)) for i, k in enumerate((src, prompt, "SEED", "FINAL_CHANGE", "QUALITY", "FINAL_DETAIL"))]
+        nodes, img = redraw_nodes(g, x + 270, y0, (gets[0], 0), (gets[1], 0), (gets[3], 0), (gets[5], 0), (gets[2], 0))
+        x4 = x + 1330
+        is_final = g.node("ComfyMathExpression", (x4, y0), (360, 110), [("expression", "a == 1")], what="is QUALITY on Final?", sockets=MATH1)
+        sw = g.node("ComfySwitchNode", (x4, y0 + 150), (360, 100), [("switch", False)], what="QUALITY: the draft, or the final")
+        draft = g.node("PreviewImage", (x4, y0 + 290), (360, 300), [], what="the draft")
+        for a, n, b, k, *t in ((gets[4], 0, is_final, "values.a"), (gets[0], 0, sw, "on_false"), (img, 0, sw, "on_true"), (is_final, 2, sw, "switch", "BOOLEAN"), (gets[0], 0, draft, "images")):
+            g.link(a, n, b, k, *t)
+        note = flow_note(g, x, y, 1690, "**Only with QUALITY on Final.** *MiniMax H3 Image* redraws the draft at **16 megapixels** with the same prompt: it keeps the picture and turns soft, melted little things into real ones. An upscaler can't do that: it sharpens the mistakes too. **FINAL CHANGE** says how far it may go; **FINAL DETAIL** how much of the redraw you see: all of it looks over-sharpened.")
+        members = [note, *gets, *nodes, is_final, sw, draft, g.set_(out, sw, 0, (x4, y0 + 640))]
+        g.group(f"{num} Final (QUALITY)", members, G_FLOW)
+        return members
+    return step
+
+
 def finish_rows(finish="Off", defocus=0, crop=0, flares=False, f_stop=2.8, focus=(0.5, 0.4), flare_at=(0.25, 0.45)):
     """The control-panel rows of the lens and film finish."""
     return [("Lens and film finish", FINISH_NOTE, 760,

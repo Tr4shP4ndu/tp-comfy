@@ -1,7 +1,7 @@
 """9-shots, in the house layout: character and environment sheets combined into a new image (Qwen Image 2.1) or a video
 (one workflow with a MODEL switch: MiniMax H3 reference-to-video or LTX-2.5 with the Ingredients IC-LoRA), each with the
 optional lens and film finish."""
-from blocks import (body_step, CAMERA_MOVES, combo, defaults, FINISH_LICENSES_NOTE, FINISH_PANEL, G_FLOW, SHOTS, finish_rows, finish_steps, flow_note, helper_row, helper_text,
+from blocks import (QUALITY_NOTE, body_step, final_loaders, final_step, quality_rows, CAMERA_MOVES, combo, defaults, FINISH_LICENSES_NOTE, FINISH_PANEL, G_FLOW, SHOTS, finish_rows, finish_steps, flow_note, helper_row, helper_text,
                     house_workflow, library_text, picker_rows, prompt_step, qwen21_loaders, shot_hood, video_result_step)
 from wf import G_RESULT, WORKFLOWS, hf
 
@@ -83,7 +83,7 @@ def shot_image_step(g, x, y, num):
     g.link(dec, 0, strip, "image1")
     g.link(refs, 0, strip, "image2")
     note = flow_note(g, x, y, cx + 360 - x, """**Qwen Image 2.1** reads both pictures and the SHOT with its vision-language text model (Qwen3-VL) and also gets them as latents. *Image 1* (the place) sets the **camera and the size** of the new image; *image 2* (the character sheet) is only a reference for who it is. 25 steps at CFG 1. The strip on the right puts the references next to the shot, to compare likeness.""")
-    members = [note, *gets.values(), enc, ks, dec, refs, strip, g.set_("SHOT_IMAGE", dec, 0, (bx, y0 + 700)), g.set_("STRIP", strip, 0, (cx, y0 + 420))]
+    members = [note, *gets.values(), enc, ks, dec, refs, strip, g.set_("DRAFT", dec, 0, (bx, y0 + 700)), g.set_("STRIP", strip, 0, (cx, y0 + 420))]
     g.group(f"{num} Make the shot (Qwen Image 2.1, two references)", members, G_FLOW)
     return members
 
@@ -106,24 +106,27 @@ def shot_image():
         "the whole character sheet from **5-sheets/character-sheet** works best: every angle and the close-up tell the model who it is. One clean picture also works. It's only a reference: pose and framing come from the shot.",
         "**one view** of the location (not the whole sheet: a sheet would come out as a sheet). **The camera comes from this picture**: for a reverse shot or a top-down, use that panel of your environment sheet.") + shot_rows(
         IMAGE_PROMPT, SHOT_PICKERS, "what happens (an idea is enough with the helper)", "The framing",
-        "**SHOT** adds a framing to the prompt (medium, close-up, over the shoulder…). The camera position still comes from PLACE: SHOT decides how close we are.") + [
-        ("Size and take", """**WORK SIZE**: how big the references are read (1024 is the model's home; 1536 holds more detail, ~2× slower).
+        "**SHOT** adds a framing to the prompt (medium, close-up, over the shoulder…). The camera position still comes from PLACE: SHOT decides how close we are.", helper="Qwen") + [
+        ("Size and take", QUALITY_NOTE + """
 
-**SEED**: another take.""", 300,
-         [("WORK_SIZE", "PrimitiveInt", 100, [("value", 1024), ("control_after_generate", "fixed")], "long side the references are read at", None),
-          ("SEED", "PrimitiveInt", 100, [("value", 7), ("control_after_generate", "randomize")], "same number = same take", None)])]
+**WORK SIZE**: how big the references are read (1024 is the model's home; 1536 holds more detail, ~2× slower).
+
+**SEED**: another take.""", 480,
+         [*quality_rows(),
+          ("WORK_SIZE", "PrimitiveInt", 100, [("value", 1024), ("control_after_generate", "fixed")], "long side the references are read at", None),
+          ("SEED", "PrimitiveInt", 100, [("value", 7), ("control_after_generate", "fixed")], "a new number = a new take", None)])]
     return house_workflow(
-        rows, shot_hood(lambda g, x, y: qwen21_loaders(g, x, y, why="the shot", full=True), helper=helper_text("shot_image_helper"),
+        rows, shot_hood(lambda g, x, y: (m := qwen21_loaders(g, x, y, why="the shot", full=True)) + final_loaders(g, x, g.bottom(m) + 80), helper=helper_text("shot_image_helper"),
                         texts=[("PROMPT_LIBRARY", library_text(SHOT_PICKERS), LIB)]),
         [lambda g, x, y, n: prompt_step(g, x, y, pickers=["SHOT"], title=f"{n} Write the prompt", canvas=False, prompt="SHOT_IDEA",
                                         what_for="the shot", stack=("PLACE", "CHARACTER")),
-         shot_image_step, *finish_steps("SHOT_IMAGE", False), shot_image_result],
+         shot_image_step, final_step("DRAFT", "SHOT_IMAGE"), *finish_steps("SHOT_IMAGE", False), shot_image_result],
         """# Shot from sheets · a new image
 
 Your **character** (from **5-sheets/character-sheet**) and your **place** (a view from **5-sheets/environment-sheet**, or any picture) become **one new shot** that you describe. The sheets keep the character and the room the same from shot to shot: that's what makes a sequence look like one film.
 
 ## Read it left to right
-1. **CONTROL PANEL**: CHARACTER, PLACE, the SHOT IDEA (a sentence), the framing. **FINISH PANEL**: the lens and film look (Spherical 35mm by default; DEFOCUS adds background blur from depth).
+1. **CONTROL PANEL**: CHARACTER, PLACE, the SHOT IDEA (a sentence), the framing. **FINISH PANEL**: the lens and film look (off to begin with: judge the picture first; DEFOCUS adds background blur from depth).
 2. **① Write the prompt** (the helper looks at both references) → **② Make the shot** (~25 s) → **③ Defocus** → **④ Film look** → **⑤ Result** (`output/shots/`), with before/after the finish and the references next to the shot.
 
 Then animate it in **4-video**, or make the shot as video directly in **9-shots/shot-video**.""",
@@ -139,7 +142,7 @@ The **2-edit/edit** workflow with its reference route always on: the same Qwen I
 **Why a sheet**: a single picture shows one side; the sheet shows front, side, back and close-ups, so the model keeps the face and outfit when the character turns.
 
 **Try this**: the environment sheet's REVERSE or TOP-DOWN panel as PLACE (same room, new camera); FINISH Anamorphic 35mm with DEFOCUS Oval.""",
-        extra_panels=[(FINISH_PANEL, finish_rows(finish="Spherical 35mm", defocus=0, crop=0))],
+        extra_panels=[(FINISH_PANEL, finish_rows(finish="Off", defocus=0, crop=0))],
         license_=f"Qwen Research License (Qwen Image 2.1: research and non-commercial use). {FINISH_LICENSES_NOTE}")
 
 

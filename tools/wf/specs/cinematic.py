@@ -58,6 +58,7 @@ One workflow, **seven models**. Write an idea, pick **MODEL**, press **Run**. On
 | The text is right, the picture isn't | **As the model made it** | SEED, or another MODEL |
 | Small things look melted or soft | **As the model made it** | QUALITY on *Final* |
 | It looks like a painting or a game | the text in **Write the prompt** | LOOK *Natural photo*, FINISH *Off* |
+| It looks over-sharpened, too much contrast | **As the model made it** | FINAL DETAIL lower |
 | The final moved away from the draft | **As the model made it** | FINAL CHANGE lower |
 | Skin or texture looks odd | **After the upscale** | UPSCALE off |
 | The wrong thing is sharp | **What is in focus** (white) | FOCUS ON A POINT, then FOCUS X and Y |
@@ -86,6 +87,8 @@ All seven must be on disk, even the ones you don't use: ComfyUI checks every fil
 2. Keep that SEED, set **QUALITY** to *Final* and press Run: the **same picture**, redrawn twice as wide and high (4 megapixels, 16 for MiniMax) with real detail. The draft is remembered, so only the redraw runs.
 
 **FINAL CHANGE**: how much the final may redraw. 0.4 keeps the picture; from 0.6 it starts to move and add things.
+
+**FINAL DETAIL**: how crisp the final is. 0.5 mixes half the draft back in and looks like a photo; 1 is hard and over-sharp.
 
 Leave **megapixels** on 1. Much bigger drafts repeat things: two thrones, two heads.
 
@@ -175,6 +178,11 @@ def final_pass(g, spec, nodes, draft):
     if spec is M.QWEN:
         img = g.node("SplitImageWithAlpha", (0, 0), (380, 60), [], what="drops the transparency layer")
         g.link(dec, 0, img, "image")
+    mix = g.node("ImageBlend", (0, 0), (360, 120), [("blend_factor", 0.5), ("blend_mode", "normal")], what="mixes it with the draft, so it isn't over-sharp: FINAL DETAIL")
+    g.link(big, 0, mix, "image1")
+    g.link(img, 0, mix, "image2")
+    g.link(g.named["FINAL_DETAIL"][0], g.named["FINAL_DETAIL"][1], mix, "blend_factor", "FLOAT")
+    img = mix
     final = g.node("ComfyMathExpression", (0, 0), (360, 110), [("expression", "a == 1")], what="is QUALITY on Final?", sockets=MATH1)
     g.link(*g.named["QUALITY"][:2], final, "values.a")
     sw = g.node("ComfySwitchNode", (0, 0), (360, 100), [("switch", False)], what="QUALITY: the draft, or the final")
@@ -269,6 +277,7 @@ def cinematic():
     loaders, texts, write = sort_out([n for n in nodes if n is not shown])
 
     change = value(g, "PrimitiveFloat", "FINAL_CHANGE", 0.4, "FINAL CHANGE: 0.3 close to the draft … 0.7 freer")
+    crisp = value(g, "PrimitiveFloat", "FINAL_DETAIL", 0.5, "FINAL DETAIL: 0.3 soft, 0.5 natural, 1 hard")
 
     # --- Make the picture: a group per model, the switches run only the picked one
     made = [model_group(g, name, spec) for name, spec, *_ in MODELS]
@@ -333,7 +342,7 @@ def cinematic():
     more, library, film = sort_out([n for n in nodes if n not in (lx, ly)])
     loaders += more
     texts += library
-    controls["Model and Size"] += [change, big]
+    controls["Model and Size"] += [change, crisp, big]
     controls["Lens and Film Look"] += [on_point, fx, fy, lx, ly]
     g.nodes[:] = [n for n in g.nodes if n["type"] != "MarkdownNote"]
 

@@ -1,5 +1,5 @@
 """3-passes: utility passes for VFX and AI (depth, geometry/normals, lines, pose, segmentation, Marigold normals/albedo)."""
-from blocks import (G_FLOW, MATH1, body_step, combo, defaults, depth_loader, flow_note, helper_row, helper_text, house_workflow, lookup, prompt_step, qwen21_loaders,
+from blocks import (G_FLOW, MATH1, QUALITY_NOTE, final_loaders, final_step, quality_rows, body_step, combo, defaults, depth_loader, flow_note, helper_row, helper_text, house_workflow, lookup, prompt_step, qwen21_loaders,
                     models_hood, shot_hood, str_sockets)
 from wf import G_RESULT, WORKFLOWS, hf
 
@@ -282,6 +282,8 @@ def guide_step(g, x, y, num):
     gets = {n: g.get(n, (x, y0 + i * 50)) for i, n in enumerate(("IMAGE", "GUIDE_INDEX", "DEPTH_MODEL", "POSE_MODEL", "POSE_VAE", "PERSON_FINDER"))}
     c1, c2, c3 = x + 270, x + 690, x + 1110
     depth = g.node("DepthPro2Estimate", (c1, y0), (380, 200), defaults("DepthPro2Estimate", estimate_focal_length=True), what="Depth: Depth Pro 2 (near = bright)")
+    free = g.node("VRAM_Debug", (c1, y0 + 760), (380, 200), [("empty_cache", True), ("gc_collect", True), ("unload_all_models", True)], what="frees the GPU for the depth model")
+    g.link(gets["IMAGE"], 0, free, "image_pass")
     canny = g.node("Canny", (c1, y0 + 240), (380, 120), [("low_threshold", 0.15), ("high_threshold", 0.35)], what="Lines: the edges (Canny)")
     resize = g.node("ResizeImageMaskNode", (c2, y0), (380, 130), [("resize_type", "scale longer dimension"), ("resize_type.longer_size", 1024),
                                                                    ("scale_method", "area")], what="Pose: long side 1024")
@@ -295,7 +297,7 @@ def guide_step(g, x, y, num):
     sw_lp = g.node("ComfySwitchNode", (c3, y0 + 300), (360, 100), [("switch", False)], what="lines or pose")
     sw_d = g.node("ComfySwitchNode", (c3, y0 + 440), (360, 100), [("switch", False)], what="depth, or the other one")
     g.link(gets["DEPTH_MODEL"], 0, depth, "model")
-    g.link(gets["IMAGE"], 0, depth, "image")
+    g.link(free, 1, depth, "image")
     g.link(gets["IMAGE"], 0, canny, "image")
     g.link(gets["IMAGE"], 0, resize, "input")
     g.link(gets["PERSON_FINDER"], 0, det, "model")
@@ -314,7 +316,7 @@ def guide_step(g, x, y, num):
     g.link(depth, 0, sw_d, "on_true")
     g.link(is_depth, 2, sw_d, "switch", "BOOLEAN")
     note = flow_note(g, x, y, c3 + 360 - x, """The three guides, from your image: **Depth** (*Depth Pro 2*: how far away everything is), **Lines** (*Canny*: every edge), **Pose** (*RT-DETR* finds the people, *SDPose* reads body, hands and face). Two lazy switches pass on only the GUIDE you picked; lines and pose don't run unless picked. The depth always runs: the fog uses it.""")
-    members = [note, *gets.values(), depth, canny, resize, det, ext, draw, is_depth, is_lines, sw_lp, sw_d,
+    members = [note, *gets.values(), free, depth, canny, resize, det, ext, draw, is_depth, is_lines, sw_lp, sw_d,
                g.set_("GUIDE_IMAGE", sw_d, 0, (c3, y0 + 580)), g.set_("DEPTH", depth, 0, (c1, y0 + 400))]
     g.group(f"{num} Make the guide", members, G_FLOW)
     return members
@@ -323,7 +325,7 @@ def guide_step(g, x, y, num):
 def guided_step(g, x, y, num):
     y0 = y + 270
     gets = {n: g.get(n, (x, y0 + i * 50)) for i, n in
-            enumerate(("GUIDE", "GUIDE_LIBRARY", "FINAL_PROMPT", "GUIDE_IMAGE", "SIZE", "SEED", "QWEN_MODEL", "QWEN_CLIP", "QWEN_VAE"))}
+            enumerate(("GUIDE", "GUIDE_LIBRARY", "FINAL_PROMPT", "GUIDE_IMAGE", "SEED", "QWEN_MODEL", "QWEN_CLIP", "QWEN_VAE"))}
     bx = x + 270
     nodes, words = lookup(g, bx, y0, "GUIDE", gets["GUIDE"], gets["GUIDE_LIBRARY"], "the guide's instruction")
     fmt = g.node("StringFormat", (bx, y0 + 280), (710, 150), [("f_string", "{a} {b}")], what="the guide's instruction + your scene", sockets=str_sockets(2))
@@ -339,7 +341,6 @@ def guided_step(g, x, y, num):
     g.link(gets["FINAL_PROMPT"], 0, fmt, "values.b")
     g.link(gets["QWEN_CLIP"], 0, enc, "clip")
     g.link(gets["GUIDE_IMAGE"], 0, enc, "images.image_1")
-    g.link(gets["SIZE"], 0, enc, "resolution", "INT")
     g.link(gets["QWEN_VAE"], 0, enc, "vae")
     g.link(fmt, 0, enc, "prompt", "STRING")
     g.link(gets["QWEN_MODEL"], 0, ks, "model")
@@ -350,7 +351,7 @@ def guided_step(g, x, y, num):
     g.link(ks, 0, dec, "samples")
     g.link(gets["QWEN_VAE"], 0, dec, "vae")
     note = flow_note(g, x, y, cx + 400 - x, """**Qwen Image 2.1** gets the guide as *image 1* and an instruction that says what it is (*a depth map… keep every shape in place*), from **GUIDE LIBRARY**, followed by your scene. It was trained to follow depth, edges and poses this way, so no ControlNet is needed. The guide also sets the new image's size. 25 steps at CFG 1, about 40 s.""")
-    members = [note, *gets.values(), *nodes, fmt, enc, ks, dec, g.set_("NEW_IMAGE", dec, 0, (cx, y0 + 700))]
+    members = [note, *gets.values(), *nodes, fmt, enc, ks, dec, g.set_("DRAFT", dec, 0, (cx, y0 + 700))]
     g.group(f"{num} Make the new image (Qwen Image 2.1)", members, G_FLOW)
     return members
 
@@ -412,15 +413,15 @@ def use_the_passes():
 - **Lines**: every outline: the closest to the original drawing (restyle, era change, sketch → render).
 - **Pose**: only the people's poses and places; everything else is new.
 
-**SIZE**: 1024 for a quick draft, 1536 for more real detail, 2048 for the most (about three times slower).
+""" + QUALITY_NOTE + """
 
 **SEED**: another take.""", 900,
-             [("PROMPT", "PrimitiveStringMultiline", 200, [("value", "the same throne hall a thousand years later, roofless and drowned, clear turquoise water over the floor, moss and white blossom on the bones and columns, golden morning light falling through the ribs")],
+             [("PROMPT", "PrimitiveStringMultiline", 200, [("value", "the same throne hall a thousand years later, roofless and drowned, clear turquoise water over the floor, moss and white blossom on the bones, the columns and the great horned skull of old bone, golden morning light falling through the ribs")],
                "the new image (an idea is enough with the helper)", None),
               ("GUIDE", "CustomCombo", 110, combo([n for n, _ in GUIDES]), "what to keep: depth, lines or pose", [("GUIDE", 0), ("GUIDE_INDEX", 1)]),
-              ("SIZE", "PrimitiveInt", 100, [("value", 1536), ("control_after_generate", "fixed")], "1536 = 2.4 megapixels", None),
-              ("SEED", "PrimitiveInt", 100, [("value", 7), ("control_after_generate", "randomize")], "same number = same take", None)]),
-            helper_row("Type an idea (*the same hall as the bridge of an alien starship*) and it **looks at your image** and writes the new scene with every element in the same place."),
+              *quality_rows(),
+              ("SEED", "PrimitiveInt", 100, [("value", 7), ("control_after_generate", "fixed")], "a new number = a new take", None)]),
+            helper_row("Type an idea (*the same hall as the bridge of an alien starship*) and it **looks at your image** and writes the new scene with every element in the same place.", default="Qwen"),
             ("Depth fog", """**FOG AMOUNT**: 0 = none, 1 = the far distance fully fogged.
 
 **FOG COLOUR**: pale blue-grey reads as haze, warm orange as dust, dark blue as night mist.
@@ -431,12 +432,13 @@ The fog goes on **your** image (it uses its depth): the VFX use of a depth pass,
     def loaders(g, x, y):
         m = qwen21_loaders(g, x, y, why="the new image", full=True)
         m += depth_loader(g, x, g.bottom(m) + 80)
-        return m + pose_loaders(g, x, g.bottom(m) + 80)
+        m += pose_loaders(g, x, g.bottom(m) + 80)
+        return m + final_loaders(g, x, g.bottom(m) + 80)
     return house_workflow(
         rows, shot_hood(loaders, helper=helper_text("guided_helper"), finish=False,
                         texts=[("GUIDE_LIBRARY", GUIDE_LIBRARY, "GUIDE LIBRARY: what the model is told each guide is")]),
         [guide_step, lambda g, x, y, n: prompt_step(g, x, y, title=f"{n} Write the prompt", image="IMAGE", canvas=False, what_for="the new image"),
-         guided_step, fog_step, passes_result],
+         guided_step, final_step("DRAFT", "NEW_IMAGE"), fog_step, passes_result],
         """# Use the passes · guided images and depth fog
 
 What passes are **for**, in two uses:
